@@ -1,0 +1,44 @@
+*{box-sizing:border-box}body{margin:0;color:#1e3136;background:#f8f8f3;font:16px/1.45 system-ui,sans-serif}
+header,main{width:min(1180px,92%);margin:auto}header,footer,.logo,nav,.line,.intro,.files,.transport,.tabs,.cast{display:flex;align-items:center;gap:10px}
+header,footer,.line,.intro{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid #d8ded7}
+.logo{font-weight:750;letter-spacing:-.5px;font-size:19px}
+i{display:grid;place-items:center;background:#1d4746;color:#e0febc;border-radius:11px;width:34px;height:34px;font-style:normal}
+small,.caption,.take{font:600 11px ui-monospace,monospace;letter-spacing:1px}
+small{color:#617777;border-left:1px solid #b7c5bf;padding-left:11px}
+nav{gap:24px;font-size:14px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.intro{margin:28px auto 24px}h1,h2,p{margin:0}h1{font-size:clamp(29px,3.1vw,45px);letter-spacing:-.05em;font-weight:650}p{color:#59706e}
+button,.btn{background:white;color:inherit;border:1px solid #d7ded9;border-radius:10px;font:600 14px/1 system-ui;padding:13px 17px;cursor:pointer;transition:background .15s}
+button:hover,.btn:hover{background:#e7eee9}button:disabled{opacity:.42;cursor:default}button:focus-visible,.btn:focus-within{outline:3px solid #ec804e}
+.accent,#key,#play{background:#1d4746;color:white;border-color:#1d4746}
+.layout{display:grid;grid-template-columns:1fr 335px;gap:22px}
+.panel,.stage{border:1px solid #dee4dc;border-radius:21px;overflow:hidden;background:white}
+.stage{display:flex;flex-direction:column;min-width:0}
+#shot{position:relative;flex:1;background:radial-gradient(ellipse at 48% 44%,#fff6dc,#eedcc1 72%,#e4cfae);min-height:440px;overflow:hidden}
+#shot.alt{background:radial-gradient(ellipse at 48% 44%,#e5f4e6,#b6ddcf 72%,#a0c3b8)}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.cast,#center,.caption,.take{position:absolute}
+.cast{left:18px;top:17px;gap:3px;background:#ffffffc7;border-radius:12px;padding:4px}
+.cast button,.tabs button{border:none;background:transparent;padding:10px 19px}
+.cast button[aria-pressed=true]{background:#244443;color:white}
+#center{top:17px;right:18px;background:#ffffffbf;border:none}
+.caption,.take{bottom:18px;color:#273b3a;background:#ffffffb8;border-radius:5px;padding:5px 9px}
+.caption{left:18px}.take{right:18px}
+.transport{padding:18px;gap:20px}#play{width:80px}.timeline{position:relative;flex:1;height:36px;display:grid;align-items:center}
+input{accent-color:#225b55;margin:0;width:100%;cursor:pointer}
+#ticks{position:absolute;bottom:0;left:8px;right:8px;pointer-events:none}
+#ticks b{width:5px;height:5px;position:absolute;transform:translate(-50%,-50%) rotate(45deg);background:#799895}
+output{font:14px ui-monospace,monospace}
+.panel{padding:22px 24px}
+h2{font-size:20px;letter-spacing:-.6px}
+.link{padding:8px 0;color:#24635e;border:none;background:transparent}
+.tabs{gap:3px;padding:4px;background:#eff3ef;border-radius:11px;margin:16px 0 23px}
+.tabs button{flex:1;padding:11px 6px}.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1232}
+#controls{display:grid;gap:14px;margin-bottom:26px}
+#controls label{display:grid;grid-template-columns:54px minmax(0,1fr) 37px;align-items:center;gap:11px;font-size:14px;height:26px}
+#controls output{text-align:right}
+#status{margin-top:16px;font-size:13px;min-height:38px}
+footer{margin:23px 0;color:#53696b;font-size:13px}
+.help{max-width:680px;padding:10vh 0}.help p{margin:22px 0}.help a{text-decoration:underline}
+@media(max-width:880px){.layout{grid-template-columns:100%}.intro{align-items:start;flex-direction:column}.panel{padding:18px}#shot{min-height:52vh}}
+@media(max-width:550px){header{padding:14px 0}nav{gap:11px;font-size:13px}.logo{font-size:16px}.logo small,.caption{display:none}.intro{margin:16px 0}.intro p{font-size:14px}.btn,button{font-size:13px;padding:12px}.transport{gap:9px;padding:12px}#play{width:61px}#shot{min-height:385px}.cast{left:9px;top:9px}#center{top:9px;right:9px}footer{align-items:start;font-size:12px}.layout{gap:13px}footer a{white-space:nowrap}}

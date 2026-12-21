@@ -1,0 +1,21 @@
+{
+  "name": "human-studio-community",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline, browser-based character and facial motion playground.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

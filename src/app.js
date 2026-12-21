@@ -1,0 +1,113 @@
+import * as T from 'three';
+import {puppet} from './cast.js';
+import {channels,hello,listen,sample,validate,put} from './motion.js';
+
+const $=s=>document.getElementById(s);
+const canvas=document.querySelector('canvas');
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,20);
+cam.position.z=6;
+scene.add(new T.HemisphereLight(0xfffaff,0xffdfdd,1.86));
+for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0xffdfca,3,1,3,-3]]){
+ const lamp=new T.DirectionalLight(color,power);
+ lamp.position.set(x,y,z);scene.add(lamp);
+}
+const characters=[puppet(false),puppet(true)];
+for (const c of characters)scene.add(c.root);
+let which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
+let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
+const controls=channels.map((id,i)=>{
+ const label=document.createElement('label');
+ label.append(id[0].toUpperCase()+id.slice(1));
+ const input=document.createElement('input'),out=document.createElement('output');
+ Object.assign(input,{type:'range',min:0,max:100,id});
+ input.oninput=()=>{stop();values[i]=+input.value/100;dirty=true;message('Preview only · set a keyframe to save your change.');draw()};
+ label.append(input,out);$('controls').append(label);return [input,out];
+});
+function message(t){$('status').textContent=t}
+function draw(){
+ characters.forEach(({root},j)=>root.visible=j===which);
+ const c=characters[which];
+ c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values);
+ renderer.render(scene,cam);
+ controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);out.value=input.value});
+ $('time').value=Math.round(time*100);
+ $('clock').value=time.toFixed(2)+' / 4 s';
+ $('undo').disabled=!undo.length;
+}
+function seek(t){time=t;values=sample(keys,t);dirty=false;draw()}
+function ticks(){
+ $('ticks').replaceChildren(...keys.map(([t])=>{
+  const b=document.createElement('b');b.style.left=t*25+'%';return b;
+ }));
+}
+function stop(){cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
+function play(t){
+ if(!running)return;
+ seek(((t-start)/1000+4)%4);pending=requestAnimationFrame(play);
+}
+function keep(){
+ stop();
+ if(!dirty)return true;
+ const next=structuredClone(keys);
+ put(next,time,values);
+ if(next.length>241){message('Maximum 241 frames. Edit an existing key.');return false}
+ undo.push(keys);if(undo.length>40)undo.shift();
+ keys=next;dirty=false;ticks();draw();message('Keyframe saved at '+time.toFixed(2)+' s.');return true;
+}
+$('key').onclick=()=>{time=Math.round(time*100)/100;dirty=true;keep()};
+$('play').onclick=()=>{
+ if(running)return stop();
+ if(!keep())return;
+ start=performance.now()-1000*time;running=true;
+ $('play').textContent='Pause';pending=requestAnimationFrame(play);
+};
+$('undo').onclick=()=>{stop();if(!undo.length)return;keys=undo.pop();ticks();seek(time);message('Undid last edit.')};
+$('time').oninput=e=>{stop();seek(+e.target.value/100);message('Set a keyframe after editing.')};
+function load(data,n){
+ stop();base=structuredClone(data);keys=structuredClone(base);preset=n;undo=[];
+ $('take').textContent=['01 / HELLO','02 / LISTEN','03 / IMPORT'][n];
+ document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.preset===n));
+ ticks();seek(n===2?0:1.22);message('Adjust a slider, then set a keyframe.');
+}
+$('reset').onclick=()=>load(base,preset);
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load([hello,listen][+b.dataset.preset],+b.dataset.preset));
+document.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{
+ which=+b.dataset.character;
+ $('shot').classList.toggle('alt',which===1);
+ document.querySelectorAll('[data-character]').forEach(k=>k.setAttribute('aria-pressed',k===b));draw();
+});
+$('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  if(f.size>131072)throw Error('Choose a motion file smaller than 128 KiB.');
+  const take=validate(JSON.parse(await f.text()));
+  load(take.keys,2);message('Loaded '+take.keys.length+' keys on this device.');
+ }catch{message('Could not load this file. Use a valid hs-motion/1 JSON under 128 KiB.')}
+};
+$('save').onclick=()=>{
+ if(!keep())return;
+ const a=document.createElement('a');
+ const take=validate({format:'hs-motion/1',keys});
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(take)],{type:'application/json'}));
+ a.download='human-studio-motion.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('Motion saved. No character or images in the file.');
+};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,pitch]};
+canvas.onpointermove=e=>{
+ if(!drag)return;
+ angle=drag[2]+(e.clientX-drag[0])*.011;pitch=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.009,-.7,.7);draw();
+};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowRight'?.22:-.22;draw()}};
+$('center').onclick=()=>{angle=pitch=0;draw()};
+function size(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ renderer.setSize(w,h,false);
+ const half=Math.max(1.55,1.6*h/w);
+ cam.top=half+.28;cam.bottom=.28-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
+}
+ticks();values=sample(keys,time);size();
+new ResizeObserver(size).observe(canvas);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
