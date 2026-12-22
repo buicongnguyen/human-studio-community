@@ -1,13 +1,17 @@
 # Human Studio Community
 
-[Open the playground](https://buicongnguyen.github.io/human-studio-community/) · [Support and feedback](https://buicongnguyen.github.io/human-studio-community/support.html)
+[A06 in motion](https://buicongnguyen.github.io/human-studio-community/) · [Expression editor](https://buicongnguyen.github.io/human-studio-community/playground.html) · [Support and feedback](https://buicongnguyen.github.io/human-studio-community/support.html)
 
-A browser playground for editing and sharing short expressions across two stylized 3D characters. No webcam, login, model weights or uploads. This is the motion editor preview, **not** a photo-to-person reconstruction tool.
+![A06 character study in three views](web/a06-card.jpg)
+
+Drag A06 to turn through 48 angles. Play the 12-second silent reel or select a motion to loop it. The R14 showcase displays finished renders, not a downloadable rig, live simulation or photo-to-person reconstruction tool.
+
+In the separate playground, edit and share expressions on Pip and Sol. No webcam, login or uploads.
 
 ![Pip waving in the expression editor](examples/pip.png)
 ![Sol listening in the expression editor](examples/sol.png)
 
-## Try it
+## Try the expression editor
 
 1. Select **Say hello** and play. Pause or move the timeline. Drag the portrait to rotate it.
 2. Adjust a slider, choose **Set keyframe**, then switch from Pip to Sol. The same performance drives both faces.
@@ -36,6 +40,8 @@ Open http://127.0.0.1:4173 or open site/index.html directly after building. The 
 
 ## Scope and rights
 
-The two cartoon busts are constructed by code from geometric primitives. The example gestures are authored keyframes, not motion-capture recordings. No scanned assets, source photos, video-derived characters, motion libraries or proprietary reconstruction components are included. No face recognition, rig import or full-body animation is promised here.
+The A06 showcase includes only finished promotional images and a video from Human Studio. The render uses a modified [Google GNM](https://github.com/google/GNM) head ([notices](web/GNM-LICENSE.txt)), MakeHuman body base and Adobe Mixamo motion. No reference footage, model files, fitted maps or raw animation tracks are included. Permission to display the renders does not grant permission to reuse them.
+
+Pip and Sol are constructed by code from geometric primitives. Their example gestures are authored keyframes, not motion-capture recordings. They are independent of A06.
 
 This is a public preview. No general reuse license has been granted for the original code or artwork. Third-party components retain their own licenses: [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) and [esbuild](https://github.com/evanw/esbuild/blob/master/LICENSE.md). Please keep personal images and recordings out of issues.
