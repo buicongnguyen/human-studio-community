@@ -3,6 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {seatFit} from './body.js';
 import {prepare} from './moves.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -81,7 +82,8 @@ export async function character(src){
    const slots=o.morphTargetDictionary;
    for(const [key,channel,gain] of [
      ['eyeBlinkLeft',1,1],['eyeBlinkRight',1,1],['browInnerUp',3,.6],['browOuterUpLeft',3,1],
-     ['browOuterUpRight',3,1],['mouthSmileLeft',0,1],['mouthSmileRight',0,1],['mouthPucker',7,1],['jawOpen',2,.72],['mouthOpenLips',2,.38]
+     ['browOuterUpRight',3,1],['mouthSmileLeft',0,1],['mouthSmileRight',0,1],['mouthPucker',7,1],['mouthFunnel',8,.32],['mouthUpperUp',9,.22],
+     ['mouthStretchLeft',9,.16],['mouthStretchRight',9,.16],['eyeSquintLeft',10,.15],['eyeSquintRight',10,.15],['jawOpen',2,.72],['mouthOpenLips',2,.38]
    ])if(slots[key]!=null)drivers.push([o.morphTargetInfluences,slots[key],channel,gain]);
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
@@ -92,7 +94,27 @@ export async function character(src){
     /^mesh_(shorts|leggings)-/.test(mesh.name)?'bottom':null;
   if(key)colors.push([key,material.color,material.color.clone()]);
  }
- const actor={root,model,joints,applyStyle(style={}){
+ const surfaces=materials.slice();
+ const head=joints.get('Head')[0],neutral=head.getWorldQuaternion(new T.Quaternion()).invert();
+ const direction=new T.Vector3(),aim=new T.Quaternion(),orientation=new T.Quaternion();
+ const actor={root,model,joints,
+ replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
+ refreshSeat(){actor.seatFit=seatFit(model)},
+ contact(camera){
+  camera.getWorldDirection(direction).negate();
+  direction.applyQuaternion(head.getWorldQuaternion(orientation).multiply(neutral).invert());
+  const fade=T.MathUtils.smoothstep(direction.z,.05,.6);
+  const yaw=T.MathUtils.clamp(Math.atan2(direction.x,direction.z),-.37,.37)*fade;
+  const pitch=-T.MathUtils.clamp(Math.asin(T.MathUtils.clamp(direction.y,-1,1)),-.23,.23)*fade;
+  // Transform the desired model-space gaze into each eye's parent frame.
+  aim.setFromEuler(e.set(pitch,yaw,0,'YXZ'));
+  for(const side of ['LeftEye','RightEye']){
+   const [eye,rest]=joints.get(side);
+   const parent=eye.parent.getWorldQuaternion(q).premultiply(orientation).normalize();
+   eye.quaternion.copy(parent).invert().multiply(aim).multiply(parent).multiply(rest);
+  }
+ },
+ applyStyle(style={}){
   for(const [key,color,original] of colors){
    if(style[key])color.set(style[key]);else color.copy(original);
   }
@@ -119,7 +141,7 @@ export async function character(src){
    if(c.rig&&!lines.parent)model.add(lines);
    if(!c.rig&&lines.parent)lines.removeFromParent();
    if(surface!==c.mode){surface=c.mode;
-   for(const [mesh,material] of materials)mesh.material=c.mode==='Clay'?clay:c.mode==='Wire'?wire:material;}
+   for(const [mesh,material] of surfaces)mesh.material=c.mode==='Clay'?clay:c.mode==='Wire'?wire:material;}
    const key=c.shape.join();
    if(!actor.fit&&key!==last){
      last=key;
@@ -136,7 +158,7 @@ export async function character(src){
      }
    }
 
-   for(const [a,index,channel,gain] of drivers)a[index]=channel===7?(c.pucker??0):values[channel]*gain;
+   for(const [a,index,channel,gain] of drivers)a[index]=gain*(channel===7?(c.pucker??0):channel===8?(c.round??0):channel===9?(c.spread??0):channel===10?(c.squint??0):values[channel]);
    for(const o of fitted){
     const a=o.morphTargetInfluences;
     a[0]=blink;a[1]=brow;a[2]=smile;a[3]=jaw;

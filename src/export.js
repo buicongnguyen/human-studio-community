@@ -5,7 +5,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-import {character} from './rig.js';
+import {dressed} from './wardrobe.js';
+import {tPose,vrmBlob} from './vrm.js';
 import {sample} from './motion.js';
 
 export function download(blob,name){
@@ -16,9 +17,9 @@ export function download(blob,name){
 
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
-export async function exportRig({src,profile,style,move,gaze,keys,animated}){
+export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=false}){
  if(!/^[sc]0[68](-lite)?\.glb$/.test(src)||move==='Custom')throw Error('Unsupported model or action');
- const actor=await character(src);
+ const actor=await dressed(src,style);
  try{
   const model=actor.model,animations=[];
   actor.fit(profile);actor.applyStyle(style);
@@ -53,7 +54,9 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated}){
    if(!res.ok)throw Error('Missing motion credits');
    model.userData.credits=await res.text();
   }
+  if(vrm)tPose(model);
   const bytes=await new GLTFExporter().parseAsync(model,{binary:true,animations,trs:true});
+  if(vrm)return vrmBlob(bytes,"Human Studio "+src.split(".")[0]);
   return new Blob([bytes],{type:'model/gltf-binary'});
  }finally{actor.dispose()}
 }

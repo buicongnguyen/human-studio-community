@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {singer} from './song.js';
+import {dressed} from './wardrobe.js';
 import {exportRig,download} from './export.js';
 let song,recording;
 import {project,savedStyle} from './project.js';
@@ -56,14 +57,19 @@ function draw(){
  if($('shot').classList.contains('preview'))return;
  $('take').textContent=comparing?(which>=3?'A06  /  A08':'PIP  /  SOL'):['PIP','SOL','NOVA','A06','A08','A06 Studio','A08 Studio'][which];
  const vocal=song?.active?song.sample():null;
- const pose=vocal?[.18+.1*vocal.open,Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),.77*vocal.open,.12+.13*vocal.open,.5,.5,.3]:values;
- const settings=vocal?{...realistic,move:'Sing',pucker:.47*vocal.round}:realistic;
+ const round=vocal?Math.min(vocal.open,vocal.round):0;
+ const spread=vocal?vocal.open-round:0;
+ const accent=vocal ? .5+.5*Math.sin(vocal.t*3.6):0;
+ const pose=vocal?[.07+spread*(.23+.12*accent),Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),
+   .79*vocal.open,.06+.23*vocal.open*accent,.5,.5,.3]:values;
+ const settings=vocal?{...realistic,move:'Sing',pucker:.58*round,round,spread,squint:spread*accent}:realistic;
  characters.forEach((c,j)=>{
    c.root.visible=comparing?(which>=5?j>=5:which>=3?j>=3&&j<5:j<2):j===which;
    c.root.position.set(comparing?(j-(which>=5?5.5:which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:inspection==='Head'?1.59:2.95):3.5):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
    c.pose(pose,vocal?vocal.t:time,j>=3?settings:body);
+   if(j>=3&&realistic.contact)c.contact(cam);
  });
  renderer.render(scene,cam);
  recordFrame();
@@ -312,7 +318,7 @@ async function select(i,pair=false){
   for(const id of list){
    if(characters[id])continue;
    message('Opening '+names[id]+'…');
-   const c=await character(files.has(id)?await files.get(id).arrayBuffer():await bundledModel(id));
+   const c=files.has(id)?await character(await files.get(id).arrayBuffer()):await dressed(await bundledModel(id),looks[id-3]);
    if(nonce!==token){c.dispose();return}
    characters[id]=c;c.root.visible=false;scene.add(c.root);
   }
@@ -364,6 +370,14 @@ for(const k of ['zoom','rig']){
  $(k).onclick=()=>{realistic[k]=!realistic[k];if(k==='zoom')view();$(k).setAttribute('aria-pressed',realistic[k]);size()};
 }
 $('pose').onchange=e=>{if(song.active)song.close();realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
+function contact(on){
+ realistic.contact=on;
+ $('contact').setAttribute('aria-pressed',on);
+ $('contact').textContent='Eye contact · '+(on?'On':'Off');
+ $('gaze').disabled=on;
+ draw();
+}
+$('contact').onclick=()=>contact(!realistic.contact);
 $('gaze').oninput=e=>{realistic.gaze=e.target.value*.01;draw()};
 $('importClip').onclick=()=>$('clip').click();
 $('clip').onchange=async e=>{
@@ -473,7 +487,7 @@ function finishRecording(){
 }
 $('music').addEventListener('ended',finishRecording);
 $('music').addEventListener('pause',()=>{if(song.active)finishRecording()});
-async function saveRig(animated){
+async function saveRig(animated,vrm=false){
  if(which<3||comparing||files.has(which)||realistic.move==='Custom'){
   return message('Choose one public human and a built-in action.');
  }
@@ -481,16 +495,17 @@ async function saveRig(animated){
  const id=which;
  const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.gaze;
  const track=structuredClone(keys);
- $('glb').disabled=$('animated').disabled=true;
+ $('vrm').disabled=$('glb').disabled=$('animated').disabled=true;
  message('Preparing your rig…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated});
-  download(blob,names[id]+(animated?'-motion':'-rig')+'.glb');
-  message('GLB ready · see Files for export terms.');
+  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm});
+  download(blob,names[id]+(vrm?'.vrm':(animated?'-motion':'-rig')+'.glb'));
+  message((vrm?'VRM':'GLB')+' ready · see Files for export terms.');
  }catch(err){console.error(err);message('Export failed. Reload the public character and try again.')}
- finally{$('glb').disabled=$('animated').disabled=false}
+ finally{$('vrm').disabled=$('glb').disabled=$('animated').disabled=false}
 }
+$('vrm').onclick=()=>saveRig(false,true);
 $('glb').onclick=()=>saveRig(false);
 $('animated').onclick=()=>saveRig(true);
 const looks=codes.map(savedStyle);
@@ -498,6 +513,7 @@ const channelsStyle=['hair','shirt','bottom'];
 function syncStyle(){
  const colors=looks[which-3];
  if(!colors||files.has(which))return;
+ for(const key of ['haircut','outfit'])$(key).value=colors[key]||'';
  for(const key of channelsStyle)$('color-'+key).value=colors[key]||'#ffffff';
  characters[which]?.applyStyle(colors);
 }
@@ -508,14 +524,38 @@ function setStyle(colors){
  syncStyle();draw();
 }
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
-$('clearColors').onclick=()=>setStyle({});
+async function changeLook(style){
+ const id=which,prior=characters[id],current=looks[id-3];
+ if(id<3||files.has(id))return false;
+ const request=++token;
+ if(current.haircut===style.haircut&&current.outfit===style.outfit){setStyle(style);return true}
+ $('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=true);
+ message('Fitting wardrobe…');
+ try{
+  const next=await dressed(await bundledModel(id),style);
+  if(request!==token||which!==id){next.dispose();return false}
+  if(realistic.move==='Custom'){realistic.move='Still';$('pose').value='Still';$('pose').querySelector('[value="Custom"]')?.remove()}
+  scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);
+  setStyle(style);message('Wardrobe fitted.');return true;
+ }catch(e){if(request===token){syncStyle();message('Cannot fit outfit. Please retry.')}return false}
+ finally{$('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=false)}
+}
+for(const key of ['haircut','outfit'])$(key).onchange=()=>{
+ const style={...looks[which-3]};
+ for(const field of ['haircut','outfit']){
+  if($(field).value)style[field]=$(field).value;
+  else delete style[field];
+ }
+ changeLook(style);
+};
+$('clearColors').onclick=()=>changeLook({});
 $('saveProject').onclick=()=>{
  if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message('Choose one public human with a built-in action.');
  if(dirty)time=Math.round(time*100)/100;
  if(!keep())return;
  const id=codes[which-3];
  const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
-  move:realistic.move,gaze:realistic.gaze,time,keys});
+  move:realistic.move,contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
  message('Share this file to recreate your build, colors and motion.');
 };
@@ -532,7 +572,8 @@ $('projectFile').onchange=async e=>{
   if(!confirm('Replace the expression timeline and saved build and colors for '+names[i]+'?'))return;
   const selection=token+1;
   if(!await select(i,false)||selection!==token)return;
-  bodyEditor.apply(data.shape);setStyle(data.style);
+  if(!await changeLook(data.style)||which!==i)return;
+  bodyEditor.apply(data.shape);contact(!!data.contact);
   realistic.move=$('pose').value=data.move;
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
   load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');

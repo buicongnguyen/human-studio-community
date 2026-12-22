@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
-import {character} from './rig.js';
+import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle} from './project.js';
 import {saved} from './body.js';
@@ -70,7 +70,7 @@ $('reset').onclick=()=>{clear();seated=false;activity.value='Idle';pos.set(0,0,0
 async function load(id){
  const t=++token;tip.hidden=false;tip.textContent='Opening character…';
  try{
-   const next=await character(id+(lite?'-lite':'')+'.glb');
+   const next=await dressed(id+(lite?'-lite':'')+'.glb',savedStyle(id));
    if(t!==token){next.dispose();return}
    pose.profile=saved(id);next.fit(pose.profile);next.applyStyle(savedStyle(id));
    const step=grounding(next);

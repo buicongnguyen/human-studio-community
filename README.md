@@ -6,14 +6,14 @@ Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs
 
 ## Make your first character
 
-1. Pick a single Studio or Community human. Open Body → Hair & outfit colors to tint hair, top and bottom. Original colors resets all three. Explore and GLB export use these colors too.
-2. Choose a build, then preview an action in Motion. Use Face to set expression keyframes.
+1. Pick a single Studio or Community human. Open Body → Hair & wardrobe to switch between long hair and a ponytail, or the stadium and leggings outfits. Each outfit includes the matching body coverage. Build sliders carry over, but contours can vary. Reset wardrobe restores the original meshes and colors. Explore and exports use these choices too.
+2. Choose a build, then preview an action in Motion. Use Face to set expression keyframes or enable Eye contact. This preview follows the camera within a limited angle and fades when turned away. Switching wardrobe replaces the rig and clears a custom motion preview.
 3. Files → Save project creates a small .studio.json file. Share it directly; the Link button shares only a public starting view. Files → Open project checks the file before asking to replace your active timeline and the selected character’s settings.
-4. Projects contain public preset ID, body sliders, tints, gaze, action, time and expression keys. They omit audio, imported motion, local models, lighting and camera. Use the same editor version for best results.
+4. Projects contain public preset ID, body sliders, wardrobe, tints, eye contact, gaze, action, time and expression keys. They omit audio, imported motion, local models, lighting and camera. Use the same editor version for best results.
 
 ## Export and record
 
-Select a single public human. Files → Rig GLB exports the fitted rest model. Animated GLB adds four seconds of the built-in action and expression keys. Phones use the lightweight model. No imported rigs, custom clips, scenery, audio or singing tracks are embedded. Outputs: see [terms](EXPORT_LICENSE.md).
+Select a single public human. Files → VRM 1.0 exports a T-pose avatar with 112 rig joints, 54 humanoid mappings and nine expression presets (blinks, happy and five vowels). Standard glTF materials are used, without spring bones or MToon. Camera tracking stays in the preview. Files → Rig GLB exports the fitted rest model. Animated GLB adds four seconds of the built-in action and expression keys. Phones use the lightweight model. No imported rigs, custom clips, scenery, audio or singing tracks are embedded. Outputs: see [terms](EXPORT_LICENSE.md).
 
 Motion → Record video captures live playback for up to 90 seconds (up to 1280 × 720, browser-dependent WebM or MP4). Start the song first for audio. Stop & save downloads the recording. No microphone is requested.
 
@@ -25,7 +25,7 @@ Motion → Record video captures live playback for up to 90 seconds (up to 1280 
 
 ## Sing along
 
-[Open Sing along](https://buicongnguyen.github.io/human-studio-community/#sing) or choose Motion on a public human. Select **Good Morning, Little Village** for the 55-second song with highlighted lyrics and vocal-driven mouth movement. The audio loads only on request. Sing demo generates a short original vowel melody locally. Choose song plays a local audio file and estimates mouth activity from sound (instruments can also trigger it). For more accurate timing select both song.m4a and song.mouth.json together: fps, scale, open and optional pucker arrays as used in the village game. Neither file is uploaded. End song returns to the expression timeline; song animation is not recorded in keyframes.
+[Open Sing along](https://buicongnguyen.github.io/human-studio-community/#sing) or choose Motion on a public human. Select **Good Morning, Little Village** for the 55-second song with highlighted lyrics and vocal-driven lip rounding, stretching, cheek and brow motion. The audio loads only on request. Sing demo generates a short original vowel melody locally. Choose song plays a local audio file and estimates mouth activity from sound (instruments can also trigger it). For more accurate timing select both song.m4a and song.mouth.json together: fps, scale, open and optional pucker arrays as used in the village game. Neither file is uploaded. End song returns to the expression timeline; song animation is not recorded in keyframes.
 
 ## R45–R62 · Body & motion
 
@@ -93,3 +93,9 @@ The A06 showcase includes only finished promotional images and a video from Huma
 Pip and Sol are constructed by code from geometric primitives. Their example gestures are authored keyframes, not motion-capture recordings. They are independent of A06.
 
 Community software is licensed under the [Mozilla Public License 2.0](LICENSE). Pro and research code are private and not included. This software license does not cover the separate model and media assets. See [assets](ASSET_LICENSE.md), [exports](EXPORT_LICENSE.md), [music](MUSIC_LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Third-party components retain their own licenses: [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) and [esbuild](https://github.com/evanw/esbuild/blob/master/LICENSE.md). Please keep personal images and recordings out of issues.
+
+## ❤️ Support this project
+
+If Human Studio helps you, [star the repository](https://github.com/buicongnguyen/human-studio-community) or support development with an optional contribution.
+
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://paypal.me/buicongnguyen80)
