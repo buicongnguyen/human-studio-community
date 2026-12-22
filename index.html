@@ -1,36 +1,65 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#faf9f5">
-<title>Human Studio Community · Motion playground</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f3">
+<title>A06 in motion · Human Studio Community</title>
+<meta name="description" content="Turn a full-body 3D character through 48 angles and watch six motion studies. Try the expression editor with Pip and Sol.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://buicongnguyen.github.io/human-studio-community/">
+<meta property="og:title" content="A06 in motion · Human Studio">
+<meta property="og:description" content="One 3D character, six motions. Drag to turn or watch the 12-second reel.">
+<meta property="og:image" content="https://buicongnguyen.github.io/human-studio-community/a06-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Human Studio A06 in three rendered views">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://buicongnguyen.github.io/human-studio-community/a06-card.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="showcase.css">
 </head>
 <body>
-<header><a class="logo" href="./index.html"><i aria-hidden="true">H</i> Human Studio <small>COMMUNITY</small></a>
-<nav><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a><a href="support.html">Support</a></nav></header>
+<header>
+ <a class="logo" href="./index.html"><i aria-hidden="true">H</i> Human Studio <small>COMMUNITY</small></a>
+ <nav><a href="playground.html">Playground</a><a href="support.html">Support</a><a class="repo" href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></nav>
+</header>
 <main>
-<section class="intro"><div><h1>Motion playground</h1><p>Pose a face. Save a performance. Try it on another character.</p></div>
-<div class="files"><label class="btn">Load motion<input id="file" type="file" accept=".json" hidden></label><button id="save" class="accent">Save motion ↓</button></div></section>
-<div class="layout">
-<section class="stage">
-<div id="shot">
-<canvas aria-label="Interactive 3D portrait. Drag to turn, or use arrow keys." tabindex="0"></canvas>
-<div class="cast"><button data-character="0" aria-pressed="true">Pip</button><button data-character="1" aria-pressed="false">Sol</button></div>
-<button id="center" title="Reset camera">↺ Front</button>
-<div class="caption">Drag to turn</div><span class="take" id="take">01 / HELLO</span>
-</div>
-<div class="transport">
-<button id="play">Play</button><div class="timeline"><input id="time" aria-label="Timeline" type="range" min="0" max="400" value="0"><div id="ticks"></div></div><output id="clock">0.00 / 4 s</output>
-</div>
-</section>
-<section class="panel">
-<div class="line"><h2>Expression</h2><button id="reset" class="link">Reset clip</button></div>
-<div class="tabs"><button data-preset="0" aria-pressed="true">Say hello</button><button data-preset="1" aria-pressed="false">Listening</button></div>
-<div id="controls"></div>
-<div class="line"><button id="key">Set keyframe</button><button id="undo" class="link" disabled>Undo</button></div>
-<p id="status" role="status">Pause and drag a slider to preview a change. Set a keyframe to keep it.</p>
-</section></div>
-<footer><span>Local playback · no camera or uploads</span><a href="https://github.com/buicongnguyen/human-studio-community#motion-format">Motion format ↗</a></footer>
+ <div class="hero">
+  <section class="viewer" aria-label="A06 rendered character viewer">
+   <div id="screen">
+    <img id="cover" alt="A06 in a fitted sports outfit and sneakers" src="cover.webp" width="720" height="900" fetchpriority="high">
+    <canvas hidden id="spin" width="720" height="900" role="img" aria-label="A06 rendered turntable. Use the viewing angle slider below."></canvas>
+    <video hidden id="reel" muted playsinline preload="none" aria-label="Silent reel of A06 walking and dancing" src="motion.mp4"></video>
+    <span class="tag" id="mode">360° VIEW</span><span id="readout">0°</span>
+    <span class="hint" id="hint">↔ &nbsp; Drag to turn</span>
+   </div>
+   <div class="bar">
+    <button id="orbit" hidden aria-label="Return to turntable">360°</button>
+    <button id="pause" hidden aria-label="Pause">Ⅱ</button>
+    <button id="back" aria-label="Previous angle">←</button>
+    <input type="range" id="scrub" aria-label="Viewing angle" min="0" max="47" step="1" value="0">
+    <button id="next" aria-label="Next angle">→</button>
+   </div>
+  </section>
+  <section class="details">
+   <div class="eyebrow"><span></span> CHARACTER STUDY &nbsp; / &nbsp; R14</div>
+   <h1>A06 in motion<span>.</span></h1>
+   <p class="lead">Turn the character to inspect the fit, or watch how the clothes move through six short performances.</p>
+   <button id="playReel">▶ &nbsp; Play all <span>0:12</span></button>
+   <div id="clips" role="group" aria-label="Play an individual clip on repeat"></div>
+   <p class="note" role="status" id="note">Select a motion to loop it. The viewer uses pre-rendered frames.</p>
+   <div class="more"><a href="playground.html">Open the expression editor ↗</a><p>Try keyframes on Pip and Sol, our two editable characters.</p></div>
+  </section>
+ </div>
+ <footer>
+  <span>Human Studio · Rendered with a modified <a href="https://github.com/google/GNM">Google GNM</a> head
+   (<a href="GNM-LICENSE.txt">notices</a>), MakeHuman body base and Adobe Mixamo motion.</span>
+  <a href="motion.mp4">Open video ↗</a>
+ </footer>
+ <noscript><p>Enable JavaScript to turn A06, or <a href="motion.mp4">watch the silent video</a>.</p></noscript>
 </main>
-<script src="app.js"></script></body></html>
+<script src="showcase.js"></script>
+</body>
+</html>
