@@ -15,26 +15,33 @@ for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0
 }
 const characters=[puppet(false),puppet(true)];
 for (const c of characters)scene.add(c.root);
-let which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
+let comparing=false,redo=[],which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
 const controls=channels.map((id,i)=>{
  const label=document.createElement('label');
  label.append(id[0].toUpperCase()+id.slice(1));
- const input=document.createElement('input'),out=document.createElement('output');
+ const input=document.createElement('input'),out=document.createElement('input');
  Object.assign(input,{type:'range',min:0,max:100,id});
+ Object.assign(out,{type:'number',min:0,max:100});
+ out.setAttribute('aria-label',id+' value');
+ out.onchange=()=>{input.value=out.value;out.value=input.value;input.oninput();keep()};
+ input.onchange=()=>keep();
  input.oninput=()=>{stop();values[i]=+input.value/100;dirty=true;message('Preview only · set a keyframe to save your change.');draw()};
  label.append(input,out);$('controls').append(label);return [input,out];
 });
 function message(t){$('status').textContent=t}
 function draw(){
- characters.forEach(({root},j)=>root.visible=j===which);
- const c=characters[which];
- c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values);
+ characters.forEach((c,j)=>{
+   c.root.visible=comparing?j<2:j===which;
+   c.root.position.x=comparing?(j-.5)*3.5:0;
+   if(!c.root.visible)return;
+   c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values);
+ });
  renderer.render(scene,cam);
- controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);out.value=input.value});
+ controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
  $('time').value=Math.round(time*100);
  $('clock').value=time.toFixed(2)+' / 4 s';
- $('undo').disabled=!undo.length;
+ $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
 }
 function seek(t){time=t;values=sample(keys,t);dirty=false;draw()}
 function ticks(){
@@ -53,8 +60,8 @@ function keep(){
  const next=structuredClone(keys);
  put(next,time,values);
  if(next.length>241){message('Maximum 241 frames. Edit an existing key.');return false}
- undo.push(keys);if(undo.length>40)undo.shift();
- keys=next;dirty=false;ticks();draw();message('Keyframe saved at '+time.toFixed(2)+' s.');return true;
+ redo=[];undo.push(keys);if(undo.length>40)undo.shift();
+ keys=next;persist();dirty=false;ticks();draw();message('Keyframe saved at '+time.toFixed(2)+' s.');return true;
 }
 $('key').onclick=()=>{time=Math.round(time*100)/100;dirty=true;keep()};
 $('play').onclick=()=>{
@@ -63,10 +70,28 @@ $('play').onclick=()=>{
  start=performance.now()-1000*time;running=true;
  $('play').textContent='Pause';pending=requestAnimationFrame(play);
 };
-$('undo').onclick=()=>{stop();if(!undo.length)return;keys=undo.pop();ticks();seek(time);message('Undid last edit.')};
+$('undo').onclick=()=>{stop();if(!undo.length)return;redo.push(keys);keys=undo.pop();persist();ticks();seek(time);message('Undid last edit.')};
+function persist(){
+ try{localStorage.setItem('studio-take',JSON.stringify({format:'hs-motion/1',keys}))}catch{message('Local storage unavailable. Save JSON instead.')}
+}
+$('restore').onclick=()=>{
+ try{load(validate(JSON.parse(localStorage.getItem('studio-take'))).keys,2)}
+ catch{message('No saved motion on this device.')}
+};
+$('redo').onclick=()=>{stop();if(!redo.length)return;undo.push(keys);keys=redo.pop();persist();ticks();seek(time)};
+$('compare').onclick=()=>{
+ comparing=!comparing;
+ $('compare').setAttribute('aria-pressed',comparing);
+ size();
+};
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+  e.preventDefault();$(e.shiftKey?'redo':'undo').click()
+ }
+});
 $('time').oninput=e=>{stop();seek(+e.target.value/100);message('Set a keyframe after editing.')};
 function load(data,n){
- stop();base=structuredClone(data);keys=structuredClone(base);preset=n;undo=[];
+ stop();base=structuredClone(data);keys=structuredClone(base);preset=n;undo=[];redo=[];
  $('take').textContent=['01 / HELLO','02 / LISTEN','03 / IMPORT'][n];
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.preset===n));
  ticks();seek(n===2?0:1.22);message('Adjust a slider, then set a keyframe.');
@@ -74,9 +99,10 @@ function load(data,n){
 $('reset').onclick=()=>load(base,preset);
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load([hello,listen][+b.dataset.preset],+b.dataset.preset));
 document.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{
+ if(comparing)$('compare').click();
  which=+b.dataset.character;
  $('shot').classList.toggle('alt',which===1);
- document.querySelectorAll('[data-character]').forEach(k=>k.setAttribute('aria-pressed',k===b));draw();
+ document.querySelectorAll('[data-character]').forEach(k=>k.setAttribute('aria-pressed',k===b));size();
 });
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -94,18 +120,21 @@ $('save').onclick=()=>{
  a.download='human-studio-motion.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('Motion saved. No character or images in the file.');
 };
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,pitch]};
+canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,pitch,e.pointerId]};
 canvas.onpointermove=e=>{
- if(!drag)return;
+ if(drag?.[4]!==e.pointerId)return;
  angle=drag[2]+(e.clientX-drag[0])*.011;pitch=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.009,-.7,.7);draw();
 };
-canvas.onlostpointercapture=()=>drag=null;
+canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=null;
+window.addEventListener('blur',()=>drag=null);
+canvas.onpointerup=e=>{canvas.onpointermove(e);drag=null};
 canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowRight'?.22:-.22;draw()}};
 $('center').onclick=()=>{angle=pitch=0;draw()};
 function size(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  renderer.setSize(w,h,false);
- const half=Math.max(1.55,1.6*h/w);
+ if(!w||!h)return;
+ const half=Math.max(1.75,(comparing?3.65:1.88)*h/w);
  cam.top=half+.28;cam.bottom=.28-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
 ticks();values=sample(keys,time);size();
