@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {puppet} from './cast.js';
+import {puppet,nova} from './cast.js';
 import {channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
@@ -13,10 +13,11 @@ for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0
  const lamp=new T.DirectionalLight(color,power);
  lamp.position.set(x,y,z);scene.add(lamp);
 }
-const characters=[puppet(false),puppet(true)];
+const characters=[puppet(false),puppet(true),nova()];
 for (const c of characters)scene.add(c.root);
 let comparing=false,redo=[],which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
+const body={width:1,waist:1,hair:true,move:0};
 const controls=channels.map((id,i)=>{
  const label=document.createElement('label');
  label.append(id[0].toUpperCase()+id.slice(1));
@@ -25,17 +26,18 @@ const controls=channels.map((id,i)=>{
  Object.assign(out,{type:'number',min:0,max:100});
  out.setAttribute('aria-label',id+' value');
  out.onchange=()=>{input.value=out.value;out.value=input.value;input.oninput();keep()};
- input.onchange=()=>keep();
+ input.onchange=()=>{if(keep())message('Saved locally · Recover restores the latest motion.')}
  input.oninput=()=>{stop();values[i]=+input.value/100;dirty=true;message('Preview only · set a keyframe to save your change.');draw()};
  label.append(input,out);$('controls').append(label);return [input,out];
 });
 function message(t){$('status').textContent=t}
 function draw(){
+ $('take').textContent=comparing?'PIP  /  SOL':['PIP','SOL','NOVA'][which];
  characters.forEach((c,j)=>{
    c.root.visible=comparing?j<2:j===which;
    c.root.position.x=comparing?(j-.5)*3.5:0;
    if(!c.root.visible)return;
-   c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values);
+   c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values,time,body);
  });
  renderer.render(scene,cam);
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
@@ -81,6 +83,9 @@ $('restore').onclick=()=>{
 $('redo').onclick=()=>{stop();if(!redo.length)return;undo.push(keys);keys=redo.pop();persist();ticks();seek(time)};
 $('compare').onclick=()=>{
  comparing=!comparing;
+ $('body').hidden=which!==2||comparing;
+ document.querySelectorAll('[data-character]').forEach(b=>b.setAttribute('aria-pressed',comparing?+b.dataset.character<2:+b.dataset.character===which));
+ $('take').textContent=comparing?'PIP  /  SOL':['PIP','SOL','NOVA'][which];
  $('compare').setAttribute('aria-pressed',comparing);
  size();
 };
@@ -101,6 +106,7 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load([hello,
 document.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{
  if(comparing)$('compare').click();
  which=+b.dataset.character;
+ $('body').hidden=which!==2;
  $('shot').classList.toggle('alt',which===1);
  document.querySelectorAll('[data-character]').forEach(k=>k.setAttribute('aria-pressed',k===b));size();
 });
@@ -134,9 +140,41 @@ function size(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  renderer.setSize(w,h,false);
  if(!w||!h)return;
- const half=Math.max(1.75,(comparing?3.65:1.88)*h/w);
+ const half=Math.max(which===2&&!comparing?2.56:1.95,(comparing?3.65:1.88)*h/w);
  cam.top=half+.28;cam.bottom=.28-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
-ticks();values=sample(keys,time);size();
+load(hello,0);size();
 new ResizeObserver(size).observe(canvas);
+function bodyUI(){
+ for(const k of ['waist','width']){
+  $(k).value=Math.round(body[k]*100);
+  $(k).nextElementSibling.value=$(k).value+'%';
+ }
+ $('bun').setAttribute('aria-pressed',body.hair);
+ $('dance').selectedIndex=body.move;
+ draw();
+}
+function remember(){
+ try{localStorage.setItem('studio-nova',JSON.stringify(body))}catch{}
+ bodyUI();
+}
+try{
+ const saved=JSON.parse(localStorage.getItem('studio-nova'));
+ if(saved&&saved.width>=.82&&saved.width<=1.2&&saved.waist>=.85&&saved.waist<=1.15&&
+    typeof saved.hair==='boolean'&&Number.isInteger(saved.move)&&saved.move>=0&&saved.move<6){
+    Object.assign(body,{width:+saved.width,waist:+saved.waist,hair:saved.hair,move:saved.move})
+ }
+}catch{}
+bodyUI();
+for(const k of ['waist','width']){
+ $(k).oninput=e=>{body[k]=+e.target.value/100;bodyUI()};
+ $(k).onchange=remember;
+}
+$('bun').onclick=()=>{body.hair=!body.hair;remember()};
+$('dance').onchange=e=>{body.move=e.target.selectedIndex;remember();if(!running)$('play').click()};
+$('neutral').onclick=()=>{Object.assign(body,{width:1,waist:1,hair:true,move:0});remember()};
+window.publicView=()=>comparing?'compare':['pip','sol','nova'][which];
+if(location.hash==='#nova')$('nova').click();
+if(location.hash==='#sol')document.querySelector('[data-character="1"]').click();
+if(location.hash==='#compare')$('compare').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});

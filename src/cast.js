@@ -95,3 +95,61 @@ export function puppet(alt){
    hand.rotation.z=(wave-.81)*2.71;
   }};
 }
+
+// Nova shares the expression language but has a separate articulated body.
+export function nova(){
+ const head=puppet(false);
+ const face=head.root.children.find(o=>o.isGroup);
+ const root=new T.Group();
+ root.add(face);face.position.y=1.64;face.scale.setScalar(.69);
+ const ink=0x303254, mint=0x2e9e96, seam=0x93ffda, skin=0xf4ad7a, shoe=0xfff2db;
+ const torso=group(root,0,.55);
+ const jacket=shape(torso,mint,0,0,0,.55,.72,.37);
+ const collar=shape(torso,seam,0,.54,0,.32,.095,.29);
+ shape(root,skin,0,1.16,0,.21,.27,.20);
+ const belt=shape(torso,ink,0,-.49,0,.46,.21,.341);
+ const limbs=[-1,1].map(s=>{
+  const shoulder=group(torso,s*.46,.29);
+  shape(shoulder,mint,0,-.225,0,.19,.4,.19);
+  const elbow=group(shoulder,0,-.54);
+  shape(elbow,ink,0,-.21,0,.138,.32,.142);
+  shape(elbow,seam,0,-.412,0,.14,.066,.144);
+  shape(elbow,skin,0,-.57,0,.139,.18,.135);
+  shape(elbow,skin,-s*.105,-.55,.07,.069,.10,.061);
+  const hip=group(root,s*.23,0);
+  shape(hip,ink,0,-.34,0,.231,.52,.244);
+  const knee=group(hip,0,-.79);
+  shape(knee,ink,0,-.328,0,.172,.47,.182);
+  shape(knee,seam,0,-.646,0,.16,.095,.162);
+  shape(knee,shoe,0,-.8,.086,.196,.157,.313);
+  shape(knee,mint,0,-.878,.086,.202,.093,.321);
+  return {s,shoulder,elbow,hip,knee};
+ });
+ const bun=shape(face,0x522933,0,1,-.37,.43,.41,.45);
+ return {root,pose(values,t,body){
+   head.pose(values);
+   const {waist,width,hair,move}=body;
+   bun.visible=hair;
+   const phase=t*Math.PI*2;
+   const beat=Math.sin(phase), pulse=Math.sin(phase*2);
+   const [stride,swing,lift,bend,twist]=[
+    [0,0,0,0,0],[.43,.47,0,.46,.12],[.22,.28,.52,.29,.36],
+    [.18,.6,1.8,.14,.24],[.35,.25,.18,.72,.2],[.08,.36,.73,.36,.48]
+   ][move];
+   torso.rotation.y=twist*beat;
+   jacket.scale.x=.55*(width*.75+waist*.25);
+   jacket.scale.z=.37*waist;
+   belt.scale.set(.46*waist,.21,.341*waist);
+   collar.rotation.y=-torso.rotation.y;
+   for(const {s,shoulder,elbow,hip,knee} of limbs){
+     const w=move===0&&s===1?values[6]:0;
+     shoulder.position.x=s*.46*(width*.75+waist*.25);
+     shoulder.rotation.x=s*swing*beat;
+     shoulder.rotation.z=s*(.25+lift*(1+.23*pulse)+w*2.5);
+     elbow.rotation.x=-.24-.32*lift;
+     elbow.rotation.z=s*w*.42*beat;
+     hip.rotation.x=-s*stride*beat-bend*.25;
+     knee.rotation.x=bend*Math.max(0,s*pulse);
+   }
+ }};
+}

@@ -11,10 +11,16 @@ In the separate playground, edit and share expressions on Pip and Sol. No webcam
 ![Pip waving in the expression editor](examples/pip.png)
 ![Sol listening in the expression editor](examples/sol.png)
 
+## R15–R20 studio
+
+[Edit Nova](https://buicongnguyen.github.io/human-studio-community/playground.html#nova) is an original procedural full-body demo built from primitives with Pip's face. Adjust chest, waist and bun, and try six locally generated motions. The jacket and belt scale with the controls. This is not cloth simulation or the R14 rig. The body settings persist locally, separate from the expression file.
+
+[Compare Pip and Sol](https://buicongnguyen.github.io/human-studio-community/playground.html#compare) uses one expression track and camera rotation. Recover loads the latest locally edited track if storage is available. Save JSON for independent copies. Share copies a public preset link, never the edits. Use Focus to hide panels, Escape to restore them. A06 arrow buttons step frames during video or angles in turn view.
+
 ## Try the expression editor
 
 1. Select **Say hello** and play. Pause or move the timeline. Drag the portrait to rotate it.
-2. Adjust a slider, choose **Set keyframe**, then switch from Pip to Sol. The same performance drives both faces.
+2. Adjust a slider, choose **Set keyframe** (slider releases also save keys), then switch from Pip to Sol. The same performance drives both faces.
 3. **Save motion** downloads JSON, not a picture or a 3D model. **Load motion** works locally. Switching presets or resetting replaces your edits, so save first.
 
 ## Local setup

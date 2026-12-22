@@ -11,7 +11,7 @@
 <button id="theme" title="Switch theme" aria-label="Switch theme">☼</button><button id="focus">Focus</button><button id="share">Share</button></header>
 <main><nav><a href="index.html" ><i>◉</i>A06</a><a href="playground.html" aria-current="page"><i>◇</i>Studio</a><a href="support.html"><i>♡</i>Support</a><a href="https://github.com/buicongnguyen/human-studio-community"><i>↗</i>GitHub</a></nav>
 <section class="stage"><div class="tools"><strong>Live 3D</strong>
-<button data-character="0" aria-pressed="true">Pip</button><button data-character="1">Sol</button><button id="compare">Compare</button><button id="center">Front</button></div>
+<button data-character="0" aria-pressed="true">Pip</button><button data-character="1">Sol</button><button id="nova" data-character="2">Nova</button><button id="compare">Compare</button><button id="center">Front</button></div>
 <div id="shot"><canvas tabindex="0" aria-label="Character. Drag to rotate or use arrows."></canvas><span id="take"></span></div>
 <div class="transport">
 <button id="play">Play</button><div class="timeline"><input id="time" aria-label="Timeline" type="range" min="0" max="400" value="0"><div id="ticks"></div></div><output id="clock">0.00 / 4 s</output>
@@ -19,6 +19,14 @@
 </section>
 
 <aside>
+<div id="body" hidden>
+<h2>Nova · Full body</h2>
+<div class="row"><select id="dance" aria-label="Motion"><option>Wave</option><option>Walk</option><option>Groove</option><option>Reach</option><option>Jog</option><option>Twist</option></select>
+<button id="bun" aria-pressed="true">Bun</button><button id="neutral">Reset body</button></div>
+<label>Chest<input id="width" type="range" min="82" max="120" value="100"><output>100%</output></label>
+<label>Waist<input id="waist" type="range" min="85" max="115" value="100"><output>100%</output></label>
+<p>Original procedural motions · Compare pairs Pip and Sol. JSON saves expression tracks only.</p>
+</div>
 <h2>Expression</h2>
 <div class="row"><button data-preset="0">Hello</button><button data-preset="1">Listen</button><button id="reset">Reset</button></div>
 <div id="controls"></div>
