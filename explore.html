@@ -15,11 +15,13 @@ b{margin-right:auto;letter-spacing:.12em;font-size:12px}select{min-width:0;max-w
 header a{white-space:nowrap}#pad,button,canvas{user-select:none;-webkit-user-select:none}
 @media(max-width:780px){b{display:none}header{justify-content:space-between}button,a,select{padding:0 8px;font-size:12px}#tip{bottom:auto;top:66px;min-height:32px}#pad{width:96px;height:96px}}
 @media(max-height:450px){#tip{top:auto;bottom:12px}}[hidden]{display:none!important}
+#activity{max-width:32vw;align-self:flex-end;margin-bottom:52px}@media(max-width:780px){#activity{margin-bottom:0}}
+@media(max-height:450px){#tip{display:none}}@media(max-width:780px){.credit{position:absolute;top:54px;right:0;min-width:44px;justify-content:center}}
 </style></head>
 <body><canvas aria-label="Explore Willow Park: use WASD or arrow keys, drag to look around"></canvas>
-<header><a id="home" href="index.html">‹ Studio</a><b>WILLOW PARK</b>
+<header><a id="home" href="index.html">‹ Studio</a><b>WILLOW PARK</b><a class="credit" href="motion-credits.txt" aria-label="Motion credits">ⓘ</a>
 <select id="who" aria-label="Walker"><option value="s06">A06 · Studio</option><option value="s08">A08 · Studio</option><option value="c06">A06 · Community</option><option value="c08">A08 · Community</option></select>
 <button id="reset" aria-label="Return to start">Reset</button></header>
-<footer><div id="pad" role="group" aria-label="Drag to walk"><div id="nub"></div></div><button id="run" aria-pressed="false">Run</button></footer>
+<footer><div id="pad" role="group" aria-label="Drag to walk"><div id="nub"></div></div><select id="activity" aria-label="Activity"><option value="Idle">Idle</option><option>Wave</option><option>Talk</option><option>Dance</option><option>Sing</option><option value="LookAround">Look around</option><option value="SitIdle">Sit on bench</option></select><button id="run" aria-pressed="false">Run</button></footer>
 <div id="tip" role="status">Opening the park…</div>
 <script type="module" src="explore.js"></script></body></html>

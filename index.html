@@ -28,10 +28,11 @@
 <div id="editing">
 <section id="anatomy" hidden>
 <select id="surface" aria-label="Material"><option>Textured</option><option>Clay</option><option>Wire</option></select>
-<div class="row"><button id="zoom">Face</button><button id="rig">Skeleton</button><select id="pose" aria-label="Pose"><option>Still</option><option>Walk</option><option>Sway</option><option>Reach</option></select></div>
+<div class="row"><button id="zoom">Face</button><button id="rig">Skeleton</button><select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></div>
+<div id="motionFile"><button id="importClip">Local motion · GLB / FBX</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
 <label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
-<details><summary>Body proportions</summary><div id="regions"></div><button id="clearShape">Reset shape</button></details>
-<p>Procedural preview · Body and gaze apply to both models. JSON stores expression keys only.</p>
+<details id="bodyPanel"><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Apply preset</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
+<p>Body edits save on this device for each public character. JSON stores expressions only. <a href="motion-credits.txt">Motion credits</a></p>
 </section>
 <div id="body" hidden>
 <h2>Nova · Full body</h2>
