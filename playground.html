@@ -24,7 +24,7 @@
 <button id="compare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button>
 <select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="90">Side</option><option value="180">Back</option></select></div>
 <div id="shot"><div class="guides"></div><canvas tabindex="0" aria-label="Character. Drag to orbit, scroll or pinch to zoom."></canvas>
-<span id="take"></span>
+<div id="lyrics" hidden></div><span id="take"></span>
 <div id="dock"><button id="center" aria-label="Front view" title="Front view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5m-2 0a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg></button><button id="zoom" aria-label="Face close-up" title="Face close-up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9Zm4 0h1m6 0h1m-7 5q3 3 6 0"/></svg></button><button id="rig" aria-label="Skeleton" title="Skeleton"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg></button><button id="grid" aria-label="Alignment grid" title="Alignment grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 8h16M12 4v16"/></svg></button><button id="capture" aria-label="Save viewport PNG" title="Save viewport PNG"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3Zm13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg></button></div>
 </div>
 <div id="watch" hidden class="row"><a href="reel.html">360° view</a><a href="reel.html#a06/clip/catwalk">▶ Play motion</a></div>
@@ -43,7 +43,8 @@
 <p id="bodyHint">Changes save on this device. Open Explore to try this build in motion.</p></div>
 <div data-tool="Motion" hidden><h2>Performance</h2><label class="field">Action<select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></label>
 <section id="sing"><h2>Sing along</h2>
-<button id="songDemo" class="primary">♪ Sing demo</button>
+<button id="village" class="primary">▶ Good Morning, Little Village</button>
+<button id="songDemo">♪ Sing demo</button>
 <button id="songPick">Choose song</button>
 <input type="file" id="songFile" multiple hidden accept="audio/*,.json">
 <p>Play a synthesized melody or pick a local song. Include its matching .mouth.json for vocal timing. Audio stays on this device.</p></section>
