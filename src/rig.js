@@ -1,5 +1,10 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+export function communityPart(name){
+ if(/^mesh_tee-(fitted|cropped)$/.test(name))return 'shirt';
+ if(/^mesh_(body|shorts|leggings)(-|$)/.test(name))return 'body';
+ return 'other';
+}
 const gauss=x=>Math.exp(-x*x);
 export async function character(src){
  const loader=new GLTFLoader();
@@ -10,7 +15,7 @@ export async function character(src){
  if(bones.length!==112)throw Error('Wrong rig');
  const lines=new T.SkeletonHelper(model);
  lines.material.depthTest=false;lines.renderOrder=10;
- lines.matrix=new T.Matrix4();lines.matrixAutoUpdate=true;model.add(lines);
+ lines.matrix=new T.Matrix4();lines.matrixAutoUpdate=true;
  const skin=[],face=[],materials=[];
  const eyes=model.getObjectByName('mesh_eyes');
  const eyeY=eyes?eyes.geometry.boundingBox.getCenter(new T.Vector3()).y:1.565;
@@ -25,12 +30,13 @@ export async function character(src){
  model.traverse(o=>{
    if(!o.isMesh)return;
    o.frustumCulled=false;
-   if(o.name.startsWith('mesh_tee')){o.material.map=null;o.material.color.set(src.startsWith('c06')?0x137970:0x993b57)}
+   const part=communityPart(o.name);
+   if(part==='shirt'&&typeof src==='string'){o.material.map=null;o.material.color.set(src.startsWith('c06')?0x137970:0x993b57)}
    materials.push([o,o.material]);
    const a=o.geometry.attributes.position;
    if(o.name.startsWith('mesh_')){
      if(o.morphTargetDictionary)face.push(o);
-     if(/^mesh_(body|tee|shorts|leggings)/.test(o.name))skin.push([a,a.array.slice()]);
+     if(part!=='other')skin.push([a,a.array.slice()]);
      return;
    }
    if(['Body','Shorts','Jersey','Collar','Trainers'].includes(o.name)){
@@ -60,14 +66,38 @@ export async function character(src){
    o.geometry.morphAttributes.position=offsets.map(v=>new T.BufferAttribute(v,3));
    o.geometry.morphTargetsRelative=true;o.updateMorphTargets();face.push(o);
  });
- let last='';
- return {root,dispose(){root.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})},pose([smile,blink,jaw,brow,turn,tilt,wave],t,c){
+ const drivers=[];
+ for(const o of face)if(o.name.startsWith('mesh_')){
+   const slots=o.morphTargetDictionary;
+   for(const [key,channel,gain] of [
+     ['eyeBlinkLeft',1,1],['eyeBlinkRight',1,1],['browInnerUp',3,.6],['browOuterUpLeft',3,1],
+     ['browOuterUpRight',3,1],['mouthSmileLeft',0,1],['mouthSmileRight',0,1],['jawOpen',2,.72],['mouthOpenLips',2,.38]
+   ])if(slots[key]!=null)drivers.push([o.morphTargetInfluences,slots[key],channel,gain]);
+ }
+ const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
+ let last='0,0,0,0,0',surface='Studio';
+ return {root,dispose(){
+   lines.dispose();
+   const textures=new Set(),skeletons=new Set();
+   for(const [mesh,material] of materials){
+     mesh.geometry.dispose();
+     if(mesh.skeleton)skeletons.add(mesh.skeleton);
+     for(const v of Object.values(material))if(v?.isTexture)textures.add(v);
+     material.dispose();
+   }
+   for(const t of textures){t.dispose();t.image?.close?.()}
+   for(const s of skeletons)s.dispose();
+   clay.dispose();wire.dispose();
+ },pose(values,t,c){
+   const [smile,blink,jaw,brow,turn,tilt,wave]=values;
    const zoom=c.zoom;
    pivot.scale.setScalar(zoom?7.0:2.4);
    model.position.y=zoom?-(eyeY-.035):-.86;
    pivot.position.y=.25;
-   lines.visible=c.rig;
-   for(const [mesh,material] of materials)mesh.material=c.mode==='Clay'?clay:c.mode==='Wire'?wire:material;
+   if(c.rig&&!lines.parent)model.add(lines);
+   if(!c.rig&&lines.parent)lines.removeFromParent();
+   if(surface!==c.mode){surface=c.mode;
+   for(const [mesh,material] of materials)mesh.material=c.mode==='Clay'?clay:c.mode==='Wire'?wire:material;}
    const key=c.shape.join();
    if(key!==last){
      last=key;
@@ -84,13 +114,9 @@ export async function character(src){
      }
    }
 
-   for(const o of face){
+   for(const [a,index,channel,gain] of drivers)a[index]=values[channel]*gain;
+   for(const o of fitted){
     const a=o.morphTargetInfluences;
-    if(o.name.startsWith('mesh_')){
-      const weights={eyeBlinkLeft:blink,eyeBlinkRight:blink,browInnerUp:brow*.6,browOuterUpLeft:brow,browOuterUpRight:brow,mouthSmileLeft:smile,mouthSmileRight:smile,jawOpen:jaw*.72,mouthOpenLips:jaw*.38};
-      for(const [name,index] of Object.entries(o.morphTargetDictionary))a[index]=weights[name]||0;
-      continue;
-    }
     a[0]=blink;a[1]=brow;a[2]=smile;a[3]=jaw;
    }
    const cycle=Math.sin(2*Math.PI*t),step=c.move==='Walk'?cycle*.28:0;

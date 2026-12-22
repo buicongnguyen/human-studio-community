@@ -22,3 +22,12 @@ for (const [file, digest] of Object.entries(approved)) {
     assert.ok([...j.images, ...j.buffers].every(x => !x.uri))
   })
 }
+import { communityPart } from '../src/rig.js'
+
+test('only shirts are tinted; teeth and eyes never receive body offsets', () => {
+  for (const name of ['mesh_teeth','mesh_eyes','mesh_cornea','mesh_tongue','Teeth','Mouth']) {
+    assert.equal(communityPart(name),'other')
+  }
+  for (const name of ['mesh_tee-fitted','mesh_tee-cropped']) assert.equal(communityPart(name),'shirt')
+  for (const name of ['mesh_body','mesh_leggings-sport','mesh_shorts']) assert.equal(communityPart(name),'body')
+})

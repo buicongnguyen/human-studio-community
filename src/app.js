@@ -6,8 +6,8 @@ import {channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
 const canvas=document.querySelector('canvas');
-if(!canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true})){location.replace('reel.html');throw Error('WebGL unavailable')}
-const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+if(!canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:false})){location.replace('reel.html');throw Error('WebGL unavailable')}
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,20);
 cam.position.z=7;
@@ -191,6 +191,19 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.15:1.65));
 const names=['Pip','Sol','Nova','A06','A08'];
 const approved={"14ca17eca0676db117269254d224d4c87375488a7d43e8a6b1d8de5754542c79":3,"cadd8cd1fe4852fc6f2770dc7747e9d80c982a2cfa2ed69508ac91f464a8fd4d":3,"e36c5c59e9080e6fc6fa824ff71e0b39504c2f66fd824912cc3765c85e7d32d1":4,"12dae537882c92e5b9f03a410a1a45e8ecaf49998e4f860dc9e98ebf253a5ef9":4};
 const files=new Map();
+function markEditions(){
+ for(const id of [3,4])$('cast').querySelector('[value="'+id+'"]').textContent=names[id]+(files.has(id)?' · Local':' · Community');
+ $('restoreCommunity').hidden=!files.size;
+}
+$('restoreCommunity').onclick=()=>{
+ for(const id of files.keys()){
+   if(characters[id]){
+     scene.remove(characters[id].root);characters[id].dispose();delete characters[id];
+   }
+ }
+ files.clear();markEditions();select(which>=3?which:3,which>=3&&comparing);
+};
+markEditions();
 $('open').onclick=()=>$('models').click();
 $('models').onchange=async e=>{
  const list=[...e.target.files];e.target.value='';
@@ -209,6 +222,7 @@ $('models').onchange=async e=>{
    }
    files.set(id,file);
   }
+  markEditions();
   if(ready.size)await select(ready.has(3)?3:4,ready.size===2);
  }catch{message('Choose one R26 edition per character. Other GLBs are not supported.')}
 };
