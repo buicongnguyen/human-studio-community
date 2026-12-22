@@ -40,9 +40,11 @@
 
 <section id="anatomy" hidden>
 <div data-tool="Body">
-<details id="stylePanel"><summary>Hair & outfit colors</summary>
+<details id="stylePanel"><summary>Hair & wardrobe</summary>
+<label>Hairstyle<select id="haircut"><option value="">Original</option><option value="long01">Long hair</option><option value="ponytail01">Ponytail</option></select></label>
+<label>Outfit<select id="outfit"><option value="">Original</option><option value="s">Jersey & shorts</option><option value="c">Tee & leggings</option></select></label>
 <div class="swatches"><label>Hair<input type="color" id="color-hair"></label><label>Top<input type="color" id="color-shirt"></label><label>Bottom<input type="color" id="color-bottom"></label></div>
-<button id="clearColors">Original colors</button><p>Tints use the original textures. Choose Scene → Textured to see them.</p></details>
+<button id="clearColors">Reset wardrobe</button><p>Tints use the original textures. Choose Scene → Textured to see them.</p></details>
 <details id="bodyPanel" open><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Choose a build</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
 <div class="row"><button id="exportBuild">Save build</button><button id="importBuild">Load build</button><input id="buildFile" type="file" accept=".json" hidden></div>
 <p id="bodyHint">Try a build, then choose Motion to animate it. Use Files to save your project or export a 3D model.</p></div>
@@ -57,7 +59,7 @@
 <div id="motionFile"><button id="importClip">Local motion · GLB / FBX</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
 
 <p>Choose an action to play it. Local clips stay on your device.</p><a href="motion-credits.txt">Motion credits ↗</a></div>
-<div data-tool="Face" hidden><label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
+<div data-tool="Face" hidden><button id="contact" aria-pressed="false">Eye contact · Off</button><label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
 </div>
 </section>
 <div data-tool="Body"><div id="body" hidden>
@@ -83,7 +85,7 @@
 <p>Share the .studio.json file for the build, colors, gaze and animated expression. Audio and local files stay private.</p></section>
 <section id="rigExport"><h2>Character export</h2>
 <div class="row"><button id="glb" class="primary">Rig GLB</button><button id="animated">Animated GLB</button></div>
-<p>One public human · fitted build in rest pose or 4 seconds of built-in motion and facial keys. No audio or local clips. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
+<button id="vrm">VRM 1.0 · T-pose</button><p>One public human · fitted build in rest pose or 4 seconds of built-in motion and facial keys. No audio or local clips. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
 <h2>Expression timeline</h2>
 <div class="row"><input hidden type="file" accept=".json" id="file"><button onclick="document.getElementById('file').click()">Import</button><button id="save">Save JSON</button><button id="restore">Recover</button></div>
 <p>JSON saves facial keyframes, not the character or body settings.</p></div>
