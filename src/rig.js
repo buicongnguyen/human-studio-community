@@ -1,3 +1,4 @@
+import {prepare} from './moves.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export function communityPart(name){
@@ -80,7 +81,7 @@ export async function character(src){
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
  let last='0,0,0,0,0',surface='Studio';
- return {root,model,joints,dispose(){
+ const actor={root,model,joints,dispose(){
    lines.dispose();
    const textures=new Set(),skeletons=new Set();
    for(const [mesh,material] of materials){
@@ -94,16 +95,18 @@ export async function character(src){
    clay.dispose();wire.dispose();
  },pose(values,t,c){
    const [smile,blink,jaw,brow,turn,tilt,wave]=values;
+   if(actor.fit)actor.fit(c.profile||{});
+   if(actor.playing&&!actor.hasMotion(c.move)){actor.stopMotion();actor.playing=false}
    const zoom=c.zoom;
    pivot.scale.setScalar(zoom?7.0:2.4);
-   model.position.y=zoom?-(eyeY-.035):-.86;
+   model.position.y=zoom?-((actor.eye??eyeY)-.035):-.86;
    pivot.position.y=.25;
    if(c.rig&&!lines.parent)model.add(lines);
    if(!c.rig&&lines.parent)lines.removeFromParent();
    if(surface!==c.mode){surface=c.mode;
    for(const [mesh,material] of materials)mesh.material=c.mode==='Clay'?clay:c.mode==='Wire'?wire:material;}
    const key=c.shape.join();
-   if(key!==last){
+   if(!actor.fit&&key!==last){
      last=key;
      const [shoulder,chest,waist,hip,leg]=c.shape;
      for(const [a,base] of skin){
@@ -133,7 +136,14 @@ export async function character(src){
      rot(side+'Arm',-s*step,0,s*(c.move==='Reach'?wave*.85:0));
      rot(side+'ForeArm',0,0,s*(c.move==='Reach'?wave*.57:0));
    }
+   if(actor.hasMotion?.(c.move)){
+     actor.playing=true;actor.playMotion(c.move,t,c.dt,c.phase);
+     const head=joints.get('Head')[0];head.rotateY((turn-.5)*.72).rotateZ((tilt-.5)*.42);
+     if(c.move==='Sing')for(const [a,index,channel,gain] of drivers)if(channel===2)a[index]=gain*(.18+.22*Math.sin(15*t)**2);
+   }
  }};
+ if(typeof src==='string')await prepare(actor,src);
+ return actor;
 }
 function jersey(mesh,alt){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;

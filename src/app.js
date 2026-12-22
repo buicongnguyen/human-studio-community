@@ -1,3 +1,4 @@
+import {editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
 import * as T from 'three';
@@ -41,7 +42,8 @@ function draw(){
    c.root.visible=comparing?(which>=5?j>=5:which>=3?j>=3&&j<5:j<2):j===which;
    c.root.position.set(comparing?(j-(which>=5?5.5:which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:2.95):3.5):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
-   c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values,time,j>=3?realistic:body);
+   c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)realistic.profile=bodyEditor.get(j-3);
+   c.pose(values,time,j>=3?realistic:body);
  });
  renderer.render(scene,cam);
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
@@ -261,6 +263,19 @@ async function select(i,pair=false){
   $('editing').hidden=$('play').parentElement.hidden=false;
   $('intro').hidden=$('watch').hidden=true;
   which=i;comparing=pair;
+  if(i>=3)bodyEditor.select(i-3);
+  $('bodyPanel').hidden=files.has(i);
+  $('motionFile').hidden=files.has(i)||pair;
+  if(lite)for(let j=3;j<characters.length;j++){
+    if(characters[j]&&!list.includes(j)){
+      scene.remove(characters[j].root);characters[j].dispose();delete characters[j];
+    }
+  }
+  $('pose').querySelector('[value="Custom"]')?.remove();
+  if(realistic.move==='Custom'||files.has(i)){
+     realistic.move='Still';$('pose').value='Still';
+  }
+  for(const option of $('pose').options)option.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(option.value);
   $('explore').href='explore.html#'+(['c06','c08','s06','s08'][i-3]||'s06');
   if(i<3){realistic.zoom=false;$('zoom').setAttribute('aria-pressed','false')}
   $('body').hidden=i!==2||pair;
@@ -287,14 +302,21 @@ for(const k of ['zoom','rig']){
 }
 $('pose').onchange=e=>{realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
 $('gaze').oninput=e=>{realistic.gaze=e.target.value*.01;draw()};
-const fields=['Shoulders','Chest','Waist','Hips','Legs'].map((title,k)=>{
- const label=document.createElement('label');
- label.innerHTML=title+'<input type="range" min="-6" max="6" value="0"><output>0%</output>';
- const field=label.querySelector('input');
- field.oninput=()=>{realistic.shape[k]=field.value*.01;field.nextElementSibling.value=field.value+'%';draw()};
- $('regions').append(label);return field;
-});
-$('clearShape').onclick=()=>{for(const input of fields){input.value=0;input.oninput()}};
+$('importClip').onclick=()=>$('clip').click();
+$('clip').onchange=async e=>{
+ const f=e.target.files[0],id=token,c=characters[which];e.target.value='';
+ if(!f||!c?.setCustom||comparing)return;
+ try{
+   const {readMotion,retarget}=await import('./import-motion.js');
+   const tracks=await readMotion(f);
+   if(token!==id)return;
+   c.setCustom(retarget(c,tracks));
+   if(!$('pose').querySelector('[value="Custom"]'))$('pose').add(new Option('Local clip','Custom'));
+   $('pose').value='Custom';$('pose').dispatchEvent(new Event('change'));
+   message('Local rotation preview · first compatible clip · no uploads.');
+ }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
+};
+const bodyEditor=editor(draw);
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(which>=5?'studio-pair':which>=3?'pair':'compare'):names[which].toLowerCase();
 const route=location.hash.slice(1);
 const initial=names.findIndex(n=>n.toLowerCase()===route);

@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {character} from './rig.js';
 import {park} from './park.js';
-import {advance,gait} from './stride.js';
+import {saved} from './body.js';
+import {advance} from './stride.js';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),who=$('who'),tip=$('tip');
 const renderer=new T.WebGLRenderer({canvas,antialias:true});
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.04,110);
@@ -54,18 +55,19 @@ function pointer(el,joystick){
 pointer(pad,true);pointer(canvas,false);
 canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*.003,2,6)};
 window.onkeydown=e=>{
- if(e.target===who||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^(Arrow\w+|Key[WASD]|ShiftLeft|ShiftRight)$/.test(e.code)){keys.add(e.code);e.preventDefault()}
 };
 window.onkeyup=e=>keys.delete(e.code);
 run.onclick=()=>run.setAttribute('aria-pressed',run.getAttribute('aria-pressed')!=='true');
-$('reset').onclick=()=>{clear();pos.set(0,0,0);phase=yaw=heading=blend=0;pitch=.19;zoom=3.6};
+$('reset').onclick=()=>{clear();seated=false;activity.value='Idle';pos.set(0,0,0);phase=yaw=heading=blend=0;pitch=.19;zoom=3.6};
 async function load(id){
  const t=++token;tip.hidden=false;tip.textContent='Opening character…';
  try{
    const next=await character(id+(lite?'-lite':'')+'.glb');
    if(t!==token){next.dispose();return}
-   const step=gait(next);
+   pose.profile=saved(id);next.fit(pose.profile);
+   const step=grounding(next);
    if(actor){scene.remove(actor.root);actor.dispose()}
    actor=next;walk=step;scene.add(actor.root);current=who.value=id;who.blur();
    history.replaceState(null,'','#'+id);$('home').href='index.html#'+id.replace('c','a');
@@ -75,30 +77,90 @@ async function load(id){
 }
 who.onchange=()=>load(who.value);
 canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent='Graphics interrupted. Reload to restart.'});
+const activity=$('activity');
+let seated=false;
+activity.onchange=()=>{activity.blur();
+ if(seated)pos.x-=Math.sign(pos.x)*.9;
+ seated=activity.value==='SitIdle';
+ if(activity.value==='SitIdle'){
+ const benches=[3,-1,-13,12].map(z=>[z>0?4:-4,z]).sort(([x,z],[a,b])=>Math.hypot(x-pos.x,z-pos.z)-Math.hypot(a-pos.x,b-pos.z));
+ const [x,z]=benches[0];pos.set(x-Math.sign(x)*.08,0,z);heading=yaw=-Math.sign(x)*Math.PI/2;
+}};
+function grounding(a){
+ const feet=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'].map(n=>a.joints.get(n)[0]);
+ const inv=new T.Matrix4(),v=new T.Vector3();
+ function read(){
+   a.model.updateWorldMatrix(true,true);inv.copy(a.model.matrixWorld).invert();
+ }
+ read();
+ const up=new T.Vector3(0,1,0);
+ const contacts=feet.map(()=>({anchor:null}));
+ const soles=feet.map(f=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y);
+ const hair=a.model.children.find(o=>o.name.startsWith('mesh_hair'));
+ const p=hair?.geometry.attributes.position,base=p?.array.slice(),bounds=hair?.geometry.boundingBox;
+ return (motion,t)=>{
+   read();let gap=1;
+   let support=-1;
+   feet.forEach((f,i)=>{
+     v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv);
+     const depth=v.y-soles[i];
+     if(depth<gap){gap=depth;support=i}
+     contacts[i].point??=new T.Vector3();
+     contacts[i].point.copy(v);
+   });
+   // Pin the supporting foot horizontally only while it stays near the floor.
+   const hip=a.joints.get('Hips')[0];
+   for(let i=0;i<contacts.length;i++){
+     const c=contacts[i];
+     if(i!==support||gap>.035||!['Walk','Run'].includes(motion)){c.anchor=null;continue}
+     const p=v.copy(c.point).applyAxisAngle(up,heading).add(pos);
+     if(!c.anchor)c.anchor=p.clone();
+     v.subVectors(c.anchor,p);v.y=0;v.clampLength(0,.045).applyAxisAngle(up,-heading);
+     hip.position.add(v);
+   }
+   if(motion!=='SitIdle')a.joints.get('Hips')[0].position.y-=T.MathUtils.clamp(gap,-.12,motion==='Run'||motion==='Skip'?.012:.1);
+   if(p&&(blend>.001||p.swung)){
+     p.swung=blend>.001;
+     const sway=p.swung?.06*blend*Math.sin(t*Math.PI*2-.6):0;
+     for(let i=0;i<p.count;i++){
+       const w=Math.max(0,(bounds.max.y-base[i*3+1])/(bounds.max.y-bounds.min.y)-.38);
+       p.setX(i,base[i*3]+w*w*sway);
+     }
+     p.needsUpdate=true;
+   }
+ };
+}
 const start=location.hash.slice(1);load(/^[sc]0[68]$/.test(start)?start:'s06');
 const pose={shape:[0,0,0,0,0],mode:'Studio',move:'Still',gaze:0};
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
-let previous='',idleTime=0;
+
+let idleFrame=0;
 function frame(now){
- const dt=Math.min(.06,(now-last)*.001);last=now;if(!actor||document.hidden)return;
+ if(!actor||document.hidden)return;
+ const dt=Math.min(.06,(now-last)*.001);
+ if(lite&&blend<.001&&now-idleFrame<40)return;
+ last=now;
+ idleFrame=now;
  const x=sx+pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),f=sz+pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown');
  const fast=run.getAttribute('aria-pressed')==='true'||pressed('ShiftLeft','ShiftRight');
  const d=Math.hypot(x,f),speed=d>.11?(fast?3.05:1.32)*dt/Math.max(d,1):0;
- // Avoid repainting static frames between blinks.
- if(!speed&&blend<.001){
-   blend=0;
-   const key=[current,yaw,pitch,zoom,cam.aspect,pos.x,pos.z,heading,now%4600<105].join();
-   if(key===previous&&now-idleTime<600)return;
-   previous=key;idleTime=now;
- }else previous='';
+ if(speed&&activity.value!=='Idle'){
+   if(seated)pos.x-=Math.sign(pos.x)*.9;
+   seated=false;
+   activity.value='Idle';
+ }
  const co=Math.cos(yaw),si=Math.sin(yaw);
- const moved=advance(pos,(co*x-si*f)*speed,(-si*x-co*f)*speed,blocks);
+ const moved=speed?advance(pos,(co*x-si*f)*speed,(-si*x-co*f)*speed,blocks):0;
  if(speed)heading+=Math.atan2(Math.sin(yaw+Math.atan2(x,-f)-heading),Math.cos(yaw+Math.atan2(x,-f)-heading))*Math.min(1,dt*14);
- phase=(phase+moved/(fast?1.26:1))%1;
+ phase=(phase+moved/((fast?2.16:1.57)*actor.home.y/.93))%1;
  blend+=((moved>.00001?1:0)-blend)*Math.min(1,dt*14);
- actor.pose([.13,now%4600<105?.85:0,0,.05,.5,.5,0],0,pose);walk(phase,blend,fast);
+ pose.move=moved>.00001?(fast?'Run':'Walk'):activity.value;
+ pose.phase=moved>.00001?phase:null;pose.dt=dt;
+ actor.pose([.13,now%4600<105?.85:0,0,.05,.5,.5,0],now*.001,pose);walk(pose.move,phase);
  actor.root.scale.setScalar(1/2.4);actor.root.rotation.y=heading;actor.root.position.copy(pos);actor.root.position.y=.86-.25/2.4;
- shadow.position.set(pos.x,.006,pos.z);
+ // The raised path and grass have different top surfaces in park.js.
+ const floor=Math.abs(pos.x)<=2.07||Math.abs(pos.z+6)<=2.07?0:-.02;
+ actor.root.position.y+=floor;shadow.position.set(pos.x,floor+.006,pos.z);
  const dist=zoom*Math.max(1,.59/cam.aspect),r=Math.cos(pitch)*dist;
  // Keep the follower in front of intervening trunks, posts and benches.
  let reach=r;

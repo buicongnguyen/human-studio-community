@@ -2,13 +2,23 @@
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## R45–R62 · Body & motion
+
+Open Body proportions on any public human. Height scales the whole figure. The other 31 controls interpolate precomputed positive and negative displacements from Avatar Studio's shape, garment and joint solver. Percentages mean slider travel, not percentage changes in circumference. Each profile is saved separately in browser storage. Original temporarily bypasses edits. Undo is per editing session. Private R26 imports keep their original shape.
+
+The .body files are gzip streams: JSON header and newline, then signed little-endian 16-bit deltas (0.05 mm units). Each control has two blocks in negative/positive order. Each block holds all part positions in GLB order then the 112 joint translations. This approximation is not a full nonlinear re-fit or cloth simulation. Large combined edits can clip. The reference meshes and GLBs stay unchanged.
+
+The .moves files contain gzip JSON skeletal tracks fitted to each rig. See [motion credits and terms](web/motion-credits.txt) for the Ohio State Open Motion Project (CC BY 3.0) and Quaternius (CC0). Dance, singing gestures and wave are procedural additions, not recordings of those actions. Studio fits cycles to its four-second expression timeline. Explore uses travel distance for walk/run, blends actions and adjusts root height against the level park. Select Sit on bench to move to the nearest seat. No audio or automatic lip sync.
+
+Local motion preview accepts the first compatible skeletal rotation clip in a self-contained FBX or GLB up to 60 MB. Use trusted files with Mixamo or Studio bone names. This is a rotation-only retarget, not a general importer. The file is not saved or sent to Explore.
+
 ## R37–R44 · Willow Park
 
 [Explore](https://buicongnguyen.github.io/human-studio-community/explore.html) · [Side by side](https://buicongnguyen.github.io/human-studio-community/#studio-pair)
 
-The two Studio editions are new fictional presets, independently parameterized with CC0 MakeHuman library assets. The white Stadium kit uses original runtime canvas lettering. Neither the research meshes, fitted face and iris maps nor any captured animation are bundled. The R14 reel remains a separate promotional render. Community models remain selectable and unchanged.
+The two Studio editions are new fictional presets, independently parameterized with CC0 MakeHuman library assets. The white Stadium kit uses original runtime canvas lettering. Neither the research meshes, fitted face and iris maps nor any private motion clips are bundled. The R14 reel remains a separate promotional render. Community models remain selectable and unchanged.
 
-Use WASD or arrows and Shift, or drag the left stick and toggle Run. Drag the scene to look around. Reset returns to the crossing approach. Choose a new walker without losing your location. Explore loads public presets only, not local files. The gait is a procedural two-link approximation on level ground, with lightweight hair sway. It is not motion capture or cloth simulation.
+Use WASD or arrows and Shift, or drag the left stick and toggle Run. Drag the scene to look around. Reset returns to the crossing approach. Choose a new walker without losing your location. Explore loads public presets only, not local files. R62 replaces the earlier procedural gait with retargeted locomotion.
 
 ## R27–R32 Live 3D
 
@@ -16,7 +26,7 @@ A06 and A08 Community are new fictional characters, not the fitted research mesh
 
 Drag horizontally or vertically to orbit, use the wheel or pinch to zoom, and right-drag or use two fingers to pan. Use the separate reel for the old fixed-angle render. The optional R26 importer still works with recognized local files.
 
-Face, skeleton and body controls are procedural previews. They are not calibrated expression capture, solved cloth or the six Mixamo performances. The same body offsets drive both sides. Pose, body and gaze settings are not saved to motion JSON. Share links omit local files and edits.
+Face, skeleton and body controls are procedural previews. They are not calibrated expression capture, solved cloth or the six Mixamo performances. Each public body now has its own profile. Pose, body and gaze settings are not saved to motion JSON. Share links omit local files and edits.
 
 ## R15–R20 studio
 
