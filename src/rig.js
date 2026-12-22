@@ -76,7 +76,7 @@ export async function character(src){
    const slots=o.morphTargetDictionary;
    for(const [key,channel,gain] of [
      ['eyeBlinkLeft',1,1],['eyeBlinkRight',1,1],['browInnerUp',3,.6],['browOuterUpLeft',3,1],
-     ['browOuterUpRight',3,1],['mouthSmileLeft',0,1],['mouthSmileRight',0,1],['jawOpen',2,.72],['mouthOpenLips',2,.38]
+     ['browOuterUpRight',3,1],['mouthSmileLeft',0,1],['mouthSmileRight',0,1],['mouthPucker',7,1],['jawOpen',2,.72],['mouthOpenLips',2,.38]
    ])if(slots[key]!=null)drivers.push([o.morphTargetInfluences,slots[key],channel,gain]);
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
@@ -121,7 +121,7 @@ export async function character(src){
      }
    }
 
-   for(const [a,index,channel,gain] of drivers)a[index]=values[channel]*gain;
+   for(const [a,index,channel,gain] of drivers)a[index]=channel===7?(c.pucker??0):values[channel]*gain;
    for(const o of fitted){
     const a=o.morphTargetInfluences;
     a[0]=blink;a[1]=brow;a[2]=smile;a[3]=jaw;
@@ -139,7 +139,7 @@ export async function character(src){
    if(actor.hasMotion?.(c.move)){
      actor.playing=true;actor.playMotion(c.move,t,c.dt,c.phase);
      const head=joints.get('Head')[0];head.rotateY((turn-.5)*.72).rotateZ((tilt-.5)*.42);
-     if(c.move==='Sing')for(const [a,index,channel,gain] of drivers)if(channel===2)a[index]=gain*(.18+.22*Math.sin(15*t)**2);
+     if(c.move==='Sing'&&c.pucker==null)for(const [a,index,channel,gain] of drivers)if(channel===2)a[index]=gain*(.18+.22*Math.sin(15*t)**2);
    }
  }};
  if(typeof src==='string')await prepare(actor,src);

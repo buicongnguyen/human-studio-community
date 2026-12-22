@@ -1,3 +1,5 @@
+import {singer} from './song.js';
+let song;
 import {editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
@@ -38,12 +40,15 @@ function message(t){$('status').textContent=t}
 function draw(){
  if($('shot').classList.contains('preview'))return;
  $('take').textContent=comparing?(which>=3?'A06  /  A08':'PIP  /  SOL'):['PIP','SOL','NOVA','A06','A08','A06 Studio','A08 Studio'][which];
+ const vocal=song?.active?song.sample():null;
+ const pose=vocal?[.18+.1*vocal.open,Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),.77*vocal.open,.12+.13*vocal.open,.5,.5,.3]:values;
+ const settings=vocal?{...realistic,move:'Sing',pucker:.47*vocal.round}:realistic;
  characters.forEach((c,j)=>{
    c.root.visible=comparing?(which>=5?j>=5:which>=3?j>=3&&j<5:j<2):j===which;
    c.root.position.set(comparing?(j-(which>=5?5.5:which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:2.95):3.5):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
-   c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)realistic.profile=bodyEditor.get(j-3);
-   c.pose(values,time,j>=3?realistic:body);
+   c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
+   c.pose(pose,vocal?vocal.t:time,j>=3?settings:body);
  });
  renderer.render(scene,cam);
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
@@ -57,7 +62,7 @@ function ticks(){
   const b=document.createElement('b');b.style.left=t*25+'%';return b;
  }));
 }
-function stop(){cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
+function stop(){if(song?.active)song.close();cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
 function play(t){
  if(!running)return;
  seek(((t-start)/1000+4)%4);pending=requestAnimationFrame(play);
@@ -73,6 +78,7 @@ function keep(){
 }
 $('key').onclick=()=>{time=Math.round(time*100)/100;dirty=true;keep()};
 $('play').onclick=()=>{
+ if(song?.active)return song.toggle();
  if(!$('intro').hidden)return;
  if(running)return stop();
  if(!keep())return;
@@ -90,6 +96,10 @@ $('restore').onclick=()=>{
 $('redo').onclick=()=>{stop();if(!redo.length)return;undo.push(keys);keys=redo.pop();persist();ticks();seek(time)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+  if(e.target.closest('#bodyPanel')){
+   if(!e.shiftKey){e.preventDefault();$('undoBody').click()}
+   return;
+  }
   e.preventDefault();$(e.shiftKey?'redo':'undo').click()
  }
 });
@@ -127,7 +137,7 @@ function view(degrees=0,height=.28,zoom=1){
  cam.position.set(7*Math.sin(a),height,7*Math.cos(a));
  orbit.target.set(0,height,0);cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();draw();
 }
-$('center').onclick=()=>view();
+$('center').onclick=()=>realistic.zoom?$('zoom').click():view();
 $('view').onchange=e=>{
  const v=e.target.value;
  if(realistic.zoom)$('zoom').click();
@@ -155,7 +165,8 @@ function size(){
  renderer.setSize(w,h,false);
  if(!w||!h)return;
  const half=Math.max(which>=3?(realistic.zoom?1.49:2.45):which===2&&!comparing?2.56:1.95,(which>=3?(realistic.zoom?.91:1.55)*(comparing?2:1):(comparing?3.65:1.88))*h/w);
- cam.top=half+.28;cam.bottom=.28-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
+ const offset=which>=3&&!realistic.zoom?0:.28;
+ cam.top=half+offset;cam.bottom=offset-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
 load(hello,0);seek(0);size();$('shot').classList.add('waiting');
 new ResizeObserver(size).observe(canvas);
@@ -265,6 +276,7 @@ async function select(i,pair=false){
   which=i;comparing=pair;
   if(i>=3)bodyEditor.select(i-3);
   $('bodyPanel').hidden=files.has(i);
+  $('sing').hidden=files.has(i);
   $('motionFile').hidden=files.has(i)||pair;
   if(lite)for(let j=3;j<characters.length;j++){
     if(characters[j]&&!list.includes(j)){
@@ -281,11 +293,12 @@ async function select(i,pair=false){
   $('body').hidden=i!==2||pair;
  $('view').disabled=i<3;
   $('anatomy').hidden=i<3;
+  syncTools();
   $('cast').value=i;
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',i===1||i>=3);
   $('shot').classList.remove('waiting');
-  message(pair?'Same pose, time and view.':'Drag to turn · Space plays.');
+  message(pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
   size();view();
  }catch(err){
   if(nonce!==token)return;
@@ -300,7 +313,7 @@ $('cast').onchange=e=>select(+e.target.value);
 for(const k of ['zoom','rig']){
  $(k).onclick=()=>{realistic[k]=!realistic[k];if(k==='zoom')view();$(k).setAttribute('aria-pressed',realistic[k]);size()};
 }
-$('pose').onchange=e=>{realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
+$('pose').onchange=e=>{if(song.active)song.close();realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
 $('gaze').oninput=e=>{realistic.gaze=e.target.value*.01;draw()};
 $('importClip').onclick=()=>$('clip').click();
 $('clip').onchange=async e=>{
@@ -317,8 +330,48 @@ $('clip').onchange=async e=>{
  }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
 };
 const bodyEditor=editor(draw);
+song=singer($,draw,stop,message,()=>{draw();message('Expression timeline ready.')});
+const panels=[...document.querySelectorAll('[data-panel]')];
+function showPanel(name){
+ if(song.active&&['Face','Files'].includes(name))song.close();
+ for(const button of panels)button.setAttribute('aria-pressed',button.dataset.panel===name);
+ for(const section of document.querySelectorAll('[data-tool]'))section.hidden=section.dataset.tool!==name;
+ $('panelTitle').textContent=name;
+ $('scroll').scrollTop=0;
+}
+function syncTools(){
+ for(const button of panels){
+  const tool=button.dataset.panel;
+  button.disabled=tool==='Motion'?which<3:tool==='Body'&&(which<2||files.has(which));
+  if(button.disabled&&button.matches('[aria-pressed=true]'))showPanel('Face');
+ }
+ for(const id of ['zoom','rig','finish'])$(id).hidden=which<3;
+}
+for(const button of panels)button.onclick=()=>showPanel(button.dataset.panel);
+$('grid').onclick=()=>$('grid').setAttribute('aria-pressed',$('shot').classList.toggle('showGrid'));
+$('backdrop').onchange=e=>$('shot').dataset.bg=e.target.selectedIndex;
+$('capture').onclick=()=>{
+ const out=document.createElement('canvas');
+ out.width=canvas.width;out.height=canvas.height;
+ const ctx=out.getContext('2d'),bg=$('backdrop').selectedIndex;
+ const [center,edge]=[['#8a93a2','#414855'],['#fff','#c6cfda'],['#f4e9dd','#968981']][bg];
+ ctx.save();
+ ctx.scale(out.width,out.height);
+ const y=bg ? .5 : .4;
+ const gradient=ctx.createRadialGradient(.5,y,0,.5,y,Math.SQRT2*(1-y));
+ gradient.addColorStop(0,center);gradient.addColorStop(bg?1:.88,edge);
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,1,1);ctx.restore();
+ draw();ctx.drawImage(canvas,0,0);
+ out.toBlob(blob=>{
+  if(!blob)return message('PNG export failed.');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download='Human-Studio.png';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ });
+};
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(which>=5?'studio-pair':which>=3?'pair':'compare'):names[which].toLowerCase();
 const route=location.hash.slice(1);
-const initial=names.findIndex(n=>n.toLowerCase()===route);
+if(route==='sing')showPanel('Motion');
+const initial=route==='sing'?5:names.findIndex(n=>n.toLowerCase()===route);
 select(route==='compare'?0:route==='studio-pair'?5:initial<0?3:initial,['compare','pair','studio-pair'].includes(route));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)song.active?song.pause():stop()});

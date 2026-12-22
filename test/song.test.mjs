@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {score,length,curve,validateTrack} from '../src/song.js';
+
+test('vowel demo closes during breaks and at the end',()=>{
+ assert.equal(score(2.91).open,0);
+ assert.equal(score(length).open,0);
+ assert.equal(score(.59).round,1);
+});
+test('vocal tracks interpolate between frames and end at rest',()=>{
+ const track=validateTrack({fps:25,scale:99,open:[0,99],pucker:[99,0]});
+ assert.deepEqual(curve(track,.02),{open:.5,round:.5});
+ assert.deepEqual(curve(track,2),{open:0,round:0});
+});
+test('malformed timing data cannot overdrive mouth controls',()=>{
+ const track={fps:25,scale:99,open:[10]};
+ for(const bad of [{fps:0},{open:[100]},{pucker:[]},{scale:0},{open:['10']}]){
+  assert.throws(()=>validateTrack({...track,...bad}));
+ }
+});

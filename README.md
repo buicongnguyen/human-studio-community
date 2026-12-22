@@ -2,13 +2,17 @@
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## Sing along
+
+[Open Sing along](https://buicongnguyen.github.io/human-studio-community/#sing) or choose Motion on a public human. Sing demo generates a short original vowel melody locally. Choose song plays a local audio file and estimates mouth activity from sound (instruments can also trigger it). For more accurate timing select both song.m4a and song.mouth.json together: fps, scale, open and optional pucker arrays as used in the village game. Neither file is uploaded. End song returns to the expression timeline; song animation is not recorded in keyframes.
+
 ## R45–R62 · Body & motion
 
 Open Body proportions on any public human. Height scales the whole figure. The other 31 controls interpolate precomputed positive and negative displacements from Avatar Studio's shape, garment and joint solver. Percentages mean slider travel, not percentage changes in circumference. Each profile is saved separately in browser storage. Original temporarily bypasses edits. Undo is per editing session. Private R26 imports keep their original shape.
 
 The .body files are gzip streams: JSON header and newline, then signed little-endian 16-bit deltas (0.05 mm units). Each control has two blocks in negative/positive order. Each block holds all part positions in GLB order then the 112 joint translations. This approximation is not a full nonlinear re-fit or cloth simulation. Large combined edits can clip. The reference meshes and GLBs stay unchanged.
 
-The .moves files contain gzip JSON skeletal tracks fitted to each rig. See [motion credits and terms](web/motion-credits.txt) for the Ohio State Open Motion Project (CC BY 3.0) and Quaternius (CC0). Dance, singing gestures and wave are procedural additions, not recordings of those actions. Studio fits cycles to its four-second expression timeline. Explore uses travel distance for walk/run, blends actions and adjusts root height against the level park. Select Sit on bench to move to the nearest seat. No audio or automatic lip sync.
+The .moves files contain gzip JSON skeletal tracks fitted to each rig. See [motion credits and terms](web/motion-credits.txt) for the Ohio State Open Motion Project (CC BY 3.0) and Quaternius (CC0). Dance, singing gestures and wave are procedural additions, not recordings of those actions. Studio fits cycles to its four-second expression timeline. Explore uses travel distance for walk/run, blends actions and adjusts root height against the level park. Select Sit on bench to move to the nearest seat. Explore is silent.
 
 Local motion preview accepts the first compatible skeletal rotation clip in a self-contained FBX or GLB up to 60 MB. Use trusted files with Mixamo or Studio bone names. This is a rotation-only retarget, not a general importer. The file is not saved or sent to Explore.
 
