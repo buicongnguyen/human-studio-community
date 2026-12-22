@@ -19,6 +19,8 @@ routes['/good-morning-little-village.m4a']='audio/mp4';
 routes['/good-morning-little-village.mouth.json']='application/json';
 routes['/good-morning-little-village.lyrics.json']='application/json';
 for(const doc of ["LICENSE","ASSET_LICENSE.md","MUSIC_LICENSE.md","EXPORT_LICENSE.md","THIRD_PARTY_NOTICES.md"])routes['/'+doc]='text/plain';
+routes['/rig.html']='text/html';routes['/rig.js']=routes['/rig-worker.js']='text/javascript';
+routes['/rig-sample.glb']='model/gltf-binary';
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
  const url=req.url.split('?')[0],path=url==='/'?'/index.html':url;

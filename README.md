@@ -4,6 +4,12 @@ Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## Auto Rig Lite (experimental)
+
+Open Files → Auto Rig Lite. Try the static F01 sample, or choose one trusted, unrigged Y-up, +Z-facing humanoid GLB in a symmetric A or T pose, with separated legs. The local worker estimates a skeleton from cross-sections and assigns four bone weights per vertex by distance to bone segments. Inspect the skeleton and motion, then download a GLB with or without the test animation. No upload or AI weights.
+
+This is approximate body skinning, not the built-in character rig or a VRM converter. No facial or finger controls. Loose garments, long hair and overlapping limbs can deform incorrectly. Requires a self-contained triangle mesh, no extensions, shape keys, animation, sparse data or rig. Limits: 24 MB, 80k vertices on coarse pointers or 180k otherwise.
+
 ## Male characters
 
 Open #m01, #m02 or #m03 (Blond). Compare with #men (M01 and M02) or #men-blond (M03 and M01). All three characters have their own adult male base, face, body adjustments and motion packs. All support crop or slicked-back hair, casual or sport outfits, Explore, singing, project saves and character export. Model files are fetched on selection.
