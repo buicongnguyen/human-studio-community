@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 export const groups={
  'Build':'weight muscle proportions',
@@ -14,6 +19,16 @@ export function clean(input){
  for(const k of fields.concat('height'))if(Number.isFinite(input?.[k])&&input[k])result[k]=T.MathUtils.clamp(input[k],-100,100);
  return result;
 }
+export function readBuild(data){
+ const shape=data?.shape;
+ if(data?.format!=='hs-body/1'||!shape||typeof shape!=='object'||Array.isArray(shape))
+  throw Error('Invalid body file.');
+ for(const [name,value] of Object.entries(shape)){
+  if(!(fields.includes(name)||name==='height')||!Number.isFinite(value)||Math.abs(value)>100)
+   throw Error('Unknown or invalid body control.');
+ }
+ return clean(shape);
+}
 export function saved(id){
  try{return clean(JSON.parse(localStorage.getItem('body62-'+id)))}catch{return {}}
 }
@@ -21,6 +36,47 @@ export async function unpack(url){
  const response=await fetch(url);
  if(!response.ok)throw Error(url);
  return new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+// Correct only the seated pose, in fitted bind space. Rebuild the sparse
+// offsets after a proportions change, never from a previously seated mesh.
+export function seatFit(model){
+ const pants=model.getObjectByName('mesh_leggings-sport')?.geometry;
+ if(!pants)return null;
+ const waist=pants.boundingBox.max.y;
+ const patches=[];
+ for(const geometry of [pants,model.getObjectByName('mesh_body').geometry]){
+  const attr=geometry.attributes.position;
+  const edits=[];
+  for(let i=0;i<attr.count;i++){
+   const x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i);
+   const depth=waist-y;
+   if(Math.abs(x)>.23||depth>.18||depth<-.11)continue;
+   const front=T.MathUtils.smoothstep(z,-.07,.06);
+   const band=T.MathUtils.smoothstep(.18-depth,0,.135)*T.MathUtils.smoothstep(depth+.105,0,.085);
+   const factor=band*front*(geometry===pants?1:-1);
+   if(!factor)continue;
+   const cloth=geometry===pants;
+   edits.push([3*i,x,y,z,(cloth ? .018:.13)*x*factor,(cloth ? .012:.008)*factor,(cloth ? .009:.045)*factor]);
+  }
+  patches.push({attr,edits});
+ }
+ const left=model.getObjectByName('LeftUpLeg'),right=model.getObjectByName('RightUpLeg');
+ const l=left.quaternion.clone(),r=right.quaternion.clone();
+ let last=0;
+ return seated=>{
+  if(!seated&&!last)return;
+  const bend=Math.min(l.angleTo(left.quaternion),r.angleTo(right.quaternion));
+  const w=seated?T.MathUtils.smoothstep(bend,.82,1.36):0;
+  if(w===last)return;
+  last=w;
+  for(const {attr,edits} of patches){
+   const a=attr.array;
+   for(const [k,x,y,z,dx,dy,dz] of edits){
+    a[k]=x+w*dx;a[k+1]=y+w*dy;a[k+2]=z+w*dz;
+   }
+   attr.needsUpdate=true;
+  }
+ };
 }
 export function fitBody(actor,data){
  const end=data.indexOf(10),meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
@@ -71,14 +127,16 @@ export function fitBody(actor,data){
    const skeleton=root.getObjectByName('mesh_body').skeleton;
    skeleton.bones.forEach((b,i)=>skeleton.boneInverses[i].copy(tmp.multiplyMatrices(inv,b.matrixWorld)).invert());
    actor.home.copy(bones[0][0].position);
+   actor.seatFit=seatFit(root);
    actor.height=meta.height*scale;
    actor.eye=root.getObjectByName('mesh_eyes').geometry.boundingBox.getCenter(new T.Vector3()).y;
  };
 }
 export function editor(redraw){
  const $=id=>document.getElementById(id),inputs=new Map(),history=[],profiles=codes.map(saved);
- let index=0,before=false,baseline,job;
+ let revision=0,index=0,before=false,baseline,job;
  const show=()=>{
+   revision++;
    const data=profiles[index];
    for(const [k,input] of inputs){input.value=data[k]||0;input.nextElementSibling.textContent=input.value+'%'}
    $('stature').textContent='Height target · '+Math.round([166,171,169,166][index]*(1+(data.height||0)*.00075))+' cm';
@@ -110,6 +168,29 @@ export function editor(redraw){
    for(const k of names.split(' '))field(panel,k);
    $('regions').append(panel);
  }
+ $('exportBuild').onclick=()=>{
+   const link=document.createElement('a');
+   const shape=before?{}:profiles[index];
+   const blob=new Blob([JSON.stringify({format:'hs-body/1',shape})],{type:'application/json'});
+   link.href=URL.createObjectURL(blob);
+   link.download=codes[index]+'-build.json';link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ };
+ $('importBuild').onclick=()=>$('buildFile').click();
+ $('buildFile').onchange=async e=>{
+   const file=e.target.files[0];e.target.value='';
+   if(!file)return;
+   const current=revision;
+   try{
+    if(file.size>16384)throw Error();
+    const shape=readBuild(JSON.parse(await file.text()));
+    if(current!==revision||$('bodyPanel').hidden||$('anatomy').hidden){
+     $('status').textContent='Character changed. Choose the preset again.';return;
+    }
+    update(shape);
+    $('status').textContent='Build applied. Undo restores the previous proportions.';
+   }catch{$('status').textContent='Choose a valid Studio body preset under 16 KB.'}
+ };
  $('buildPreset').onchange=e=>{
    const data=[{}, {muscle:76,weight:-14,shoulderWidth:30,calf:25,thigh:24},{weight:49,hipWidth:35,chestDepth:42,waist:24},{height:42,thighLength:34,shinLength:28,weight:-20}];
    update(data[e.target.selectedIndex-1]);e.target.selectedIndex=0;

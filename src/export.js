@@ -1,0 +1,59 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import * as T from 'three';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {character} from './rig.js';
+import {sample} from './motion.js';
+
+export function download(blob,name){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+
+// Sample a separate public rig. Never serialize the viewport, imported
+// models, user clips, lights, rig helpers or the editor's display scale.
+export async function exportRig({src,profile,move,gaze,keys,animated}){
+ if(!/^[sc]0[68](-lite)?\.glb$/.test(src)||move==='Custom')throw Error('Unsupported model or action');
+ const actor=await character(src);
+ try{
+  const model=actor.model,animations=[];
+  actor.fit(profile);
+  if(animated){
+   const bindings=[];
+   model.traverse(o=>{
+    if(o.isBone)bindings.push([o,'quaternion',T.QuaternionKeyframeTrack,[]]);
+    if(o.name==='Hips')bindings.push([o,'position',T.VectorKeyframeTrack,[]]);
+    if(o.morphTargetInfluences?.length)bindings.push([o,'morphTargetInfluences',T.NumberKeyframeTrack,[]]);
+   });
+   const times=[...new Set([...Array.from({length:97},(_,i)=>i/24),...keys.map(k=>k[0])])].sort((a,b)=>a-b);
+   for(const t of times){
+    actor.pose(sample(keys,t),t,{profile,gaze,move,shape:[],mode:'Studio'});
+    for(const [obj,prop,,data] of bindings){
+     const v=obj[prop];
+     if(Array.isArray(v))data.push(...v);
+     else v.toArray(data,data.length);
+    }
+   }
+   const tracks=bindings.map(([o,p,Track,data])=>new Track(o.uuid+'.'+p,times,data));
+   animations.push(new T.AnimationClip('Studio '+move,4,tracks));
+   model.traverse(o=>o.morphTargetInfluences?.fill(0));
+   for(const [bone,q] of actor.joints.values())bone.quaternion.copy(q);
+   actor.joints.get('Hips')[0].position.copy(actor.home);
+   model.position.set(0,0,0);
+  }
+  model.removeFromParent();
+  model.updateMatrixWorld(true);
+  model.userData={studio:'Human Studio Community',action:animated?move:'Rest'};
+  if(animated){
+   const res=await fetch('motion-credits.txt');
+   if(!res.ok)throw Error('Missing motion credits');
+   model.userData.credits=await res.text();
+  }
+  const bytes=await new GLTFExporter().parseAsync(model,{binary:true,animations,trs:true});
+  return new Blob([bytes],{type:'model/gltf-binary'});
+ }finally{actor.dispose()}
+}

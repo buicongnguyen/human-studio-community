@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head>
+<!-- Community code: SPDX-License-Identifier: MPL-2.0 · https://github.com/buicongnguyen/human-studio-community -->
+<html lang="en"><head><meta name="author" content="Bui Cong Nguyen · SolluxLabs.com">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
@@ -22,7 +23,7 @@
 <section class="stage">
 <div class="tools"><select id="cast" aria-label="Character"><option value="5">A06 · Studio</option><option value="6">A08 · Studio</option><option value="3">A06</option><option value="4">A08</option><optgroup label="Stylized"><option value="0">Pip</option><option value="1">Sol</option><option value="2">Nova</option></optgroup></select>
 <button id="compare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button>
-<select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="90">Side</option><option value="180">Back</option></select></div>
+<select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="Head">Portrait</option><option value="Hips">Waist & hips</option><option value="-45">Left 45°</option><option value="45">Right 45°</option><option value="90">Side</option><option value="180">Back</option></select></div>
 <div id="shot"><div class="guides"></div><canvas tabindex="0" aria-label="Character. Drag to orbit, scroll or pinch to zoom."></canvas>
 <div id="lyrics" hidden></div><span id="take"></span>
 <div id="dock"><button id="center" aria-label="Front view" title="Front view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5m-2 0a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg></button><button id="zoom" aria-label="Face close-up" title="Face close-up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9Zm4 0h1m6 0h1m-7 5q3 3 6 0"/></svg></button><button id="rig" aria-label="Skeleton" title="Skeleton"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg></button><button id="grid" aria-label="Alignment grid" title="Alignment grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 8h16M12 4v16"/></svg></button><button id="capture" aria-label="Save viewport PNG" title="Save viewport PNG"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3Zm13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg></button></div>
@@ -40,6 +41,7 @@
 <section id="anatomy" hidden>
 <div data-tool="Body">
 <details id="bodyPanel" open><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Choose a build</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
+<div class="row"><button id="exportBuild">Save build</button><button id="importBuild">Load build</button><input id="buildFile" type="file" accept=".json" hidden></div>
 <p id="bodyHint">Changes save on this device. Open Explore to try this build in motion.</p></div>
 <div data-tool="Motion" hidden><h2>Performance</h2><label class="field">Action<select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></label>
 <section id="sing"><h2>Sing along</h2>
@@ -48,6 +50,7 @@
 <button id="songPick">Choose song</button>
 <input type="file" id="songFile" multiple hidden accept="audio/*,.json">
 <p>Play a synthesized melody or pick a local song. Include its matching .mouth.json for vocal timing. Audio stays on this device.</p></section>
+<button id="record">Record video</button><p>Start an action or song first. Up to 90 seconds with playing song audio. Pausing saves the video.</p>
 <div id="motionFile"><button id="importClip">Local motion · GLB / FBX</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
 
 <p>Choose an action to play it. Local clips stay on your device.</p><a href="motion-credits.txt">Motion credits ↗</a></div>
@@ -64,15 +67,20 @@
 </div>
 </div>
 <div data-tool="Face" hidden><h2>Expression</h2>
+<div id="looks" aria-label="Facial expressions" role="group"></div>
+<h2>Animation tracks</h2>
 <div class="row"><button data-preset="0">Hello</button><button data-preset="1">Listen</button><button id="reset">Reset</button></div>
 <div id="controls"></div>
 <div class="row"><button id="key" class="primary">Set keyframe</button><button id="undo">Undo</button><button id="redo">Redo</button></div>
 
 </div>
-<div data-tool="Files" hidden><h2>Expression timeline</h2>
+<div data-tool="Files" hidden><section id="rigExport"><h2>Character export</h2>
+<div class="row"><button id="glb" class="primary">Rig GLB</button><button id="animated">Animated GLB</button></div>
+<p>One public human · fitted build in rest pose or 4 seconds of built-in motion and facial keys. No audio or local clips. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
+<h2>Expression timeline</h2>
 <div class="row"><input hidden type="file" accept=".json" id="file"><button onclick="document.getElementById('file').click()">Import</button><button id="save">Save JSON</button><button id="restore">Recover</button></div>
 <p>JSON saves facial keyframes, not the character or body settings.</p></div>
-<div data-tool="Files" hidden><details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button><button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio & Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a></p><div class="links"><a href="support.html">Support</a><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></div></div>
+<div data-tool="Files" hidden><details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button><button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio & Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a></p><p>Created by Bui Cong Nguyen · <a href="https://solluxlabs.com/">SolluxLabs.com</a></p><div class="links"><a href="support.html">Licenses & support</a><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></div></div>
 <div data-tool="Scene" hidden><h2>Viewport</h2><label class="field">Lighting<select id="lights" aria-label="Lighting"><option>Studio</option><option>Daylight</option><option>Sunset</option><option>Cinematic</option></select>
 </label>
 <label class="field" id="finish">Surface<select id="surface" aria-label="Material"><option>Textured</option><option>Clay</option><option>Wire</option></select>

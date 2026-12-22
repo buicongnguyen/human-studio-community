@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 // Normalized motion tracks, independent of the geometry and camera.
 export const channels = ['smile','blink','jaw','brow','turn','tilt','wave'];
 export const duration = 4;
@@ -41,3 +46,11 @@ export const listen=[
  [1.63,.26,0,.03,.48,.45,.57,.02],[2.3,.87,0,.16,.6,.76,.3,.16],
  [3,.92,0,.58,.79,.7,.39,.14],[4,.24,0,0,.26,.5,.5,0]
 ];
+// The final three channels belong to the head and arm, not the expression.
+export const expressions={
+ Neutral:[0,0,0,0],Friendly:[.37,0,.03,.08],Happy:[.68,.15,.24,.1],
+ Curious:[.14,0,.06,.42],Surprised:[0,0,.55,.76],Blink:[0,1,0,0]
+};
+export function expression(name,values){
+ return [...expressions[name],...values.slice(4)];
+}

@@ -1,11 +1,17 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {singer} from './song.js';
-let song;
+import {exportRig,download} from './export.js';
+let song,recording;
 import {editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
 import * as T from 'three';
 import {puppet,nova} from './cast.js';
-import {channels,hello,listen,sample,validate,put} from './motion.js';
+import {expressions,expression,channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
 const canvas=document.querySelector('canvas');
@@ -21,7 +27,7 @@ for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0
 }
 const characters=[puppet(false),puppet(true),nova()];
 for (const c of characters)scene.add(c.root);
-let comparing=false,redo=[],which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
+let inspection=null,comparing=false,redo=[],which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
 const body={width:1,waist:1,hair:true,move:0};
 const controls=channels.map((id,i)=>{
@@ -36,6 +42,14 @@ const controls=channels.map((id,i)=>{
  input.oninput=()=>{stop();values[i]=+input.value/100;dirty=true;message('Preview only · set a keyframe to save your change.');draw()};
  label.append(input,out);$('controls').append(label);return [input,out];
 });
+for(const name of Object.keys(expressions)){
+ const button=document.createElement('button');button.textContent=name;
+ button.onclick=()=>{
+  stop();values=expression(name,values);dirty=true;draw();
+  message(name+' preview · Set keyframe to keep it.');
+ };
+ $('looks').append(button);
+}
 function message(t){$('status').textContent=t}
 function draw(){
  if($('shot').classList.contains('preview'))return;
@@ -45,12 +59,13 @@ function draw(){
  const settings=vocal?{...realistic,move:'Sing',pucker:.47*vocal.round}:realistic;
  characters.forEach((c,j)=>{
    c.root.visible=comparing?(which>=5?j>=5:which>=3?j>=3&&j<5:j<2):j===which;
-   c.root.position.set(comparing?(j-(which>=5?5.5:which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:2.95):3.5):0,0,0).applyQuaternion(cam.quaternion);
+   c.root.position.set(comparing?(j-(which>=5?5.5:which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:inspection==='Head'?1.59:2.95):3.5):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
    c.pose(pose,vocal?vocal.t:time,j>=3?settings:body);
  });
  renderer.render(scene,cam);
+ recordFrame();
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
  $('time').value=Math.round(time*100);
  $('clock').value=time.toFixed(2)+' / 4 s';
@@ -62,7 +77,7 @@ function ticks(){
   const b=document.createElement('b');b.style.left=t*25+'%';return b;
  }));
 }
-function stop(){if(song?.active)song.close();cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
+function stop(){finishRecording();if(song?.active)song.close();cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
 function play(t){
  if(!running)return;
  seek(((t-start)/1000+4)%4);pending=requestAnimationFrame(play);
@@ -133,15 +148,43 @@ orbit.minZoom=.45;orbit.maxZoom=9;
 orbit.target.set(0,.28,0);cam.position.set(0,.28,7);orbit.update();
 orbit.addEventListener('change',draw);
 function view(degrees=0,height=.28,zoom=1){
+ inspection=null;
  const a=degrees*Math.PI/180;
  cam.position.set(7*Math.sin(a),height,7*Math.cos(a));
  orbit.target.set(0,height,0);cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();draw();
 }
 $('center').onclick=()=>realistic.zoom?$('zoom').click():view();
+// Measure the current pose, not just the rest height. Orthographic framing
+// uses world-space joint positions, including the seated pelvis and head.
+function inspect(region){
+ inspection=region;
+ cam.position.set(0,.28,7);orbit.target.set(0,.28,0);orbit.update();draw();
+ const target=new T.Vector3();
+ const actor=characters[which];
+ if(!actor)return;
+ const head=region==='Head';
+ const bone=actor.joints.get(head?'Head':'Hips')[0];
+ bone.getWorldPosition(target);
+
+ const half=cam.top-cam.bottom;
+ const vertical=head ? .51:.81;
+ const horizontal=(head ? .54:.93)+(comparing?(head ? .795:1.475):0);
+ if(comparing){
+  const other=characters[which%2?which+1:which-1];
+  const point=other.joints.get(head?'Head':'Hips')[0].getWorldPosition(new T.Vector3());
+  target.lerp(point,.5);
+ }
+ const zoom=Math.min(half/(2*vertical),(cam.right-cam.left)/(2*horizontal));
+ target.y+=head ? .135:-.13;
+ cam.zoom=T.MathUtils.clamp(zoom,.45,9);
+ orbit.target.copy(target);cam.position.copy(target).add(new T.Vector3(0,0,7));
+ cam.updateProjectionMatrix();orbit.update();draw();
+}
 $('view').onchange=e=>{
  const v=e.target.value;
  if(realistic.zoom)$('zoom').click();
- if(v==='Upper')view(0,1.27,1.7);
+ if(v==='Head'||v==='Hips')inspect(v);
+ else if(v==='Upper')view(0,1.27,1.7);
  else view(Number(v));
  e.target.selectedIndex=0;
 };
@@ -169,7 +212,10 @@ function size(){
  cam.top=half+offset;cam.bottom=offset-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
 load(hello,0);seek(0);size();$('shot').classList.add('waiting');
-new ResizeObserver(size).observe(canvas);
+new ResizeObserver(()=>{
+ size();
+ if(inspection)inspect(inspection);
+}).observe(canvas);
 function bodyUI(){
  for(const k of ['waist','width']){
   $(k).value=Math.round(body[k]*100);
@@ -274,6 +320,7 @@ async function select(i,pair=false){
   $('editing').hidden=$('play').parentElement.hidden=false;
   $('intro').hidden=$('watch').hidden=true;
   which=i;comparing=pair;
+  $('shot').classList.toggle('paired',pair&&i>=3);
   if(i>=3)bodyEditor.select(i-3);
   $('bodyPanel').hidden=files.has(i);
   $('sing').hidden=files.has(i);
@@ -330,7 +377,7 @@ $('clip').onchange=async e=>{
  }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
 };
 const bodyEditor=editor(draw);
-song=singer($,draw,stop,message,()=>{draw();message('Expression timeline ready.')});
+song=singer($,draw,stop,message,()=>{finishRecording();draw();message('Expression timeline ready.')});
 const panels=[...document.querySelectorAll('[data-panel]')];
 function showPanel(name){
  if(song.active&&['Face','Files'].includes(name))song.close();
@@ -340,6 +387,8 @@ function showPanel(name){
  $('scroll').scrollTop=0;
 }
 function syncTools(){
+ $('rigExport').hidden=which<3||files.has(which)||comparing;
+ $('record').hidden=files.has(which)||!window.MediaRecorder||!canvas.captureStream;
  for(const button of panels){
   const tool=button.dataset.panel;
   button.disabled=tool==='Motion'?which<3:tool==='Body'&&(which<2||files.has(which));
@@ -369,9 +418,79 @@ $('capture').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  });
 };
+
+function recordFrame(){
+ if(!recording)return;
+ const {ctx,out}=recording;
+ ctx.fillStyle=['#596272','#e5eaf0','#bbaea4'][$('backdrop').selectedIndex];
+ ctx.fillRect(0,0,out.width,out.height);
+ ctx.drawImage(canvas,0,0,out.width,out.height);
+}
+$('record').onclick=()=>{
+ if(recording){finishRecording();return}
+ if(song.active&&$('music').paused)return message('Resume the song before recording.');
+ if(!song.active&&!running)$('play').click();
+ if(!song.active&&!running)return;
+ let stream;
+ try{
+  const out=document.createElement('canvas'),scale=Math.min(1,1280/canvas.width,720/canvas.height);
+  out.width=Math.max(2,2*Math.round(canvas.width*scale/2));
+  out.height=Math.max(2,2*Math.round(canvas.height*scale/2));
+  const ctx=out.getContext('2d');
+  stream=out.captureStream(30);
+  const audio=song.active?song.recordAudio():null;
+  if(audio)stream.addTrack(audio);
+  const mimeType=['video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
+  const recorder=new MediaRecorder(stream,mimeType?{mimeType}:{});
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   if(recording?.recorder!==recorder)return;
+   clearTimeout(recording.timer);recording=null;
+   $('record').textContent='Record video';
+   if(!chunks.length)return message('No frames recorded.');
+   const ext=recorder.mimeType.includes('mp4')?'mp4':'webm';
+   download(new Blob(chunks,{type:recorder.mimeType}),'Studio.'+ext);
+   message('Video saved · '+ext.toUpperCase());
+  };
+  recorder.start(1000);
+  recording={ctx,out,recorder,timer:setTimeout(finishRecording,90000)};
+  $('record').textContent='Stop & save';
+  message('Recording · up to 90 seconds');draw();
+ }catch{
+  stream?.getTracks().forEach(t=>t.stop());
+  message('Recording unavailable. Try current Chrome.');
+ }
+};
+function finishRecording(){
+ if(recording?.recorder.state==='recording')recording.recorder.stop();
+}
+$('music').addEventListener('ended',finishRecording);
+$('music').addEventListener('pause',()=>{if(song.active)finishRecording()});
+async function saveRig(animated){
+ if(which<3||comparing||files.has(which)||realistic.move==='Custom'){
+  return message('Choose one public human and a built-in action.');
+ }
+ if(animated&&!keep())return;
+ const id=which;
+ const profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.gaze;
+ const track=structuredClone(keys);
+ $('glb').disabled=$('animated').disabled=true;
+ message('Preparing your rig…');
+ try{
+  const src=await bundledModel(id);
+  const blob=await exportRig({src,profile,move,gaze,keys:track,animated});
+  download(blob,names[id]+(animated?'-motion':'-rig')+'.glb');
+  message('GLB ready · see Files for export terms.');
+ }catch(err){console.error(err);message('Export failed. Reload the public character and try again.')}
+ finally{$('glb').disabled=$('animated').disabled=false}
+}
+$('glb').onclick=()=>saveRig(false);
+$('animated').onclick=()=>saveRig(true);
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(which>=5?'studio-pair':which>=3?'pair':'compare'):names[which].toLowerCase();
 const route=location.hash.slice(1);
 if(route==='sing')showPanel('Motion');
 const initial=route==='sing'?5:names.findIndex(n=>n.toLowerCase()===route);
 select(route==='compare'?0:route==='studio-pair'?5:initial<0?3:initial,['compare','pair','studio-pair'].includes(route));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)song.active?song.pause():stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishRecording();if(document.hidden)song.active?song.pause():stop()});

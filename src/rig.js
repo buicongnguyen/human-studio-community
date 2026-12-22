@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {prepare} from './moves.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -141,6 +146,7 @@ export async function character(src){
      const head=joints.get('Head')[0];head.rotateY((turn-.5)*.72).rotateZ((tilt-.5)*.42);
      if(c.move==='Sing'&&c.pucker==null)for(const [a,index,channel,gain] of drivers)if(channel===2)a[index]=gain*(.18+.22*Math.sin(15*t)**2);
    }
+   actor.seatFit?.(c.move==='SitIdle');
  }};
  if(typeof src==='string')await prepare(actor,src);
  return actor;

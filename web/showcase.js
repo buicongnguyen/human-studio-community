@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 const $ = id => document.getElementById(id);
 const stage = $('screen'), video = $('reel'), spin = $('spin'), range = $('scrub');
 const clips = ['Catwalk', 'Shopping Cart', 'Arms Hip Hop', 'Running Man', 'Samba', 'Belly Dance'];

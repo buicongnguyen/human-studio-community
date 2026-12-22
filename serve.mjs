@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const routes={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css','/support.html':'text/html','/THREE-LICENSE.txt':'text/plain','/hello.json':'application/json','/listen.json':'application/json'};
@@ -12,6 +17,7 @@ routes['/editor.css']='text/css';
 routes['/good-morning-little-village.m4a']='audio/mp4';
 routes['/good-morning-little-village.mouth.json']='application/json';
 routes['/good-morning-little-village.lyrics.json']='application/json';
+for(const doc of ["LICENSE","ASSET_LICENSE.md","MUSIC_LICENSE.md","EXPORT_LICENSE.md","THIRD_PARTY_NOTICES.md"])routes['/'+doc]='text/plain';
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
  const url=req.url.split('?')[0],path=url==='/'?'/index.html':url;

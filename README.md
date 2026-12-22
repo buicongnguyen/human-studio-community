@@ -1,6 +1,20 @@
 # Human Studio Community
 
+Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs.com/)
+
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
+
+## Export and record
+
+Select a single public human. Files → Rig GLB exports the fitted rest model. Animated GLB adds four seconds of the built-in action and expression keys. Phones use the lightweight model. No imported rigs, custom clips, scenery, audio or singing tracks are embedded. Outputs: see [terms](EXPORT_LICENSE.md).
+
+Motion → Record video captures live playback for up to 90 seconds (up to 1280 × 720, browser-dependent WebM or MP4). Start the song first for audio. Stop & save downloads the recording. No microphone is requested.
+
+## Character tools
+
+- Body → Save build / Load build: transfer proportions across the four public human presets. Loading replaces the active build and can be undone. JSON contains slider values only, not geometry, clothes or animations. A saved Original preview exports the default shape.
+- Face → Expression: choose a look, adjust sliders, then Set keyframe. The preview preserves head turn, tilt and arm motion. Hello and Listen replace the animation track.
+- Camera → Portrait or Waist & hips: frame the current pose, including seated and comparison views. Left and right 45° show full-body three-quarter views.
 
 ## Sing along
 
@@ -55,7 +69,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:4173 or open site/index.html directly after building. The build copies the Three.js license and includes standalone [hello](https://buicongnguyen.github.io/human-studio-community/hello.json) and [listen](https://buicongnguyen.github.io/human-studio-community/listen.json) example tracks. No server or connection is needed after building for local use.
+Open http://127.0.0.1:4173 after building. The build copies the Three.js license and includes standalone [hello](https://buicongnguyen.github.io/human-studio-community/hello.json) and [listen](https://buicongnguyen.github.io/human-studio-community/listen.json) example tracks. Use the local HTTP server for character and motion loading.
 
 ## Motion format
 
@@ -71,4 +85,4 @@ The A06 showcase includes only finished promotional images and a video from Huma
 
 Pip and Sol are constructed by code from geometric primitives. Their example gestures are authored keyframes, not motion-capture recordings. They are independent of A06.
 
-This is a public preview. No general reuse license has been granted for the original code or artwork. Third-party components retain their own licenses: [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) and [esbuild](https://github.com/evanw/esbuild/blob/master/LICENSE.md). Please keep personal images and recordings out of issues.
+Community software is licensed under the [Mozilla Public License 2.0](LICENSE). Pro and research code are private and not included. This software license does not cover the separate model and media assets. See [assets](ASSET_LICENSE.md), [exports](EXPORT_LICENSE.md), [music](MUSIC_LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Third-party components retain their own licenses: [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) and [esbuild](https://github.com/evanw/esbuild/blob/master/LICENSE.md). Please keep personal images and recordings out of issues.

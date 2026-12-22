@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{--base:#14171d;--panel:#1c2028;--input:#262b35;--line:#353c48;--text:#eff2f8;--muted:#a9b4c6;--accent:#b4a4ff;--select:#383352;--action:#c1b4ff;color-scheme:dark;background:var(--base);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -120,3 +125,13 @@ aside{border:0}h1{display:none}#status{padding:5px 12px}
 #lyrics{position:absolute;z-index:1;bottom:6px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;display:flex;flex-wrap:wrap;justify-content:center;gap:.28em;background:#111522ed;color:white;padding:5px 10px;border-radius:8px;font-size:clamp(14px,1.5vw,21px);font-weight:600;pointer-events:none}
 #lyrics .now{color:#ffe078;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:520px){#lyrics{left:calc(50% - 22px);max-width:calc(100% - 50px);font-size:13px}}
+#looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0 18px}
+#looks button{padding:0 2px;font-size:12px}
+@media(max-width:780px){#view{max-width:28%}}
+@media(max-width:880px) and (orientation:portrait){
+ #shot.paired{display:grid;grid-template-rows:minmax(0,1fr) auto}
+ #shot.paired canvas{position:relative;min-height:0}
+ #shot.paired #lyrics{bottom:50px}
+ #shot.paired .guides{height:calc(100% - 44px)}
+ #shot.paired #dock{position:relative;inset:auto;display:flex;justify-content:center;gap:8px;padding:0;border:0;border-radius:0}
+}

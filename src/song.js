@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import timing from '../web/good-morning-little-village.mouth.json' with {type:'json'};
 import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
 
@@ -65,7 +70,7 @@ function melody(){
 }
 export function singer($,draw,stop,message,restore){
  const audio=$('music'),showLyrics=karaoke($('lyrics'));
- let ctx,meter,bins,track,demo=false,active=false,frame,url,level=0,serial=0;
+ let output,ctx,meter,bins,track,demo=false,active=false,frame,url,level=0,serial=0;
  function sample(){
   const t=audio.currentTime;
   if(track===timing)showLyrics(t);
@@ -138,6 +143,9 @@ export function singer($,draw,stop,message,restore){
   const name=file.name.replace(/\.[^.]+$/,'.mouth.json');
   start(file,files.find(f=>f.name===name));
  };
- return {get active(){return active},sample,close,pause:()=>audio.pause(),
+ return {recordAudio(){
+  if(!output){output=ctx.createMediaStreamDestination();meter.connect(output)}
+  return output.stream.getAudioTracks()[0].clone();
+ },get active(){return active},sample,close,pause:()=>audio.pause(),
   toggle:()=>audio.paused?audio.play().catch(()=>message('Tap play to resume.')):audio.pause()};
 }
