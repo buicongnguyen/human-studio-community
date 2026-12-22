@@ -2,7 +2,7 @@ import {build} from 'esbuild';
 import {mkdir,copyFile,writeFile} from 'node:fs/promises';
 import {hello,listen} from './src/motion.js';
 await mkdir('site',{recursive:true});
-for(const name of ['reel.html','c06.glb','c08.glb','c06-lite.glb','c08-lite.glb','index.html','playground.html','style.css','support.html',
+for(const name of ["s06.glb","s08.glb","s06-lite.glb","s08-lite.glb","explore.html",'reel.html','c06.glb','c08.glb','c06-lite.glb','c08-lite.glb','index.html','playground.html','style.css','support.html',
  'takes.webp','shell.js','showcase.css','showcase.js','cover.webp','a06-card.jpg','motion.mp4','GNM-LICENSE.txt',
  'turn-0.webp','turn-1.webp','turn-2.webp','turn-3.webp'])await copyFile('web/'+name,'site/'+name);
 await build({entryPoints:['src/app.js'],outfile:'site/app.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
@@ -11,3 +11,4 @@ for(const [k,keys] of Object.entries({hello,listen})){
  await writeFile('site/'+k+'.json',JSON.stringify({format:'hs-motion/1',keys}));
 }
 await writeFile('site/.nojekyll','');
+await build({entryPoints:['src/explore.js'],outfile:'site/explore.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});

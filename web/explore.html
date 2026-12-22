@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Willow Park · Human Studio</title><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;overscroll-behavior:none;background:#c8e4eb;color:white;font:600 14px system-ui}
+canvas{display:block;width:100%;height:100dvh;touch-action:none}
+header,footer{display:flex;position:absolute;align-items:center;gap:8px;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));pointer-events:none}
+header{top:max(16px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));justify-content:space-between}
+button,select,a,b,#pad,#tip{background:#132e31ef;color:white;text-decoration:none;font:inherit;border:1px solid #ffffff40;border-radius:14px;min-height:46px;padding:0 14px;display:flex;align-items:center;pointer-events:auto}
+a:hover,button:hover{border-color:#cff3a1}
+b{margin-right:auto;letter-spacing:.12em;font-size:12px}select{min-width:0;max-width:44vw}
+#pad{border-radius:50%;width:112px;height:112px;justify-content:center;touch-action:none;background:#14333480;box-shadow:inset 0 0 0 10px #ffffff14}
+#nub{width:46px;height:46px;border-radius:50%;background:#ecffce;box-shadow:0 3px 14px #18363455}
+#run{border-radius:50%;width:76px;height:76px;justify-content:center;touch-action:none}button[aria-pressed=true]{background:#cdffa3;color:#0c3327}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;text-align:center;font-size:12px;pointer-events:none;white-space:nowrap}
+header a{white-space:nowrap}#pad,button,canvas{user-select:none;-webkit-user-select:none}
+@media(max-width:780px){b{display:none}header{justify-content:space-between}button,a,select{padding:0 8px;font-size:12px}#tip{bottom:auto;top:66px;min-height:32px}#pad{width:96px;height:96px}}
+@media(max-height:450px){#tip{top:auto;bottom:12px}}[hidden]{display:none!important}
+</style></head>
+<body><canvas aria-label="Explore Willow Park: use WASD or arrow keys, drag to look around"></canvas>
+<header><a id="home" href="index.html">‹ Studio</a><b>WILLOW PARK</b>
+<select id="who" aria-label="Walker"><option value="s06">A06 · Studio</option><option value="s08">A08 · Studio</option><option value="c06">A06 · Community</option><option value="c08">A08 · Community</option></select>
+<button id="reset" aria-label="Return to start">Reset</button></header>
+<footer><div id="pad" role="group" aria-label="Drag to walk"><div id="nub"></div></div><button id="run" aria-pressed="false">Run</button></footer>
+<div id="tip" role="status">Opening the park…</div>
+<script type="module" src="explore.js"></script></body></html>

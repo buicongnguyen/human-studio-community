@@ -2,6 +2,14 @@
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## R37–R44 · Willow Park
+
+[Explore](https://buicongnguyen.github.io/human-studio-community/explore.html) · [Side by side](https://buicongnguyen.github.io/human-studio-community/#studio-pair)
+
+The two Studio editions are new fictional presets, independently parameterized with CC0 MakeHuman library assets. The white Stadium kit uses original runtime canvas lettering. Neither the research meshes, fitted face and iris maps nor any captured animation are bundled. The R14 reel remains a separate promotional render. Community models remain selectable and unchanged.
+
+Use WASD or arrows and Shift, or drag the left stick and toggle Run. Drag the scene to look around. Reset returns to the crossing approach. Choose a new walker without losing your location. Explore loads public presets only, not local files. The gait is a procedural two-link approximation on level ground, with lightweight hair sway. It is not motion capture or cloth simulation.
+
 ## R27–R32 Live 3D
 
 A06 and A08 Community are new fictional characters, not the fitted research meshes or the character shown in the R14 video. They use [MakeHuman CC0 system assets](https://www.makehumancommunity.org/about/license.html). Each has 112 joints and 30 facial targets. The site loads a lighter model on phones and requests A08 when needed. No file selection, login or camera required.

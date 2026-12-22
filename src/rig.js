@@ -31,7 +31,11 @@ export async function character(src){
    if(!o.isMesh)return;
    o.frustumCulled=false;
    const part=communityPart(o.name);
-   if(part==='shirt'&&typeof src==='string'){o.material.map=null;o.material.color.set(src.startsWith('c06')?0x137970:0x993b57)}
+   if(typeof src==='string'&&src.startsWith('s0')&&part==='shirt')jersey(o,src.startsWith('s08'));
+   else if(o.name==='mesh_shorts-denim'&&typeof src==='string'&&src.startsWith('s0')){
+     o.material.map=null;o.material.color.set(0xdce2eb);
+   }
+   else if(part==='shirt'&&typeof src==='string'){o.material.map=null;o.material.color.set(src.startsWith('c06')?0x137970:0x993b57)}
    materials.push([o,o.material]);
    const a=o.geometry.attributes.position;
    if(o.name.startsWith('mesh_')){
@@ -76,7 +80,7 @@ export async function character(src){
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
  let last='0,0,0,0,0',surface='Studio';
- return {root,dispose(){
+ return {root,model,joints,dispose(){
    lines.dispose();
    const textures=new Set(),skeletons=new Set();
    for(const [mesh,material] of materials){
@@ -130,4 +134,28 @@ export async function character(src){
      rot(side+'ForeArm',0,0,s*(c.move==='Reach'?wave*.57:0));
    }
  }};
+}
+function jersey(mesh,alt){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+ const p=canvas.getContext('2d');
+ p.fillStyle='#fffafa';p.fillRect(0,0,512,512);
+ p.fillStyle=alt?'#153f4a':'#182649';p.textAlign='center';
+ p.fillRect(0,0,512,27);
+ for(const x of [0,256]){
+   p.save();p.translate(x+128,0);
+   p.font='italic bold 48px Georgia';p.fillText(x?'STUDIO':'Stadium',0,181,127);
+   p.fillRect(-59,194,118,4);p.fillStyle=alt?'#157566':'#c84a31';
+   p.font='bold '+(x?100:38)+'px system-ui';p.fillText(alt?'08':'17',x?0:37,x?299:242);p.restore();
+ }
+ const pos=mesh.geometry.attributes.position,uv=mesh.geometry.attributes.uv;
+ const box=mesh.geometry.boundingBox;
+ for(let i=0;i<pos.count;i++){
+   const front=pos.getZ(i)>.01;
+   const x=pos.getX(i);
+   const v=(pos.getY(i)-box.min.y)/(box.max.y-box.min.y);
+   if(v<.18){pos.setY(i,pos.getY(i)-.032*(1-v/.18));pos.setX(i,x*1.032);pos.setZ(i,pos.getZ(i)*1.045)}
+   uv.setXY(i,(front?.25:.75)+T.MathUtils.clamp(front?x:-x,-.235,.235),Math.abs(x)>.177&&v<.61?.99:v);
+ }
+ mesh.material.map=new T.CanvasTexture(canvas);mesh.material.map.colorSpace=T.SRGBColorSpace;
+ mesh.material.color.set(0xffffff);
 }

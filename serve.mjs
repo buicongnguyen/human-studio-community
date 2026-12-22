@@ -5,7 +5,8 @@ Object.assign(routes,{'/shell.js':'text/javascript','/takes.webp':'image/webp','
  '/motion.mp4':'video/mp4','/cover.webp':'image/webp','/a06-card.jpg':'image/jpeg','/GNM-LICENSE.txt':'text/plain'});
 for(let n=0;n<4;n++)routes['/turn-'+n+'.webp']='image/webp';
 routes['/reel.html']='text/html';
-for(const n of ['c06','c08','c06-lite','c08-lite'])routes['/'+n+'.glb']='model/gltf-binary';
+routes['/explore.html']='text/html';routes['/explore.js']='text/javascript';
+for(const n of ['s06','s08','s06-lite','s08-lite','c06','c08','c06-lite','c08-lite'])routes['/'+n+'.glb']='model/gltf-binary';
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
  const url=req.url.split('?')[0],path=url==='/'?'/index.html':url;

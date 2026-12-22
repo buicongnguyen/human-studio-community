@@ -89,3 +89,4 @@ summary{padding:12px 0;cursor:pointer}
 #surface{width:100%;margin-bottom:8px}
 #anatomy .row>*{padding:0 7px}
 aside a{display:inline-flex;min-height:44px;align-items:center}
+@media(max-width:500px){nav a i{display:none} nav a{font-size:11px}.tools select{min-width:0;max-width:37vw}}
