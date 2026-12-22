@@ -12,3 +12,4 @@ Seated pose: Sitting_Idle_Loop, Quaternius Universal Animation Library Standard.
 https://quaternius.com/packs/universalanimationlibrary.html
 CC0 https://creativecommons.org/publicdomain/zero/1.0/ — authored, retargeted.
 No endorsement implied.
+Club: original procedural dance sequences on an Idle reference pose. No Mixamo clips included.
