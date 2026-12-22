@@ -4,6 +4,13 @@ Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## Make your first character
+
+1. Pick a single Studio or Community human. Open Body → Hair & outfit colors to tint hair, top and bottom. Original colors resets all three. Explore and GLB export use these colors too.
+2. Choose a build, then preview an action in Motion. Use Face to set expression keyframes.
+3. Files → Save project creates a small .studio.json file. Share it directly; the Link button shares only a public starting view. Files → Open project checks the file before asking to replace your active timeline and the selected character’s settings.
+4. Projects contain public preset ID, body sliders, tints, gaze, action, time and expression keys. They omit audio, imported motion, local models, lighting and camera. Use the same editor version for best results.
+
 ## Export and record
 
 Select a single public human. Files → Rig GLB exports the fitted rest model. Animated GLB adds four seconds of the built-in action and expression keys. Phones use the lightweight model. No imported rigs, custom clips, scenery, audio or singing tracks are embedded. Outputs: see [terms](EXPORT_LICENSE.md).

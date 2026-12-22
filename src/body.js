@@ -199,5 +199,5 @@ export function editor(redraw){
  $('beforeBody').onclick=()=>{before=!before;show();redraw()};
  $('clearShape').onclick=()=>update({});
  show();
- return {select(i){index=i;history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
+ return {apply:update,select(i){index=i;history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
 }

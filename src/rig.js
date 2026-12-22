@@ -86,7 +86,17 @@ export async function character(src){
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
  let last='0,0,0,0,0',surface='Studio';
- const actor={root,model,joints,dispose(){
+ const colors=[];
+ for(const [mesh,material] of materials){
+  const key=mesh.name.startsWith('mesh_hair-')?'hair':communityPart(mesh.name)==='shirt'?'shirt':
+    /^mesh_(shorts|leggings)-/.test(mesh.name)?'bottom':null;
+  if(key)colors.push([key,material.color,material.color.clone()]);
+ }
+ const actor={root,model,joints,applyStyle(style={}){
+  for(const [key,color,original] of colors){
+   if(style[key])color.set(style[key]);else color.copy(original);
+  }
+ },dispose(){
    lines.dispose();
    const textures=new Set(),skeletons=new Set();
    for(const [mesh,material] of materials){

@@ -11,7 +11,7 @@
 <script defer src="shell.js"></script>
 <header><a class="brand" href="./"><b>H</b>Human Studio</a>
 <nav aria-label="Workspace"><a href="./" aria-current="page">Studio</a><a id="explore" href="explore.html">Explore</a><a href="reel.html">Reel</a></nav>
-<button id="theme" title="Switch theme" aria-label="Switch theme">◐</button><button id="focus" title="Focus viewport">Focus</button><button id="share" title="Copy view link without local edits">Share</button></header>
+<button id="theme" title="Switch theme" aria-label="Switch theme">◐</button><button id="focus" title="Focus viewport">Focus</button><button id="share" title="Copy view link without local edits">Link</button></header>
 <main>
 <div class="rail" role="group" aria-label="Editor tools">
 <button data-panel="Body" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4 4 7l2 5 2-1-1 9h10l-1-9 2 1 2-5-4-3a4 4 0 0 1-8 0Z"/></svg>Body</button>
@@ -40,9 +40,12 @@
 
 <section id="anatomy" hidden>
 <div data-tool="Body">
+<details id="stylePanel"><summary>Hair & outfit colors</summary>
+<div class="swatches"><label>Hair<input type="color" id="color-hair"></label><label>Top<input type="color" id="color-shirt"></label><label>Bottom<input type="color" id="color-bottom"></label></div>
+<button id="clearColors">Original colors</button><p>Tints use the original textures. Choose Scene → Textured to see them.</p></details>
 <details id="bodyPanel" open><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Choose a build</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
 <div class="row"><button id="exportBuild">Save build</button><button id="importBuild">Load build</button><input id="buildFile" type="file" accept=".json" hidden></div>
-<p id="bodyHint">Changes save on this device. Open Explore to try this build in motion.</p></div>
+<p id="bodyHint">Try a build, then choose Motion to animate it. Use Files to save your project or export a 3D model.</p></div>
 <div data-tool="Motion" hidden><h2>Performance</h2><label class="field">Action<select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></label>
 <section id="sing"><h2>Sing along</h2>
 <button id="village" class="primary">▶ Good Morning, Little Village</button>
@@ -74,7 +77,11 @@
 <div class="row"><button id="key" class="primary">Set keyframe</button><button id="undo">Undo</button><button id="redo">Redo</button></div>
 
 </div>
-<div data-tool="Files" hidden><section id="rigExport"><h2>Character export</h2>
+<div data-tool="Files" hidden><section><h2>Studio project</h2>
+<div class="row"><button id="saveProject" disabled>Save project</button><button id="loadProject">Open project</button></div>
+<input hidden type="file" accept=".json" id="projectFile">
+<p>Share the .studio.json file for the build, colors, gaze and animated expression. Audio and local files stay private.</p></section>
+<section id="rigExport"><h2>Character export</h2>
 <div class="row"><button id="glb" class="primary">Rig GLB</button><button id="animated">Animated GLB</button></div>
 <p>One public human · fitted build in rest pose or 4 seconds of built-in motion and facial keys. No audio or local clips. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
 <h2>Expression timeline</h2>

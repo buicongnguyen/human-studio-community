@@ -6,7 +6,8 @@
 import {singer} from './song.js';
 import {exportRig,download} from './export.js';
 let song,recording;
-import {editor} from './body.js';
+import {project,savedStyle} from './project.js';
+import {codes,editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
 import * as T from 'three';
@@ -320,6 +321,8 @@ async function select(i,pair=false){
   $('editing').hidden=$('play').parentElement.hidden=false;
   $('intro').hidden=$('watch').hidden=true;
   which=i;comparing=pair;
+  for(const id of list)if(id>=3&&!files.has(id))characters[id].applyStyle(looks[id-3]);
+  syncStyle();
   $('shot').classList.toggle('paired',pair&&i>=3);
   if(i>=3)bodyEditor.select(i-3);
   $('bodyPanel').hidden=files.has(i);
@@ -346,7 +349,7 @@ async function select(i,pair=false){
   $('shot').classList.toggle('alt',i===1||i>=3);
   $('shot').classList.remove('waiting');
   message(pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
-  size();view();
+  size();view();return true;
  }catch(err){
   if(nonce!==token)return;
   $('cast').value=which;
@@ -387,6 +390,8 @@ function showPanel(name){
  $('scroll').scrollTop=0;
 }
 function syncTools(){
+ $('stylePanel').hidden=files.has(which);
+ $('saveProject').disabled=which<3||files.has(which)||comparing;
  $('rigExport').hidden=which<3||files.has(which)||comparing;
  $('record').hidden=files.has(which)||!window.MediaRecorder||!canvas.captureStream;
  for(const button of panels){
@@ -474,13 +479,13 @@ async function saveRig(animated){
  }
  if(animated&&!keep())return;
  const id=which;
- const profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.gaze;
+ const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.gaze;
  const track=structuredClone(keys);
  $('glb').disabled=$('animated').disabled=true;
  message('Preparing your rig…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,move,gaze,keys:track,animated});
+  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated});
   download(blob,names[id]+(animated?'-motion':'-rig')+'.glb');
   message('GLB ready · see Files for export terms.');
  }catch(err){console.error(err);message('Export failed. Reload the public character and try again.')}
@@ -488,6 +493,51 @@ async function saveRig(animated){
 }
 $('glb').onclick=()=>saveRig(false);
 $('animated').onclick=()=>saveRig(true);
+const looks=codes.map(savedStyle);
+const channelsStyle=['hair','shirt','bottom'];
+function syncStyle(){
+ const colors=looks[which-3];
+ if(!colors||files.has(which))return;
+ for(const key of channelsStyle)$('color-'+key).value=colors[key]||'#ffffff';
+ characters[which]?.applyStyle(colors);
+}
+function setStyle(colors){
+ if(which<3||files.has(which))return;
+ looks[which-3]=colors;
+ try{localStorage.setItem('look-'+codes[which-3],JSON.stringify(colors))}catch{message('Colors available this session only.')}
+ syncStyle();draw();
+}
+for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
+$('clearColors').onclick=()=>setStyle({});
+$('saveProject').onclick=()=>{
+ if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message('Choose one public human with a built-in action.');
+ if(dirty)time=Math.round(time*100)/100;
+ if(!keep())return;
+ const id=codes[which-3];
+ const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
+  move:realistic.move,gaze:realistic.gaze,time,keys});
+ download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
+ message('Share this file to recreate your build, colors and motion.');
+};
+$('loadProject').onclick=()=>$('projectFile').click();
+$('projectFile').onchange=async e=>{
+ const f=e.target.files[0],prior=token;e.target.value='';
+ if(!f)return;
+ try{
+  if(f.size>131072)throw Error();
+  const data=project(JSON.parse(await f.text()));
+  const i=3+codes.indexOf(data.id);
+  if(files.has(i))return message('Restore Community models before opening this project.');
+  if(prior!==token)return message('Character changed. Choose your project again.');
+  if(!confirm('Replace the expression timeline and saved build and colors for '+names[i]+'?'))return;
+  const selection=token+1;
+  if(!await select(i,false)||selection!==token)return;
+  bodyEditor.apply(data.shape);setStyle(data.style);
+  realistic.move=$('pose').value=data.move;
+  realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
+  load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');
+ }catch{message('Choose a valid .studio.json file under 128 KB.')}
+};
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(which>=5?'studio-pair':which>=3?'pair':'compare'):names[which].toLowerCase();
 const route=location.hash.slice(1);
 if(route==='sing')showPanel('Motion');

@@ -16,12 +16,12 @@ export function download(blob,name){
 
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
-export async function exportRig({src,profile,move,gaze,keys,animated}){
+export async function exportRig({src,profile,style,move,gaze,keys,animated}){
  if(!/^[sc]0[68](-lite)?\.glb$/.test(src)||move==='Custom')throw Error('Unsupported model or action');
  const actor=await character(src);
  try{
   const model=actor.model,animations=[];
-  actor.fit(profile);
+  actor.fit(profile);actor.applyStyle(style);
   if(animated){
    const bindings=[];
    model.traverse(o=>{

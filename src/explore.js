@@ -6,6 +6,7 @@
 import * as T from 'three';
 import {character} from './rig.js';
 import {park} from './park.js';
+import {savedStyle} from './project.js';
 import {saved} from './body.js';
 import {advance} from './stride.js';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),who=$('who'),tip=$('tip');
@@ -71,7 +72,7 @@ async function load(id){
  try{
    const next=await character(id+(lite?'-lite':'')+'.glb');
    if(t!==token){next.dispose();return}
-   pose.profile=saved(id);next.fit(pose.profile);
+   pose.profile=saved(id);next.fit(pose.profile);next.applyStyle(savedStyle(id));
    const step=grounding(next);
    if(actor){scene.remove(actor.root);actor.dispose()}
    actor=next;walk=step;scene.add(actor.root);current=who.value=id;who.blur();
