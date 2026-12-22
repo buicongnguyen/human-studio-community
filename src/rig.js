@@ -4,17 +4,26 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {seatFit} from './body.js';
+import {lookup} from './catalog.js';
 import {prepare} from './moves.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+// Angle limits in the head frame, with a soft release before Avatar Studio's 35° cutoff.
+export function eyeAim(direction,euler){
+ const yaw=Math.atan2(direction.x,direction.z);
+ const pitch=Math.atan2(direction.y,Math.hypot(direction.x,direction.z));
+ const rad=Math.PI/180;
+ const fade=1-T.MathUtils.smoothstep(Math.max(Math.abs(yaw),Math.abs(pitch)),24*rad,35*rad);
+ return euler.set(-T.MathUtils.clamp(pitch,-15*rad,15*rad)*fade,T.MathUtils.clamp(yaw,-25*rad,25*rad)*fade,0,'YXZ');
+}
 export function communityPart(name){
- if(/^mesh_tee-(fitted|cropped)$/.test(name))return 'shirt';
- if(/^mesh_(body|shorts|leggings)(-|$)/.test(name))return 'body';
+ if(/^mesh_tee-(fitted|cropped|plain)$/.test(name))return 'shirt';
+ if(/^mesh_(body|shorts|leggings|base-shorts|jeans)(-|$)/.test(name))return 'body';
  return 'other';
 }
 const gauss=x=>Math.exp(-x*x);
 export async function character(src){
- const loader=new GLTFLoader();
+ const loader=new GLTFLoader(),kit=lookup(src);
  const file=typeof src==='string'?await loader.loadAsync(src):await loader.parseAsync(src,'');
  const model=file.scene, root=new T.Group(),pivot=new T.Group();
  root.add(pivot);pivot.add(model);
@@ -38,11 +47,17 @@ export async function character(src){
    if(!o.isMesh)return;
    o.frustumCulled=false;
    const part=communityPart(o.name);
-   if(typeof src==='string'&&src.startsWith('s0')&&part==='shirt')jersey(o,src.startsWith('s08'));
-   else if(o.name==='mesh_shorts-denim'&&typeof src==='string'&&src.startsWith('s0')){
+   // Hair cards share overlapping normals; soften the hard crown highlight.
+   if((kit?.family==='male'||kit?.hairTint)&&o.name.startsWith('mesh_hair-')){
+     o.material.roughness=.79;
+     o.material.alphaToCoverage=true;
+     if(kit.hairTint)o.material.color.set(kit.hairTint);
+   }
+   if(kit?.jersey&&part==='shirt')jersey(o,kit.jersey,kit.family==='male');
+   else if(o.name==='mesh_shorts-denim'&&kit?.jersey){
      o.material.map=null;o.material.color.set(0xdce2eb);
    }
-   else if(part==='shirt'&&typeof src==='string'){o.material.map=null;o.material.color.set(src.startsWith('c06')?0x137970:0x993b57)}
+   else if(part==='shirt'&&typeof src==='string'){o.material.map=null;o.material.color.set(kit.color)}
    materials.push([o,o.material]);
    const a=o.geometry.attributes.position;
    if(o.name.startsWith('mesh_')){
@@ -91,30 +106,28 @@ export async function character(src){
  const colors=[];
  for(const [mesh,material] of materials){
   const key=mesh.name.startsWith('mesh_hair-')?'hair':communityPart(mesh.name)==='shirt'?'shirt':
-    /^mesh_(shorts|leggings)-/.test(mesh.name)?'bottom':null;
+    /^mesh_(shorts|leggings|base-shorts|jeans)(-|$)/.test(mesh.name)?'bottom':null;
   if(key)colors.push([key,material.color,material.color.clone()]);
  }
  const surfaces=materials.slice();
  const head=joints.get('Head')[0],neutral=head.getWorldQuaternion(new T.Quaternion()).invert();
- const direction=new T.Vector3(),aim=new T.Quaternion(),orientation=new T.Quaternion();
+ const origin=new T.Vector3(),direction=new T.Vector3(),aim=new T.Quaternion(),orientation=new T.Quaternion();
  const actor={root,model,joints,
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
  refreshSeat(){actor.seatFit=seatFit(model)},
  contact(camera){
-  camera.getWorldDirection(direction).negate();
-  direction.applyQuaternion(head.getWorldQuaternion(orientation).multiply(neutral).invert());
-  const fade=T.MathUtils.smoothstep(direction.z,.05,.6);
-  const yaw=T.MathUtils.clamp(Math.atan2(direction.x,direction.z),-.37,.37)*fade;
-  const pitch=-T.MathUtils.clamp(Math.asin(T.MathUtils.clamp(direction.y,-1,1)),-.23,.23)*fade;
-  // Transform the desired model-space gaze into each eye's parent frame.
-  aim.setFromEuler(e.set(pitch,yaw,0,'YXZ'));
+  head.getWorldQuaternion(orientation).multiply(neutral).invert();
   for(const side of ['LeftEye','RightEye']){
    const [eye,rest]=joints.get(side);
+   if(camera.isPerspectiveCamera)camera.getWorldPosition(direction).sub(eye.getWorldPosition(origin));
+   else camera.getWorldDirection(direction).negate();
+   aim.setFromEuler(eyeAim(direction.applyQuaternion(orientation),e));
    const parent=eye.parent.getWorldQuaternion(q).premultiply(orientation).normalize();
    eye.quaternion.copy(parent).invert().multiply(aim).multiply(parent).multiply(rest);
   }
  },
  applyStyle(style={}){
+  actor.portrait=style.portrait;
   for(const [key,color,original] of colors){
    if(style[key])color.set(style[key]);else color.copy(original);
   }
@@ -183,17 +196,19 @@ export async function character(src){
  if(typeof src==='string')await prepare(actor,src);
  return actor;
 }
-function jersey(mesh,alt){
+function jersey(mesh,number,sport){
+ const alt=number%2===0;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
  const p=canvas.getContext('2d');
- p.fillStyle='#fffafa';p.fillRect(0,0,512,512);
+ p.fillStyle=sport?'#d2e4ec':'#fffafa';p.fillRect(0,0,512,512);
  p.fillStyle=alt?'#153f4a':'#182649';p.textAlign='center';
- p.fillRect(0,0,512,27);
+ if(!sport)p.fillRect(0,0,512,27);
  for(const x of [0,256]){
+
    p.save();p.translate(x+128,0);
    p.font='italic bold 48px Georgia';p.fillText(x?'STUDIO':'Stadium',0,181,127);
    p.fillRect(-59,194,118,4);p.fillStyle=alt?'#157566':'#c84a31';
-   p.font='bold '+(x?100:38)+'px system-ui';p.fillText(alt?'08':'17',x?0:37,x?299:242);p.restore();
+   p.font='bold '+(x?100:38)+'px system-ui';p.fillText(String(number).padStart(2,'0'),x?0:37,x?299:242);p.restore();
  }
  const pos=mesh.geometry.attributes.position,uv=mesh.geometry.attributes.uv;
  const box=mesh.geometry.boundingBox;
@@ -201,7 +216,13 @@ function jersey(mesh,alt){
    const front=pos.getZ(i)>.01;
    const x=pos.getX(i);
    const v=(pos.getY(i)-box.min.y)/(box.max.y-box.min.y);
-   if(v<.18){pos.setY(i,pos.getY(i)-.032*(1-v/.18));pos.setX(i,x*1.032);pos.setZ(i,pos.getZ(i)*1.045)}
+   if(!sport&&v<.18){pos.setY(i,pos.getY(i)-.032*(1-v/.18));pos.setX(i,x*1.032);pos.setZ(i,pos.getZ(i)*1.045)}
+   if(sport){
+     // Keep the back number and front logo off side-facing triangles.
+     const u=T.MathUtils.clamp(x,-.23,.23);
+     uv.setXY(i,front?.25+u:.75-u,Math.abs(x)>.155?.94:v);
+     continue;
+   }
    uv.setXY(i,(front?.25:.75)+T.MathUtils.clamp(front?x:-x,-.235,.235),Math.abs(x)>.177&&v<.61?.99:v);
  }
  mesh.material.map=new T.CanvasTexture(canvas);mesh.material.map.colorSpace=T.SRGBColorSpace;

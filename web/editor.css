@@ -43,6 +43,9 @@ main{display:grid;grid-template-columns:78px minmax(0,1fr) clamp(300px,24vw,375p
 .preview canvas,.preview #dock{visibility:hidden}
 canvas,.guides{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 canvas:active{cursor:grabbing}
+#portraitCanvas{position:static;width:auto;height:auto;touch-action:manipulation}
+#portraitBox{max-height:92dvh;overflow:auto}
+#portraitBox p{margin:.5rem 0}
 .guides{pointer-events:none}
 .showGrid .guides{background:linear-gradient(90deg,#fff3 1px,transparent 1px),linear-gradient(#fff3 1px,transparent 1px);background-size:44px 44px;background-position:center}
 #take,#dock{position:absolute;top:14px;background:#161b25dc;color:white;border:1px solid #ffffff26;border-radius:9px}

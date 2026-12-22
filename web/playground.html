@@ -21,7 +21,7 @@
 <button data-panel="Files" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6V4h7l2 3h9v13H3V6Zm0 5h18"/></svg>Files</button>
 </div>
 <section class="stage">
-<div class="tools"><select id="cast" aria-label="Character"><option value="5">A06 · Studio</option><option value="6">A08 · Studio</option><option value="3">A06</option><option value="4">A08</option><optgroup label="Stylized"><option value="0">Pip</option><option value="1">Sol</option><option value="2">Nova</option></optgroup></select>
+<div class="tools"><select id="cast" aria-label="Character"><option value="5">A06 · Studio</option><option value="6">A08 · Studio</option><option value="3">A06</option><option value="4">A08</option><option value="10">F01 · Blonde</option></select>
 <button id="compare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button>
 <select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="Head">Portrait</option><option value="Hips">Waist & hips</option><option value="-45">Left 45°</option><option value="45">Right 45°</option><option value="90">Side</option><option value="180">Back</option></select></div>
 <div id="shot"><div class="guides"></div><canvas tabindex="0" aria-label="Character. Drag to orbit, scroll or pinch to zoom."></canvas>
@@ -35,20 +35,33 @@
 </div>
 </section>
 <aside><h1 id="panelTitle">Body</h1><div id="scroll">
-<div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare Pip and Sol →</a></div>
+<div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare A06 and A08 →</a></div>
 <div id="editing">
 
 <section id="anatomy" hidden>
 <div data-tool="Body">
-<details id="stylePanel"><summary>Hair & wardrobe</summary>
+<details id="stylePanel"><summary>Hair, wardrobe & photo</summary>
+<button id="portraitPick">Fit from one photo</button> <button id="portraitReset">Reset face fit</button>
+<input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<dialog id="portraitBox" style="background:#192132;color:white;border:1px solid #69768b;border-radius:16px;max-width:94vw">
+<strong>Photo preview · 5 points</strong>
+<p>Use a straight-on portrait. Photo stays in this tab.</p>
+<p id="portraitStep" aria-live="polite"></p>
+<canvas id="portraitCanvas" style="display:block;max-width:80vw;max-height:51dvh;cursor:crosshair;margin:auto"></canvas>
+<button id="portraitUndo">Undo</button> <button id="portraitCancel">Cancel</button> <button id="portraitApply">Apply fit</button>
+</dialog>
 <label>Hairstyle<select id="haircut"><option value="">Original</option><option value="long01">Long hair</option><option value="ponytail01">Ponytail</option></select></label>
 <label>Outfit<select id="outfit"><option value="">Original</option><option value="s">Jersey & shorts</option><option value="c">Tee & leggings</option></select></label>
 <div class="swatches"><label>Hair<input type="color" id="color-hair"></label><label>Top<input type="color" id="color-shirt"></label><label>Bottom<input type="color" id="color-bottom"></label></div>
 <button id="clearColors">Reset wardrobe</button><p>Tints use the original textures. Choose Scene → Textured to see them.</p></details>
-<details id="bodyPanel" open><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Choose a build</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
+<details id="bodyPanel" open><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option value="" disabled selected>Custom build</option></select>
+<label>Bust volume<select id="bustPreset" aria-describedby="bustHint"><option value="" disabled selected>Custom</option></select></label>
+<p id="bustHint">A–G are relative levels, not bra sizes. Fine-tune in Torso.</p>
+<p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
 <div class="row"><button id="exportBuild">Save build</button><button id="importBuild">Load build</button><input id="buildFile" type="file" accept=".json" hidden></div>
-<p id="bodyHint">Try a build, then choose Motion to animate it. Use Files to save your project or export a 3D model.</p></div>
+<p id="bodyHint">Reset returns to Balanced. Use Camera → Side to check depth. Use Files to save your project or export a 3D model.</p></div>
 <div data-tool="Motion" hidden><h2>Performance</h2><label class="field">Action<select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></label>
+<p>Club · Choose a routine in Action, then start a song to dance and sing. <a href="support.html#donate" target="_blank" rel="noopener">Support the studio ↗</a></p>
 <section id="sing"><h2>Sing along</h2>
 <button id="village" class="primary">▶ Good Morning, Little Village</button>
 <button id="songDemo">♪ Sing demo</button>
@@ -62,15 +75,6 @@
 <div data-tool="Face" hidden><button id="contact" aria-pressed="false">Eye contact · Off</button><label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
 </div>
 </section>
-<div data-tool="Body"><div id="body" hidden>
-<h2>Nova · Full body</h2>
-<div class="row"><select id="dance" aria-label="Motion"><option>Wave</option><option>Walk</option><option>Groove</option><option>Reach</option><option>Jog</option><option>Twist</option></select>
-<button id="bun" aria-pressed="true">Bun</button><button id="neutral">Reset body</button></div>
-<label>Chest<input id="width" type="range" min="82" max="120" value="100"><output>100%</output></label>
-<label>Waist<input id="waist" type="range" min="85" max="115" value="100"><output>100%</output></label>
-<p>Original procedural motions · Compare pairs Pip and Sol. JSON saves expression tracks only.</p>
-</div>
-</div>
 <div data-tool="Face" hidden><h2>Expression</h2>
 <div id="looks" aria-label="Facial expressions" role="group"></div>
 <h2>Animation tracks</h2>
@@ -85,7 +89,7 @@
 <p>Share the .studio.json file for the build, colors, gaze and animated expression. Audio and local files stay private.</p></section>
 <section id="rigExport"><h2>Character export</h2>
 <div class="row"><button id="glb" class="primary">Rig GLB</button><button id="animated">Animated GLB</button></div>
-<button id="vrm">VRM 1.0 · T-pose</button><p>One public human · fitted build in rest pose or 4 seconds of built-in motion and facial keys. No audio or local clips. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
+<button id="vrm">VRM 1.0 · T-pose</button><p>One public human · fitted build in rest pose or a full Club routine / 4 seconds of other motion and facial keys. No audio or local clips. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
 <h2>Expression timeline</h2>
 <div class="row"><input hidden type="file" accept=".json" id="file"><button onclick="document.getElementById('file').click()">Import</button><button id="save">Save JSON</button><button id="restore">Recover</button></div>
 <p>JSON saves facial keyframes, not the character or body settings.</p></div>

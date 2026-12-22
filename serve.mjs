@@ -3,6 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {assets} from './src/catalog.js';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const routes={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css','/support.html':'text/html','/THREE-LICENSE.txt':'text/plain','/hello.json':'application/json','/listen.json':'application/json'};
@@ -11,8 +12,8 @@ Object.assign(routes,{'/shell.js':'text/javascript','/takes.webp':'image/webp','
 for(let n=0;n<4;n++)routes['/turn-'+n+'.webp']='image/webp';
 routes['/reel.html']='text/html';
 routes['/explore.html']='text/html';routes['/explore.js']='text/javascript';
-for(const n of ['s06','s08','s06-lite','s08-lite','c06','c08','c06-lite','c08-lite'])routes['/'+n+'.glb']='model/gltf-binary';
-for(const name of ["s06.body","s06-lite.body","s06.moves","s08.body","s08-lite.body","s08.moves","c06.body","c06-lite.body","c06.moves","c08.body","c08-lite.body","c08.moves","motion-credits.txt"])routes['/'+name]=name.endsWith('.txt')?'text/plain':'application/octet-stream';
+for(const file of assets)routes['/'+file]=file.endsWith('.glb')?'model/gltf-binary':'application/octet-stream';
+routes['/motion-credits.txt']='text/plain';
 routes['/editor.css']='text/css';
 routes['/good-morning-little-village.m4a']='audio/mp4';
 routes['/good-morning-little-village.mouth.json']='application/json';

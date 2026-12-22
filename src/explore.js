@@ -7,6 +7,7 @@ import * as T from 'three';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle} from './project.js';
+import {catalog,codes,row} from './catalog.js';
 import {saved} from './body.js';
 import {advance} from './stride.js';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),who=$('who'),tip=$('tip');
@@ -76,14 +77,16 @@ async function load(id){
    const step=grounding(next);
    if(actor){scene.remove(actor.root);actor.dispose()}
    actor=next;walk=step;scene.add(actor.root);current=who.value=id;who.blur();
-   history.replaceState(null,'','#'+id);$('home').href='index.html#'+id.replace('c','a');
+   history.replaceState(null,'','#'+id);$('home').href='index.html#'+row(id).route;
    tip.textContent=lite?'Left stick to move · Drag to look':'WASD to move  /  Shift to run  /  Drag to look';
    setTimeout(()=>{if(token===t)tip.hidden=true},5500);
  }catch(err){if(t===token){who.value=current||id;tip.textContent='Could not load. Choose another walker.'}console.error(err)}
 }
+who.replaceChildren(...catalog.map(c=>new Option(c.label,c.id)));
 who.onchange=()=>load(who.value);
 canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent='Graphics interrupted. Reload to restart.'});
-const activity=$('activity');
+import {addClub} from './club.js';
+const activity=$('activity');addClub(activity);
 let seated=false;
 activity.onchange=()=>{activity.blur();
  if(seated)pos.x-=Math.sign(pos.x)*.9;
@@ -125,7 +128,7 @@ function grounding(a){
      hip.position.add(v);
    }
    if(motion!=='SitIdle')a.joints.get('Hips')[0].position.y-=T.MathUtils.clamp(gap,-.12,motion==='Run'||motion==='Skip'?.012:.1);
-   if(p&&(blend>.001||p.swung)){
+   if(p&&bounds.max.y-bounds.min.y>.26&&(blend>.001||p.swung)){
      p.swung=blend>.001;
      const sway=p.swung?.06*blend*Math.sin(t*Math.PI*2-.6):0;
      for(let i=0;i<p.count;i++){
@@ -136,7 +139,7 @@ function grounding(a){
    }
  };
 }
-const start=location.hash.slice(1);load(/^[sc]0[68]$/.test(start)?start:'s06');
+const start=location.hash.slice(1);load(codes.includes(start)?start:'s06');
 const pose={shape:[0,0,0,0,0],mode:'Studio',move:'Still',gaze:0};
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
 
@@ -176,6 +179,7 @@ function frame(now){
  }
  cam.position.set(pos.x+si*reach,Math.max(.23,1+Math.sin(pitch)*dist+(r-reach)*.35),pos.z+co*reach);
  cam.lookAt(pos.x,.91,pos.z);
+ actor.contact(cam);
  renderer.render(scene,cam);
 }
 renderer.setAnimationLoop(frame);

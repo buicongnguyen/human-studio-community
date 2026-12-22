@@ -3,19 +3,26 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {lookup} from './catalog.js';
 import * as T from 'three';
 import {character} from './rig.js';
 
 export async function dressed(src,style={}){
+ const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
+ // Dedicated variants are baked from identical definitions except for their wardrobe.
+ // When both parts change, load only the other variant.
+ if((family==='male'||id==='f01')&&style.outfit&&style.outfit!==defaultKit&&style.haircut&&style.haircut!==defaultHair){
+  const alternate=await character(alt+suffix+'.glb');
+  alternate.applyStyle(style);return alternate;
+ }
  const actor=await character(src);
- const id=src.slice(0,3),suffix=src.slice(3);
- const suit=style.outfit||id[0];
+ const suit=style.outfit||defaultKit;
  const hair=style.haircut||actor.model.children.find(m=>m.name.startsWith('mesh_hair-')).name.slice(10);
- if(suit===id[0]&&actor.model.getObjectByName('mesh_hair-'+hair)){actor.applyStyle(style);return actor}
+ if(suit===defaultKit&&actor.model.getObjectByName('mesh_hair-'+hair)){actor.applyStyle(style);return actor}
  const donors=new Map(),swaps=[];
  async function get(code){
   if(code===id)return actor;
-  if(!donors.has(code))donors.set(code,await character(code+suffix));
+  if(!donors.has(code))donors.set(code,await character(code+suffix+'.glb'));
   return donors.get(code);
  }
  const dispose=actor.dispose;
@@ -24,16 +31,16 @@ export async function dressed(src,style={}){
   dispose();
  };
  try{
-  const kit=await get(suit+id.slice(1));
-  const wig=await get(actor.model.getObjectByName('mesh_hair-'+hair)?id:(id[0]==='s'?'c':'s')+id.slice(1));
+  const kit=await get(suit===defaultKit?id:alt);
+  const wig=await get(actor.model.getObjectByName('mesh_hair-'+hair)?id:alt);
   const body=actor.model.getObjectByName('mesh_body'),base=body.skeleton;
-  for(const [other,pattern] of [[kit,/^mesh_(body$|tee-|leggings-|shorts-|sneakers-)/],[wig,/^mesh_hair-/]]){
+  for(const [other,pattern] of [[kit,/^mesh_(body$|tee-|leggings-|shorts-|base-shorts|jeans-|sneakers-)/],[wig,/^mesh_hair-/]]){
    if(other===actor)continue;
    for(const original of other.model.children.filter(m=>pattern.test(m.name))){
     const mesh=original.clone();
     const part=mesh.name.split('-')[0];
     const old=actor.model.children.find(m=>m.name.split('-')[0]===part||
-      (/^mesh_(leggings|shorts)/.test(part)&&/^mesh_(leggings|shorts)/.test(m.name)));
+      (/^mesh_(leggings|shorts|base-shorts|jeans)/.test(mesh.name)&&/^mesh_(leggings|shorts|base-shorts|jeans)/.test(m.name)));
     if(!old||mesh.skeleton.bones.some((b,i)=>base.bones[i].name!==b.name))throw Error('Incompatible wardrobe');
     swaps.push([mesh,original]);actor.replaceSurface(old,mesh);
     actor.model.remove(old);actor.model.add(mesh);
@@ -43,13 +50,14 @@ export async function dressed(src,style={}){
   const fit=actor.fit,apply=actor.applyStyle;
   let last;
   actor.fit=profile=>{
-   const key=JSON.stringify(profile);
+   const key=JSON.stringify([profile,actor.portrait]);
    if(last===key)return;
    last=key;
    // Fit each donor on its own rig before transferring into the wearer's bind space.
    for(const d of donors.values())d.fit(profile);
    fit(profile);
    for(const [mesh,source] of swaps){
+    if(family==='male')continue; // Alternate kits are baked on the exact same body.
     const origin=source.skeleton;
     const diff=base.boneInverses.map((m,i)=>new T.Vector3().setFromMatrixPosition(m.clone().invert())
       .sub(new T.Vector3().setFromMatrixPosition(origin.boneInverses[i].clone().invert())));

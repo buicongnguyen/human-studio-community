@@ -7,7 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {codes,fields,clean} from '../src/body.js'
+import {codes,controlsFor,fields,clean} from '../src/body.js'
 const get=file=>readFileSync(new URL('../web/'+file,import.meta.url))
 test('safe body profile',()=>{
  assert.deepEqual(clean({weight:200,height:-500,neckLength:'abc',calf:NaN,other:4}),{weight:100,height:-100})
@@ -22,7 +22,7 @@ for(const id of codes){
    const data=new Int16Array(Uint8Array.from(pack.subarray(end+1)).buffer)
    const stride=parts.reduce((n,p)=>n+p[1],336)
    assert.equal(data.length,stride*2*controls.length)
-   for(const name of fields){
+   for(const name of controlsFor(id)){
      const k=controls.indexOf(name)*2
      assert.ok(k>=0)
      for(const i of [k,k+1])assert.ok(data.subarray(i*stride,(i+1)*stride-336).some(x=>x!==0),name)

@@ -83,7 +83,8 @@ export function metadata(j,name){
   humanoid:{humanBones},expressions:{preset}};
 }
 export function vrmBlob(bytes,name){
- const view=new DataView(bytes),end=20+view.getUint32(12,true);
+ const header=bytes.slice(0,20);
+ const view=new DataView(header),end=20+view.getUint32(12,true);
  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
  // Skinned nodes should not inherit a second transform from the export group.
  const roots=json.scenes[json.scene??0].nodes,group=json.nodes[roots[0]];
@@ -100,5 +101,5 @@ export function vrmBlob(bytes,name){
  padded.set(payload);
  view.setUint32(8,bytes.byteLength-end+20+padded.length,true);
  view.setUint32(12,padded.length,true);
- return new Blob([bytes.slice(0,20),padded,bytes.slice(end)],{type:'model/gltf-binary'});
+ return new Blob([header,padded,new Uint8Array(bytes,end)],{type:'model/gltf-binary'});
 }

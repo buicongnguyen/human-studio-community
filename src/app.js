@@ -3,6 +3,9 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {photoPreview} from './portrait.js';
+import {club,routine,addClub} from './club.js';
+import {catalog,pairFor,wardrobe} from './catalog.js';
 import {singer} from './song.js';
 import {dressed} from './wardrobe.js';
 import {exportRig,download} from './export.js';
@@ -12,7 +15,7 @@ import {codes,editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
 import * as T from 'three';
-import {puppet,nova} from './cast.js';
+
 import {expressions,expression,channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
@@ -27,11 +30,13 @@ for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0
  const lamp=new T.DirectionalLight(color,power);
  lamp.position.set(x,y,z);scene.add(lamp);
 }
-const characters=[puppet(false),puppet(true),nova()];
-for (const c of characters)scene.add(c.root);
-let inspection=null,comparing=false,redo=[],which=0, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
+// Keep public and local model slot IDs stable. Slots 0–2 are retired.
+const labels=catalog.map(c=>c.label);
+const pairs=Object.fromEntries(labels.map((_,i)=>[i+3,pairFor(i+3)]));
+const characters=[];
+let inspection=null,comparing=false,redo=[],which=3, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
-const body={width:1,waist:1,hair:true,move:0};
+const realistic={mode:'Studio',zoom:false,rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
 const controls=channels.map((id,i)=>{
  const label=document.createElement('label');
  label.append(id[0].toUpperCase()+id.slice(1));
@@ -55,27 +60,29 @@ for(const name of Object.keys(expressions)){
 function message(t){$('status').textContent=t}
 function draw(){
  if($('shot').classList.contains('preview'))return;
- $('take').textContent=comparing?(which>=3?'A06  /  A08':'PIP  /  SOL'):['PIP','SOL','NOVA','A06','A08','A06 Studio','A08 Studio'][which];
+ const pair=pairs[which];
+ $('take').textContent=comparing?pair.map(i=>labels[i-3].split(' ')[0]).join('  /  '):labels[which-3];
  const vocal=song?.active?song.sample():null;
  const round=vocal?Math.min(vocal.open,vocal.round):0;
  const spread=vocal?vocal.open-round:0;
  const accent=vocal ? .5+.5*Math.sin(vocal.t*3.6):0;
  const pose=vocal?[.07+spread*(.23+.12*accent),Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),
    .79*vocal.open,.06+.23*vocal.open*accent,.5,.5,.3]:values;
- const settings=vocal?{...realistic,move:'Sing',pucker:.58*round,round,spread,squint:spread*accent}:realistic;
+ const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent}:realistic;
  characters.forEach((c,j)=>{
-   c.root.visible=comparing?(which>=5?j>=5:which>=3?j>=3&&j<5:j<2):j===which;
-   c.root.position.set(comparing?(j-(which>=5?5.5:which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:inspection==='Head'?1.59:2.95):3.5):0,0,0).applyQuaternion(cam.quaternion);
+   c.root.visible=comparing?pair.includes(j):j===which;
+   c.root.position.set(comparing?(pair.indexOf(j)-.5)*(realistic.zoom?1.64:inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
-   c.pose(pose,vocal?vocal.t:time,j>=3?settings:body);
+   c.pose(pose,vocal?vocal.t:time*(routine(settings.move)?.seconds??4)/4,settings);
    if(j>=3&&realistic.contact)c.contact(cam);
  });
  renderer.render(scene,cam);
  recordFrame();
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
  $('time').value=Math.round(time*100);
- $('clock').value=time.toFixed(2)+' / 4 s';
+ const length=routine(realistic.move)?.seconds??4;
+ $('clock').value=length===4?time.toFixed(2)+' / 4 s':(time*length/4).toFixed(1)+' / '+Number(length.toFixed(1))+' s';
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
 }
 function seek(t){time=t;values=sample(keys,t);dirty=false;draw()}
@@ -87,7 +94,7 @@ function ticks(){
 function stop(){finishRecording();if(song?.active)song.close();cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
 function play(t){
  if(!running)return;
- seek(((t-start)/1000+4)%4);pending=requestAnimationFrame(play);
+ seek(((t-start)/1000*4/(routine(realistic.move)?.seconds??4)+4)%4);pending=requestAnimationFrame(play);
 }
 function keep(){
  stop();
@@ -104,7 +111,7 @@ $('play').onclick=()=>{
  if(!$('intro').hidden)return;
  if(running)return stop();
  if(!keep())return;
- start=performance.now()-1000*time;running=true;
+ start=performance.now()-250*time*(routine(realistic.move)?.seconds??4);running=true;
  $('play').textContent='Pause';pending=requestAnimationFrame(play);
 };
 $('undo').onclick=()=>{stop();if(!undo.length)return;redo.push(keys);keys=undo.pop();persist();ticks();seek(time);message('Undid last edit.')};
@@ -177,7 +184,7 @@ function inspect(region){
  const vertical=head ? .51:.81;
  const horizontal=(head ? .54:.93)+(comparing?(head ? .795:1.475):0);
  if(comparing){
-  const other=characters[which%2?which+1:which-1];
+  const other=characters[pairs[which].find(id=>id!==which)];
   const point=other.joints.get(head?'Head':'Hips')[0].getWorldPosition(new T.Vector3());
   target.lerp(point,.5);
  }
@@ -214,8 +221,8 @@ function size(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  renderer.setSize(w,h,false);
  if(!w||!h)return;
- const half=Math.max(which>=3?(realistic.zoom?1.49:2.45):which===2&&!comparing?2.56:1.95,(which>=3?(realistic.zoom?.91:1.55)*(comparing?2:1):(comparing?3.65:1.88))*h/w);
- const offset=which>=3&&!realistic.zoom?0:.28;
+ const half=Math.max(realistic.zoom?1.49:catalog[which-3].family==='male'?2.73:2.45,(realistic.zoom?.91:1.55)*(comparing?2:1)*h/w);
+ const offset=realistic.zoom?.28:0;
  cam.top=half+offset;cam.bottom=offset-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
 load(hello,0);seek(0);size();$('shot').classList.add('waiting');
@@ -223,38 +230,13 @@ new ResizeObserver(()=>{
  size();
  if(inspection)inspect(inspection);
 }).observe(canvas);
-function bodyUI(){
- for(const k of ['waist','width']){
-  $(k).value=Math.round(body[k]*100);
-  $(k).nextElementSibling.value=$(k).value+'%';
- }
- $('bun').setAttribute('aria-pressed',body.hair);
- $('dance').selectedIndex=body.move;
- draw();
-}
-function remember(){
- try{localStorage.setItem('studio-nova',JSON.stringify(body))}catch{}
- bodyUI();
-}
-try{
- const saved=JSON.parse(localStorage.getItem('studio-nova'));
- if(saved&&saved.width>=.82&&saved.width<=1.2&&saved.waist>=.85&&saved.waist<=1.15&&
-    typeof saved.hair==='boolean'&&Number.isInteger(saved.move)&&saved.move>=0&&saved.move<6){
-    Object.assign(body,{width:+saved.width,waist:+saved.waist,hair:saved.hair,move:saved.move})
- }
-}catch{}
-bodyUI();
-for(const k of ['waist','width']){
- $(k).oninput=e=>{body[k]=+e.target.value/100;bodyUI()};
- $(k).onchange=remember;
-}
-$('bun').onclick=()=>{body.hair=!body.hair;remember()};
-$('dance').onchange=e=>{body.move=e.target.selectedIndex;remember();if(!running)$('play').click()};
-$('neutral').onclick=()=>{Object.assign(body,{width:1,waist:1,hair:true,move:0});remember()};
-const realistic={mode:'Studio',zoom:false,rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
 const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.15:1.65));
-const names=['Pip','Sol','Nova','A06','A08','S06','S08'];
+const names=Object.fromEntries(catalog.map((c,i)=>[i+3,c.route.toUpperCase()]));
+for(const [i,c] of catalog.entries()){
+ const item=$('cast').querySelector('[value="'+(i+3)+'"]');
+ if(!item)$('cast').add(new Option(c.label,i+3),$('cast').querySelector('optgroup'));
+}
 const approved={"14ca17eca0676db117269254d224d4c87375488a7d43e8a6b1d8de5754542c79":3,"cadd8cd1fe4852fc6f2770dc7747e9d80c982a2cfa2ed69508ac91f464a8fd4d":3,"e36c5c59e9080e6fc6fa824ff71e0b39504c2f66fd824912cc3765c85e7d32d1":4,"12dae537882c92e5b9f03a410a1a45e8ecaf49998e4f860dc9e98ebf253a5ef9":4};
 const files=new Map();
 function markEditions(){
@@ -296,7 +278,7 @@ function preview(){
  stop();
  $('shot').classList.add('preview');
  $('editing').hidden=true;
- $('body').hidden=$('anatomy').hidden=true;
+ $('anatomy').hidden=true;
  $('intro').hidden=false;
  $('cast').value=3;
  $('compare').setAttribute('aria-pressed',false);
@@ -308,13 +290,13 @@ function preview(){
 
 let token=0;
 
-async function bundledModel(id){return ['c06','c08','s06','s08'][id-3]+(lite?'-lite':'')+'.glb'}
-$('demo').onclick=e=>{e.preventDefault();select(0,true)};
+async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
+$('demo').onclick=e=>{e.preventDefault();select(3,true)};
 async function select(i,pair=false){
  const nonce=++token;
  stop();
  try{
-  const list=pair?(i>=5?[5,6]:i>=3?[3,4]:[0,1]):[i];
+  const list=pair?pairs[i]:[i];
   for(const id of list){
    if(characters[id])continue;
    message('Opening '+names[id]+'…');
@@ -328,6 +310,9 @@ async function select(i,pair=false){
   $('intro').hidden=$('watch').hidden=true;
   which=i;comparing=pair;
   for(const id of list)if(id>=3&&!files.has(id))characters[id].applyStyle(looks[id-3]);
+  if(i>=3)for(const [key,options] of Object.entries(wardrobe[catalog[i-3].family])){
+   $(key).replaceChildren(new Option('Original',''),...Object.entries(options).map(([k,v])=>new Option(v,k)));
+  }
   syncStyle();
   $('shot').classList.toggle('paired',pair&&i>=3);
   if(i>=3)bodyEditor.select(i-3);
@@ -344,15 +329,12 @@ async function select(i,pair=false){
      realistic.move='Still';$('pose').value='Still';
   }
   for(const option of $('pose').options)option.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(option.value);
-  $('explore').href='explore.html#'+(['c06','c08','s06','s08'][i-3]||'s06');
-  if(i<3){realistic.zoom=false;$('zoom').setAttribute('aria-pressed','false')}
-  $('body').hidden=i!==2||pair;
- $('view').disabled=i<3;
-  $('anatomy').hidden=i<3;
+  $('explore').href='explore.html#'+(codes[i-3]||'s06');
+  $('anatomy').hidden=false;
   syncTools();
   $('cast').value=i;
   $('compare').setAttribute('aria-pressed',pair);
-  $('shot').classList.toggle('alt',i===1||i>=3);
+  $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
   message(pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
   size();view();return true;
@@ -360,7 +342,7 @@ async function select(i,pair=false){
   if(nonce!==token)return;
   $('cast').value=which;
   $('shot').classList.remove('waiting');
-  if(!characters[3]&&!characters[4]&&!characters[5]&&!characters[6])preview();message('Load failed. Try again, or open the rendered reel.');
+  if(!characters.slice(3).some(Boolean))preview();message('Load failed. Try again, or open the rendered reel.');
   console.error(err);
  }
 }
@@ -369,7 +351,13 @@ $('cast').onchange=e=>select(+e.target.value);
 for(const k of ['zoom','rig']){
  $(k).onclick=()=>{realistic[k]=!realistic[k];if(k==='zoom')view();$(k).setAttribute('aria-pressed',realistic[k]);size()};
 }
-$('pose').onchange=e=>{if(song.active)song.close();realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
+addClub($('pose'));
+$('pose').onchange=e=>{
+ const next=e.target.value;
+ if(!keep()){$('pose').value=realistic.move;return}
+ realistic.move=next;seek(0);
+ if(next!=='Still')$('play').click();
+};
 function contact(on){
  realistic.contact=on;
  $('contact').setAttribute('aria-pressed',on);
@@ -410,7 +398,7 @@ function syncTools(){
  $('record').hidden=files.has(which)||!window.MediaRecorder||!canvas.captureStream;
  for(const button of panels){
   const tool=button.dataset.panel;
-  button.disabled=tool==='Motion'?which<3:tool==='Body'&&(which<2||files.has(which));
+  button.disabled=tool==='Body'&&files.has(which);
   if(button.disabled&&button.matches('[aria-pressed=true]'))showPanel('Face');
  }
  for(const id of ['zoom','rig','finish'])$(id).hidden=which<3;
@@ -493,7 +481,7 @@ async function saveRig(animated,vrm=false){
  }
  if(animated&&!keep())return;
  const id=which;
- const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.gaze;
+ const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.contact?0:realistic.gaze;
  const track=structuredClone(keys);
  $('vrm').disabled=$('glb').disabled=$('animated').disabled=true;
  message('Preparing your rig…');
@@ -579,9 +567,18 @@ $('projectFile').onchange=async e=>{
   load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');
  }catch{message('Choose a valid .studio.json file under 128 KB.')}
 };
-window.publicView=()=>!$('intro').hidden?'a06':comparing?(which>=5?'studio-pair':which>=3?'pair':'compare'):names[which].toLowerCase();
+window.publicView=()=>!$('intro').hidden?'a06':comparing?(catalog[which-3]?.pair||'compare'):names[which].toLowerCase();
+photoPreview($,()=>which,portrait=>{
+ const style={...looks[which-3]};
+ if(portrait)style.portrait=portrait;else delete style.portrait;
+ setStyle(style);
+ message(portrait?'Preview fitted · only proportions are saved.':'Portrait proportions reset.');
+});
+contact(true);
 const route=location.hash.slice(1);
-if(route==='sing')showPanel('Motion');
-const initial=route==='sing'?5:names.findIndex(n=>n.toLowerCase()===route);
-select(route==='compare'?0:route==='studio-pair'?5:initial<0?3:initial,['compare','pair','studio-pair'].includes(route));
+if(route==='club')realistic.move=$('pose').value=club[0].id;
+if(route==='sing'||route==='club')showPanel('Motion');
+const initial=route==='club'?3+codes.indexOf('f01'):route==='sing'?5:catalog.findIndex(c=>c.route===route)+3;
+const group=catalog.findIndex(c=>c.pair===route);
+select(route==='compare'?3:group>=0?group+3:Math.max(3,initial),route==='compare'||group>=0);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishRecording();if(document.hidden)song.active?song.pause():stop()});

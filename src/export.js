@@ -3,6 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {routine} from './club.js';
+import {lookup} from './catalog.js';
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {dressed} from './wardrobe.js';
@@ -18,7 +20,7 @@ export function download(blob,name){
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
 export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=false}){
- if(!/^[sc]0[68](-lite)?\.glb$/.test(src)||move==='Custom')throw Error('Unsupported model or action');
+ if(!lookup(src)?.public||move==='Custom')throw Error('Unsupported model or action');
  const actor=await dressed(src,style);
  try{
   const model=actor.model,animations=[];
@@ -30,9 +32,11 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
     if(o.name==='Hips')bindings.push([o,'position',T.VectorKeyframeTrack,[]]);
     if(o.morphTargetInfluences?.length)bindings.push([o,'morphTargetInfluences',T.NumberKeyframeTrack,[]]);
    });
-   const times=[...new Set([...Array.from({length:97},(_,i)=>i/24),...keys.map(k=>k[0])])].sort((a,b)=>a-b);
+   const duration=routine(move)?.seconds??4;
+   const frames=Math.ceil(duration*24);
+   const times=[...new Set([...Array.from({length:frames+1},(_,i)=>i*duration/frames),...keys.map(k=>k[0]*duration/4)].map(Math.fround))].sort((a,b)=>a-b);
    for(const t of times){
-    actor.pose(sample(keys,t),t,{profile,gaze,move,shape:[],mode:'Studio'});
+    actor.pose(sample(keys,Math.min(4,t*4/duration)),t,{profile,gaze,move,shape:[],mode:'Studio'});
     for(const [obj,prop,,data] of bindings){
      const v=obj[prop];
      if(Array.isArray(v))data.push(...v);
@@ -40,7 +44,7 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
     }
    }
    const tracks=bindings.map(([o,p,Track,data])=>new Track(o.uuid+'.'+p,times,data));
-   animations.push(new T.AnimationClip('Studio '+move,4,tracks));
+   animations.push(new T.AnimationClip('Studio '+move,duration,tracks));
    model.traverse(o=>o.morphTargetInfluences?.fill(0));
    for(const [bone,q] of actor.joints.values())bone.quaternion.copy(q);
    actor.joints.get('Hips')[0].position.copy(actor.home);

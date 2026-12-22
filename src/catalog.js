@@ -1,0 +1,36 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+export const wardrobe={
+ female:{haircut:{long01:'Long hair',ponytail01:'Ponytail'},outfit:{c:'Tee & leggings',s:'Jersey & shorts'}},
+ male:{haircut:{short01:'Short crop',short04:'Slicked back'},outfit:{casual:'Tee & straight jeans',sport:'Jersey & sport shorts'}}
+};
+export const catalog=[
+ {id:'c06',route:'a06',height:166,label:'A06',family:'female',pair:'pair',alt:'s06',kit:'c',hair:'long01',color:0x137970},
+ {id:'c08',route:'a08',height:171,label:'A08',family:'female',pair:'pair',alt:'s08',kit:'c',hair:'ponytail01',color:0x993b57},
+ {id:'s06',route:'s06',height:169,label:'A06 Studio',family:'female',pair:'studio-pair',alt:'c06',kit:'s',hair:'ponytail01',jersey:17},
+ {id:'s08',route:'s08',height:166,label:'A08 Studio',family:'female',pair:'studio-pair',alt:'c08',kit:'s',hair:'long01',jersey:8},
+ {id:'m01',route:'m01',height:178,label:'M01',family:'male',pair:'men',alt:'m01alt',kit:'casual',hair:'short01',color:0x366a89},
+ {id:'m02',route:'m02',height:184,label:'M02',family:'male',pair:'men',alt:'m02alt',kit:'sport',hair:'short04',jersey:2},
+ {id:'m03',route:'m03',height:181,label:'M03 · Blond',family:'male',pair:'men-blond',partner:'m01',alt:'m03alt',kit:'casual',hair:'short01',color:0x29595b,number:3,hairTint:0xffce8c},
+ {id:'f01',route:'f01',height:168,label:'F01 · Blonde',family:'female',pair:'women-blonde',partner:'c06',alt:'f01alt',kit:'c',hair:'long01',color:0x655a9c,hairTint:0xffd58c}
+];
+export const codes=catalog.map(c=>c.id);
+const kits=[...catalog,{...row('f01'),id:'f01alt',motion:'f01',kit:'s',hair:'ponytail01',jersey:21},...catalog.filter(c=>c.family==='male').map(c=>({...c,id:c.alt,motion:c.id,
+ kit:c.kit==='sport'?'casual':'sport',jersey:c.kit==='sport'?0:(c.number||1),color:0x8b473a}))];
+const files=new Map();
+for(const kit of kits)for(const suffix of ['','-lite']){
+ const key=kit.id+suffix;
+ files.set(key+'.glb',{...kit,suffix,body:key+'.body',moves:(kit.motion||kit.id)+'.moves',public:codes.includes(kit.id)});
+}
+export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,info.moves]).flat())];
+export const lookup=src=>files.get(src);
+export function row(id){return catalog.find(c=>c.id===id)}
+export function pairFor(index){
+ if(index<3)return [3,4];
+ const {pair,partner}=catalog[index-3];
+ if(partner)return [index,3+codes.indexOf(partner)];
+ return catalog.flatMap((c,i)=>c.pair===pair?[i+3]:[]);
+}

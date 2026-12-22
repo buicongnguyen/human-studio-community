@@ -4,22 +4,30 @@ Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## Male characters
+
+Open #m01, #m02 or #m03 (Blond). Compare with #men (M01 and M02) or #men-blond (M03 and M01). All three characters have their own adult male base, face, body adjustments and motion packs. All support crop or slicked-back hair, casual or sport outfits, Explore, singing, project saves and character export. Model files are fetched on selection.
+
+Choose Balanced, Lean, Athletic, Runner, Broad frame, Strong, Fuller, Long legs or Original. In Torso, adjust chest muscle, back width and taper independently. Chest muscle is a separate geometry control, not a renamed bust slider.
+
 ## Make your first character
 
-1. Pick a single Studio or Community human. Open Body → Hair & wardrobe to switch between long hair and a ponytail, or the stadium and leggings outfits. Each outfit includes the matching body coverage. Build sliders carry over, but contours can vary. Reset wardrobe restores the original meshes and colors. Explore and exports use these choices too.
-2. Choose a build, then preview an action in Motion. Use Face to set expression keyframes or enable Eye contact. This preview follows the camera within a limited angle and fades when turned away. Switching wardrobe replaces the rig and clears a custom motion preview.
+1. Pick a single Studio or Community human. Open Body → Hair & wardrobe to switch between compatible looks. Each outfit includes the matching body coverage. Build sliders carry over, but contours can vary. Reset wardrobe restores the original meshes and colors. Explore and exports use these choices too.
+2. Choose a build, then preview an action in Motion. Under Face, Eye contact defaults to on. It fades between 24° and 35° from the head, including in Explore. Switch it off in the editor to use manual gaze. Camera following is a preview effect, not baked into exports. Switching wardrobe replaces the rig and clears a custom motion preview.
 3. Files → Save project creates a small .studio.json file. Share it directly; the Link button shares only a public starting view. Files → Open project checks the file before asking to replace your active timeline and the selected character’s settings.
-4. Projects contain public preset ID, body sliders, wardrobe, tints, eye contact, gaze, action, time and expression keys. They omit audio, imported motion, local models, lighting and camera. Use the same editor version for best results.
+4. Projects contain public preset ID, body sliders, wardrobe, tints, portrait proportions, eye contact, gaze, action, time and expression keys. They omit photos, audio, imported motion, local models, lighting and camera. Use the same editor version for best results.
+
+**Free photo preview**: Body → Hair, wardrobe & photo → Fit from one photo. Mark the two pupil centers, both cheek edges and chin in a frontal, neutral portrait. This estimates lower face width and length on the selected preset, not a scanned likeness. Only two bounded adjustments persist in browser storage and projects. Reset face fit removes both. Use photos you have permission to use.
 
 ## Export and record
 
-Select a single public human. Files → VRM 1.0 exports a T-pose avatar with 112 rig joints, 54 humanoid mappings and nine expression presets (blinks, happy and five vowels). Standard glTF materials are used, without spring bones or MToon. Camera tracking stays in the preview. Files → Rig GLB exports the fitted rest model. Animated GLB adds four seconds of the built-in action and expression keys. Phones use the lightweight model. No imported rigs, custom clips, scenery, audio or singing tracks are embedded. Outputs: see [terms](EXPORT_LICENSE.md).
+Select a single public human. Files → VRM 1.0 exports a T-pose avatar with 112 rig joints, 54 humanoid mappings and nine expression presets (blinks, happy and five vowels). Standard glTF materials are used, without spring bones or MToon. Camera tracking stays in the preview. Files → Rig GLB exports the fitted rest model. Animated GLB adds one eight-bar Club routine or four seconds of another built-in action and expression keys. Phones use the lightweight model. No imported rigs, custom clips, scenery, audio or singing tracks are embedded. Outputs: see [terms](EXPORT_LICENSE.md).
 
 Motion → Record video captures live playback for up to 90 seconds (up to 1280 × 720, browser-dependent WebM or MP4). Start the song first for audio. Stop & save downloads the recording. No microphone is requested.
 
 ## Character tools
 
-- Body → Save build / Load build: transfer proportions across the four public human presets. Loading replaces the active build and can be undone. JSON contains slider values only, not geometry, clothes or animations. A saved Original preview exports the default shape.
+- Body → Save build / Load build: transfer proportions across seven public humans. Cross-family imports ask before discarding unsupported controls. Loading replaces the active build and can be undone. JSON contains slider values only, not geometry, clothes or animations. A saved Original preview exports the default shape.
 - Face → Expression: choose a look, adjust sliders, then Set keyframe. The preview preserves head turn, tilt and arm motion. Hello and Listen replace the animation track.
 - Camera → Portrait or Waist & hips: frame the current pose, including seated and comparison views. Left and right 45° show full-body three-quarter views.
 
@@ -29,7 +37,7 @@ Motion → Record video captures live playback for up to 90 seconds (up to 1280 
 
 ## R45–R62 · Body & motion
 
-Open Body proportions on any public human. Height scales the whole figure. The other 31 controls interpolate precomputed positive and negative displacements from Avatar Studio's shape, garment and joint solver. Percentages mean slider travel, not percentage changes in circumference. Each profile is saved separately in browser storage. Original temporarily bypasses edits. Undo is per editing session. Private R26 imports keep their original shape.
+Open Body proportions on any public human. New profiles start with Balanced. On A06 and A08, choose Athletic, Long legs, Petite, Lean, Curved, Fuller, Broad shoulders or Long torso for a different starting point. These are artistic presets, not body measurements. Reset returns to Balanced. Select Original from the menu to keep the unmodified model; the Original button is a temporary comparison. On A06 and A08, bust volume A–G changes only the bust slider. These are relative morph levels, not garment sizes. C is the original volume and D matches Balanced. Use Torso → Bust volume for intermediate values, shown as Custom. Height scales the whole figure. The other 31 controls interpolate precomputed positive and negative displacements from Avatar Studio's shape, garment and joint solver. Percentages mean slider travel, not percentage changes in circumference. Each profile is saved separately in browser storage. Original temporarily bypasses edits. Undo is per editing session. Private R26 imports keep their original shape.
 
 The .body files are gzip streams: JSON header and newline, then signed little-endian 16-bit deltas (0.05 mm units). Each control has two blocks in negative/positive order. Each block holds all part positions in GLB order then the 112 joint translations. This approximation is not a full nonlinear re-fit or cloth simulation. Large combined edits can clip. The reference meshes and GLBs stay unchanged.
 
@@ -53,16 +61,20 @@ Drag horizontally or vertically to orbit, use the wheel or pinch to zoom, and ri
 
 Face, skeleton and body controls are procedural previews. They are not calibrated expression capture, solved cloth or the six Mixamo performances. Each public body now has its own profile. Pose, body and gaze settings are not saved to motion JSON. Share links omit local files and edits.
 
-## R15–R20 studio
+## Club
 
-[Edit Nova](https://buicongnguyen.github.io/human-studio-community/playground.html#nova) is an original procedural full-body demo built from primitives with Pip's face. Adjust chest, waist and bun, and try six locally generated motions. The jacket and belt scale with the controls. This is not cloth simulation or the R14 rig. The body settings persist locally, separate from the expression file.
+[Try Club](https://buicongnguyen.github.io/human-studio-community/#club) → Play. Under Motion → Action choose any of 12 eight-bar routines, then optionally start a song. The choreography is generated locally at the selected routine's fixed tempo, not beat-matched to the song. Animated GLB stretches the expression timeline over the full routine. No private dance recordings are included.
 
-[Compare Pip and Sol](https://buicongnguyen.github.io/human-studio-community/playground.html#compare) uses one expression track and camera rotation. Recover loads the latest locally edited track if storage is available. Save JSON for independent copies. Share copies a public preset link, never the edits. Use Focus to hide panels, Escape to restore them. A06 arrow buttons step frames during video or angles in turn view.
+## Character studio
+
+Open #f01 for the blonde preset with long hair or a ponytail, and a lavender tee or jersey 21. Use #women-blonde to compare with A06.
+
+[Compare A06 and A08](https://buicongnguyen.github.io/human-studio-community/playground.html#compare) uses one expression track and camera rotation. Recover loads the latest locally edited track if storage is available. Save JSON for independent copies. Share copies a public preset link, never the edits. Use Focus to hide panels, Escape to restore them. A06 arrow buttons step frames during video or angles in turn view.
 
 ## Try the expression editor
 
 1. Select **Say hello** and play. Pause or move the timeline. Drag the portrait to rotate it.
-2. Adjust a slider, choose **Set keyframe** (slider releases also save keys), then switch from Pip to Sol. The same performance drives both faces.
+2. Adjust a slider, choose **Set keyframe** (slider releases also save keys), then switch from A06 to A08. The same performance drives both faces.
 3. **Save motion** downloads JSON, not a picture or a 3D model. **Load motion** works locally. Switching presets or resetting replaces your edits, so save first.
 
 ## Local setup
@@ -90,7 +102,7 @@ Open http://127.0.0.1:4173 after building. The build copies the Three.js license
 
 The A06 showcase includes only finished promotional images and a video from Human Studio. The render uses a modified [Google GNM](https://github.com/google/GNM) head ([notices](web/GNM-LICENSE.txt)), MakeHuman body base and Adobe Mixamo motion. No reference footage, research model files, fitted maps or raw animation tracks are included. Permission to display the renders does not grant permission to reuse them.
 
-Pip and Sol are constructed by code from geometric primitives. Their example gestures are authored keyframes, not motion-capture recordings. They are independent of A06.
+
 
 Community software is licensed under the [Mozilla Public License 2.0](LICENSE). Pro and research code are private and not included. This software license does not cover the separate model and media assets. See [assets](ASSET_LICENSE.md), [exports](EXPORT_LICENSE.md), [music](MUSIC_LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Third-party components retain their own licenses: [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) and [esbuild](https://github.com/evanw/esbuild/blob/master/LICENSE.md). Please keep personal images and recordings out of issues.
 

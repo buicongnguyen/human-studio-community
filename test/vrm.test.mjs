@@ -8,12 +8,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {metadata,vrmBlob} from '../src/vrm.js';
 import {readStyle} from '../src/project.js';
-for(const id of ['c06','c08','s06','s08'])for(const variant of ['','-lite']){
+import {codes} from '../src/catalog.js';
+for(const id of codes)for(const variant of ['','-lite']){
  const name=id+variant;
  test(name+' VRM humanoid, expressions and binary chunk',async()=>{
   const input=readFileSync('web/'+name+'.glb');
   const bytes=input.buffer.slice(input.byteOffset,input.byteOffset+input.length);
   const out=Buffer.from(await vrmBlob(bytes,name).arrayBuffer());
+  assert.deepEqual(Buffer.from(bytes),input,'VRM packing must not modify the input GLB');
   assert.equal(out.readUInt32LE(8),out.length);
   const end=20+out.readUInt32LE(12);
   assert.deepEqual(out.subarray(end),input.subarray(20+input.readUInt32LE(12)));

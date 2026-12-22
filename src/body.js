@@ -13,24 +13,61 @@ export const groups={
  'Legs & feet':'thighLength shinLength thigh calf ankle footWidth footLength'
 };
 export const fields=Object.values(groups).join(' ').split(' ');
-export const codes=['c06','c08','s06','s08'];
+import {codes,row,catalog} from './catalog.js';
+export {codes};
+const extra=['pectoral','dorsi','vShape'];
+export const controlsFor=id=>row(id)?.family==='male'
+ ?fields.filter(k=>!['cupsize','bustHeight','bustSpacing'].includes(k)).concat(extra):fields;
+export const maleBuilds={
+ Balanced:{chestDepth:18,pectoral:14,waist:9,hipDepth:10,calf:9},
+ Lean:{weight:-45,waist:-17,pectoral:8,thigh:-12,upperArm:-14},
+ Athletic:{muscle:76,shoulderWidth:24,pectoral:40,dorsi:28,vShape:22,upperArm:28,forearm:14,thigh:24,calf:21},
+ Runner:{weight:-24,muscle:28,thigh:24,calf:33,thighLength:12,shinLength:10,waist:-12},
+ 'Broad frame':{chestWidth:38,shoulderWidth:54,neckGirth:20,dorsi:32,waist:15,hipWidth:18},
+ Strong:{muscle:82,weight:26,pectoral:52,neckGirth:22,upperArm:44,shoulderMuscle:38,chestDepth:32,thigh:36,calf:22},
+ Fuller:{weight:68,waist:52,belly:41,chestDepth:32,hipWidth:24,hipDepth:23,thigh:28,upperArm:19},
+ 'Long legs':{height:24,thighLength:24,shinLength:21,torsoLength:-10,forearmLength:9,upperArmLength:10},
+ Original:{}
+};
+const presets=id=>row(id)?.family==='male'?maleBuilds:builds;
 export function clean(input){
  const result={};
- for(const k of fields.concat('height'))if(Number.isFinite(input?.[k])&&input[k])result[k]=T.MathUtils.clamp(input[k],-100,100);
+ for(const k of fields.concat(extra,'height'))if(Number.isFinite(input?.[k])&&input[k])result[k]=T.MathUtils.clamp(input[k],-100,100);
  return result;
 }
-export function readBuild(data){
+export function readBuild(data,id){
  const shape=data?.shape;
  if(data?.format!=='hs-body/1'||!shape||typeof shape!=='object'||Array.isArray(shape))
   throw Error('Invalid body file.');
  for(const [name,value] of Object.entries(shape)){
-  if(!(fields.includes(name)||name==='height')||!Number.isFinite(value)||Math.abs(value)>100)
+  if(!((id?controlsFor(id):fields.concat(extra)).includes(name)||name==='height')||!Number.isFinite(value)||Math.abs(value)>100)
    throw Error('Unknown or invalid body control.');
  }
  return clean(shape);
 }
+// Slider travel, not anthropometric percentages. Keep depth independent of
+// frontal width. Each preset is absolute so switching never stacks changes.
+// The negative morph has less projection per step. C is the original mesh;
+// D and E coincide with Balanced and Curved. Store only the numeric slider.
+export const bustLevels=Object.freeze({A:-100,B:-39,C:0,D:17,E:43,F:71,G:100});
+export const builds={
+ Balanced:{chestDepth:39,cupsize:17,waist:16,belly:12,hipDepth:24,seat:13,weight:12,thigh:12,calf:9},
+ Athletic:{muscle:76,weight:-8,shoulderWidth:23,shoulderMuscle:21,chestDepth:42,waist:14,hipDepth:28,seat:16,upperArm:18,thigh:26,calf:23},
+ 'Long legs':{height:35,thighLength:24,shinLength:22,torsoLength:-9,forearmLength:8,upperArmLength:8,chestDepth:34,waist:14,hipDepth:20,calf:12},
+ Petite:{height:-51,thighLength:-12,shinLength:-8,shoulderWidth:-10,chestDepth:30,waist:18,hipDepth:20,hipWidth:-8},
+ Lean:{weight:-36,muscle:22,hipWidth:-12,chestDepth:27,hipDepth:16,waist:10,upperArm:-12,thigh:-13,calf:-7},
+ Curved:{weight:18,chestDepth:43,cupsize:43,hipWidth:42,hipDepth:39,seat:32,thigh:26,calf:12,waist:5},
+ Fuller:{weight:60,chestWidth:21,chestDepth:49,cupsize:26,waist:47,belly:30,hipWidth:43,hipDepth:42,seat:22,upperArm:27,thigh:37,calf:27},
+ 'Broad shoulders':{shoulderWidth:58,shoulderMuscle:30,chestWidth:29,chestDepth:42,waist:19,hipDepth:19,upperArm:20,forearm:12,neckGirth:13},
+ 'Long torso':{torsoLength:29,thighLength:-11,shinLength:-10,chestDepth:41,waist:22,belly:12,hipDepth:22,seat:12},
+ Original:{}
+};
 export function saved(id){
- try{return clean(JSON.parse(localStorage.getItem('body62-'+id)))}catch{return {}}
+ try{
+  const raw=localStorage.getItem('body62-'+id);
+  if(raw!==null)return readBuild({format:'hs-body/1',shape:JSON.parse(raw)},id);
+ }catch{/* Browser storage may be disabled. */}
+ return {...presets(id).Balanced};
 }
 export async function unpack(url){
  const response=await fetch(url);
@@ -78,7 +115,7 @@ export function seatFit(model){
   }
  };
 }
-export function fitBody(actor,data){
+export function fitBody(actor,data,source){
  const end=data.indexOf(10),meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
  const deltas=new Int16Array(data.slice(end+1).buffer);
  let size=0;
@@ -87,14 +124,47 @@ export function fitBody(actor,data){
    const attr=geometry.attributes.position;
    if(attr.array.length!==length)throw Error('Incorrect rig data');
    const start=size;size+=length;
-   return {start,attr,geometry,original:attr.array.slice(),normal:geometry.attributes.normal.array.slice()};
+   return {id,start,attr,geometry,original:attr.array.slice(),normal:geometry.attributes.normal.array.slice()};
  });
  const bones=Array.from(actor.joints.values(),([bone])=>[bone,bone.position.clone()]);
+ const rootBody=actor.model.getObjectByName('mesh_body').geometry;
+ // Leave clearance over the simplified forehead without shifting the part or tips.
+ const fringe=parts.find(p=>p.id==='hair-long01');
+ if(source==='f01-lite.glb'&&fringe){
+   const a=fringe.original;
+   for(let i=0;i<a.length;i+=3){
+     const w=T.MathUtils.smoothstep(a[i+1],1.594,1.62)*(1-T.MathUtils.smoothstep(a[i+1],1.65,1.69))
+       *T.MathUtils.smoothstep(a[i+2],.07,.11)*(1-T.MathUtils.smoothstep(Math.abs(a[i]),.028,.06));
+     a[i+2]+=.004*w;
+   }
+ }
+ const shorts=parts.find(p=>p.id==='base-shorts');
+ // On the simplified body, a triangle can span the hidden region above
+ // the hem. Feather the clearance in rest space, then skin both together.
+ if(shorts){
+   const hem=shorts.geometry.boundingBox.min.y;
+   for(const part of parts.filter(p=>p===shorts||p.id==='body')){
+     const cloth=part===shorts;
+     const a=part.original;
+     for(let i=0;i<a.length;i+=3){
+       if(Math.abs(a[i])>.24)continue;
+       const d=a[i+1]-hem;
+       const blend=T.MathUtils.smoothstep(d,cloth?-.03:-.045,cloth?0:.035)
+        *(1-T.MathUtils.smoothstep(d,.14,.24));
+       if(!blend)continue;
+       const r=blend*(cloth?.078:-.105);
+       a[i]+=(a[i]-Math.sign(a[i])*.093)*r;
+       a[i+2]+=(a[i+2]-.024)*r;
+     }
+   }
+ }
  const stride=size+bones.length*3;
  if(deltas.length!==stride*2*meta.controls.length)throw Error('Incorrect shape data');
+ const eyes=parts.find(p=>p.id==='eyes');
+ const eyeY=eyes?.geometry.boundingBox.getCenter(new T.Vector3()).y;
  let last='';
  return shape=>{
-   const key=JSON.stringify(shape);
+   const key=JSON.stringify([shape,actor.portrait]);
    if(key===last)return;
    last=key;
    const active=[];
@@ -107,11 +177,20 @@ export function fitBody(actor,data){
      for(let j=0;j<active.length;j++)v+=deltas[active[j][0]+index]*active[j][1];
      return v*scale;
    };
-   for(const {start,attr,geometry,original,normal} of parts){
+   for(const {id,start,attr,geometry,original,normal} of parts){
      const target=attr.array;
      for(let i=0;i<target.length;i++)target[i]=change(original[i],start+i);
+     // Adjust the lower face and oral parts together. Pin the neck, eyes and scalp.
+     const fit=actor.portrait&&eyeY&&['head','teeth','tongue'].includes(id);
+     if(fit)for(let i=0;i<target.length;i+=3){
+       const down=eyeY-original[i+1];
+       const front=T.MathUtils.smoothstep(original[i+2],.064,.123);
+       const w=front*T.MathUtils.smoothstep(down,.008,.038)*(1-T.MathUtils.smoothstep(down,.108,.15));
+       target[i]*=1+w*actor.portrait.width;
+       target[i+1]-=w*down*scale*actor.portrait.length;
+     }
      attr.needsUpdate=true;
-     if(active.length)geometry.computeVertexNormals();
+     if(fit||active.length||shorts&&(geometry===shorts.geometry||geometry===rootBody))geometry.computeVertexNormals();
      else {geometry.attributes.normal.array.set(normal);geometry.attributes.normal.needsUpdate=true}
      geometry.computeBoundingBox();geometry.computeBoundingSphere();
    }
@@ -135,11 +214,30 @@ export function fitBody(actor,data){
 export function editor(redraw){
  const $=id=>document.getElementById(id),inputs=new Map(),history=[],profiles=codes.map(saved);
  let revision=0,index=0,before=false,baseline,job;
+ const bust=$('bustPreset');
+ for(const letter of Object.keys(bustLevels))bust.add(new Option(letter,letter));
+ bust.onchange=()=>{
+   if(Object.hasOwn(bustLevels,bust.value))update({...profiles[index],cupsize:bustLevels[bust.value]});
+ };
+ const picker=$('buildPreset');
+ let choices,allowed;
+ function configure(){
+   choices=presets(codes[index]);
+   allowed=controlsFor(codes[index]).concat('height');
+   picker.length=1;
+   for(const name of Object.keys(choices))picker.add(new Option(name,name));
+   for(const [key,input] of inputs)input.parentElement.hidden=!allowed.includes(key);
+   bust.parentElement.hidden=$('bustHint').hidden=catalog[index].family==='male';
+ }
  const show=()=>{
    revision++;
    const data=profiles[index];
+   bust.value=Object.keys(bustLevels).find(k=>bustLevels[k]===(data.cupsize??0))||'';
+   const match=Object.keys(choices).find(name=>allowed.every(k=>(choices[name][k]||0)===(data[k]||0)));
+   picker.value=match||'';
+   picker.options[0].textContent='Custom build';
    for(const [k,input] of inputs){input.value=data[k]||0;input.nextElementSibling.textContent=input.value+'%'}
-   $('stature').textContent='Height target · '+Math.round([166,171,169,166][index]*(1+(data.height||0)*.00075))+' cm';
+   $('stature').textContent=(before?'Original · ':'Height target · ')+Math.round(catalog[index].height*(1+(before?0:data.height||0)*.00075))+' cm';
    $('undoBody').disabled=!history.length;
    $('beforeBody').setAttribute('aria-pressed',before);$('beforeBody').textContent=before?'Show edits':'Original';
  };
@@ -152,7 +250,7 @@ export function editor(redraw){
  }
  function field(parent,k){
    const label=document.createElement('label');
-   const title=({cupsize:'Bust volume',seat:'Seat volume',thigh:'Thigh girth',upperArm:'Upper arm girth',forearm:'Forearm girth',belly:'Abdomen'})[k]||k.replace(/[A-Z]/g,c=>' '+c.toLowerCase()).replace(/^./,c=>c.toUpperCase());
+   const title=({pectoral:'Chest muscle',dorsi:'Back width',vShape:'Torso taper',cupsize:'Bust volume',seat:'Seat volume',thigh:'Thigh girth',upperArm:'Upper arm girth',forearm:'Forearm girth',belly:'Abdomen'})[k]||k.replace(/[A-Z]/g,c=>' '+c.toLowerCase()).replace(/^./,c=>c.toUpperCase());
    label.innerHTML=title+'<input type="range" min="-100" max="100" value="0"><output>0%</output>';
    const input=label.querySelector('input');input.id='fit-'+k;
    input.oninput=()=>{
@@ -166,6 +264,7 @@ export function editor(redraw){
  for(const [group,names] of Object.entries(groups)){
    const panel=document.createElement('details');panel.innerHTML='<summary>'+group+'</summary>';
    for(const k of names.split(' '))field(panel,k);
+   if(group==='Torso')for(const k of extra)field(panel,k);
    $('regions').append(panel);
  }
  $('exportBuild').onclick=()=>{
@@ -187,17 +286,17 @@ export function editor(redraw){
     if(current!==revision||$('bodyPanel').hidden||$('anatomy').hidden){
      $('status').textContent='Character changed. Choose the preset again.';return;
     }
+    const omitted=Object.keys(shape).filter(k=>!allowed.includes(k));
+    if(omitted.length&&!confirm('Apply shared proportions only? Omit '+omitted.join(', ')+' and reset other controls.'))return;
+    for(const k of omitted)delete shape[k];
     update(shape);
     $('status').textContent='Build applied. Undo restores the previous proportions.';
    }catch{$('status').textContent='Choose a valid Studio body preset under 16 KB.'}
  };
- $('buildPreset').onchange=e=>{
-   const data=[{}, {muscle:76,weight:-14,shoulderWidth:30,calf:25,thigh:24},{weight:49,hipWidth:35,chestDepth:42,waist:24},{height:42,thighLength:34,shinLength:28,weight:-20}];
-   update(data[e.target.selectedIndex-1]);e.target.selectedIndex=0;
- };
+ picker.onchange=()=>{if(Object.hasOwn(choices,picker.value))update(choices[picker.value])};
  $('undoBody').onclick=()=>{if(history.length){profiles[index]=history.pop();before=false;show();commit();redraw()}};
  $('beforeBody').onclick=()=>{before=!before;show();redraw()};
- $('clearShape').onclick=()=>update({});
- show();
- return {apply:update,select(i){index=i;history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
+ $('clearShape').onclick=()=>update(choices.Balanced);
+ configure();show();
+ return {apply:update,select(i){index=i;configure();history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
 }

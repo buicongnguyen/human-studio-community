@@ -3,14 +3,16 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {routine,dancer} from './club.js';
+import {lookup} from './catalog.js';
 import * as T from 'three';
 import {unpack,fitBody} from './body.js';
 export async function prepare(actor,src){
  const [body,tracks]=await Promise.all([
-   unpack(src.replace('.glb','.body')),unpack(src.slice(0,3)+'.moves')
+   unpack(lookup(src).body),unpack(lookup(src).moves)
  ]);
  actor.home=actor.joints.get('Hips')[0].position.clone();
- actor.fit=fitBody(actor,body);
+ actor.fit=fitBody(actor,body,src);
  const target=new T.Group(),copies=[];
  for(const [b,q] of actor.joints.values()){
    const copy=new T.Object3D();copy.name=b.name;copy.position.copy(b.position);copy.quaternion.copy(q);
@@ -30,6 +32,7 @@ export async function prepare(actor,src){
    }
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
+ const dance=dancer(actor);
  let active=null;
  function reset(){
    mixer.stopAllAction();
@@ -39,16 +42,17 @@ export async function prepare(actor,src){
  }
  actor.stopMotion=reset;
  actor.playMotion=(name,time,dt,phase)=>{
-   const gesture=['Dance','Wave','Sing'].includes(name);
+   const club=routine(name);
+   const gesture=club||['Dance','Wave','Sing'].includes(name);
    const action=actions[gesture?(name==='Sing'?'Talk':'Idle'):name];
    if(!action)return;
    if(active!==action){
      action.reset().play();
-     if(active&&dt)action.crossFadeFrom(active,.19,false);
+     if(active&&dt&&!club)action.crossFadeFrom(active,.19,false);
      else if(active)active.stop();
      active=action;
    }
-   if(dt){
+   if(club){action.stopFading().setEffectiveWeight(1);action.time=0;mixer.update(0)}else if(dt){
      if(phase!=null)action.time=phase*action.getClip().duration-dt;
      mixer.update(dt);
    }else{
@@ -61,6 +65,7 @@ export async function prepare(actor,src){
    hips.position.copy(target.getObjectByName('Hips').position).sub(origin).multiplyScalar(actor.home.y/origin.y).add(actor.home);
    const cycle=time*Math.PI*2;
    const rotate=(bone,x,y,z)=>actor.joints.get(bone)[0].rotateX(x).rotateY(y).rotateZ(z);
+   if(club)dance(club,time);
    if(name==='Dance'){
      const a=Math.sin(cycle);
      hips.position.x+=a*.065;hips.position.y-=.045*Math.sin(cycle*2)**2;
@@ -85,7 +90,7 @@ export async function prepare(actor,src){
    if(name==='Sing')rotate('Head',.05*Math.sin(cycle),.09*Math.cos(cycle*.5),0);
 
  };
- actor.hasMotion=name=>!!actions[name]||['Wave','Dance','Sing'].includes(name);
+ actor.hasMotion=name=>!!routine(name)||!!actions[name]||['Wave','Dance','Sing'].includes(name);
  actor.setCustom=clip=>{
    reset();
    const tracks=clip.tracks.filter(t=>t.name.endsWith('.quaternion')&&rest.has(t.name.split('.')[0]));
