@@ -6,12 +6,16 @@ export async function character(src){
  const file=typeof src==='string'?await loader.loadAsync(src):await loader.parseAsync(src,'');
  const model=file.scene, root=new T.Group(),pivot=new T.Group();
  root.add(pivot);pivot.add(model);
- const bones=model.getObjectByName('Body').skeleton.bones;
+ const bones=(model.getObjectByName('Body')||model.getObjectByName('mesh_body')).skeleton.bones;
  if(bones.length!==112)throw Error('Wrong rig');
  const lines=new T.SkeletonHelper(model);
  lines.material.depthTest=false;lines.renderOrder=10;
- root.add(lines);
- const skin=[],face=[];
+ lines.matrix=new T.Matrix4();lines.matrixAutoUpdate=true;model.add(lines);
+ const skin=[],face=[],materials=[];
+ const eyes=model.getObjectByName('mesh_eyes');
+ const eyeY=eyes?eyes.geometry.boundingBox.getCenter(new T.Vector3()).y:1.565;
+ const clay=new T.MeshStandardMaterial({color:0xc1b9aa,side:T.DoubleSide});
+ const wire=new T.MeshBasicMaterial({color:0x224347,wireframe:true});
  const joints=new Map(bones.map(b=>[b.name,[b,b.quaternion.clone()]]));
  const q=new T.Quaternion(),e=new T.Euler();
  function rot(name,x,y,z){
@@ -21,7 +25,14 @@ export async function character(src){
  model.traverse(o=>{
    if(!o.isMesh)return;
    o.frustumCulled=false;
+   if(o.name.startsWith('mesh_tee')){o.material.map=null;o.material.color.set(src.startsWith('c06')?0x137970:0x993b57)}
+   materials.push([o,o.material]);
    const a=o.geometry.attributes.position;
+   if(o.name.startsWith('mesh_')){
+     if(o.morphTargetDictionary)face.push(o);
+     if(/^mesh_(body|tee|shorts|leggings)/.test(o.name))skin.push([a,a.array.slice()]);
+     return;
+   }
    if(['Body','Shorts','Jersey','Collar','Trainers'].includes(o.name)){
      skin.push([a,a.array.slice()]);return;
    }
@@ -52,10 +63,11 @@ export async function character(src){
  let last='';
  return {root,dispose(){root.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})},pose([smile,blink,jaw,brow,turn,tilt,wave],t,c){
    const zoom=c.zoom;
-   pivot.scale.setScalar(zoom?7.6:2.48);
-   model.position.y=zoom?-1.52:-.84;
+   pivot.scale.setScalar(zoom?7.0:2.4);
+   model.position.y=zoom?-(eyeY-.035):-.86;
    pivot.position.y=.25;
    lines.visible=c.rig;
+   for(const [mesh,material] of materials)mesh.material=c.mode==='Clay'?clay:c.mode==='Wire'?wire:material;
    const key=c.shape.join();
    if(key!==last){
      last=key;
@@ -74,6 +86,11 @@ export async function character(src){
 
    for(const o of face){
     const a=o.morphTargetInfluences;
+    if(o.name.startsWith('mesh_')){
+      const weights={eyeBlinkLeft:blink,eyeBlinkRight:blink,browInnerUp:brow*.6,browOuterUpLeft:brow,browOuterUpRight:brow,mouthSmileLeft:smile,mouthSmileRight:smile,jawOpen:jaw*.72,mouthOpenLips:jaw*.38};
+      for(const [name,index] of Object.entries(o.morphTargetDictionary))a[index]=weights[name]||0;
+      continue;
+    }
     a[0]=blink;a[1]=brow;a[2]=smile;a[3]=jaw;
    }
    const cycle=Math.sin(2*Math.PI*t),step=c.move==='Walk'?cycle*.28:0;

@@ -1,0 +1,24 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+
+// Only the approved procedural Community exports, never the fitted research rigs.
+const approved = {
+  "c06-lite.glb": "7a4ac4c318d55186a5538974feb3fa4cdf3fc2f89d7fd61eeacdc9f1a9f91b6a",
+  "c06.glb": "f0af2a2936f0c801ea849694ebe81407c215bae6de985f18b7307106546d2b27",
+  "c08-lite.glb": "55e5678159cc7c888c72b683269c0a2831faa75475fbbd2b7335728c08ff4fd7",
+  "c08.glb": "c5fcb5709b2e182514229ae43a07f65d9788baba3720354a870be1b6d44da018"
+}
+for (const [file, digest] of Object.entries(approved)) {
+  test(file + ' is self-contained and matches the reviewed rig', () => {
+    const b = readFileSync(new URL('../web/' + file, import.meta.url))
+    assert.equal(createHash('sha256').update(b).digest('hex'), digest)
+    const j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12)))
+    assert.match(j.asset.extras.humanStudio.definition.name, /Community/)
+    assert.equal(j.skins[0].joints.length, 112)
+    assert.equal(j.meshes.find(m => m.name === 'head').extras.targetNames.length, 30)
+    assert.ok(!j.animations?.length)
+    assert.ok([...j.images, ...j.buffers].every(x => !x.uri))
+  })
+}

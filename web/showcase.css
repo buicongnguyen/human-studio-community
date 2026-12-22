@@ -83,3 +83,9 @@ button,select,.tools button{padding:0 6px;font-size:12px;min-width:44px}
 summary{padding:12px 0;cursor:pointer}
 #open{color:var(--accent)}
 #status{font-size:12px}
+#shot canvas{touch-action:none}
+#shot.waiting:after{content:'Preparing live character…';position:absolute;inset:0;display:grid;place-items:center;background:#d1e6dd;color:#17372e}
+#shot #take{pointer-events:none}
+#surface{width:100%;margin-bottom:8px}
+#anatomy .row>*{padding:0 7px}
+aside a{display:inline-flex;min-height:44px;align-items:center}

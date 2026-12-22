@@ -1,3 +1,4 @@
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
 import * as T from 'three';
 import {puppet,nova} from './cast.js';
@@ -5,10 +6,11 @@ import {channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
 const canvas=document.querySelector('canvas');
+if(!canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true})){location.replace('reel.html');throw Error('WebGL unavailable')}
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,20);
-cam.position.z=6;
+cam.position.z=7;
 scene.add(new T.HemisphereLight(0xfffaff,0xffdfdd,1.86));
 for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0xffdfca,3,1,3,-3]]){
  const lamp=new T.DirectionalLight(color,power);
@@ -114,16 +116,38 @@ $('save').onclick=()=>{
  a.download='human-studio-motion.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('Motion saved. No character or images in the file.');
 };
-canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,pitch,e.pointerId]};
-canvas.onpointermove=e=>{
- if(drag?.[4]!==e.pointerId)return;
- angle=drag[2]+(e.clientX-drag[0])*.011;pitch=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.009,-.7,.7);draw();
+const orbit=new OrbitControls(cam,canvas);
+orbit.minZoom=.45;orbit.maxZoom=9;
+orbit.target.set(0,.28,0);cam.position.set(0,.28,7);orbit.update();
+orbit.addEventListener('change',draw);
+function view(degrees=0,height=.28,zoom=1){
+ const a=degrees*Math.PI/180;
+ cam.position.set(7*Math.sin(a),height,7*Math.cos(a));
+ orbit.target.set(0,height,0);cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();draw();
+}
+$('center').onclick=()=>view();
+$('view').onchange=e=>{
+ const v=e.target.value;
+ if(realistic.zoom)$('zoom').click();
+ if(v==='Upper')view(0,1.27,1.7);
+ else view(Number(v));
+ e.target.selectedIndex=0;
 };
-canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=null;
-window.addEventListener('blur',()=>drag=null);
-canvas.onpointerup=e=>{canvas.onpointermove(e);drag=null};
-canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowRight'?.22:-.22;draw()}};
-$('center').onclick=()=>{angle=pitch=0;draw()};
+$('surface').onchange=e=>{realistic.mode=e.target.value;draw()};
+const lights=scene.children.filter(o=>o.isLight);
+$('lights').onchange=e=>{
+ const [key,rim,intensity]=[[0xfff1d8,0xffdfca,1],[0xfffdf8,0xd0eaff,1.13],[0xffb579,0xff9955,.86],[0xe1efff,0x78fff4,.64]][e.target.selectedIndex];
+ lights[0].intensity=1.86*intensity;lights[1].color.setHex(key);lights[3].color.setHex(rim);
+ lights[2].intensity=intensity*.92;draw()
+};
+canvas.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','+','-'].includes(e.key))return;
+ e.preventDefault();
+ if(e.key.startsWith('Arrow')){
+  cam.position.sub(orbit.target).applyAxisAngle(cam.up,e.key==='ArrowLeft'?-.2:.2).add(orbit.target);
+ }else cam.zoom=T.MathUtils.clamp(cam.zoom*(e.key==='+'?1.2:1/1.2),.45,9);
+ cam.updateProjectionMatrix();orbit.update();draw();
+};
 function size(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  renderer.setSize(w,h,false);
@@ -131,7 +155,7 @@ function size(){
  const half=Math.max(which>=3?(realistic.zoom?1.49:2.45):which===2&&!comparing?2.56:1.95,(which>=3?(realistic.zoom?.91:1.55)*(comparing?2:1):(comparing?3.65:1.88))*h/w);
  cam.top=half+.28;cam.bottom=.28-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
-load(hello,0);size();
+load(hello,0);seek(0);size();$('shot').classList.add('waiting');
 new ResizeObserver(size).observe(canvas);
 function bodyUI(){
  for(const k of ['waist','width']){
@@ -161,7 +185,7 @@ for(const k of ['waist','width']){
 $('bun').onclick=()=>{body.hair=!body.hair;remember()};
 $('dance').onchange=e=>{body.move=e.target.selectedIndex;remember();if(!running)$('play').click()};
 $('neutral').onclick=()=>{Object.assign(body,{width:1,waist:1,hair:true,move:0});remember()};
-const realistic={zoom:false,rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
+const realistic={mode:'Studio',zoom:false,rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
 const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.15:1.65));
 const names=['Pip','Sol','Nova','A06','A08'];
@@ -203,17 +227,8 @@ function preview(){
 }
 
 let token=0;
-const bundled=document.body.hasAttribute('data-local');
-async function bundledModel(id){
- const script=document.createElement('script');
- script.src=names[id]+(lite?'-lite':'')+'.glb.js';
- try{
-  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.head.append(script)});
-  const data=window[names[id]];
-  delete window[names[id]];
-  return Uint8Array.fromBase64?Uint8Array.fromBase64(data).buffer:Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer;
- }finally{script.remove()}
-}
+
+async function bundledModel(id){return (id===3?'c06':'c08')+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(0,true)};
 async function select(i,pair=false){
  const nonce=++token;
@@ -223,12 +238,6 @@ async function select(i,pair=false){
   for(const id of list){
    if(characters[id])continue;
    message('Opening '+names[id]+'…');
-   if(!files.has(id)&&!bundled){
-
-     if(i===3&&!files.has(3))preview();
-     else {if(!characters[which]||!$('intro').hidden)preview();$('cast').value=$('intro').hidden?which:3;message('Open a local '+names[id]+' R26 file to continue.');$('models').click()}
-     return;
-   }
    const c=await character(files.has(id)?await files.get(id).arrayBuffer():await bundledModel(id));
    if(nonce!==token){c.dispose();return}
    characters[id]=c;c.root.visible=false;scene.add(c.root);
@@ -238,26 +247,28 @@ async function select(i,pair=false){
   $('editing').hidden=$('play').parentElement.hidden=false;
   $('intro').hidden=$('watch').hidden=true;
   which=i;comparing=pair;
+  if(i<3){realistic.zoom=false;$('zoom').setAttribute('aria-pressed','false')}
   $('body').hidden=i!==2||pair;
+ $('view').disabled=i<3;
   $('anatomy').hidden=i<3;
   $('cast').value=i;
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',i===1||i>=3);
   $('shot').classList.remove('waiting');
   message(pair?'Same pose, time and view.':'Drag to turn · Space plays.');
-  size();
+  size();view();
  }catch(err){
   if(nonce!==token)return;
   $('cast').value=which;
   $('shot').classList.remove('waiting');
-  message('Could not load the character. Choose another or retry.');
+  if(!characters[3])preview();message('Load failed. Try again, or open the rendered reel.');
   console.error(err);
  }
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
 $('cast').onchange=e=>select(+e.target.value);
 for(const k of ['zoom','rig']){
- $(k).onclick=()=>{realistic[k]=!realistic[k];$(k).setAttribute('aria-pressed',realistic[k]);size()};
+ $(k).onclick=()=>{realistic[k]=!realistic[k];if(k==='zoom')view();$(k).setAttribute('aria-pressed',realistic[k]);size()};
 }
 $('pose').onchange=e=>{realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
 $('gaze').oninput=e=>{realistic.gaze=e.target.value*.01;draw()};

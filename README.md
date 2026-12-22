@@ -1,19 +1,12 @@
 # Human Studio Community
 
-[A06 in motion](https://buicongnguyen.github.io/human-studio-community/) · [Expression editor](https://buicongnguyen.github.io/human-studio-community/playground.html) · [Support and feedback](https://buicongnguyen.github.io/human-studio-community/support.html)
+[Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
-![A06 character study in three views](web/a06-card.jpg)
+## R27–R32 Live 3D
 
-Drag A06 to turn through 48 angles. Play the 12-second silent reel or select a motion to loop it. The R14 showcase displays finished renders, not a downloadable rig, live simulation or photo-to-person reconstruction tool.
+A06 and A08 Community are new fictional characters, not the fitted research meshes or the character shown in the R14 video. They use [MakeHuman CC0 system assets](https://www.makehumancommunity.org/about/license.html). Each has 112 joints and 30 facial targets. The site loads a lighter model on phones and requests A08 when needed. No file selection, login or camera required.
 
-In the separate playground, edit and share expressions on Pip and Sol. No webcam, login or uploads.
-
-![Pip waving in the expression editor](examples/pip.png)
-![Sol listening in the expression editor](examples/sol.png)
-
-## R21–R26 Motion Playground
-
-Open playground.html for the A06 rendered preview. Choose Open R26 rigs and select the locally supplied A06 and A08 GLBs together for live comparison. Use the lite editions on phones. The public project does not supply those meshes. Only recognized R26 files load; no uploads. Use the character menu for the included stylized examples.
+Drag horizontally or vertically to orbit, use the wheel or pinch to zoom, and right-drag or use two fingers to pan. Use the separate reel for the old fixed-angle render. The optional R26 importer still works with recognized local files.
 
 Face, skeleton and body controls are procedural previews. They are not calibrated expression capture, solved cloth or the six Mixamo performances. The same body offsets drive both sides. Pose, body and gaze settings are not saved to motion JSON. Share links omit local files and edits.
 
@@ -52,7 +45,7 @@ Open http://127.0.0.1:4173 or open site/index.html directly after building. The 
 
 ## Scope and rights
 
-The A06 showcase includes only finished promotional images and a video from Human Studio. The render uses a modified [Google GNM](https://github.com/google/GNM) head ([notices](web/GNM-LICENSE.txt)), MakeHuman body base and Adobe Mixamo motion. No reference footage, model files, fitted maps or raw animation tracks are included. Permission to display the renders does not grant permission to reuse them.
+The A06 showcase includes only finished promotional images and a video from Human Studio. The render uses a modified [Google GNM](https://github.com/google/GNM) head ([notices](web/GNM-LICENSE.txt)), MakeHuman body base and Adobe Mixamo motion. No reference footage, research model files, fitted maps or raw animation tracks are included. Permission to display the renders does not grant permission to reuse them.
 
 Pip and Sol are constructed by code from geometric primitives. Their example gestures are authored keyframes, not motion-capture recordings. They are independent of A06.
 
