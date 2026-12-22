@@ -1,3 +1,4 @@
+import {character} from './rig.js';
 import * as T from 'three';
 import {puppet,nova} from './cast.js';
 import {channels,hello,listen,sample,validate,put} from './motion.js';
@@ -32,12 +33,13 @@ const controls=channels.map((id,i)=>{
 });
 function message(t){$('status').textContent=t}
 function draw(){
- $('take').textContent=comparing?'PIP  /  SOL':['PIP','SOL','NOVA'][which];
+ if($('shot').classList.contains('preview'))return;
+ $('take').textContent=comparing?(which>=3?'A06  /  A08':'PIP  /  SOL'):['PIP','SOL','NOVA','A06','A08'][which];
  characters.forEach((c,j)=>{
-   c.root.visible=comparing?j<2:j===which;
-   c.root.position.x=comparing?(j-.5)*3.5:0;
+   c.root.visible=comparing?(which>=3?j>=3:j<2):j===which;
+   c.root.position.x=comparing?(j-(which>=3?3.5:.5))*(which>=3?(realistic.zoom?1.64:2.95):3.5):0;
    if(!c.root.visible)return;
-   c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values,time,body);
+   c.root.rotation.set(pitch,angle,0,'YXZ');c.pose(values,time,j>=3?realistic:body);
  });
  renderer.render(scene,cam);
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
@@ -67,6 +69,7 @@ function keep(){
 }
 $('key').onclick=()=>{time=Math.round(time*100)/100;dirty=true;keep()};
 $('play').onclick=()=>{
+ if(!$('intro').hidden)return;
  if(running)return stop();
  if(!keep())return;
  start=performance.now()-1000*time;running=true;
@@ -81,14 +84,6 @@ $('restore').onclick=()=>{
  catch{message('No saved motion on this device.')}
 };
 $('redo').onclick=()=>{stop();if(!redo.length)return;undo.push(keys);keys=redo.pop();persist();ticks();seek(time)};
-$('compare').onclick=()=>{
- comparing=!comparing;
- $('body').hidden=which!==2||comparing;
- document.querySelectorAll('[data-character]').forEach(b=>b.setAttribute('aria-pressed',comparing?+b.dataset.character<2:+b.dataset.character===which));
- $('take').textContent=comparing?'PIP  /  SOL':['PIP','SOL','NOVA'][which];
- $('compare').setAttribute('aria-pressed',comparing);
- size();
-};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
   e.preventDefault();$(e.shiftKey?'redo':'undo').click()
@@ -103,13 +98,6 @@ function load(data,n){
 }
 $('reset').onclick=()=>load(base,preset);
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load([hello,listen][+b.dataset.preset],+b.dataset.preset));
-document.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{
- if(comparing)$('compare').click();
- which=+b.dataset.character;
- $('body').hidden=which!==2;
- $('shot').classList.toggle('alt',which===1);
- document.querySelectorAll('[data-character]').forEach(k=>k.setAttribute('aria-pressed',k===b));size();
-});
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
@@ -140,7 +128,7 @@ function size(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  renderer.setSize(w,h,false);
  if(!w||!h)return;
- const half=Math.max(which===2&&!comparing?2.56:1.95,(comparing?3.65:1.88)*h/w);
+ const half=Math.max(which>=3?(realistic.zoom?1.49:2.45):which===2&&!comparing?2.56:1.95,(which>=3?(realistic.zoom?.91:1.55)*(comparing?2:1):(comparing?3.65:1.88))*h/w);
  cam.top=half+.28;cam.bottom=.28-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
 load(hello,0);size();
@@ -173,8 +161,116 @@ for(const k of ['waist','width']){
 $('bun').onclick=()=>{body.hair=!body.hair;remember()};
 $('dance').onchange=e=>{body.move=e.target.selectedIndex;remember();if(!running)$('play').click()};
 $('neutral').onclick=()=>{Object.assign(body,{width:1,waist:1,hair:true,move:0});remember()};
-window.publicView=()=>comparing?'compare':['pip','sol','nova'][which];
-if(location.hash==='#nova')$('nova').click();
-if(location.hash==='#sol')document.querySelector('[data-character="1"]').click();
-if(location.hash==='#compare')$('compare').click();
+const realistic={zoom:false,rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
+const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.15:1.65));
+const names=['Pip','Sol','Nova','A06','A08'];
+const approved={"14ca17eca0676db117269254d224d4c87375488a7d43e8a6b1d8de5754542c79":3,"cadd8cd1fe4852fc6f2770dc7747e9d80c982a2cfa2ed69508ac91f464a8fd4d":3,"e36c5c59e9080e6fc6fa824ff71e0b39504c2f66fd824912cc3765c85e7d32d1":4,"12dae537882c92e5b9f03a410a1a45e8ecaf49998e4f860dc9e98ebf253a5ef9":4};
+const files=new Map();
+$('open').onclick=()=>$('models').click();
+$('models').onchange=async e=>{
+ const list=[...e.target.files];e.target.value='';
+ try{
+  const ready=new Map();
+  for(const file of list){
+    if(file.size>30000000)throw Error();
+    const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    const id=approved[Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')];
+    if(!id||ready.has(id))throw Error();
+    ready.set(id,file);
+  }
+  for(const [id,file] of ready){
+   if(files.get(id)!==file&&characters[id]){
+     characters[id].dispose();scene.remove(characters[id].root);delete characters[id];
+   }
+   files.set(id,file);
+  }
+  if(ready.size)await select(ready.has(3)?3:4,ready.size===2);
+ }catch{message('Choose one R26 edition per character. Other GLBs are not supported.')}
+};
+function preview(){
+ stop();
+ $('shot').classList.add('preview');
+ $('editing').hidden=true;
+ $('body').hidden=$('anatomy').hidden=true;
+ $('intro').hidden=false;
+ $('cast').value=3;
+ $('compare').setAttribute('aria-pressed',false);
+ $('take').textContent='A06 · R14 RENDER';
+ $('play').parentElement.hidden=true;
+ $('watch').hidden=false;
+ message('Load both R26 files together for synchronized comparison.');
+}
+
+let token=0;
+const bundled=document.body.hasAttribute('data-local');
+async function bundledModel(id){
+ const script=document.createElement('script');
+ script.src=names[id]+(lite?'-lite':'')+'.glb.js';
+ try{
+  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.head.append(script)});
+  const data=window[names[id]];
+  delete window[names[id]];
+  return Uint8Array.fromBase64?Uint8Array.fromBase64(data).buffer:Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer;
+ }finally{script.remove()}
+}
+$('demo').onclick=e=>{e.preventDefault();select(0,true)};
+async function select(i,pair=false){
+ const nonce=++token;
+ stop();
+ try{
+  const list=pair?(i>=3?[3,4]:[0,1]):[i];
+  for(const id of list){
+   if(characters[id])continue;
+   message('Opening '+names[id]+'…');
+   if(!files.has(id)&&!bundled){
+
+     if(i===3&&!files.has(3))preview();
+     else {if(!characters[which]||!$('intro').hidden)preview();$('cast').value=$('intro').hidden?which:3;message('Open a local '+names[id]+' R26 file to continue.');$('models').click()}
+     return;
+   }
+   const c=await character(files.has(id)?await files.get(id).arrayBuffer():await bundledModel(id));
+   if(nonce!==token){c.dispose();return}
+   characters[id]=c;c.root.visible=false;scene.add(c.root);
+  }
+  if(nonce!==token)return;
+  $('shot').classList.remove('preview');
+  $('editing').hidden=$('play').parentElement.hidden=false;
+  $('intro').hidden=$('watch').hidden=true;
+  which=i;comparing=pair;
+  $('body').hidden=i!==2||pair;
+  $('anatomy').hidden=i<3;
+  $('cast').value=i;
+  $('compare').setAttribute('aria-pressed',pair);
+  $('shot').classList.toggle('alt',i===1||i>=3);
+  $('shot').classList.remove('waiting');
+  message(pair?'Same pose, time and view.':'Drag to turn · Space plays.');
+  size();
+ }catch(err){
+  if(nonce!==token)return;
+  $('cast').value=which;
+  $('shot').classList.remove('waiting');
+  message('Could not load the character. Choose another or retry.');
+  console.error(err);
+ }
+}
+$('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
+$('cast').onchange=e=>select(+e.target.value);
+for(const k of ['zoom','rig']){
+ $(k).onclick=()=>{realistic[k]=!realistic[k];$(k).setAttribute('aria-pressed',realistic[k]);size()};
+}
+$('pose').onchange=e=>{realistic.move=e.target.value;draw();if(!running&&realistic.move!=='Still')$('play').click()};
+$('gaze').oninput=e=>{realistic.gaze=e.target.value*.01;draw()};
+const fields=['Shoulders','Chest','Waist','Hips','Legs'].map((title,k)=>{
+ const label=document.createElement('label');
+ label.innerHTML=title+'<input type="range" min="-6" max="6" value="0"><output>0%</output>';
+ const field=label.querySelector('input');
+ field.oninput=()=>{realistic.shape[k]=field.value*.01;field.nextElementSibling.value=field.value+'%';draw()};
+ $('regions').append(label);return field;
+});
+$('clearShape').onclick=()=>{for(const input of fields){input.value=0;input.oninput()}};
+window.publicView=()=>!$('intro').hidden?'a06':comparing?(which>=3?'pair':'compare'):names[which].toLowerCase();
+const route=location.hash.slice(1);
+const initial=names.findIndex(n=>n.toLowerCase()===route);
+select(route==='compare'?0:initial<0?3:initial,['compare','pair'].includes(route));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});

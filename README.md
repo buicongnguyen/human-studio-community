@@ -11,6 +11,12 @@ In the separate playground, edit and share expressions on Pip and Sol. No webcam
 ![Pip waving in the expression editor](examples/pip.png)
 ![Sol listening in the expression editor](examples/sol.png)
 
+## R21–R26 Motion Playground
+
+Open playground.html for the A06 rendered preview. Choose Open R26 rigs and select the locally supplied A06 and A08 GLBs together for live comparison. Use the lite editions on phones. The public project does not supply those meshes. Only recognized R26 files load; no uploads. Use the character menu for the included stylized examples.
+
+Face, skeleton and body controls are procedural previews. They are not calibrated expression capture, solved cloth or the six Mixamo performances. The same body offsets drive both sides. Pose, body and gaze settings are not saved to motion JSON. Share links omit local files and edits.
+
 ## R15–R20 studio
 
 [Edit Nova](https://buicongnguyen.github.io/human-studio-community/playground.html#nova) is an original procedural full-body demo built from primitives with Pip's face. Adjust chest, waist and bun, and try six locally generated motions. The jacket and belt scale with the controls. This is not cloth simulation or the R14 rig. The body settings persist locally, separate from the expression file.
