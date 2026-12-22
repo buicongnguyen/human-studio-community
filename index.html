@@ -1,53 +1,50 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8f8f3">
-<title>A06 in motion · Human Studio Community</title>
-<meta name="description" content="Turn a full-body 3D character through 48 angles and watch six motion studies. Try the expression editor with Pip and Sol.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://buicongnguyen.github.io/human-studio-community/">
-<meta property="og:title" content="A06 in motion · Human Studio">
-<meta property="og:description" content="One 3D character, six motions. Drag to turn or watch the 12-second reel.">
-<meta property="og:image" content="https://buicongnguyen.github.io/human-studio-community/a06-card.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Human Studio A06 in three rendered views">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://buicongnguyen.github.io/human-studio-community/a06-card.jpg">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f5">
+<title>Human Studio Community · Live 3D · Community editions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<script defer src="shell.js"></script>
 <link rel="stylesheet" href="showcase.css">
 </head>
-<body>
-<header><a href="./index.html"><b>H</b> Human Studio</a>
+<body><noscript><a href="reel.html">Open motion reel</a></noscript>
+<script defer src="shell.js"></script><header><a href="./index.html"><b>H</b> Human Studio</a>
 <button id="theme" title="Switch theme" aria-label="Switch theme">☼</button><button id="focus">Focus</button><button id="share">Share</button></header>
-<main><nav><a href="index.html" aria-current="page"><i>◉</i>A06</a><a href="playground.html" ><i>◇</i>Studio</a><a href="support.html"><i>♡</i>Support</a><a href="https://github.com/buicongnguyen/human-studio-community"><i>↗</i>GitHub</a></nav>
-<section class="stage">
-<div class="tools"><strong>A06</strong><small>RENDER</small><div id="angles"><button data-angle="0">0°</button><button data-angle="90">90°</button><button data-angle="180">180°</button><button data-angle="270">270°</button></div></div>
-<div id="screen">
-    <img id="cover" alt="A06 in a fitted sports outfit and sneakers" src="cover.webp" width="720" height="900" fetchpriority="high">
-    <canvas hidden id="spin" width="720" height="900" role="img" aria-label="A06 rendered turntable. Use the viewing angle slider below."></canvas>
-    <video hidden id="reel" muted playsinline preload="none" aria-label="Silent reel of A06 walking and dancing" src="motion.mp4"></video>
-    <span class="tag" id="mode">360° VIEW</span><span id="readout">0°</span>
-    <span class="hint" id="hint">↔ &nbsp; Drag to turn</span>
-   </div>
-   <div class="bar">
-    <button id="orbit" hidden aria-label="Return to turntable">360°</button>
-    <button id="pause" hidden aria-label="Pause">Ⅱ</button>
-    <button id="back" aria-label="Previous angle">←</button>
-    <input type="range" id="scrub" aria-label="Viewing angle" min="0" max="47" step="1" value="0">
-    <button id="next" aria-label="Next angle">→</button>
-   </div>
-  
+<main><nav><a href="reel.html" ><i>◉</i>Reel</a><a href="playground.html" aria-current="page"><i>◇</i>Studio</a><a href="support.html"><i>♡</i>Support</a><a href="https://github.com/buicongnguyen/human-studio-community"><i>↗</i>GitHub</a></nav>
+<section class="stage"><div class="tools"><strong>Live 3D</strong>
+<select id="cast" aria-label="Character"><option value="3">A06</option><option value="4">A08</option><optgroup label="Stylized"><option value="0">Pip</option><option value="1">Sol</option><option value="2">Nova</option></optgroup></select><button id="compare">Compare</button><button id="center">Front</button></div>
+<div id="shot"><canvas tabindex="0" aria-label="Character. Drag to rotate or use arrows."></canvas><span id="take"></span></div>
+<div id="watch" class="row"><a href="reel.html">360° view</a><a href="reel.html#a06/clip/catwalk">▶ Play motion</a></div>
+<div class="transport">
+<button id="play">Play</button><div class="timeline"><input id="time" aria-label="Timeline" type="range" min="0" max="400" value="0"><div id="ticks"></div></div><output id="clock">0.00 / 4 s</output>
+</div>
 </section>
+
 <aside>
-<div class="row" style="margin-bottom:10px"><strong>Motion library</strong><a href="playground.html#nova">Edit Nova ↗</a></div>
-<button class="primary" id="playReel">Play all</button>
-<div id="clips"></div>
-<div class="row"><label for="speed">Speed</label><select id="speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select><a href="motion.mp4">MP4 ↗</a></div>
-<p id="note" role="status">Pick a clip to loop it. Pre-rendered views.</p>
-<a href="playground.html">Motion Playground →</a>
-<p>R14 · Modified Google GNM head, MakeHuman base and Adobe Mixamo motion. <a href="GNM-LICENSE.txt">Notices</a></p>
-</aside></main><script src="showcase.js"></script></body></html>
+<h2>Community studio</h2>
+<div class="row"><select id="lights" aria-label="Lighting"><option>Studio</option><option>Daylight</option><option>Sunset</option><option>Cinematic</option></select>
+<select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="90">Side</option><option value="180">Back</option></select></div>
+<p role="status" id="status"></p>
+<div id="intro"><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare Pip and Sol →</a></div>
+<div id="editing">
+<section id="anatomy" hidden>
+<select id="surface" aria-label="Material"><option>Textured</option><option>Clay</option><option>Wire</option></select>
+<div class="row"><button id="zoom">Face</button><button id="rig">Skeleton</button><select id="pose" aria-label="Pose"><option>Still</option><option>Walk</option><option>Sway</option><option>Reach</option></select></div>
+<label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
+<details><summary>Body proportions</summary><div id="regions"></div><button id="clearShape">Reset shape</button></details>
+<p>Procedural preview · Body and gaze apply to both models. JSON stores expression keys only.</p>
+</section>
+<div id="body" hidden>
+<h2>Nova · Full body</h2>
+<div class="row"><select id="dance" aria-label="Motion"><option>Wave</option><option>Walk</option><option>Groove</option><option>Reach</option><option>Jog</option><option>Twist</option></select>
+<button id="bun" aria-pressed="true">Bun</button><button id="neutral">Reset body</button></div>
+<label>Chest<input id="width" type="range" min="82" max="120" value="100"><output>100%</output></label>
+<label>Waist<input id="waist" type="range" min="85" max="115" value="100"><output>100%</output></label>
+<p>Original procedural motions · Compare pairs Pip and Sol. JSON saves expression tracks only.</p>
+</div>
+<h2>Expression</h2>
+<div class="row"><button data-preset="0">Hello</button><button data-preset="1">Listen</button><button id="reset">Reset</button></div>
+<div id="controls"></div>
+<div class="row"><button id="key" class="primary">Set keyframe</button><button id="undo">Undo</button><button id="redo">Redo</button></div>
+
+<div class="row"><input hidden type="file" accept=".json" id="file"><button onclick="document.getElementById('file').click()">Import</button><button id="save">Save JSON</button><button id="restore">Recover</button></div>
+</div><p>Orbit: drag · Zoom: pinch or wheel · Pan: two fingers or right drag</p><details><summary>Local R26 files</summary><button id="open">Open rigs</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a></p></aside></main><script src="app.js"></script></body></html>
