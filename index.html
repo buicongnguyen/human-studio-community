@@ -1,40 +1,59 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf9f5">
-<title>Human Studio Community · Live 3D · Community editions</title>
+<meta name="theme-color" content="#12151b">
+<title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="showcase.css">
+<link rel="stylesheet" href="editor.css">
 </head>
-<body><noscript><a href="reel.html">Open motion reel</a></noscript>
-<script defer src="shell.js"></script><header><a href="./index.html"><b>H</b> Human Studio</a>
-<button id="theme" title="Switch theme" aria-label="Switch theme">☼</button><button id="focus">Focus</button><button id="share">Share</button></header>
-<main><nav><a href="reel.html" ><i>◉</i>Reel</a><a href="playground.html" aria-current="page"><i>◇</i>Studio</a><a id="explore" href="explore.html"><i>↗</i>Explore</a><a href="support.html"><i>♡</i>Support</a><a href="https://github.com/buicongnguyen/human-studio-community"><i>↗</i>GitHub</a></nav>
-<section class="stage"><div class="tools"><strong>Live 3D</strong>
-<select id="cast" aria-label="Character"><option value="5">A06 · Studio</option><option value="6">A08 · Studio</option><option value="3">A06</option><option value="4">A08</option><optgroup label="Stylized"><option value="0">Pip</option><option value="1">Sol</option><option value="2">Nova</option></optgroup></select><button id="compare">Compare</button><button id="center">Front</button></div>
-<div id="shot"><canvas tabindex="0" aria-label="Character. Drag to rotate or use arrows."></canvas><span id="take"></span></div>
-<div id="watch" class="row"><a href="reel.html">360° view</a><a href="reel.html#a06/clip/catwalk">▶ Play motion</a></div>
+<body>
+<script defer src="shell.js"></script>
+<header><a class="brand" href="./"><b>H</b>Human Studio</a>
+<nav aria-label="Workspace"><a href="./" aria-current="page">Studio</a><a id="explore" href="explore.html">Explore</a><a href="reel.html">Reel</a></nav>
+<button id="theme" title="Switch theme" aria-label="Switch theme">◐</button><button id="focus" title="Focus viewport">Focus</button><button id="share" title="Copy view link without local edits">Share</button></header>
+<main>
+<div class="rail" role="group" aria-label="Editor tools">
+<button data-panel="Body" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4 4 7l2 5 2-1-1 9h10l-1-9 2 1 2-5-4-3a4 4 0 0 1-8 0Z"/></svg>Body</button>
+<button data-panel="Face" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9Zm4 0h1m6 0h1m-7 5q3 3 6 0"/></svg>Face</button>
+<button data-panel="Motion" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM4 11l4-4 5 2 3 4h5m-9-4-3 6 6 2 1 5m-7-7-3 5H2"/></svg>Motion</button>
+<button data-panel="Scene" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></svg>Scene</button>
+<button data-panel="Files" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6V4h7l2 3h9v13H3V6Zm0 5h18"/></svg>Files</button>
+</div>
+<section class="stage">
+<div class="tools"><select id="cast" aria-label="Character"><option value="5">A06 · Studio</option><option value="6">A08 · Studio</option><option value="3">A06</option><option value="4">A08</option><optgroup label="Stylized"><option value="0">Pip</option><option value="1">Sol</option><option value="2">Nova</option></optgroup></select>
+<button id="compare"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button>
+<select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="90">Side</option><option value="180">Back</option></select></div>
+<div id="shot"><div class="guides"></div><canvas tabindex="0" aria-label="Character. Drag to orbit, scroll or pinch to zoom."></canvas>
+<span id="take"></span>
+<div id="dock"><button id="center" aria-label="Front view" title="Front view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5m-2 0a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg></button><button id="zoom" aria-label="Face close-up" title="Face close-up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9Zm4 0h1m6 0h1m-7 5q3 3 6 0"/></svg></button><button id="rig" aria-label="Skeleton" title="Skeleton"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg></button><button id="grid" aria-label="Alignment grid" title="Alignment grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 8h16M12 4v16"/></svg></button><button id="capture" aria-label="Save viewport PNG" title="Save viewport PNG"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3Zm13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg></button></div>
+</div>
+<div id="watch" hidden class="row"><a href="reel.html">360° view</a><a href="reel.html#a06/clip/catwalk">▶ Play motion</a></div>
+<div id="songBar" hidden><audio controls id="music" preload="none"></audio><button id="songEnd">End song</button></div>
 <div class="transport">
 <button id="play">Play</button><div class="timeline"><input id="time" aria-label="Timeline" type="range" min="0" max="400" value="0"><div id="ticks"></div></div><output id="clock">0.00 / 4 s</output>
 </div>
 </section>
-
-<aside>
-<h2>Community studio</h2>
-<div class="row"><select id="lights" aria-label="Lighting"><option>Studio</option><option>Daylight</option><option>Sunset</option><option>Cinematic</option></select>
-<select id="view" aria-label="View"><option disabled selected>Camera</option><option value="0">Full body</option><option value="Upper">Upper</option><option value="90">Side</option><option value="180">Back</option></select></div>
-<p role="status" id="status"></p>
-<div id="intro"><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare Pip and Sol →</a></div>
+<aside><h1 id="panelTitle">Body</h1><div id="scroll">
+<div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare Pip and Sol →</a></div>
 <div id="editing">
+
 <section id="anatomy" hidden>
-<select id="surface" aria-label="Material"><option>Textured</option><option>Clay</option><option>Wire</option></select>
-<div class="row"><button id="zoom">Face</button><button id="rig">Skeleton</button><select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></div>
+<div data-tool="Body">
+<details id="bodyPanel" open><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Choose a build</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
+<p id="bodyHint">Changes save on this device. Open Explore to try this build in motion.</p></div>
+<div data-tool="Motion" hidden><h2>Performance</h2><label class="field">Action<select id="pose" aria-label="Pose"><option>Still</option><option value="Idle">Idle</option><option value="Walk">Walk</option><option value="Run">Run</option><option value="Skip">Skip</option><option value="LookAround">Look around</option><option value="Talk">Talk</option><option value="SitIdle">Sit</option><option value="Wave">Wave</option><option value="Dance">Dance</option><option value="Sing">Sing gesture</option><option>Sway</option><option>Reach</option></select></label>
+<section id="sing"><h2>Sing along</h2>
+<button id="songDemo" class="primary">♪ Sing demo</button>
+<button id="songPick">Choose song</button>
+<input type="file" id="songFile" multiple hidden accept="audio/*,.json">
+<p>Play a synthesized melody or pick a local song. Include its matching .mouth.json for vocal timing. Audio stays on this device.</p></section>
 <div id="motionFile"><button id="importClip">Local motion · GLB / FBX</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
-<label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
-<details id="bodyPanel"><summary>Body proportions</summary><select id="buildPreset" aria-label="Body preset"><option disabled selected>Apply preset</option><option>Default</option><option>Athletic</option><option>Fuller</option><option>Long legs</option></select><p id="stature"></p><div id="regions"></div><div class="row"><button id="beforeBody">Original</button><button id="undoBody">Undo</button><button id="clearShape">Reset</button></div></details>
-<p>Body edits save on this device for each public character. JSON stores expressions only. <a href="motion-credits.txt">Motion credits</a></p>
+
+<p>Choose an action to play it. Local clips stay on your device.</p><a href="motion-credits.txt">Motion credits ↗</a></div>
+<div data-tool="Face" hidden><label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
+</div>
 </section>
-<div id="body" hidden>
+<div data-tool="Body"><div id="body" hidden>
 <h2>Nova · Full body</h2>
 <div class="row"><select id="dance" aria-label="Motion"><option>Wave</option><option>Walk</option><option>Groove</option><option>Reach</option><option>Jog</option><option>Twist</option></select>
 <button id="bun" aria-pressed="true">Bun</button><button id="neutral">Reset body</button></div>
@@ -42,10 +61,21 @@
 <label>Waist<input id="waist" type="range" min="85" max="115" value="100"><output>100%</output></label>
 <p>Original procedural motions · Compare pairs Pip and Sol. JSON saves expression tracks only.</p>
 </div>
-<h2>Expression</h2>
+</div>
+<div data-tool="Face" hidden><h2>Expression</h2>
 <div class="row"><button data-preset="0">Hello</button><button data-preset="1">Listen</button><button id="reset">Reset</button></div>
 <div id="controls"></div>
 <div class="row"><button id="key" class="primary">Set keyframe</button><button id="undo">Undo</button><button id="redo">Redo</button></div>
 
+</div>
+<div data-tool="Files" hidden><h2>Expression timeline</h2>
 <div class="row"><input hidden type="file" accept=".json" id="file"><button onclick="document.getElementById('file').click()">Import</button><button id="save">Save JSON</button><button id="restore">Recover</button></div>
-</div><p>Orbit: drag · Zoom: pinch or wheel · Pan: two fingers or right drag</p><details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button><button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio & Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a></p></aside></main><script src="app.js"></script></body></html>
+<p>JSON saves facial keyframes, not the character or body settings.</p></div>
+<div data-tool="Files" hidden><details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button><button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio & Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a></p><div class="links"><a href="support.html">Support</a><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></div></div>
+<div data-tool="Scene" hidden><h2>Viewport</h2><label class="field">Lighting<select id="lights" aria-label="Lighting"><option>Studio</option><option>Daylight</option><option>Sunset</option><option>Cinematic</option></select>
+</label>
+<label class="field" id="finish">Surface<select id="surface" aria-label="Material"><option>Textured</option><option>Clay</option><option>Wire</option></select>
+</label>
+<label class="field">Backdrop<select id="backdrop"><option>Slate</option><option>Porcelain</option><option>Warm grey</option></select></label>
+<p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or the right mouse button.</p></div>
+</div></div><p role="status" id="status"></p></aside></main><script src="app.js"></script></body></html>
