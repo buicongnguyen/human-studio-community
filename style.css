@@ -1,3 +1,8 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 *{box-sizing:border-box}body{margin:0;color:#1e3136;background:#f8f8f3;font:16px/1.45 system-ui,sans-serif}
 header,main{width:min(1180px,92%);margin:auto}header,footer,.logo,nav,.line,.intro,.files,.transport,.tabs,.cast{display:flex;align-items:center;gap:10px}
 header,footer,.line,.intro{justify-content:space-between}
