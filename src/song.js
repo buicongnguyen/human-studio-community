@@ -1,3 +1,26 @@
+import timing from '../web/good-morning-little-village.mouth.json' with {type:'json'};
+import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
+
+export function caption(t){
+ const line=lyrics.lines.find(l=>l.t<=t&&t<l.e);
+ return {line,word:line?.words.findIndex(w=>w.t<=t&&t<w.e)??-1};
+}
+function karaoke(box){
+ let previous,highlight=-1;
+ return t=>{
+  const {line,word}=caption(t);
+  if(line!==previous){
+   previous=line;highlight=-1;box.hidden=!line;
+   box.replaceChildren(...(line?.words||[]).map(({w})=>{
+    const span=document.createElement('span');span.textContent=w;return span;
+   }));
+  }
+  if(word!==highlight){
+   box.children[highlight]?.classList.remove('now');
+   box.children[word]?.classList.add('now');highlight=word;
+  }
+ };
+}
 // An original vowel melody. The audio and the mouth envelope share a score.
 const notes=[60,64,67,69,67,64,62,0,62,65,69,72,71,67,64,0,69,67,64,60,62,64,67,0,65,64,62,59,60,60,60,0];
 export const length=notes.length*.4;
@@ -41,10 +64,11 @@ function melody(){
  return new Blob([bytes],{type:'audio/wav'});
 }
 export function singer($,draw,stop,message,restore){
- const audio=$('music');
+ const audio=$('music'),showLyrics=karaoke($('lyrics'));
  let ctx,meter,bins,track,demo=false,active=false,frame,url,level=0,serial=0;
  function sample(){
   const t=audio.currentTime;
+  if(track===timing)showLyrics(t);
   let mouth;
   if(demo)mouth=score(t);
   else if(track)mouth=curve(track,t);
@@ -72,14 +96,15 @@ export function singer($,draw,stop,message,restore){
   ++serial;
   active=false;audio.pause();cancelAnimationFrame(frame);
   $('songBar').hidden=true;$('play').parentElement.hidden=false;
-  if(url){audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url);url=null}
+  showLyrics(-1);
+  if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null}
   restore();
  }
- function start(file,timing){
+ function start(file,timingFile,village=false){
   stop();close();
-  demo=!file;track=null;level=0;
+  demo=!file&&!village;track=village?validateTrack(timing):null;level=0;
   const id=serial;
-  if(timing&&timing.size<3000000)timing.text().then(s=>{
+  if(timingFile&&timingFile.size<3000000)timingFile.text().then(s=>{
    if(id!==serial)return;
    track=validateTrack(JSON.parse(s));message('Using vocal timing · '+file.name);
   }).catch(()=>{if(id===serial)message('Invalid timing · using sound level instead.')});
@@ -93,8 +118,9 @@ export function singer($,draw,stop,message,restore){
    ctx.resume().catch(()=>{if(id===serial)message('Tap play to enable sound.')});
    active=true;
    $('play').parentElement.hidden=true;$('songBar').hidden=false;
-   url=URL.createObjectURL(file||melody());audio.src=url;
-   message(demo?'Studio vocalise · synthesized vowels':'Sound-reactive · '+file.name);
+   if(village)audio.src='good-morning-little-village.m4a';
+   else{url=URL.createObjectURL(file||melody());audio.src=url;}
+   message(village?'Good Morning, Little Village · 55 s':demo?'Studio vocalise · synthesized vowels':'Sound-reactive · '+file.name);
    audio.play().catch(()=>{if(id===serial)message('Tap play or choose a supported audio file.')});
   }catch{close();message('Audio unavailable in this browser.')}
  }
@@ -102,6 +128,7 @@ export function singer($,draw,stop,message,restore){
  audio.onpause=audio.onseeked=paint;
  audio.onerror=()=>{if(active){close();message('Could not play this audio. Try MP3 or WAV.')}};
  $('songEnd').onclick=close;
+ $('village').onclick=()=>start(null,null,true);
  $('songDemo').onclick=()=>start();
  $('songPick').onclick=()=>$('songFile').click();
  $('songFile').onchange=e=>{

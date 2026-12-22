@@ -4,7 +4,7 @@
 
 ## Sing along
 
-[Open Sing along](https://buicongnguyen.github.io/human-studio-community/#sing) or choose Motion on a public human. Sing demo generates a short original vowel melody locally. Choose song plays a local audio file and estimates mouth activity from sound (instruments can also trigger it). For more accurate timing select both song.m4a and song.mouth.json together: fps, scale, open and optional pucker arrays as used in the village game. Neither file is uploaded. End song returns to the expression timeline; song animation is not recorded in keyframes.
+[Open Sing along](https://buicongnguyen.github.io/human-studio-community/#sing) or choose Motion on a public human. Select **Good Morning, Little Village** for the 55-second song with highlighted lyrics and vocal-driven mouth movement. The audio loads only on request. Sing demo generates a short original vowel melody locally. Choose song plays a local audio file and estimates mouth activity from sound (instruments can also trigger it). For more accurate timing select both song.m4a and song.mouth.json together: fps, scale, open and optional pucker arrays as used in the village game. Neither file is uploaded. End song returns to the expression timeline; song animation is not recorded in keyframes.
 
 ## R45–R62 · Body & motion
 

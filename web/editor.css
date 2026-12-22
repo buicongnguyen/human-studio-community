@@ -116,3 +116,7 @@ aside{border:0}h1{display:none}#status{padding:5px 12px}
 #music{min-width:0;flex:1;height:42px}
 #songEnd{padding:0 7px}
 #status{overflow-wrap:anywhere}
+#sing #village{width:100%;white-space:normal;line-height:1.25}
+#lyrics{position:absolute;z-index:1;bottom:6px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;display:flex;flex-wrap:wrap;justify-content:center;gap:.28em;background:#111522ed;color:white;padding:5px 10px;border-radius:8px;font-size:clamp(14px,1.5vw,21px);font-weight:600;pointer-events:none}
+#lyrics .now{color:#ffe078;text-decoration:underline;text-underline-offset:3px}
+@media(max-height:520px){#lyrics{left:calc(50% - 22px);max-width:calc(100% - 50px);font-size:13px}}
