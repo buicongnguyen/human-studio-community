@@ -2,7 +2,7 @@
 
 - Three.js r188 and its bundled addons: MIT, see THREE-LICENSE.txt in the build or node_modules/three/LICENSE in source.
 - esbuild: MIT, build tool only, https://github.com/evanw/esbuild/blob/master/LICENSE.md
-- MakeHuman core assets: CC0. See ASSET_LICENSE.md.
+- MakeHuman core assets, also the base of the White Clay bodies: CC0. See ASSET_LICENSE.md.
 - Body-chan and Body-kun figures by vinchau: CC0, https://blendswap.com/blend/23521. Adapted for the Android body of A06 and M01. See ASSET_LICENSE.md for the changes and for what stays under other terms.
 - Ohio State Open Motion Project: CC BY 3.0; Quaternius: CC0. Full sources, changes and attribution in motion-credits.txt (web/ in source).
 - R14 promotional render: modified Google GNM head (GNM-LICENSE.txt, web/ in source), MakeHuman base and Adobe Mixamo motion. No raw Mixamo tracks or GNM research models included.

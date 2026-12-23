@@ -12,10 +12,16 @@ M01, M02 and M03 are original preset designs based on the adult male MakeHuman l
 
 F01 is an original adult female preset using the MakeHuman system assets listed above, with long01 and ponytail01 hair, fitted and cropped tops, sport leggings and denim shorts. Motion credits: web/motion-credits.txt.
 
+## White Clay bodies
+
+The files `c06.clay`, `c06-lite.clay`, `m01.clay` and `m01-lite.clay` (in web/ in source) are made from the MakeHuman base mesh (CC0, see above) in the proportions of the two characters. Changes: smoothed, cut at the neck, weighted for the Studio's own 112-joint skeleton, with offsets for the body sliders. The script is tools/clay/bake.mjs. No data from SAM 3D Body, MHR or any other AI model is in these files.
+
+The body surface alone keeps the CC0 status of its source. The character wearing it, and an export of that character, does **not**: head, hair, skin, textures, skeleton, motion and facial shapes keep the terms described above.
+
 ## Android body shells
 
 The files `c06.android`, `c06-lite.android`, `m01.android` and `m01-lite.android` (in web/ in source) are adapted from the figures **Body-chan** and **Body-kun** by **vinchau**: https://blendswap.com/blend/23521, recorded as CC0 at https://github.com/exciar/KritaScenePoser/blob/main/docs/asset-licenses.md. A06 uses Body-chan and M01 uses Body-kun.
 
-Changes: the figure panels were cut, reshaped, reduced, fitted to the two Studio characters and bound to the Studio's own 112-joint skeleton. Ball joints, flexible sleeves and collar were generated new. The donor rigs, faces, necks, helper objects and motions are not used and not distributed. The conversion scripts are in tools/android.
+Changes: the figure panels were cut, reshaped, reduced, sized after the White Clay bodies of the two Studio characters and bound to the Studio's own 112-joint skeleton. Ball joints, flexible sleeves and collar were generated new. The donor rigs, faces, necks, helper objects and motions are not used and not distributed. The conversion scripts are in tools/android.
 
 Only the figure panels carry the CC0 status of their source. An Android character is a combination: its head, hair, skin, textures, skeleton, motion and facial shapes keep the terms described above, so an Android character or an export of one is **not** CC0 as a whole. See EXPORT_LICENSE.md.

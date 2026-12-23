@@ -4,7 +4,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """Geometry helpers for bake.py: reading both rigs, closed rigid pieces and flexible sleeves."""
-import hashlib, json, math, struct
+import gzip, hashlib, json, math, struct
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector
@@ -42,6 +42,52 @@ def read_glb(path):
         w = acc(a['WEIGHTS_0']).astype(float); w /= w.sum(1, keepdims=True)
         meshes[node['name']] = dict(p=acc(a['POSITION']).astype(float), j=acc(a['JOINTS_0']).astype(int), w=w, f=acc(p['indices']).reshape(-1, 3).astype(int))
     return dict(names=names, joints=joints, meshes=meshes, sha=hashlib.sha256(b).hexdigest())
+
+
+def read_clay(path):
+    """The smooth body of the same character: positions and triangles, without the turned-in collar."""
+    raw = gzip.decompress(open(path, 'rb').read()); end = raw.index(b'\n'); h = json.loads(raw[:end])
+    p = np.frombuffer(raw, '<i2', h['points'] * 3, end + 1).reshape(-1, 3) * h['unit']
+    f = np.frombuffer(raw, '<u2', h['corners'], end + 1 + p.size * 2).reshape(-1, 3).astype(int)
+    return p, f[:len(f) - h['rim'] * 2]
+
+
+def triangles(faces):
+    return np.array([(q[0], q[i], q[i + 1]) for q in faces for i in range(1, len(q) - 1)])
+
+
+def section(p, f, at, axis, u, v, keep=None, one=False):
+    """Where a plane cuts a surface: first and last place along u and along v, seen from `at`.
+    Only the piece around the middle counts, so an arm beside the trunk does not widen it.
+    one: only the closed outline that lies nearest around `at`, for a limb next to the trunk."""
+    d = (p - at) @ axis; t = d[f]; cut = []
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        hit = t[:, a] * t[:, b] < 0; k = t[hit, a] / (t[hit, a] - t[hit, b]); cut.append((hit, p[f[hit, a]] + (p[f[hit, b]] - p[f[hit, a]]) * k[:, None]))
+    ends = np.full((len(f), 2, 3), np.nan); have = np.zeros(len(f), int)
+    for hit, q in cut:
+        i = np.flatnonzero(hit); ends[i, have[i]] = q; have[i] += 1
+    s = ends[have == 2] - at; s = np.stack([s @ u, s @ v], 2)
+    if one:
+        key = [[tuple(np.round(e * 1e5).astype(int)) for e in q] for q in s]; root = {}
+
+        def find(a):
+            while root.setdefault(a, a) != a: a = root[a]
+            return a
+        for a, b in key: root[find(a)] = find(b)
+        loops = {}
+        for q, (a, _) in zip(s, key): loops.setdefault(find(a), []).append(q)
+        s = np.array(min((np.array(q) for q in loops.values() if len(q) > 5), key=lambda q: np.linalg.norm(q.reshape(-1, 2).min(0) + q.reshape(-1, 2).max(0)))); s = s.reshape(-1, 2)
+        return np.array([s[:, 0].min(), s[:, 0].max(), s[:, 1].min(), s[:, 1].max()])
+    if keep: s = s[keep(s)]
+    if not len(s): return None
+    lo, hi = s[:, :, 0].min(1), s[:, :, 0].max(1); a, b = np.inf, -np.inf
+    i = np.argmin(np.where((lo <= 0) & (hi >= 0), 0, np.minimum(abs(lo), abs(hi)))); a, b = lo[i], hi[i]
+    for _ in range(len(s)):
+        near = (lo <= b + .002) & (hi >= a - .002); x, y = lo[near].min(), hi[near].max()
+        if x == a and y == b: break
+        a, b = x, y
+    w = s[near, :, 1]
+    return np.array([a, b, w.min(), w.max()])
 
 
 def to_studio(co):
@@ -128,11 +174,15 @@ def basis(axis, side):
     return np.stack([x, y, np.cross(x, y)], 1)
 
 
-def limb(p, a, b, side, ta, tb, tside, girth):
-    """Donor segment a-b onto Studio segment ta-tb. Only the length may differ from the girth scale."""
-    f, t = basis(b - a, side), basis(tb - ta, tside)
-    s = np.array([girth, np.linalg.norm(tb - ta) / np.linalg.norm(b - a), girth])
-    return ta + ((p - a) @ f * s) @ t.T
+def limb(p, a, b, side, ta, tb, tside, girth, form=None):
+    """Donor segment a-b onto Studio segment ta-tb. Only the length may differ from the girth scale.
+    form: places along the segment, then thickness and shift across it, both ways, at each of them."""
+    f, t = basis(b - a, side), basis(tb - ta, tside); long = np.linalg.norm(tb - ta)
+    q = (p - a) @ f * [girth, long / np.linalg.norm(b - a), girth]
+    if form is not None:
+        at, size, shift = form; x = q[:, 1] / long
+        for k, c in enumerate((0, 2)): q[:, c] = q[:, c] * np.interp(x, at, size[:, k]) + np.interp(x, at, shift[:, k])
+    return ta + q @ t.T
 
 
 class Piece:
@@ -196,8 +246,35 @@ class Piece:
                     outer = [v for v in face.verts if tuple(v.co) in start]
                     for v in face.verts:
                         if outer and tuple(v.co) not in start: v.co = v.co.lerp(min(outer, key=lambda o: (o.co - v.co).length).co, .45 if step < 12 else 1)
+            # A second, tiny outline (a dent in the plate that the plane just touches) gets no rim of its own.
+            loose, groups = set(rim), []
+            while loose:
+                group = [loose.pop()]
+                for face in group:
+                    for e in face.edges:
+                        for g in e.link_faces:
+                            if g in loose: loose.discard(g); group.append(g)
+                groups.append(group)
+            most = max(sum(f.calc_area() for f in g) for g in groups)
+            for g in groups:
+                if sum(f.calc_area() for f in g) < most * .35:
+                    for f in g: f.material_index = cap
+            # Nor does the bottom of a narrow dent: only a dark line would show between its two sides.
+            hull = bmesh.new(); [hull.verts.new(c) for c in start]; bmesh.ops.convex_hull(hull, input=hull.verts[:])
+            sides = [(e.verts[0].co.copy(), e.verts[1].co.copy()) for e in hull.edges if e.is_boundary or len(e.link_faces) < 2 or e.calc_face_angle(0) > 3]; hull.free()
+            def inside(c):
+                return min(((a + (b - a) * min(1, max(0, (c - a).dot(b - a) / (b - a).length_squared))) - c).length for a, b in sides) if sides else 0
+            for f in rim:
+                if inside(f.calc_center_median()) > .008: f.material_index = cap
+            made_set = set(made); solid = [f for f in self.bm.faces if f not in made_set]; self.bm.verts.index_update()
+            outer = BVHTree.FromPolygons([v.co.copy() for v in self.bm.verts], [[v.index for v in f.verts] for f in solid])
             wall = bmesh.ops.inset_region(self.bm, faces=made, thickness=0, depth=-depth, use_even_offset=False, use_boundary=True)['faces']
             for face in made + wall: face.material_index = cap
+            # Where the plate runs almost along the cut, the recess is less deep, so that it stays inside the plate.
+            down = -n.normalized()
+            for v in {v for face in made for v in face.verts}:
+                top = v.co - down * depth; hit = outer.ray_cast(top + down * 1e-5, down, depth * 2)
+                if hit[0] is not None: v.co = top + down * min(depth, hit[3] * .5)
         else:
             for face in made: face.material_index = cap
         self.bm.normal_update()
@@ -207,7 +284,7 @@ class Piece:
         """Slim the bending side toward a hinge, so that two plates can fold without meeting."""
         for v in self.bm.verts:
             d = np.array(v.co) - pivot; u, t = d.dot(back), d.dot(inside)
-            if t > 0: v.co -= Vector(inside * t * amount * smooth(1 - u / length))
+            if t > 0: v.co -= Vector(inside * t * t / (t + .012) * amount * smooth(1 - u / length))  # Without a crease.
         self.bm.normal_update()
 
     def taper(self, y, length, amount):
@@ -232,6 +309,11 @@ class Piece:
             edges = [e for e in bm.edges if len(e.link_faces) == 1]
             before = {f: f.normal.copy() for f in bm.faces}
             for f in bmesh.ops.holes_fill(bm, edges=edges, sides=0)['faces']: f.material_index = fill
+            # An outline that touches itself is no single face. It is closed with triangles instead.
+            edges = [e for e in bm.edges if len(e.link_faces) == 1]
+            if edges:
+                for f in bmesh.ops.triangle_fill(bm, edges=edges, use_beauty=True, use_dissolve=False)['geom']:
+                    if isinstance(f, bmesh.types.BMFace): f.material_index = fill
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             # The faces that were there already know which side is out. A small cut piece need not.
             if sum(f.normal.dot(n) * f.calc_area() for f, n in before.items()) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
@@ -300,13 +382,36 @@ def tuck(gasket, tree, gap):
     """Pull a sleeve in wherever a plate lies closer to its middle than the sleeve does."""
     rings = np.asarray(gasket.rings, float); c = rings.mean(1, keepdims=True); d = rings - c; r = np.linalg.norm(d, axis=2); f = np.ones(r.shape)
     for k, i in np.ndindex(*r.shape):
-        n = Vector(d[k, i] / r[k, i]); hit = tree.ray_cast(Vector(c[k, 0]), n, r[k, i] + gap)
-        if hit[0] is not None and hit[1].dot(n) > 0: f[k, i] = max((hit[3] - gap) / r[k, i], .5)
+        # A plate is a closed solid. The ray may first enter it through its open end; the side where it leaves counts.
+        n = Vector(d[k, i] / r[k, i]); far = 0.
+        for _ in range(6):
+            hit = tree.ray_cast(Vector(c[k, 0]) + n * far, n, r[k, i] + gap - far)
+            if hit[0] is None: break
+            far += hit[3]
+            if hit[1].dot(n) > 0: f[k, i] = max((far - gap) / r[k, i], .5); break
+            far += 1e-5
+            if far >= r[k, i] + gap: break
     for _ in range(3):  # Spread the correction around and along the sleeve, so that it does not pinch.
         f = np.minimum(f, (np.roll(f, 1, 1) + f * 2 + np.roll(f, -1, 1)) / 4)
         f[1:-1] = np.minimum(f[1:-1], (f[:-2] + f[1:-1] * 2 + f[2:]) / 4)
     gasket.rings = list(c + d * f[:, :, None])
     return gasket
+
+
+def room(centre, r, way, *pieces):
+    """The largest ball up to r that stays under the outside of the plates around it, on the side `way` that shows.
+    Where a ray leaves through a cut face the ball may show: that is the opening of the joint."""
+    tree, mats, n = tree_of(*pieces), [f.material_index for p in pieces for f in p.bm.faces], 600; least = r
+    for k in range(n):
+        z = 1 - (2 * k + 1) / n; a = k * 2.399963; d = Vector((math.cos(a) * math.sqrt(1 - z * z), z, math.sin(a) * math.sqrt(1 - z * z))); far = 0.
+        if np.dot(d, way) < .5: continue
+        while far < r:
+            hit = tree.ray_cast(Vector(centre) + d * far, d, r + .0015 - far)
+            if hit[0] is None: break
+            far += hit[3]
+            if hit[1].dot(d) > .5 and mats[hit[2]] == CERAMIC: least = min(least, far - .0015)
+            far += 1e-5
+    return least
 
 
 def mouth(tree, centre, toward, axis, hinge, reach, seg, shrink, least=0., most=1.):

@@ -8,7 +8,7 @@ import {createRenderer} from './renderer.js';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle,linkedMode,withMode} from './project.js';
-import {isAndroid} from './android.js';
+import {bodyOf} from './bodies.js';
 import {catalog,codes,row} from './catalog.js';
 import {saved} from './body.js';
 import {advance} from './stride.js';
@@ -78,9 +78,9 @@ async function load(id){
    let look=savedStyle(id),note='';
    if(mode)look=withMode(look,mode);
    const next=await dressed(src,look).catch(err=>{
-    if(!isAndroid(src,look))throw err;
-    console.error(err);look=withMode(look,'human');
-    note='Could not load the Android body. Walking as Human.';
+    if(bodyOf(src,look)==='human')throw err;
+    console.error(err);note=look.bodyMode==='android'?'Could not load the Android body. Walking as Human.':'Could not load the White Clay body. Walking as Human.';
+    look=withMode(look,'human');
     return dressed(src,look);
    });
    if(t!==token){next.dispose();return}

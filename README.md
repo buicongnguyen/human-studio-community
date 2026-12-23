@@ -31,18 +31,24 @@ Open #m01, #m02 or #m03 (Blond). Compare with #men (M01 and M02) or #men-blond (
 
 Choose Balanced, Lean, Athletic, Runner, Broad frame, Strong, Fuller, Long legs or Original. In Torso, adjust chest muscle, back width and taper independently. Chest muscle is a separate geometry control, not a renamed bust slider.
 
-## Android body (A06 and M01)
+## Body mode: Human, White Clay, Android (A06 and M01)
 
-Choose A06 or M01, then **Body → Body mode → Android**. The character keeps its head, hair, face, eyes, voice and every motion, and wears robot panels instead of skin and clothes. **Human** brings the person back, with the same outfit. Human is the default, and its visitors never download the Android files.
+Choose A06 or M01, then **Body → Body mode**. The character keeps its head, hair, face, eyes, voice and every motion in all three.
+
+- **Human**: the person with their clothes. The default. Its visitors never download the other bodies.
+- **White Clay**: one smooth, matte mannequin from the neck to the fingers and toes, in the character's own proportions. All body sliders reshape it. This is not the Clay view, which only recolors what is there.
+- **Android**: robot panels with ball joints and flexible sleeves.
 
 - The panels move on the character's own 112 joints, with all 30 finger joints. Each hard panel follows one joint and stays rigid. Flexible sleeves cover the neck, shoulders, elbows, wrists, fingers, waist, hips, knees, ankles and toes.
 - Body presets and sliders reshape the panels. Dimmed sliders (shoulder muscle, plus bust height and spacing on A06 or thigh girth on M01) barely affect a hard shell. Their values are kept for Human.
-- Outfit, top and bottom color are switched off while Android is on. Hairstyle and hair color still work.
-- Switching does not stop a song, a dance or your face animation. The choice is saved with the character, in project files and in Explore. GLB and VRM exports contain the visible Android body only.
-- Links: `?body=android#a06` and `?body=android#m01` open the Android body for that visit and save nothing. Copy link never includes the body mode.
-- The figures are adapted from Body-chan and Body-kun by vinchau (CC0). The combined character is not CC0, see [ASSET_LICENSE.md](ASSET_LICENSE.md).
+- Outfit, top and bottom color are switched off under White Clay and Android, and come back with Human. Hairstyle and hair color still work.
+- Switching does not stop a song, a dance or your face animation. The choice is saved with the character, in project files and in Explore. GLB and VRM exports contain the visible body only.
+- Links: `?body=white-clay#a06` or `?body=android#m01` open that body for one visit and save nothing. Copy link never includes the body mode.
+- White Clay is made from the CC0 MakeHuman base mesh. The Android figures are adapted from Body-chan and Body-kun by vinchau (CC0). The combined character is not CC0, see [ASSET_LICENSE.md](ASSET_LICENSE.md).
 
-The .android files are gzip streams: a JSON header line with joints, parts and ranges, then 16-bit positions, 16-bit triangles and 8-bit joints, weights and blends for each of three materials. To make them again, run `tools/android/bake.py` in Blender 5.2 with the original .blend file. The script opens it read-only and checks its hash.
+The .android files are gzip streams: a JSON header line with joints, parts and ranges, then 16-bit positions, 16-bit triangles and 8-bit joints, weights and blends for each of three materials. To make them again, run `tools/android/bake.py` in Blender 5.2 with the original .blend file. The script opens it read-only and checks its hash. It sizes the panels from the character's White Clay body, by one set of rules for both. Only the places of the seams, and the hip balls that fit the sockets of the two original designs, are listed per character.
+
+The .clay files are gzip streams too: a JSON header line, then positions, triangles, joints, weights and the offsets of every body slider. `node tools/clay/bake.mjs <human-studio folder> web` makes them from the private character generator. Everything runs in the browser from static files: no server, no AI service.
 
 ## Make your first character
 
