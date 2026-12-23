@@ -19,6 +19,8 @@ const plain=n=>n.split(/[|:]/).pop().replace(/^mixamorig\d*_?/i,'');
 const FEET=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'],FPS=30,UNIT=4096;
 const FINGERS=['Thumb','Index','Middle','Ring','Pinky'].flatMap(f=>[1,2,3].map(i=>f+i));
 export const JOINTS=['Hips','Spine','Spine1','Spine2','Neck','Head',...['Left','Right'].flatMap(s=>['UpLeg','Leg','Foot','ToeBase','Shoulder','Arm','ForeArm','Hand',...FINGERS.map(f=>'Hand'+f)].map(n=>s+n))];
+// Where people touch each other.
+export const SPOTS=['LeftHand','RightHand','LeftArm','RightArm'];
 const round=(v,n)=>Math.round(v*n)/n,Q=T.Quaternion,V=T.Vector3,UP=new V(0,1,0);
 const at=b=>b.getWorldPosition(new V()),turn=b=>b.getWorldQuaternion(new Q());
 // Where each arm and leg part points while the source stands in its reference pose.
@@ -35,8 +37,10 @@ function openFbx(path){
  root.updateMatrixWorld(true);
  return {root,named,hips:named.get('Hips'),clip:root.animations[0]};
 }
-function openBvh(path){
- const {skeleton,clip}=new BVHLoader().parse(readFileSync(path,'utf8')),root=new T.Group();root.add(skeleton.bones[0]);
+// Some takes say 120 pictures per second but fall as if they had 60. Then the recipe gives the real number.
+function openBvh(path,fps){
+ const text=readFileSync(path,'utf8'),{skeleton,clip}=new BVHLoader().parse(text),root=new T.Group();root.add(skeleton.bones[0]);
+ if(fps){const k=1/fps/+/Frame Time:\s*(\S+)/.exec(text)[1];for(const t of clip.tracks)t.times=t.times.map(v=>v*k);clip.duration*=k}
  const named=new Map(skeleton.bones.filter(b=>b.name!=='ENDSITE').map(b=>[b.name,b]));
  root.updateMatrixWorld(true);
  return {root,named,hips:named.get('Hips'),clip};
@@ -47,13 +51,13 @@ function frames({root,named,clip}){
  const n=Math.max(1,Math.round(clip.duration*FPS)),list=[];
  for(let i=0;i<=n;i++){
   mixer.setTime(Math.min(clip.duration,i/FPS));root.updateMatrixWorld(true);
-  list.push({hips:at(named.get('Hips')),feet:FEET.map(f=>at(named.get(f)).y),turns:new Map([...named].map(([k,b])=>[k,turn(b)]))});
+  list.push({hips:at(named.get('Hips')),spots:SPOTS.map(n=>named.has(n)?at(named.get(n)):null),feet:FEET.map(f=>at(named.get(f)).y),turns:new Map([...named].map(([k,b])=>[k,turn(b)]))});
  }
  return list;
 }
 // One take in the form of the Studio: how far each joint turns away from a person who stands
 // straight, the way of the hips in hip heights, and how high the lower foot is above the floor.
-export function read(folder,file){
+export function read(folder,file,fps){
  const path=join(folder,file);
  if(/\.fbx$/i.test(file)){
   const rest=once(dirname(path),()=>{const r=openFbx(join(dirname(path),'rest-pose.fbx'));return {next:next(r.named),home:at(r.hips),feet:FEET.map(f=>at(r.named.get(f)).y),turns:new Map([...r.named].map(([k,b])=>[k,turn(b).invert()]))}});
@@ -61,7 +65,7 @@ export function read(folder,file){
   return {next:rest.next,move:list.map(f=>f.hips.divideScalar(size)),lift:list.map(f=>Math.min(...f.feet.map((y,k)=>y-rest.feet[k]))/size),
    turns:new Map(JOINTS.map(n=>[n,list.map(f=>f.turns.get(n).multiply(rest.turns.get(n)))]))};
  }
- const take=openBvh(path),aims=next(take.named),list=frames(take),fingers=n=>/Hand./.test(n);
+ const take=openBvh(path,fps),aims=next(take.named),list=frames(take),fingers=n=>/Hand./.test(n);
  if(take.named.has('LowerBack')){
   // Carnegie Mellon. The rest pose has straight arms and open legs. The floor is where each foot
   // joint is when it stands: near its lowest place. The feet are level at those moments too.
@@ -72,7 +76,7 @@ export function read(folder,file){
    const level=new Q().setFromUnitVectors(UP,up.normalize());for(const f of list)f.turns.get(n).multiply(level);
   });
   const from={Spine:'LowerBack',Spine1:'Spine',Spine2:'Spine1',Neck:'Neck1'};
-  return {next:aims,move:list.map(f=>f.hips.divideScalar(size)),lift:list.map(f=>Math.min(...f.feet.map((y,k)=>y-floor[k]))/size),
+  return {next:aims,size,spots:list.map(f=>f.spots.map(v=>v.divideScalar(size))),move:list.map(f=>f.hips.divideScalar(size)),lift:list.map(f=>Math.min(...f.feet.map((y,k)=>y-floor[k]))/size),
    turns:new Map(JOINTS.map(n=>[n,list.map(f=>f.turns.get(from[n]||(fingers(n)?n.replace(/Hand.*/,'Hand'):n)).clone())]))};
  }
  // Ohio State. These skeletons rest in a scrambled pose. Use how the person really stands, in the
@@ -93,10 +97,12 @@ export function read(folder,file){
  return {next:stand.next,move:list.map(f=>f.hips.divideScalar(stand.size)),lift:list.map(f=>Math.min(...f.feet.map((y,k)=>y-stand.feet[k]))/stand.size),turns:new Map(JOINTS.map(n=>[n,list.map(pick(n))]))};
 }
 export function encode(clips){
- const head={format:'hs-actions/2',fps:FPS,unit:UNIT,joints:JOINTS,clips:{}},data=[];
+ const joints=JOINTS.filter(n=>!/Hand./.test(n)),head={format:'hs-actions/3',fps:FPS,unit:UNIT,joints,clips:{}},data=[];
  for(const [id,c] of Object.entries(clips)){
-  head.clips[id]={frames:c.lift.length-1,next:c.next,move:c.move.flatMap(v=>v.toArray().map(x=>round(x,1e4))),lift:c.lift.map(v=>round(v,1e4))};
-  for(const n of JOINTS){
+  head.clips[id]={frames:c.lift.length-1,next:c.next,move:c.move.flatMap(v=>v.toArray().map(x=>round(x,1e4))),lift:c.lift.map(v=>round(v,1e4)),...(c.open?{open:true}:{}),...(c.touch?.length?{touch:c.touch}:{})};
+  // Fingers keep their place on the hand for a whole move, so one turn is enough for each.
+  head.clips[id].fingers=Object.fromEntries(JOINTS.filter(n=>/Hand./.test(n)).map(n=>[n,c.turns.get(n.replace(/Hand.*/,'Hand'))[0].clone().invert().multiply(c.turns.get(n)[0]).normalize().toArray().map(v=>round(v,1e3))]));
+  for(const n of joints){
    let last;const rows=[];
    for(const q of c.turns.get(n)){
     // The same turn has two signs. Keep neighbors on one side, so they can be blended.

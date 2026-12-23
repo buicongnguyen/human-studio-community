@@ -3,7 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {routine,fights} from './actions.js';
+import {routine,fights,weaponFor} from './actions.js';
+import {arm} from './weapons.js';
 import {lookup} from './catalog.js';
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
@@ -20,7 +21,7 @@ export function download(blob,name){
 
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
-export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=false,rest='Still',pack=false}){
+export async function exportRig({src,profile,style,move,weapon,gaze,keys,animated,vrm=false,rest='Still',pack=false}){
  if(!lookup(src)?.public||move==='Custom')throw Error('Unsupported model or action');
  const actor=await dressed(src,style);
  try{
@@ -28,6 +29,7 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
   actor.fit(profile);actor.applyStyle(style);
   if(animated){
    const bindings=[];
+   arm(actor,pack?weapon:weaponFor(move,weapon));
    model.traverse(o=>{
     if(o.isBone)bindings.push([o,'quaternion',T.QuaternionKeyframeTrack,[]]);
     if(o.name==='Hips')bindings.push([o,'position',T.VectorKeyframeTrack,[]]);
@@ -35,12 +37,13 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
    });
    // A game repeats a fighting move itself, so save one pass of it. The face keeps its own speed.
    for(const act of pack?fights.map(f=>f.id):[move]){
-   const known=routine(act),whole=known?.seconds??4,duration=known?.kind==='fight'?known.once:whole;
+   const known=routine(act),whole=known?.seconds??4,duration=known&&known.kind!=='dance'?known.once:whole;
    const frames=Math.round(duration*(known?30:24));
    for(const b of bindings)b[3]=[];
    const times=[...new Set([...Array.from({length:frames+1},(_,i)=>i*duration/frames),...keys.map(k=>k[0]*whole/4).filter(t=>t<=duration)].map(Math.fround))].sort((a,b)=>a-b);
    for(const t of times){
     actor.pose(sample(keys,Math.min(4,t*4/whole)),t,{profile,gaze,move:act,shape:[],mode:'Studio'});
+    arm(actor,pack?weapon:weaponFor(act,weapon));
     for(const [obj,prop,,data] of bindings){
      const v=obj[prop];
      if(Array.isArray(v))data.push(...v);

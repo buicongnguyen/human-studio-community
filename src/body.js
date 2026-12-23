@@ -379,7 +379,17 @@ export function fitBody(actor,data,source){
    // This tee ends right at the waistband, so skin and a ragged line showed
    // between the two. Let it fall a little over the leggings.
    const tee=parts.find(p=>p.id==='tee-fitted'),pants=parts.find(p=>p.id==='leggings-sport');
-   if(tee&&pants&&!actor.unworn?.has(tee.geometry))drape(tee.geometry,pants.geometry,scale,.7);
+   if(tee&&pants&&!actor.unworn?.has(tee.geometry)){
+     drape(tee.geometry,pants.geometry,scale,.7);
+     // The skin ends here, out of sight. Bending forward pushed its edge through the tee.
+     const skin=parts.find(p=>p.id==='body'),spot=skin.attr.array;
+     for(let i=0;i<spot.length;i+=3){
+       const [x,y,z]=skin.original.subarray(i,i+3);
+       if(Math.abs(x)>.2||y<.9||y>1.07)continue;
+       const t=1-T.MathUtils.smoothstep(y,.985,1.07);
+       spot[i]*=1-.1*t;spot[i+2]-=(spot[i+2]-.02*scale)*.2*t;
+     }
+   }
    // Head and body meet in one ring around the neck.
    const ring=[parts.find(p=>p.id==='head'),parts.find(p=>p.id==='body')];
    if(ring.every(p=>p&&!actor.unworn?.has(p.geometry))){

@@ -39,6 +39,10 @@ export async function prepare(actor,src){
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
  const perform=recorded(actor,moves),helpers=skinHelpers(actor),clear=clearance(actor);
+ actor.touch=(name,time)=>perform.touch(routine(name).id,time);
+ actor.fist=side=>perform.fist(side);
+ // Call this after an arm was moved by hand.
+ actor.settle=helpers;
  actor.refreshReach=()=>{clear?.refresh();perform.refresh()};
  // Use the model frame for gestures. Bone-local axes differ between arms;
  // applying mirrored angles to them can drive one wrist through the shirt.

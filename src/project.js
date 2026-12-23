@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {routine} from './actions.js';
+import {weapons} from './weapons.js';
 import {wardrobe,row,bodies} from './catalog.js';
 import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
@@ -58,7 +59,8 @@ export function project(data){
    !Number.isFinite(data.gaze)||Math.abs(data.gaze)>.22||
    !Number.isFinite(data.time)||data.time<0||data.time>4)throw Error('Invalid project');
  if(data.contact!==undefined&&typeof data.contact!=='boolean')throw Error('Invalid contact');
- return {...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
+ if(data.weapon!==undefined&&!weapons.includes(data.weapon))throw Error('Invalid weapon');
+ return {...(data.weapon===undefined?{}:{weapon:data.weapon}),...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
   shape:readBuild({format:'hs-body/1',shape:data.shape},data.id),move:routine(data.move)?.id??data.move,gaze:data.gaze,time:data.time,
   keys:validate({format:'hs-motion/1',keys:data.keys}).keys};
 }

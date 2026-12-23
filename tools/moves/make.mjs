@@ -7,9 +7,9 @@
 // The recipe names each take and the edits made to it.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {read,encode} from './pack.mjs';
-import {build} from './edit.mjs';
+import {build,buildPairs} from './edit.mjs';
 const [recipe,out,folder]=process.argv.slice(2);
-const clips=build(JSON.parse(readFileSync(recipe)),file=>read(folder,file)),packed=encode(clips);
+const plan=JSON.parse(readFileSync(recipe)),open=(file,fps)=>read(folder,file,fps),clips={...build(plan,open),...buildPairs(plan,open)},packed=encode(clips);
 writeFileSync(out,packed);
 for(const [id,c] of Object.entries(clips))console.log(id.padEnd(16),((c.lift.length-1)/30).toFixed(4)+' s','from',c.range.join('-'));
 console.log(Object.keys(clips).length,'moves',(packed.length/1024).toFixed(0)+' KB');

@@ -18,16 +18,39 @@ export const fights=list('fight',[
  ['Guard','Guard',48],['Jab','Jab',27],['Cross','Cross punch',47],['Hook','Hook punch',51],['HookLeft','Left hook',50],
  ['Uppercut','Uppercut',50],['Backfist','Backfist',54],['FrontKick','Front kick',55],['SideKick','Side kick',61],
  ['Roundhouse','Roundhouse kick',57],['SpinKick','Spin kick',57],['AxeKick','Axe kick',65],['DoubleKick','Double kick',79],
- ['Block','Block',60],['DodgeLeft','Dodge left',70],['DodgeRight','Dodge right',62],['Duck','Duck',49],['Taunt','Taunt',100]
+ ['Block','Block',60],['DodgeLeft','Dodge left',70],['DodgeRight','Dodge right',62],['Duck','Duck',49],['Taunt','Taunt',100],
+ ['SpinCrescent','Spinning crescent kick',56],['Capoeira','Capoeira kick',53],['JumpKick','Jump kick',75],['FlyingKick','Flying kick',81],
+ ['JumpSpinKick','Jumping spin kick',78],['Combo','Fight combo',233],['Boxing','Boxing combo',229]
 ]);
-const all=new Map([...dances,...fights].map(a=>[a.id,a]));
+export const flips=list('flip',[
+ ['Backflip','Backflip',72],['CartwheelFlip','Cartwheel and backflip',63],['KickFlip','Kick flip',84],['JumpTwist','Jump twist',96]
+]);
+// These take a weapon into the hand.
+export const swords=list('sword',[
+ ['SwordGuard','Guard and cut',120],['SwordAttack','Attack',237],['SwordLunge','Lunge',88]
+]);
+// Two people. The recording of the second person has the same name with ~2.
+export const pairs=list('pair',[
+ ['Handshake','Handshake',63],['HighFive','High five',52],['Conversation','Conversation',176],['Argument','Argument',171],
+ ['Comfort','Comfort',120],['Protect','Protect',117],['TugOfWar','Pull by the hand',138],['SpinTogether','Spin together',120],
+ ['SalsaCouple','Salsa for two',263],['Sparring','Sparring',270],['BoxingMatch','Boxing match',180],['SwordDuel','Sword duel',240]
+]);
+// Hands that hold another person are empty. Sword moves are never done with an empty hand.
+const staged=new Set(['Sparring','BoxingMatch','SwordDuel']);
+export function weaponFor(id,chosen='none'){
+ const act=routine(id),name=act?.id.replace('~2','');
+ if(act?.kind==='pair'&&!staged.has(name))return 'none';
+ return chosen==='none'&&(act?.kind==='sword'||name==='SwordDuel')?'sword':chosen;
+}
+export const partOf=(id,second)=>second&&routine(id)?.kind==='pair'&&!id.endsWith('~2')?id+'~2':id;
+const all=new Map([...dances,...fights,...flips,...swords,...pairs,...pairs.map(a=>({...a,id:a.id+'~2'}))].map(a=>[a.id,a]));
 // Projects saved before December 2026 name dances that were computed, not recorded.
 const old={Dance:'Salsa',ClubHarbourSalsa:'Salsa',ClubNightMarket:'IndianDance',ClubNeonLocks:'ModernDance',ClubSidewalkShuffle:'Charleston',
  ClubSwingExchange:'LindyHop',ClubDiscoRelay:'LindyHop',ClubPartyRewind:'Charleston',ClubCarnivalLights:'IndianStage',
  ClubTopRockRally:'Charleston',ClubGingaCircle:'ModernDance',ClubMidnightCrossover:'Salsa',ClubFestivalFinale:'IndianStage'};
 export const routine=id=>all.get(Object.hasOwn(old,id)?old[id]:id);
 export function addRoutines(menu){
- for(const [label,moves] of [['Dances',dances],['Fighting',fights]]){
+ for(const [label,moves] of [['Dances',dances],['Fighting',fights],['Flips and jumps',flips]]){
   const group=document.createElement('optgroup');group.label=label;
   for(const a of moves)group.append(new Option(a.label,a.id));
   menu.append(group);

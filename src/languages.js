@@ -348,6 +348,41 @@ Lindy hop|Lindy hop|リンディホップ|린디 합|Lindy hop|Lindy hop|Lindy h
 Indian dance|Danse indienne|インド舞踊|인도 춤|Múa Ấn Độ|Danza india|Dança indiana|印度舞
 Indian stage dance|Danse indienne de scène|インド舞台舞踊|인도 무대 춤|Múa Ấn Độ sân khấu|Danza india escénica|Dança indiana de palco|印度舞台舞
 Modern dance|Danse moderne|モダンダンス|현대 무용|Múa hiện đại|Danza moderna|Dança moderna|现代舞
+Spinning crescent kick|Coup de pied en croissant retourné|回転三日月蹴り|회전 반달차기|Đá lưỡi liềm xoay|Patada creciente con giro|Chute crescente giratório|旋身月牙踢
+Capoeira kick|Coup de pied de capoeira|カポエイラの蹴り|카포에라 발차기|Đá capoeira|Patada de capoeira|Chute de capoeira|卡波耶拉踢
+Jump kick|Coup de pied sauté|飛び蹴り|점프 차기|Đá bay|Patada con salto|Chute com salto|跳踢
+Flying kick|Coup de pied volant|空中回し蹴り|공중 회전차기|Đá xoay trên không|Patada voladora|Voadora|飞踢
+Jumping spin kick|Coup de pied sauté retourné|跳び後ろ回し蹴り|점프 뒤돌려차기|Nhảy đá xoay|Patada giratoria con salto|Chute giratório com salto|跳转踢
+Fight combo|Enchaînement de combat|格闘コンボ|격투 콤보|Liên hoàn chiến đấu|Combo de combate|Combo de luta|格斗连招
+Boxing combo|Enchaînement de boxe|ボクシングコンボ|복싱 콤보|Liên hoàn quyền Anh|Combo de boxeo|Combo de boxe|拳击连招
+Flips and jumps|Saltos et sauts|宙返りとジャンプ|공중제비와 점프|Nhào lộn và nhảy|Volteretas y saltos|Mortais e saltos|空翻与跳跃
+Backflip|Salto arrière|バク宙|백플립|Lộn ngược ra sau|Mortal hacia atrás|Mortal para trás|后空翻
+Cartwheel and backflip|Roue et salto arrière|側転からバク宙|옆돌기와 백플립|Nhào lộn ngang và lộn ngược|Rueda y mortal hacia atrás|Estrela e mortal para trás|侧手翻接后空翻
+Kick flip|Salto avec coup de pied|蹴り宙返り|킥 플립|Lộn đá|Voltereta con patada|Mortal com chute|踢腿空翻
+Jump twist|Saut vrillé|ひねりジャンプ|비틀어 뛰기|Nhảy xoắn người|Salto con giro|Salto com giro|转体跳
+Sword moves|Mouvements d’épée|剣の動き|검 동작|Động tác kiếm|Movimientos de espada|Movimentos de espada|剑术动作
+Guard and cut|Garde et coupe|構えと斬り|방어와 베기|Thủ và chém|Guardia y corte|Guarda e corte|防守与劈砍
+Attack|Attaque|攻撃|공격|Tấn công|Ataque|Ataque|进攻
+Lunge|Fente|踏み込み突き|찌르기|Lao tới đâm|Estocada|Estocada|突刺
+In the hand|Dans la main|手に持つもの|손에 든 것|Cầm trên tay|En la mano|Na mão|手持物品
+None|Rien|なし|없음|Không có|Nada|Nada|无
+Knife|Couteau|ナイフ|칼|Dao|Cuchillo|Faca|刀
+Sword|Épée|剣|검|Kiếm|Espada|Espada|剑
+Spear|Lance|槍|창|Giáo|Lanza|Lança|长矛
+Two people|Deux personnes|二人の動き|두 사람|Hai người|Dos personas|Duas pessoas|双人动作
+Two people together.|Deux personnes ensemble.|二人の動きです。|두 사람의 동작입니다.|Động tác hai người.|Dos personas juntas.|Duas pessoas juntas.|双人动作。
+Handshake|Poignée de main|握手|악수|Bắt tay|Apretón de manos|Aperto de mão|握手
+High five|Tope là|ハイタッチ|하이파이브|Đập tay|Choca esos cinco|Toca aqui|击掌
+Conversation|Conversation|会話|대화|Trò chuyện|Conversación|Conversa|交谈
+Argument|Dispute|口げんか|말다툼|Cãi nhau|Discusión|Discussão|争吵
+Comfort|Réconfort|慰める|위로|An ủi|Consuelo|Consolo|安慰
+Protect|Protection|かばう|감싸기|Che chở|Protección|Proteção|保护
+Pull by the hand|Tirer par la main|手を引っぱる|손 잡아당기기|Kéo tay|Tirar de la mano|Puxar pela mão|拉手
+Spin together|Tourner ensemble|一緒に回る|함께 돌기|Xoay cùng nhau|Girar juntos|Girar juntos|一起旋转
+Salsa for two|Salsa à deux|二人のサルサ|둘이 추는 살사|Salsa đôi|Salsa en pareja|Salsa a dois|双人萨尔萨
+Sparring|Entraînement au combat|組手|대련|Đấu tập|Combate de práctica|Luta de treino|对练
+Boxing match|Match de boxe|ボクシングの試合|복싱 경기|Trận quyền Anh|Combate de boxeo|Luta de boxe|拳击赛
+Sword duel|Duel à l’épée|剣の決闘|검 결투|Đấu kiếm|Duelo de espadas|Duelo de espadas|剑术对决
 Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
 Off|Non|オフ|끔|Tắt|No|Não|关
 Extra|Plus fort|強め|강하게|Mạnh hơn|Más|Mais|加强

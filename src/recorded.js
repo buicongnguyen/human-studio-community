@@ -13,7 +13,7 @@ const FEET=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'];
 
 export function readPack(bytes){
  const line=bytes.indexOf(10),head=JSON.parse(new TextDecoder().decode(bytes.subarray(0,line)));
- if(head.format!=='hs-actions/2')throw Error('Unknown motion file');
+ if(head.format!=='hs-actions/3')throw Error('Unknown motion file');
  // Low bytes of all numbers, then high bytes. Each number is a step from the frame before.
  const data=bytes.subarray(line+1),half=data.length/2,turns=new Int16Array(half);
  let from=0,start=0;
@@ -26,6 +26,7 @@ export function readPack(bytes){
   }
  }
  if(from!==half)throw Error('Incomplete motion file');
+ for(const clip of Object.values(head.clips))for(const n in clip.fingers)clip.fingers[n]=new T.Quaternion(...clip.fingers[n]).normalize();
  return {...head,turns};
 }
 
@@ -48,7 +49,7 @@ export function recorded(actor,pack){
   const entry=joints.get(bone.name);
   if(entry?.[0]!==bone)return;
   still.set(bone,(still.get(bone.parent)||id).clone().multiply(entry[1]));
-  if(!/Eye$|(Joint|Root|Twist|Tip)$/.test(bone.name))order.push({bone,rest:entry[1],row:pack.joints.indexOf(bone.name),now:new T.Quaternion()});
+  if(!/Eye$|(Joint|Root|Twist|Tip)$/.test(bone.name))order.push({bone,rest:entry[1],row:pack.joints.indexOf(bone.name),hand:/^(Left|Right)Hand(?=.)/.exec(bone.name)?.[0],now:new T.Quaternion()});
  });
  // Our people rest in an A-pose and the recordings start from a T-pose. Match the direction of
  // arms and legs first, or every arm would hang too low by the difference.
@@ -65,6 +66,8 @@ export function recorded(actor,pack){
   }
   return rests.get(key);
  };
+ // Hands before the match with our rest pose. Fingers start from here.
+ const palms={LeftHand:new T.Quaternion(),RightHand:new T.Quaternion()};
  const world=new Map(order.map(o=>[o.bone,o.now]));
  // Where a foot is below the hips. Only the leg joints are needed for that.
  const drop=(name,world)=>{
@@ -79,8 +82,8 @@ export function recorded(actor,pack){
   return out;
  };
  // A smooth curve through the frames. Straight lines between them make every hand twitch.
- const curve=(n,i,k)=>{
-  const at=j=>((j%n)+n)%n,k2=k*k,k3=k2*k;
+ const curve=(n,i,k,open)=>{
+  const at=j=>open?T.MathUtils.clamp(j,0,n):((j%n)+n)%n,k2=k*k,k3=k2*k;
   return [[at(i-1),(-k+2*k2-k3)/2],[at(i),(2-5*k2+3*k3)/2],[at(i+1),(k+4*k2-3*k3)/2],[at(i+2),(k3-k2)/2]];
  };
  const mix=(list,row,size,n)=>row.reduce((sum,[j,w])=>sum+list[size*j+n]*w,0);
@@ -88,13 +91,16 @@ export function recorded(actor,pack){
  const turn=(clip,row)=>{
   const {home}=actor,own=matched(clip);
   for(const [n,o] of order.entries()){
+   if(o.hand&&clip.fingers[o.bone.name]){o.now.copy(palms[o.hand]).multiply(clip.fingers[o.bone.name]).multiply(own[n]);continue}
    if(o.row<0){o.now.copy(world.get(o.bone.parent)||id).multiply(o.rest);continue}
    const base=clip.start+o.row*(clip.frames+1)*4;b.fromArray(pack.turns,base+row[1][0]*4);o.now.set(0,0,0,0);
    for(const [j,w] of row){
     q.fromArray(pack.turns,base+j*4);const s=q.dot(b)<0?-w:w;
     o.now.x+=q.x*s;o.now.y+=q.y*s;o.now.z+=q.z*s;o.now.w+=q.w*s;
    }
-   o.now.normalize().multiply(own[n]);
+   o.now.normalize();
+   palms[o.bone.name]?.copy(o.now);
+   o.now.multiply(own[n]);
   }
   hips.position.set(home.x+mix(clip.move,row,3,0)*home.y,0,home.z+mix(clip.move,row,3,2)*home.y);
   // Legs differ in length. Set the height from the lower foot, so that nobody floats or sinks.
@@ -108,11 +114,11 @@ export function recorded(actor,pack){
   if(locks.has(clip))return locks.get(clip);
   const {home}=actor,size=home.y;
   const n=clip.frames,paths=[[],[]];
-  for(let i=0;i<n;i++){turn(clip,curve(n,i,0));for(const [f,side] of SIDES.entries())paths[f].push(place(side+'ToeBase',new T.Vector3()))}
+  for(let i=0;i<n;i++){turn(clip,curve(n,i,0,clip.open));for(const [f,side] of SIDES.entries())paths[f].push(place(side+'ToeBase',new T.Vector3()))}
   const list=paths.map((path,f)=>{
-   const floor=home.y+drop(SIDES[f]+'ToeBase',still),far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=i=>path[((i%n)+n)%n];
+   const floor=home.y+drop(SIDES[f]+'ToeBase',still),far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=i=>path[clip.open?T.MathUtils.clamp(i,0,n-1):((i%n)+n)%n];
    const down=path.map((p,i)=>p.y-floor<.045*size&&far(at(i+1),at(i-1))*15<.85*size);
-   const steps=[],free=down.indexOf(false),begin=free<0?0:free;
+   const steps=[],free=down.indexOf(false),begin=clip.open||free<0?0:free;
    for(let i=begin;i<begin+n;){
     if(!down[i%n]){i++;continue}
     let to=i;const mid=at(i).clone();
@@ -124,12 +130,14 @@ export function recorded(actor,pack){
    const out=new Float32Array(2*n);
    for(const [s,{i,to,mid}] of steps.entries()){
     for(let j=i;j<=to;j++){out[2*(j%n)]=mid.x-at(j).x;out[2*(j%n)+1]=mid.z-at(j).z}
+    if(clip.open&&s+1===steps.length){for(let j=to+1;j<n;j++){out[2*j]=out[2*to];out[2*j+1]=out[2*to+1]}break}
     const next=steps[(s+1)%steps.length],end=next.i+(s+1===steps.length?n:0),a=at(to),z=at(next.i);
     for(let j=to+1;j<end;j++){
      const k=T.MathUtils.smoothstep(j,to,end);
      out[2*(j%n)]=(mid.x-a.x)*(1-k)+(next.mid.x-z.x)*k;out[2*(j%n)+1]=(mid.z-a.z)*(1-k)+(next.mid.z-z.z)*k;
     }
    }
+   if(clip.open&&steps.length)for(let j=0;j<steps[0].i;j++){out[2*j]=out[2*steps[0].i];out[2*j+1]=out[2*steps[0].i+1]}
    return out;
   });
   locks.set(clip,list);return list;
@@ -153,11 +161,30 @@ export function recorded(actor,pack){
   low.premultiply(q.setFromUnitVectors(shin.normalize(),goal.normalize()));
  };
  const play=(name,time)=>{
-  const clip=pack.clips[name],lock=locked(clip),f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),row=curve(clip.frames,i,f-i);
+  const clip=pack.clips[name],lock=locked(clip),f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),row=curve(clip.frames,i,f-i,clip.open);
   turn(clip,row);
-  for(const [n,side] of SIDES.entries())step(side,mix(lock[n],row,2,0),mix(lock[n],row,2,1));
+  const steps=clip.open?row.map(([j,w])=>[Math.min(j,clip.frames-1),w]):row;
+  for(const [n,side] of SIDES.entries())step(side,mix(lock[n],steps,2,0),mix(lock[n],steps,2,1));
   for(const o of order)o.bone.quaternion.copy(world.get(o.bone.parent)||id).invert().multiply(o.now);
   helpers();
+ };
+ // Where the hands of two people meet: how strongly, and how far apart, in hip heights.
+ play.touch=(name,time)=>{
+  const clip=pack.clips[name],f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),k=f-i;
+  return (clip.touch||[]).map(({a,b,v})=>{const at=n=>v[4*i+n]*(1-k)+v[4*i+4+n]*k;return {a,b,way:new T.Vector3(at(0),at(1),at(2)),weight:at(3)}}).filter(t=>t.weight>.001);
+ };
+ // A closed hand, as turns of the finger joints on the hand.
+ play.fist=side=>{
+  const clip=pack.clips.Guard,own=matched(clip),out=new Map(),seen=new Map();
+  for(const [n,o] of order.entries()){
+   if(o.bone.name===side+'Hand')seen.set(o.bone,own[n]);
+   if(o.hand!==side+'Hand')continue;
+   // The palm has bones that the recordings do not know.
+   if(!clip.fingers[o.bone.name]){seen.set(o.bone,seen.get(o.bone.parent).clone().multiply(o.rest));continue}
+   const full=clip.fingers[o.bone.name].clone().multiply(own[n]);seen.set(o.bone,full);
+   out.set(o.bone,seen.get(o.bone.parent).clone().invert().multiply(full));
+  }
+  return out;
  };
  // Another body shape moves the joints: measure rest directions and steps again.
  play.refresh=()=>{rests.clear();locks.clear()};

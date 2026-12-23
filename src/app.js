@@ -8,7 +8,9 @@ import {palettes} from './face-color.js';
 import {faceGroups} from './face-shape.js';
 import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
-import {dances as danceList,fights as fightList,routine} from './actions.js';
+import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,partOf,weaponFor,routine} from './actions.js';
+import {arm,weapons} from './weapons.js';
+import {meet} from './duet.js';
 import {choices} from './choices.js';
 import {changes} from './change.js';
 import {catalog,pairFor,wardrobe,bodies} from './catalog.js';
@@ -86,18 +88,28 @@ function draw(){
  const pose=vocal?[.07+spread*(.23+.12*accent),Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),
    .79*vocal.open,.06+.23*vocal.open*accent,.5,.5,.3]:values;
  const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent}:realistic;
+ const act=routine(settings.move),length=act?.seconds??4,seconds=vocal?vocal.t:time*length/4,together=comparing&&act?.kind==='pair';
  characters.forEach((c,j)=>{
    c.root.visible=comparing?pair.includes(j):j===which;
-   c.root.position.set(comparing?(pair.indexOf(j)-.5)*(inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
+   c.root.position.set(comparing&&!together?(pair.indexOf(j)-.5)*(inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
-   const length=routine(settings.move)?.seconds??4,seconds=vocal?vocal.t:time*length/4;
-   c.pose(pose,seconds,settings);
+   c.pose(pose,seconds,j>=3?{...settings,move:partOf(settings.move,pair.indexOf(j)===1)}:settings);
+   if(j>=3)arm(c,weaponFor(settings.move,settings.weapon));
+ });
+ if(together&&pair.every(i=>characters[i]?.touch))meet(...pair.map(i=>characters[i]),settings.move,seconds);
+ characters.forEach((c,j)=>{
+   if(!c.root.visible)return;
+   if(j>=3)settings.profile=bodyEditor.get(j-3);
    secondaryMotion(c,seconds,settings,0,running&&!vocal?length:0);
-   if(j>=3&&realistic.contact)c.contact(cam);
+   // Two people look at each other, not at the camera.
+   if(j>=3&&realistic.contact&&!together)c.contact(cam);
  });
  const dancer=characters[which];
- if(!comparing&&dancer?.home&&routine(settings.move)&&!shaping())along(travelled(dancer,follow));else follow.set(0,0,0);
+ if(!comparing&&dancer?.home&&routine(settings.move)&&!shaping())along(travelled(dancer,follow));else if(together){
+  // The camera goes with the middle between two people.
+  travelled(characters[pair[0]],follow);follow.add(travelled(characters[pair[1]],new T.Vector3())).multiplyScalar(.5);
+ }else follow.set(0,0,0);
  if(recording)faceDots?.clean();
  cam.position.add(follow);cam.updateMatrixWorld();
  renderer.render(scene,cam);
@@ -106,8 +118,8 @@ function draw(){
  recordFrame();
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
  $('time').value=Math.round(time*100);
- const length=routine(realistic.move)?.seconds??4;
- $('clock').value=length===4?time.toFixed(2)+' / 4 s':(time*length/4).toFixed(1)+' / '+Number(length.toFixed(1))+' s';
+ const whole=routine(realistic.move)?.seconds??4;
+ $('clock').value=whole===4?time.toFixed(2)+' / 4 s':(time*whole/4).toFixed(1)+' / '+Number(whole.toFixed(1))+' s';
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
 }
 function seek(t){time=t;values=sample(keys,t);dirty=false;draw()}
@@ -354,13 +366,20 @@ function preview(){
 }
 
 const change=changes(()=>syncTools()),WAIT='Wait until the character is ready.';
-const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform);
+const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),duets=choices($('duets'),perform);
+const actions=[poses,dances,fights,flips,swords,duets];
 const still=[['Still','A-pose'],['TPose','T-pose']];
 poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
 const spring=choices($('bounce'),name=>{setBounce(name);draw()});
 spring.fill([['off','Off'],['natural','Natural'],['extra','Extra']]);spring.value=bounce();
 for(const a of danceList)dances.add(a.id,a.label);
 for(const a of fightList)fights.add(a.id,a.label);
+for(const a of flipList)flips.add(a.id,a.label);
+for(const a of swordList)swords.add(a.id,a.label);
+for(const a of duetList)duets.add(a.id,a.label);
+const weapon=choices($('weapon'),kind=>{setWeapon(kind);draw()});
+weapon.fill([['none','None'],['knife','Knife'],['sword','Sword'],['spear','Spear']]);weapon.value='none';
+function setWeapon(kind){realistic.weapon=weapon.value=weapons.includes(kind)?kind:'none'}
 poses.value='Still';
 // The pose that GLB files start in. It follows the pose on screen, and changes it when nothing else plays.
 const rest=choices($('rest'),v=>{if(standing(realistic.move)){setMove(v);draw()}});
@@ -418,13 +437,13 @@ async function select(i,pair=false){
   }
   poses.remove('Custom');
   setMove(files.has(i)?'Still':realistic.move==='Custom'?rest.value:realistic.move);
-  for(const list of [poses,dances,fights])list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
+  for(const list of actions)list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
   $('anatomy').hidden=false;
   syncTools();
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
-  message(plain?NO_BODY[plain]:pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
+  message(plain?NO_BODY[plain]:pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
   size();show(views.value??'0');return true;
  }catch(err){
   if(!change.latest(nonce))return;
@@ -440,12 +459,19 @@ async function select(i,pair=false){
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
 $('rig').onclick=()=>{realistic.rig=!realistic.rig;$('rig').setAttribute('aria-pressed',realistic.rig);draw()};
-function setMove(move){realistic.move=move;poses.value=dances.value=fights.value=move;if(standing(move))rest.value=move}
-function perform(next){
+function setMove(move){realistic.move=move;for(const list of actions)list.value=move;if(standing(move))rest.value=move}
+async function perform(next){
  // A dance joins the song that is playing. Any other action ends it.
  if(song.active&&routine(next)?.kind==='dance'){setMove(next);draw();return message('Dancing to the song.')}
  timelineMode();
  if(!keep())return setMove(realistic.move);
+ const kind=routine(next)?.kind;
+ // A move for two needs the second person.
+ if(kind==='pair'&&!comparing&&!files.has(which)){
+  const before=realistic.move;setMove(next);
+  if(!await select(which,true)){if(realistic.move===next)setMove(before);return}
+  if(realistic.move!==next)return;
+ }
  setMove(next);seek(0);
  if(!standing(next))$('play').click();
 }
@@ -609,13 +635,13 @@ async function saveRig(animated,vrm=false,pack=false){
  }
  if(animated&&!keep())return;
  const id=which;
- const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.contact?0:realistic.gaze;
+ const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=partOf(realistic.move,pairs[id].indexOf(id)===1),weapon=realistic.weapon,gaze=realistic.contact?0:realistic.gaze;
  const track=structuredClone(keys),start=rest.value;
  exporting=true;syncTools();
  message('Preparing your file…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm,rest:start,pack});
+  const blob=await exportRig({src,profile,style,move,weapon,gaze,keys:track,animated,vrm,rest:start,pack});
   download(blob,names[id]+(style.bodyMode?'-'+style.bodyMode:'')+(vrm?'.vrm':(pack?'-fighting':animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
   message('3D file saved · '+(vrm?'VRM':'GLB'));
  }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
@@ -806,7 +832,7 @@ $('saveProject').onclick=()=>{
  if(!keep())return;
  const id=codes[which-3];
  const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
-  move:realistic.move,contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
+  move:realistic.move,...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
  message('Project saved. Open it here to continue, or send it to a friend.');
 };
@@ -825,7 +851,7 @@ $('projectFile').onchange=async e=>{
   if(!await select(i,false)||!change.latest(selection))return;
   if(!await changeLook(data.style,true)||which!==i)return;
   bodyEditor.apply(data.shape);contact(!!data.contact);
-  setMove(data.move);
+  setMove(data.move);setWeapon(data.weapon);
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
   load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');
  }catch{message('Choose a valid .studio.json file under 128 KB.')}
