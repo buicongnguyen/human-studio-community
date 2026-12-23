@@ -7,6 +7,18 @@ import * as T from 'three';
 import {clamp,rgb,luma} from './palette.js';
 
 const mix=(a,b,t)=>a+(b-a)*t;
+// The editor light multiplies the skin map and adds a small gloss, both in linear light.
+// Undo that in the same space. A fixed sRGB offset would lift and gray dark skin.
+// Measured on A06 under the editor light. The upper lip faces down, the lower lip faces up.
+const response={
+ skin:{gain:[1.299,1.393,1.492],gloss:[.0142,.008,.0071]},
+ upper:{gain:[1.726,1.696,1.649],gloss:[.0028,.0023,.0018]},
+ lower:{gain:[1.11,1.148,1.183],gloss:[.0117,.0115,.0101]}
+};
+export function unlit(color,{gain,gloss}){
+ const light=new T.Color(...color.map(v=>v/255)).convertSRGBToLinear().toArray();
+ return new T.Color(...light.map((v,k)=>Math.max(0,gain[k]*v-gloss[k]))).convertLinearToSRGB().toArray().map(v=>255*v);
+}
 function ramp(t){
  t=clamp(t);return t*t*(3-2*t);
 }
@@ -26,15 +38,26 @@ export function skinMap(data,w,h,p,look){
  // The skin atlas already has diffuse shading. Preserve it with the same
  // per-channel curve across every island (including the neck and ears).
  // Reserve room for highlights without clipping just the red channel.
- const diffuse=skin.map((v,k)=>v*1.045+[15,18,21][k]);
+ const diffuse=unlit(skin,response.skin);
  const exposure=Math.min(1,251/Math.max(...diffuse));
- const table=[237,191,166].map((base,k)=>{
-  const gain=clamp(diffuse[k]*exposure/base,.24,1.55);
+ const lips={upper:unlit(p.upper,response.upper),lower:unlit(p.lower,response.lower)};
+ const full=[237,191,166].map((base,k)=>{
+  const level=clamp(diffuse[k]*exposure/base,.08,1.55);
   return Uint8ClampedArray.from({length:256},(_,v)=>{
-   const t=v*gain;
-   return mix(v,t<241?t:241+14*(1-Math.exp((241-t)/14)),amount);
+   const t=v*level;
+   return t<241?t:241+14*(1-Math.exp((241-t)/14));
   });
  });
+ const table=amount===1?full:full.map(channel=>channel.map((v,i)=>mix(i,v,amount)));
+ // This lip rectangle does not overlap the other masks. Keep its original pixels
+ // for intermediate settings only, not a second copy of the entire skin atlas.
+ const lipStart=4*((1058-48)*w+1716+114),stride=65*4;
+ const original=amount>0&&amount<1?new Uint8ClampedArray(97*stride):null;
+ if(original)for(let row=0;row<97;row++){
+  const start=lipStart+row*w*4;
+  original.set(data.subarray(start,start+stride),row*stride);
+ }
+ const endpoints=new Uint8ClampedArray(2);
  for(let i=0;i<data.length;i+=4){
   data[i]=table[0][data[i]];data[i+1]=table[1][data[i+1]];data[i+2]=table[2][data[i+2]];
  }
@@ -58,9 +81,16 @@ export function skinMap(data,w,h,p,look){
    const base=upper?[189,97,86]:[215,123,110];
    const texture=relief(patches[key],x/42,(y-seam+(upper?9:-13))/(upper?9:13))*detail;
    for(let k=0;k<3;k++){
-    const change=target[k]*exposure+[12,4,4][k]-table[k][base[k]];
+    const change=lips[key][k]*exposure-full[k][base[k]];
     const pigment=(target[k]-luma(target))*.32-7;
-    data[i+k]+=weight*(amount*change*.82+texture+makeup*pigment);
+    const accent=texture+makeup*pigment;
+    if(original){
+     // Vary color exactly once. Detail and makeup are present at both ends.
+     const v=original[(48-x)*stride+4*(y-114)+k];
+     endpoints[0]=v+weight*accent;
+     endpoints[1]=full[k][v]+weight*(change*.82+accent);
+     data[i+k]=mix(endpoints[0],endpoints[1],amount);
+    }else data[i+k]+=weight*(amount*change*.82+accent);
    }
   }
   if(makeup&&a>31&&a<125&&y<8&&y>-39){
@@ -110,16 +140,18 @@ const maps={
  skin:[skinMap,'skin cheek forehead nose upper lower liner shadow'],
  eyes:[irisMap,'iris'],brow:[browMap,'brow'],hair:[hairMap,'root hair shine']
 };
-function bake(part,type,p,look){
- const src=part.map,canvas=document.createElement('canvas');
+// Redraw the previous map in place: a second 2048 px canvas is 16 MB on a phone.
+function bake(part,type,p,look,old){
+ const src=part.map,canvas=old?.image||document.createElement('canvas');
  const {width:w,height:h}=src.image;
- canvas.width=w;canvas.height=h;
+ if(!old){canvas.width=w;canvas.height=h}
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
- ctx.drawImage(src.image,0,0);
+ ctx.clearRect(0,0,w,h);ctx.drawImage(src.image,0,0);
  const image=ctx.getImageData(0,0,w,h);
  const base=part.tint.clone().convertLinearToSRGB().toArray();
  maps[type][0](image.data,w,h,p,look,base);
  ctx.putImageData(image,0,0);
+ if(old){old.needsUpdate=true;return old}
  // Do not clone Texture and assign .image: clones share the source.
  const tex=new T.CanvasTexture(canvas);
  for(const k of ['flipY','colorSpace','wrapS','wrapT','minFilter','magFilter','channel','anisotropy'])tex[k]=src[k];
@@ -160,9 +192,7 @@ export function applyAppearance(a,look){
   const key=[look.amount,...maps[type][1].split(' ').map(k=>p[k]),...(type==='skin'?[look.detail,look.makeup]:[])].join('/');
   const entry=cache[type];
   if(entry?.look!==look||entry.key!==key){
-   const tex=bake(part,type,p,look);
-   if(entry)discard(entry.tex);
-   cache[type]={key,tex,look};
+   cache[type]={key,tex:bake(part,type,p,look,entry?.tex),look};
   }
   material.map=cache[type].tex;material.color.set(0xffffff);
  }
@@ -170,6 +200,6 @@ export function applyAppearance(a,look){
   const hair=a.parts.find(part=>part.o===a.hair);
   const strength=hair.material.map===hair.map?0:look.amount;
   const pigment=new T.Color(...p.hair.map(v=>v/255)).convertSRGBToLinear();
-  a.fringe.material.color.copy(hair.tint).lerp(pigment,strength).multiplyScalar(mix(.46,.68,strength));
+  a.fringe.material.color.copy(hair.tint).lerp(pigment,strength).multiplyScalar(mix(.46,.85,strength));
  }
 }

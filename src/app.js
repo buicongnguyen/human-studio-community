@@ -44,7 +44,7 @@ const controls=channels.map((id,i)=>{
  Object.assign(input,{type:'range',min:0,max:100,id});
  Object.assign(out,{type:'number',min:0,max:100});
  out.setAttribute('aria-label',id+' value');
- out.onchange=()=>{input.value=out.value;out.value=input.value;input.oninput();keep()};
+ out.onchange=()=>{if(!out.value){out.value=input.value;return}input.value=out.value;out.value=input.value;input.oninput();keep()};
  input.onchange=()=>{if(keep())message('Saved locally · Recover restores the latest motion.')}
  input.oninput=()=>{stop();values[i]=+input.value/100;dirty=true;message('Preview only · set a keyframe to save your change.');draw()};
  label.append(input,out);$('controls').append(label);return [input,out];
@@ -161,6 +161,7 @@ const orbit=new OrbitControls(cam,canvas);
 orbit.minZoom=.45;orbit.maxZoom=9;
 orbit.target.set(0,.28,0);cam.position.set(0,.28,7);orbit.update();
 orbit.addEventListener('change',draw);
+canvas.addEventListener('webglcontextrestored',()=>draw());
 function view(degrees=0,height=.28,zoom=1){
  inspection=null;
  const a=degrees*Math.PI/180;
@@ -374,7 +375,7 @@ $('clip').onchange=async e=>{
  try{
    const {readMotion,retarget}=await import('./import-motion.js');
    const tracks=await readMotion(f);
-   if(token!==id)return;
+   if(token!==id||characters[which]!==c)return message('Character changed. Choose the clip again.');
    c.setCustom(retarget(c,tracks));
    if(!$('pose').querySelector('[value="Custom"]'))$('pose').add(new Option('Local clip','Custom'));
    $('pose').value='Custom';$('pose').dispatchEvent(new Event('change'));
@@ -512,13 +513,15 @@ function setStyle(colors){
  syncStyle();draw();
 }
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
+let fitting=0;
 async function changeLook(style){
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id))return false;
  const request=++token;
+ $('cast').value=id; // This cancels any character that is still loading.
  if(current.haircut===style.haircut&&current.outfit===style.outfit){setStyle(style);return true}
  $('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=true);
- message('Fitting wardrobe…');
+ message('Fitting wardrobe…');fitting++;
  try{
   const next=await dressed(await bundledModel(id),style);
   if(request!==token||which!==id){next.dispose();return false}
@@ -526,7 +529,7 @@ async function changeLook(style){
   scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);
   setStyle(style);message('Wardrobe fitted.');return true;
  }catch(e){if(request===token){syncStyle();message('Cannot fit outfit. Please retry.')}return false}
- finally{$('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=false)}
+ finally{if(!--fitting)$('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=false)}
 }
 for(const key of ['haircut','outfit'])$(key).onchange=()=>{
  const style={...looks[which-3]};
@@ -536,7 +539,7 @@ for(const key of ['haircut','outfit'])$(key).onchange=()=>{
  }
  changeLook(style);
 };
-$('clearColors').onclick=()=>changeLook({});
+$('clearColors').onclick=()=>{const portrait=looks[which-3]?.portrait;changeLook(portrait?{portrait}:{})};
 $('saveProject').onclick=()=>{
  if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message('Choose one public human with a built-in action.');
  if(dirty)time=Math.round(time*100)/100;

@@ -21,7 +21,7 @@ const files=new Set(['c06','s06'].flatMap(id=>['glb','body','moves'].map(ext=>id
 for(const variant of ['internal','nosimd_internal'])for(const ext of ['js','wasm'])files.add('vision_wasm_'+variant+'.'+ext);
 files.add('fit-worker.js');
 const server=createServer(async(req,res)=>{
- const name=req.url.slice(1);
+ const name=req.url.split('?')[0].slice(1);
  if(req.method!=='GET'||req.headers.host!=='127.0.0.1:'+server.address().port)return res.writeHead(403).end();
  let type,body;
  if(!name){type='text/html';body=html}

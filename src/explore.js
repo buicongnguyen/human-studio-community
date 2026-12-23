@@ -25,6 +25,7 @@ let current,actor,walk,token=0,yaw=0,pitch=.19,phase=0,blend=0,heading=0,zoom=3.
 const run=$('run'),pad=$('pad'),keys=new Set();
 let stick,look,sx=0,sz=0;
 function clear(){
+ cancelRun();
  const old=[stick,look];stick=look=null;sx=sz=0;keys.clear();$('nub').style.transform='';
  for(const p of old)if(p?.el.hasPointerCapture(p.id))p.el.releasePointerCapture(p.id);
  run.setAttribute('aria-pressed','false');
@@ -66,7 +67,7 @@ window.onkeydown=e=>{
  if(/^(Arrow\w+|Key[WASD]|ShiftLeft|ShiftRight)$/.test(e.code)){keys.add(e.code);e.preventDefault()}
 };
 window.onkeyup=e=>keys.delete(e.code);
-run.onclick=()=>run.setAttribute('aria-pressed',run.getAttribute('aria-pressed')!=='true');
+const cancelRun=onPress(run,()=>run.setAttribute('aria-pressed',run.getAttribute('aria-pressed')!=='true'));
 $('reset').onclick=()=>{clear();seated=false;activity.value='Idle';pos.set(0,0,0);phase=yaw=heading=blend=0;pitch=.19;zoom=3.6};
 async function load(id){
  const t=++token;tip.hidden=false;tip.textContent='Opening character…';
@@ -86,6 +87,7 @@ who.replaceChildren(...catalog.map(c=>new Option(c.label,c.id)));
 who.onchange=()=>load(who.value);
 canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent='Graphics interrupted. Reload to restart.'});
 import {addClub} from './club.js';
+import {onPress} from './press.js';
 const activity=$('activity');addClub(activity);
 let seated=false;
 activity.onchange=()=>{activity.blur();

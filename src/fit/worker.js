@@ -19,21 +19,23 @@ async function load(){
  try{hair=await ImageSegmenter.createFromOptions(wasm,{...await opts('image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite','xnSLElOpkGfvcffibKcQls1Em676jxAZAOojAWUH4OA='),outputCategoryMask:true,outputConfidenceMasks:false})}catch{ /* Keep the face solver available without segmentation. */ }
  return {face,hair};
 }
+const oneFace='One clear face required',old='This browser cannot run face detection. Update it, or use a current Chrome, Edge, Firefox or Safari.';
 self.onmessage=async({data:{image,segment,job}})=>{
  try{
+  if(typeof OffscreenCanvas==='undefined')throw Error(old); // MediaPipe cannot start in this worker.
   const {face,hair}=await(models??=load());
   const result=face.detect(image);
-  if(result.faceLandmarks.length!==1)throw Error('One clear face required');
+  if(result.faceLandmarks.length!==1)throw Error(oneFace);
   const p=result.faceLandmarks[0].map(({x,y})=>({x:x*image.width,y:y*image.height}));
   const expression=Object.fromEntries(result.faceBlendshapes[0].categories.map(c=>[c.categoryName,c.score]));
   const matrix=result.facialTransformationMatrixes[0].data;
   const msg={p,expression,matrix,job};
-  if(segment&&hair&&typeof OffscreenCanvas!=='undefined')try{
+  if(segment&&hair)try{
    const c=new OffscreenCanvas(384,480);
    c.getContext('2d').drawImage(image,0,0,384,480);
    const r=hair.segment(c);
    try{msg.mask=r.categoryMask.getAsUint8Array().slice()}finally{r.close()}
   }catch{ /* An unsupported segmentation backend must not discard the face. */ }
   postMessage(msg,msg.mask?[msg.mask.buffer]:[]);
- }catch(e){postMessage({job,error:e.message==='One clear face required'?e.message:'Cannot run face detection. Check your connection and try again.'})}finally{image.close()}
+ }catch(e){postMessage({job,error:[oneFace,old].includes(e.message)?e.message:'Cannot run face detection. Check your connection and try again.'})}finally{image.close()}
 };

@@ -17,9 +17,28 @@ export function scene(){
 }
 export const head=a=>a.model.getObjectByName('mesh_head').geometry;
 const clean={shirt:'#137970',bottom:'#263537'};
+// Every A06 rig embeds the same images. Keep one decoded and one GPU copy of each by name.
+const pool=new Map();
+export function share(meshes){
+ const held=[];
+ for(const material of new Set(meshes.map(o=>o.material)))for(const [slot,tex] of Object.entries(material)){
+  if(!tex?.isTexture||!tex.name)continue;
+  let entry=pool.get(tex.name);
+  if(!entry)pool.set(tex.name,entry={tex,users:0});
+  else if(entry.tex!==tex){tex.dispose();tex.image?.close?.();material[slot]=entry.tex}
+  entry.users++;held.push([material,slot,entry]);
+ }
+ // The last user leaves its textures in place, for the rig's own dispose.
+ return ()=>{
+  for(const [material,slot,entry] of held.splice(0)){
+   if(--entry.users)material[slot]=null;else pool.delete(entry.tex.name);
+  }
+ };
+}
 export async function make(ponytail=false){
  const a=await dressed('c06.glb',{...clean,haircut:ponytail?'ponytail01':'long01'});
  a.fit({});
+ const release=share(a.model.children.filter(o=>o.isMesh));
  a.hair=a.model.children.find(o=>o.name.startsWith('mesh_hair-'));
  a.parts=a.model.children.filter(o=>o.isMesh).map(o=>{
   const attr=o.geometry.attributes;
@@ -27,13 +46,10 @@ export async function make(ponytail=false){
    hair:o===a.hair?[attr.skinIndex.array.slice(),attr.skinWeight.array.slice()]:null};
  });
  const dispose=a.dispose;
- a.dispose=()=>{restoreMaps(a,true);dispose.call(a)};
- a.reset=()=>{
-  restoreMaps(a);
-  if(a.fringe){a.fringe.removeFromParent();a.fringe.material.dispose();a.fringe.geometry.dispose();a.fringe=null}
-  for(const {o,geometry} of a.parts)if(o.geometry!==geometry){o.geometry.dispose();o.geometry=geometry}
-  a.applyStyle(clean);a.fit({});
-  for(const {o,rest,normal,material,roughness,hair} of a.parts){
+ a.dispose=()=>{restoreMaps(a,true);release();dispose.call(a)};
+ function restore(parts){
+  for(const {o,geometry,rest,normal,material,roughness,hair} of parts){
+   if(o.geometry!==geometry){o.geometry.dispose();o.geometry=geometry}
    const attr=o.geometry.attributes;
    o.material=material;material.roughness=roughness;o.visible=true;
    attr.position.array.set(rest);attr.normal.array.set(normal);
@@ -48,6 +64,16 @@ export async function make(ponytail=false){
     if(o.isSkinnedMesh)o.boundingBox=o.boundingSphere=null;
    }
   }
+ }
+ a.resetHair=()=>{
+  if(a.fringe){a.fringe.removeFromParent();a.fringe.material.dispose();a.fringe.geometry.dispose();a.fringe=null}
+  restore(a.parts.filter(part=>part.hair));
+ };
+ a.reset=()=>{
+  restoreMaps(a);
+  a.resetHair();
+  a.applyStyle(clean);a.fit({});
+  restore(a.parts);
  };
  return a;
 }
@@ -92,16 +118,20 @@ export function after(a,row,strength=1,style=true){
   }
   g.computeBoundingBox();g.computeBoundingSphere();
  }
- if(style&&row.hair.valid){
-  const hair=a.hair;
-  hair.material.color.set(row.hair.color).multiplyScalar(1.15);
-  hair.material.roughness=.74;
-  styleHair(hair,a,row.hair,1);
-  a.fringe=bangs(a,row.hair,hair.material);
- }else if(style){
-  liftOnly(a.hair.geometry,a.eye,row.hair.lift);
- }
+ if(style)groom(a,row);
  if(style&&row.appearance?.enabled)applyAppearance(a,row.appearance);
+}
+function groom(a,row){
+ if(!row.hair.valid)return liftOnly(a.hair.geometry,a.eye,row.hair.lift);
+ const hair=a.hair;
+ hair.material.color.set(row.hair.color).multiplyScalar(1.15);
+ hair.material.roughness=.74;
+ styleHair(hair,a,row.hair,1);
+ a.fringe=bangs(a,row.hair,hair.material);
+}
+// A new crown height changes only the hair. Follow with applyAppearance for regional colors.
+export function regroom(a,row){
+ a.resetHair();groom(a,row);
 }
 export function verify(a){
  const {o,rest,normal}=a.parts.find(p=>p.o.name==='mesh_head');
@@ -124,17 +154,21 @@ export function verify(a){
  const same=body.rest.every((v,i)=>v===body.o.geometry.attributes.position.array[i]);
  return {flips,max,seam,normalError,same,finite,valid:finite&&!flips&&!seam&&!normalError&&same&&max<=10};
 }
-export function solver(){
- const s=scene(),r=new T.WebGLRenderer({antialias:true}),cam=new T.PerspectiveCamera(23,.8,.01,10);
+// Pass the editor's renderer to measure without a second WebGL context. A separate one uploads
+// every texture again, and dispose listeners keep it in memory after it closes.
+export function solver(shared){
+ const s=scene(),r=shared||new T.WebGLRenderer({antialias:true}),cam=new T.PerspectiveCamera(23,.8,.01,10);
  s.background=new T.Color('#d7ddda');
  async function snap(a){
-  const w=640;
-  if(r.domElement.width!==w)r.setSize(w,w*1.25,false);
+  const w=640,h=800;
+  if(r.getPixelRatio()!==1)r.setPixelRatio(1);
+  if(r.domElement.width!==w||r.domElement.height!==h)r.setSize(w,h,false);
+  r.setScissorTest(false);r.setViewport(0,0,w,h);
   cam.position.set(0,a.eye-.019,.952);
   s.add(a.model);r.render(s,cam);a.model.removeFromParent();
   return detect(r.domElement);
  }
- return {snap,close(){r.dispose();r.forceContextLoss()}};
+ return {snap,close(){if(!shared){r.dispose();r.forceContextLoss()}}};
 }
 export async function solve(canvas,a,snap,progress){
  const ref=await reference(canvas),quality=guards(ref);

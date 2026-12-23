@@ -99,7 +99,8 @@ export function extractAppearance({p,canvas,mask,colors,expression={}}){
    const t=vert(x,y);
    return t>Math.max(hi+.19*r,-.45*r)&&t<Math.min(lo-.08*r,.68*r);
   };
-  iris.push(...sample([id],.83*r/d,false,.54,visible).filter(c=>luma(c)<Math.min(186,.91*scale)));
+  // Reflections are brighter than the skin, except that a light iris can be too on dark skin.
+  iris.push(...sample([id],.83*r/d,false,.54,visible).filter(c=>luma(c)<clamp(.91*scale,130,186)));
  }
  const brow=sample([mid(105,52),mid(334,282),mid(66,65),mid(296,295),mid(107,55),mid(336,285)],.032);
  const contrast=clamp(1-luma(tone(brow,.23)||skin)/Math.max(1,scale));

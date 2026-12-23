@@ -5,7 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {make,solver,solve,after,before,scene} from './engine.js';
+import {make,solver,solve,after,before,regroom,scene} from './engine.js';
 import {mae,finishDetection} from './measure.js';
 import {controls} from './controls.js';
 import {restoreMaps,applyAppearance} from './materials.js';
@@ -19,7 +19,7 @@ const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camer
 orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
 const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});
 const wire=new T.MeshBasicMaterial({color:0x194b4a,wireframe:true});
-let mode='style',exp='rest',actors,selected,row,photo,busy=true,frame;
+let mode='style',exp='rest',actors,selected,row,photo,busy=true,frame,pending;
 const appearance=controls(full=>{
  if(!row||busy)return;
  if(full||mode!=='style'||!row.appearance.enabled){
@@ -41,22 +41,31 @@ function draw(){
  });
  render.setScissorTest(false);
 }
+// One render per screen refresh, however many pointer events arrive.
+function later(){
+ pending??=requestAnimationFrame(()=>{pending=null;draw()});
+}
+function resize(){
+ const {clientWidth:w,clientHeight:h}=$('stage');
+ if(!w||!h)return;
+ render.setPixelRatio(Math.min(devicePixelRatio,2));render.setSize(w,h,false);
+ camera.aspect=w/h*.5;camera.updateProjectionMatrix();draw();
+}
 function turn(v){
  active('angles','yaw',v);
  const a=v*Math.PI/180,wide=$('wide').checked;
  const d=wide?2.50:.894;
  orbit.target.set(0,actors[0].eye-(wide?.25:.019),.058);
  camera.position.copy(orbit.target).add(new T.Vector3(d*Math.sin(a),0,d*Math.cos(a)));
- orbit.update();draw();
+ orbit.update();later();
 }
 function display(a){
  const weights={rest:{},blink:{eyeBlinkLeft:1,eyeBlinkRight:1},smile:{mouthSmileLeft:.7,mouthSmileRight:.7},vowel:{jawOpen:.45,mouthOpenLips:.24}};
- for(const o of a.model.children){
-  if(!o.isMesh)continue;
-  if(mode==='clay'||mode==='wire'){
-   o.visible=!/^mesh_(hair-|lashes-|brows-|cornea|fringe)/.test(o.name);
-   o.material=mode==='clay'?clay:wire;
-  }
+ const plain=mode==='clay'?clay:mode==='wire'?wire:null;
+ for(const {o,material} of a.parts){
+  o.visible=!plain||!/^mesh_(hair-|lashes-|brows-|cornea)/.test(o.name);
+  o.material=plain||material;
+  o.morphTargetInfluences?.fill(0);
   if(o.morphTargetInfluences)for(const [key,value] of Object.entries(weights[exp])){
    const n=o.morphTargetDictionary[key];if(n!=null)o.morphTargetInfluences[n]=value;
   }
@@ -72,6 +81,11 @@ function sync(){
  $('lift').disabled=mode!=='style';
  orbit.enabled=!busy;
 }
+// Rebuild a head only when its own inputs change. Expressions, angles and colors do not.
+function build(a,key,fn){
+ if(a.built===key)return;
+ a.built=null;fn();a.built=key;
+}
 function show(){
  const [base,loose,tied]=actors;
  const style=mode==='style',level=+$('strength').value/100;
@@ -80,9 +94,12 @@ function show(){
   selected?.model.removeFromParent();selected=fit;right.add(fit.model);
  }
  if(row){
-  row.hair.lift=+$('lift').value;
-  before(base,row,style);after(fit,row,level,style);
- }else{base.reset();fit.reset()}
+  const lift=row.hair.lift=+$('lift').value,tinted=style&&row.appearance.enabled;
+  build(base,'basic '+style,()=>before(base,row,style));
+  build(fit,['fit',style,level,tinted].join(' '),()=>{after(fit,row,level,style);fit.crown=lift});
+  if(style&&fit.crown!==lift){regroom(fit,row);fit.crown=lift}
+  if(tinted)applyAppearance(fit,row.appearance);
+ }else for(const a of [base,fit])build(a,'template',()=>a.reset());
  display(base);display(fit);draw();
  $('pct').textContent=Math.round(level*100)+'%';
  $('mm').textContent=$('lift').value+' mm';
@@ -93,7 +110,7 @@ function show(){
 function reset(){
  cancelAnimationFrame(frame);
  appearance.bind(null,null);
- for(const a of actors)restoreMaps(a,true);
+ for(const a of actors){restoreMaps(a,true);a.built=null}
  if(photo)photo.width=photo.height=1;
  photo=row=null;
  $('ref').width=$('ref').height=1;
@@ -135,7 +152,11 @@ function describe(){
 async function run(){
  if(!photo)return;
  say('Loading models and measuring the portrait…');
- const loop=solver(),study=actors[1];
+ const loop=solver(render),study=actors[1],view=$('view');
+ // Measuring borrows this canvas. Keep the last picture on screen in the meantime.
+ const still=document.createElement('canvas');
+ draw();still.width=view.width;still.height=view.height;
+ still.getContext('2d').drawImage(view,0,0);view.after(still);view.style.visibility='hidden';
  try{
   const result=await solve(photo,study,loop.snap,n=>say('Refining the face · '+n+' / 4'));
   if(!result.geo.valid)throw Error('Try another portrait with a relaxed expression.');
@@ -151,9 +172,11 @@ async function run(){
   say(describe());
  }finally{
   finishDetection();loop.close();
+  view.style.visibility='';still.remove();still.width=still.height=1;
+  for(const a of actors)a.built=null;
   // The measuring scene temporarily borrows this mesh.
   if(selected===study)right.add(study.model);
-  show();turn(0);
+  resize();show();turn(0);
  }
 }
 async function save(ext){
@@ -167,13 +190,10 @@ async function start(){
  sync();
  actors=await Promise.all([make(),make()]);
  left.add(actors[0].model);
- new ResizeObserver(()=>{
-  const {clientWidth:w,clientHeight:h}=$('stage');
-  if(!w||!h)return;
-  render.setPixelRatio(Math.min(devicePixelRatio,2));render.setSize(w,h,false);
-  camera.aspect=w/h*.5;camera.updateProjectionMatrix();draw();
- }).observe($('stage'));
- orbit.addEventListener('change',draw);
+ new ResizeObserver(resize).observe($('stage'));
+ // A phone may drop the graphics context in the background. Redraw when it comes back.
+ $('view').addEventListener('webglcontextrestored',later);
+ orbit.addEventListener('change',later);
  orbit.addEventListener('start',()=>active('angles','yaw','none'));
  for(const b of $('angles').children)b.onclick=()=>turn(+b.dataset.yaw);
  for(const b of $('expressions').children)b.onclick=()=>{exp=b.dataset.exp;active('expressions','exp',exp);show()};
@@ -184,7 +204,7 @@ async function start(){
   const offset=camera.position.clone().sub(orbit.target).setLength(wide?2.50:.894);
   orbit.target.y=actors[0].eye-(wide?.25:.019);
   camera.position.copy(orbit.target).add(offset);
-  orbit.update();draw();
+  orbit.update();later();
  };
  $('guides').onchange=()=>guide($('ref'),row.ref,$('guides').checked);
  for(const id of ['strength','lift'])$(id).oninput=()=>{

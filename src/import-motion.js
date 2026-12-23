@@ -8,6 +8,27 @@ import * as T from 'three';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const canonical=name=>name.split(/[|:]/).pop().replace(/^mixamorig\d*_?/i,'');
+function parseFBX(manager,data){
+ // Three creates URLs for *all* embedded videos before asking the manager
+ // for textures. Unreferenced images never reach the manager at all.
+ // Scope tracking to the synchronous parse only; never span an await.
+ const create=URL.createObjectURL,owned=new Set();
+ URL.createObjectURL=function(blob){
+  const url=create.call(this,blob);owned.add(url);return url;
+ };
+ try{
+  // Rotation import doesn't use materials. Validate references without
+  // triggering image decodes or requests for files next to the clip.
+  manager.addHandler(/./,{
+   setPath(path){this.path=path},
+   load(url){manager.resolveURL(url);return new T.Texture()}
+  });
+  return new FBXLoader(manager).parse(data,'');
+ }finally{
+  URL.createObjectURL=create;
+  for(const url of owned)URL.revokeObjectURL(url);
+ }
+}
 export async function readMotion(file){
  if(file.size>60e6)throw Error('Motion file exceeds 60 MB.');
  const manager=new T.LoadingManager();
@@ -17,7 +38,7 @@ export async function readMotion(file){
  });
  const data=await file.arrayBuffer();
  const glb=/\.glb$/i.test(file.name);
- const result=glb?await new GLTFLoader(manager).parseAsync(data,''):new FBXLoader(manager).parse(data,'');
+ const result=glb?await new GLTFLoader(manager).parseAsync(data,''):parseFBX(manager,data);
  const root=glb?result.scene:result,source=new Map(),tracks=[];
  try{
    root.updateMatrixWorld(true);

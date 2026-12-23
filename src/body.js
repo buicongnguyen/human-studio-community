@@ -258,6 +258,7 @@ export function editor(redraw){
    try{localStorage.setItem('body62-'+codes[index],JSON.stringify(profiles[index]))}catch{$('stature').textContent='Storage unavailable · preview only'}
  };
  function update(next){
+   baseline=null; // A slider released where it started sends no change event.
    history.push(profiles[index]);if(history.length>32)history.shift();
    profiles[index]=clean(next);before=false;show();commit();redraw();
  }
@@ -307,7 +308,7 @@ export function editor(redraw){
    }catch{$('status').textContent='Choose a valid Studio body preset under 16 KB.'}
  };
  picker.onchange=()=>{if(Object.hasOwn(choices,picker.value))update(choices[picker.value])};
- $('undoBody').onclick=()=>{if(history.length){profiles[index]=history.pop();before=false;show();commit();redraw()}};
+ $('undoBody').onclick=()=>{baseline=null;if(history.length){profiles[index]=history.pop();before=false;show();commit();redraw()}};
  $('beforeBody').onclick=()=>{before=!before;show();redraw()};
  $('clearShape').onclick=()=>update(choices.Balanced);
  configure();show();

@@ -58,7 +58,9 @@ export async function prepare(actor,src){
    }else{
      const duration=action.getClip().duration;
      // The four-second editor shows a continuous excerpt for longer clips.
-     action.time=duration>4?time:time/4*Math.max(1,Math.round(4/duration))*duration;
+     // Three.js does not wrap a time step of zero. Wrap here, or short clips freeze on their last key.
+     const at=duration>4?time:time/4*Math.max(1,Math.round(4/duration))*duration,rest=at%duration;
+     action.time=at&&!rest?duration:rest;
      mixer.update(0);
    }
    for(const [b,copy] of copies)if(!b.name.endsWith('Eye'))b.quaternion.copy(copy.quaternion);

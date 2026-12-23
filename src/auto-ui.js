@@ -18,6 +18,7 @@ const key=new T.DirectionalLight(0xffe7d8,1.9);
 key.position.set(3,6,4);scene.add(key);
 const model=new T.Group();scene.add(model);
 let dirty=true;
+renderer.domElement.addEventListener('webglcontextrestored',()=>{dirty=true});
 let helper,rig,mixer,clip;
 const resize=()=>{
  dirty=true;

@@ -7,6 +7,13 @@ import {lookup} from './catalog.js';
 import * as T from 'three';
 import {character} from './rig.js';
 
+export function unload(hidden,visible){
+ const used=new Set(visible.filter(o=>o.isMesh).flatMap(o=>Object.values(o.material)).filter(t=>t?.isTexture).map(t=>t.source));
+ for(const {material} of hidden.filter(o=>o.isMesh))for(const [slot,tex] of Object.entries(material)){
+  if(!tex?.isTexture||used.has(tex.source))continue;
+  tex.dispose();tex.image?.close?.();material[slot]=null;
+ }
+}
 export async function dressed(src,style={}){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
  // Dedicated variants are baked from identical definitions except for their wardrobe.
@@ -34,6 +41,7 @@ export async function dressed(src,style={}){
   const kit=await get(suit===defaultKit?id:alt);
   const wig=await get(actor.model.getObjectByName('mesh_hair-'+hair)?id:alt);
   const body=actor.model.getObjectByName('mesh_body'),base=body.skeleton;
+  const removed=[];
   for(const [other,pattern] of [[kit,/^mesh_(body$|tee-|leggings-|shorts-|base-shorts|jeans-|sneakers-)/],[wig,/^mesh_hair-/]]){
    if(other===actor)continue;
    for(const original of other.model.children.filter(m=>pattern.test(m.name))){
@@ -43,10 +51,12 @@ export async function dressed(src,style={}){
       (/^mesh_(leggings|shorts|base-shorts|jeans)/.test(mesh.name)&&/^mesh_(leggings|shorts|base-shorts|jeans)/.test(m.name)));
     if(!old||mesh.skeleton.bones.some((b,i)=>base.bones[i].name!==b.name))throw Error('Incompatible wardrobe');
     swaps.push([mesh,original]);actor.replaceSurface(old,mesh);
-    actor.model.remove(old);actor.model.add(mesh);
+    actor.model.remove(old);actor.model.add(mesh);removed.push(old);
     mesh.bind(base,old.bindMatrix);
    }
   }
+  // Donor rigs stay for their shape data only. Free every image that no visible mesh uses.
+  unload([...removed,...Array.from(donors.values(),d=>d.model.children).flat()],actor.model.children);
   const fit=actor.fit,apply=actor.applyStyle;
   let last;
   actor.fit=profile=>{
