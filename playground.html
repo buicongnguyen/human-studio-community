@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="editor.css?v=bounce2">
+<link rel="stylesheet" href="editor.css?v=moves2">
 </head>
 <body>
 <script defer src="shell.js?v=flow1"></script>
@@ -30,7 +30,7 @@
 <div data-tool="Character">
 <h2>Choose a character</h2>
 <div id="cast" class="cards" role="group" aria-label="Character"></div>
-<div class="pair"><a class="card" href="fit.html?v=bounce2" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a></div>
+<div class="pair"><a class="card" href="fit.html?v=moves2" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a></div>
 </div>
 <div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare A06 and A08 →</a></div>
 <div id="editing">
@@ -75,6 +75,14 @@
 <div id="dances" class="choices" role="group" aria-label="Dances"></div>
 <h2>Fighting</h2>
 <div id="fights" class="choices" role="group" aria-label="Fighting"></div>
+<h2>Flips and jumps</h2>
+<div id="flips" class="choices" role="group" aria-label="Flips and jumps"></div>
+<h2>Sword moves</h2>
+<div id="swords" class="choices" role="group" aria-label="Sword moves"></div>
+<h2>In the hand</h2>
+<div id="weapon" class="choices" role="group" aria-label="In the hand"></div>
+<h2>Two people</h2>
+<div id="duets" class="choices" role="group" aria-label="Two people"></div>
 <h2>Hair and chest bounce</h2>
 <div id="bounce" class="choices" role="group" aria-label="Hair and chest bounce"></div>
 <section id="sing"><h2>Songs</h2>
@@ -87,7 +95,7 @@
 <div id="motionFile"><h2>Your motion file</h2><button id="importClip">Open GLB or FBX motion</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
 <p><a href="motion-credits.txt">Motion credits ↗</a> · <a href="support.html#donate" target="_blank" rel="noopener">Support the studio ↗</a></p></div>
 <div data-tool="Face" hidden>
-<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=bounce2" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
+<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=moves2" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
 <button id="portraitReset" hidden>Reset face fit</button>
 <input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <dialog id="portraitBox" aria-label="Photo preview · 5 points">
@@ -179,4 +187,4 @@
 <button id="record"><span>Record video</span></button>
 </div>
 </section>
-</main><script src="app.js?v=bounce2"></script></body></html>
+</main><script src="app.js?v=moves2"></script></body></html>
