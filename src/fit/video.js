@@ -5,7 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 // Pictures from a video file or the camera, with the decoder of the browser. Nothing is stored or sent.
 import {detect,reference} from './measure.js';
-import {clarity,calm,problem,pick,fuse,times,hints,KEEP} from './frames.js';
+import {clarity,calm,problem,pick,worth,alike,progress,fuse,times,hints} from './frames.js';
 
 const COARSE=24,FINE=4,MINUTE=60,SIZE=96;
 const small=Object.assign(document.createElement('canvas'),{width:SIZE,height:SIZE});
@@ -32,16 +32,20 @@ async function look(canvas,time){
  const a=r.p[468],b=r.p[473];
  return {...r,canvas,time,size:Math.hypot(b.x-a.x,b.y-a.y),...clarity(ctx.getImageData(0,0,SIZE,SIZE).data,SIZE)};
 }
-// Keep few pictures in memory: a phone has little room for canvases.
+// Keep few live pictures in memory.
 function trim(found){
- const kept=new Set(pick(found,KEEP+3).map(f=>f.canvas));
- for(const f of found)if(f.canvas&&!kept.has(f.canvas)){free(f.canvas);f.canvas=null}
+ const kept=worth(found);
+ for(const f of found)if(f.canvas&&!kept.has(f)){free(f.canvas);f.canvas=null}
 }
 // The chosen views again, now with their hair and colors, joined to one measurement.
-async function join(found,gap){
- const chosen=pick(found,KEEP,gap),refs=[];
- for(const {canvas} of chosen)refs.push(await reference(canvas));
- for(const f of found)if(f.canvas&&!chosen.includes(f))free(f.canvas);
+async function join(views){
+ const refs=[];
+ for await(const {canvas,first} of views){
+  // Read again, a view on the edge can fail. The others are enough.
+  const ref=await reference(canvas).catch(e=>{free(canvas);if(e.view)return null;for(const r of refs)free(r.canvas);throw e});
+  // A slow decoder can still show the moment before, perhaps with somebody else.
+  if(ref&&alike(ref,first))refs.push(ref);else if(ref)free(canvas);
+ }
  return refs.length?{refs,ref:fuse(refs)}:null;
 }
 async function seek(video,time){
@@ -67,19 +71,21 @@ export async function fromVideo(file,say){
    for(const t of list){
     say('Looking for good front views · '+(++done)+' / '+(COARSE+2*FINE));
     await seek(video,t);
-    const f=await look(grab(video),video.currentTime);
-    if(f){found.push(f);trim(found)}
+    // Only the measurements stay. All of them decide who is in the clip, then the few chosen
+    // moments are opened once more. No picture has to wait in memory.
+    const canvas=grab(video),f=await look(canvas,video.currentTime).finally(()=>free(canvas));
+    if(f){delete f.canvas;found.push(f)}
    }
   };
   await visit(times(length,COARSE));
   // Look closer around the two best moments.
   const step=length/COARSE;
   for(const {time} of pick(found,2,step))await visit([-.4,-.2,.2,.4].map(d=>Math.min(length,Math.max(0,time+d*step))));
-  const result=await join(found,Math.min(.12,step/6));
+  const chosen=pick(found,undefined,Math.min(.12,step/6));
+  const result=await join(async function*(){for(const first of chosen){await seek(video,first.time);yield {canvas:grab(video),first}}}());
   if(!result)throw Error('No clear front view found. Look straight at the camera, eyes open, mouth closed, in good light.');
   return result;
- }catch(e){for(const f of found)if(f.canvas)free(f.canvas);throw e}
- finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
+ }finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
 }
 // `open` shows the live picture, `tell` the next hint. `stopped` ends it early.
 export async function fromCamera(video,{open,tell,stopped}){
@@ -92,21 +98,25 @@ export async function fromCamera(video,{open,tell,stopped}){
   if(stopped())return null;
   video.muted=video.playsInline=true;video.srcObject=stream;open();
   await video.play();
-  const need=8;let first=0;
+  let first=0;
   while(!stopped()){
-   const f=await look(grab(video),performance.now()/1000);
+   const canvas=grab(video),f=await look(canvas,performance.now()/1000);
+   if(!f)free(canvas);
    first||=performance.now(); // The models load during the first look.
    if(stopped())break;
    if(f){found.push(f);trim(found)}
    const eyes=calm(found),wrong=f?problem(f,eyes):'none',late=performance.now()-first>25000;
-   const good=found.filter(v=>!problem(v,eyes)).length;
-   tell(hints[wrong||'good'],Math.min(1,good/need));
-   if(good>=need||late&&good)break;
-   if(late)throw Error('No clear front view found. '+hints[wrong]+', then try again.');
+   const share=progress(found);
+   tell(hints[wrong||'good'],share);
+   if(share===1||late&&share)break;
+   if(late)throw Error('No clear front view found. '+hints[wrong||'front']+', then try again.');
    await new Promise(ok=>setTimeout(ok,110));
   }
-  if(stopped()){for(const f of found)if(f.canvas)free(f.canvas);return null}
+  if(stopped())return null;
   off();tell('Ready',1);
-  return await join(found,.1);
- }finally{removeEventListener('pagehide',off);off();video.srcObject=null}
+  const chosen=pick(found).map(f=>({canvas:f.canvas,first:f}));
+  for(const f of found)if(f.canvas&&!chosen.some(c=>c.first===f))free(f.canvas);
+  found.length=0;
+  return await join(chosen);
+ }finally{for(const f of found)if(f.canvas)free(f.canvas);removeEventListener('pagehide',off);off();video.srcObject=null}
 }

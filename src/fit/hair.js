@@ -86,12 +86,19 @@ export function styleHair(mesh,actor,params,strength){
   const tucked=pulled?smooth(-.012,-.055,d):0;
   const xx=x*(1+(spread-1)*side*(pulled?.22:.85)+.046*tucked)*taper+center*side;
   const zz=z+(z-.04)*(.022*cap+.015*side)+lock*.027*smooth(-.042,.05,z);
-  p.setXYZ(i,T.MathUtils.lerp(x,xx,strength),y+strength*(crown*cap+crownLift(-d,params.lift)-.008*tucked*smooth(.065,.108,z)),T.MathUtils.lerp(z,zz,strength));
+  // Short ends turn in toward the neck.
+  const end=short?smooth(length-.075,length+.02,d)*smooth(.24,.17,length):0;
+  const xe=xx*(1-.10*end),ze=zz+end*.16*Math.max(0,-.02-zz);
+  p.setXYZ(i,T.MathUtils.lerp(x,xe,strength),y+strength*(crown*cap+crownLift(-d,params.lift)-.008*tucked*smooth(.065,.108,z)),T.MathUtils.lerp(z,ze,strength));
   if(strength>0&&short){
    const actual=eye-p.getY(i);
    const low=smooth(.069,.205,actual),top=smooth(.155,.285,actual);
    // Skin by the new height. No legs, hips or shoulder joints in a chin-length style.
-   joint.setXYZW(i,h,n,spine,0);weight.setXYZW(i,1-low,low*(1-top),low*top,0);
+   // From the shoulders down, keep how much the original style follows the head, neck and back.
+   const own=smooth(.15,.23,length),was=[0,0,0];
+   for(let k=0;k<4;k++){const b=joint.getComponent(i,k);was[b===h?0:b===n?1:2]+=weight.getComponent(i,k)}
+   const mix=[1-low,low*(1-top),low*top].map((v,k)=>T.MathUtils.lerp(v,was[k],own));
+   joint.setXYZW(i,h,n,spine,0);weight.setXYZW(i,...mix,0);
   }
  }
  for(const k of [p,joint,weight])k.needsUpdate=true;
@@ -171,8 +178,10 @@ function trim(mesh,eye,length){
  const keys=Object.keys(src),out=Object.fromEntries(keys.map(k=>[k,[]])),verts=new Map(),indices=[],from=[];
  const signed=Array.from({length:src.position.count},(_,i)=>{
   const x=src.position.getX(i),z=src.position.getZ(i);
-  const wave=.0017*Math.sin(295*x+47*z)+.0015*Math.sin(114*z-201*x);
-  return src.position.getY(i)-eye+length+.010*smooth(.006,.094,z)-.009*smooth(.06,.112,Math.abs(x))+wave;
+  // Pointed locks of different lengths. A level cut lay on the shoulders like a shelf.
+  const around=Math.atan2(x,-z-.02),point=(n,by)=>{const v=around*n/Math.PI+by;return Math.abs(2*(v-Math.floor(v))-1)};
+  const locks=.020*point(7,20.3)+.012*point(17,40.7)+.006*Math.sin(5*around+1)+.0017*Math.sin(295*x+47*z);
+  return src.position.getY(i)-eye+length+.010*smooth(.006,.094,z)-.009*smooth(.06,.112,Math.abs(x))-locks+.012;
  });
  function emit(i,j=i){
   if(i>j)[i,j]=[j,i];
@@ -183,7 +192,9 @@ function trim(mesh,eye,length){
   const n=verts.size;
   for(const k of keys){
    const a=src[k];
-   for(let b=0;b<a.itemSize;b++)out[k].push(T.MathUtils.lerp(a.getComponent(i,b),a.getComponent(j,b),t));
+   // Joint numbers are names, not amounts. Mixed and rounded down, a head became a foot, and a lock of
+   // hair was pulled across the neck. Both ends have the same joints here, see styleHair.
+   for(let b=0;b<a.itemSize;b++)out[k].push(k==='skinIndex'?a.getComponent(i,b):T.MathUtils.lerp(a.getComponent(i,b),a.getComponent(j,b),t));
   }
   from.push([i,j,t]);
   verts.set(key,n);return n;

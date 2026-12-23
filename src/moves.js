@@ -39,7 +39,7 @@ export async function prepare(actor,src){
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
  const perform=recorded(actor,moves),helpers=skinHelpers(actor),clear=clearance(actor);
- actor.refreshReach=()=>clear?.refresh();
+ actor.refreshReach=()=>{clear?.refresh();perform.refresh()};
  // Use the model frame for gestures. Bone-local axes differ between arms;
  // applying mirrored angles to them can drive one wrist through the shirt.
  const parent=new T.Quaternion(),world=new T.Quaternion(),turn=new T.Quaternion();

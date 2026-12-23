@@ -67,6 +67,19 @@ for(const code of ['c06','s06'])test(code+' crown and trimmed weights survive 0,
  const copy=g.geometry.clone();liftOnly(copy,g.eye,0);
  assert.deepEqual(copy.attributes.position.array,g.geometry.attributes.position.array);
 });
+test('cut hair hangs only from the head, neck and upper back',()=>{
+ const g=groom('c06'),near=new Set(['Head','Neck','Spine2']);
+ for(const length of [.14,.18,.22,.30,.38]){
+  const mesh={geometry:g.geometry.clone(),skeleton:g.skeleton,normalizeSkinWeights:T.SkinnedMesh.prototype.normalizeSkinWeights};
+  styleHair(mesh,g,{center:0,spread:1,crown:0,length,pulled:false,lift:2},1);
+  const {skinIndex:j,skinWeight:w}=mesh.geometry.attributes,wrong=new Set();
+  for(let i=0;i<j.count;i++)for(let k=0;k<4;k++){
+   const name=g.skeleton.bones[j.getComponent(i,k)].name.replace(/^mixamorig:?/,'');
+   if(w.getComponent(i,k)>.001&&!near.has(name))wrong.add(name);
+  }
+  assert.deepEqual([...wrong],[],'length '+length);
+ }
+});
 test('the zero field is neutral; a strong fit cannot move the neck',()=>{
  const neutral=field(zero()),full=field({...zero(),arc:Array(13).fill(6),chin:7});
  for(const pt of [[40,23,104],[29,80,113],[11,12,118]]){

@@ -105,8 +105,8 @@ export function recorded(actor,pack){
  // moved to stand still. Between two steps the foot travels from one correction to the next.
  const locks=new Map();
  const locked=clip=>{
-  const {home}=actor,size=home.y,key=['LeftLeg','LeftFoot','LeftToeBase'].reduce((k,n)=>k+joints.get(n)[0].position.length(),size).toFixed(5);
-  const known=locks.get(clip);if(known?.key===key)return known.list;
+  if(locks.has(clip))return locks.get(clip);
+  const {home}=actor,size=home.y;
   const n=clip.frames,paths=[[],[]];
   for(let i=0;i<n;i++){turn(clip,curve(n,i,0));for(const [f,side] of SIDES.entries())paths[f].push(place(side+'ToeBase',new T.Vector3()))}
   const list=paths.map((path,f)=>{
@@ -132,7 +132,7 @@ export function recorded(actor,pack){
    }
    return out;
   });
-  locks.set(clip,{key,list});return list;
+  locks.set(clip,list);return list;
  };
  const hip=new T.Vector3(),knee=new T.Vector3(),foot=new T.Vector3(),goal=new T.Vector3(),way=new T.Vector3(),pole=new T.Vector3();
  // Bend the leg so that the foot reaches its spot. The foot itself keeps its direction.
@@ -152,11 +152,14 @@ export function recorded(actor,pack){
   goal.negate().addScaledVector(way,far);
   low.premultiply(q.setFromUnitVectors(shin.normalize(),goal.normalize()));
  };
- return (name,time)=>{
+ const play=(name,time)=>{
   const clip=pack.clips[name],lock=locked(clip),f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),row=curve(clip.frames,i,f-i);
   turn(clip,row);
   for(const [n,side] of SIDES.entries())step(side,mix(lock[n],row,2,0),mix(lock[n],row,2,1));
   for(const o of order)o.bone.quaternion.copy(world.get(o.bone.parent)||id).invert().multiply(o.now);
   helpers();
  };
+ // Another body shape moves the joints: measure rest directions and steps again.
+ play.refresh=()=>{rests.clear();locks.clear()};
+ return play;
 }

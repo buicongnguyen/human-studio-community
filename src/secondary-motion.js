@@ -6,6 +6,15 @@ import * as T from 'three';
 // unchanged. Both the editor and Explore call this after sampling the pose.
 const actors=new WeakMap();
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+// Off, natural or extra. Without a choice, follow the system setting for less motion.
+const amounts={off:0,natural:1,extra:1.7};
+let chosen=null;
+try{const kept=globalThis.localStorage?.getItem('bounce');if(Object.hasOwn(amounts,kept))chosen=kept}catch{}
+export const bounce=()=>chosen??(reduced?.matches?'off':'natural');
+export function setBounce(name){
+ if(!Object.hasOwn(amounts,name))return;
+ chosen=name;try{localStorage.setItem('bounce',name)}catch{}
+}
 
 // Bind-space displacements run before skinning. The tank and the small
 // patch of skin underneath use the same field. Do not move the collar,
@@ -76,13 +85,16 @@ function create(a){
  for(let b=neck;b&&b!==a.model;b=b.parent)bonePath.unshift(b);
  const position=new T.Vector3(),rotation=new T.Quaternion(),offset=new T.Vector3();
  const chest=new T.Vector3(),tail=new T.Vector3();
- const cloth=spring(.023),locks=spring(.078);
+ const cloth=spring(.030),locks=spring(.115);
  const range=new T.Vector2();
  const pony=hair.name.endsWith('ponytail01');
  bind(hair.material,'locks',locks.uniform,range);
+ // Loose strands from a fitted photo swing with the rest.
+ const loose=a.model.getObjectByName('mesh_fringe');
+ if(loose)bind(loose.material,'locks',locks.uniform,range);
  if(top){
   bind(top.material,'cloth',cloth.uniform,range);
-  if(top.name==='mesh_base-top')bind(a.model.getObjectByName('mesh_body').material,'cloth',cloth.uniform,range);
+  bind(a.model.getObjectByName('mesh_body').material,'cloth',cloth.uniform,range);
  }
  // The shader adds the offset before the joints turn the vertex. Find how far the
  // joints of the moving part have turned since the bind pose, to undo that first.
@@ -142,16 +154,17 @@ function create(a){
   // More volume moves further and more slowly. Support holds it, and stops it sooner.
   const size=(profile?.cupsize||0)/100,held=profile?.support ? 1 : 0;
   const k=T.MathUtils.clamp(.86+.8*size,.12,1.5)*(held?.55:1);
-  const c=cloth.advance(chest,reset?0:dt,(31-4.5*size)*(1+.12*held),.66+.2*held);
-  const l=locks.advance(tail,reset?0:dt,12,.6,turnSpeed);
-  const h=a.height*.01;
-  offset.set(c.x*.19*k,c.y*.38*k,c.z*.12*k).applyQuaternion(back(clothTurn));
+  const c=cloth.advance(chest,reset?0:dt,(31-4.5*size)*(1+.12*held),.42+.36*held);
+  const end=hair.geometry.boundingBox.min.y,h=a.height*.01,size0=a.eye-end;
+  // Long hair swings slowly and runs on. A bob is quick and short.
+  const long=T.MathUtils.clamp(size0/h/.5,.3,1);
+  const l=locks.advance(tail,reset?0:dt,17-7*long,.36,turnSpeed),more=amounts[bounce()];
+  offset.set(c.x*.32*k*more,c.y*.62*k*more,c.z*.16*k*more).applyQuaternion(back(clothTurn));
   cloth.uniform.set(offset.x,offset.y,offset.z,1/h);
-  const end=hair.geometry.boundingBox.min.y;
-  const start=a.eye-(pony?.032:.094)*h;
-  range.set(start,1/Math.max(.12,start-end));
-  const sway=pony?.83:.65;
-  offset.set(l.x*sway,l.y*.085,Math.min(.003,l.z*.2)-.1*Math.abs(l.x)).applyQuaternion(back(lockTurn));
+  const start=a.eye-(pony?.032*h:Math.min(.094*h,.3*size0));
+  range.set(start,1/Math.max(.06,start-end));
+  const sway=(pony?.9:.75)*(pony?1:.35+.65*long)*Math.min(1.35,more);
+  offset.set(l.x*sway,l.y*.14*more,Math.min(.003,l.z*.45*more)-.1*Math.abs(l.x)).applyQuaternion(back(lockTurn));
   locks.uniform.set(offset.x,offset.y,offset.z,1);
  };
 }
@@ -159,7 +172,7 @@ function create(a){
 // `period`: length in seconds of the clip that is looping, or 0 when it is not playing.
 export function secondaryMotion(actor,time,settings,heading=0,period=0){
  if(!actor.sliders?.includes('cupsize'))return;
- const enabled=!reduced?.matches&&Number.isFinite(time);
+ const enabled=bounce()!=='off'&&Number.isFinite(time);
  let update=actors.get(actor);
  if(!update){
   if(!enabled||settings.mode==='Clay'||settings.mode==='Wire')return;

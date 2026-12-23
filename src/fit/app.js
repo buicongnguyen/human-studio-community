@@ -157,10 +157,15 @@ function usePicture(image,width,height){
  ref.hidden=false;$('hint').hidden=true;
  say('Photo ready. Fit face & hair to compare the results.');
 }
-// Something pasted, dropped or linked. This can happen by accident, so unsaved work is safe.
+// Every way to a new face asks this first, so that unsaved work is not lost by accident.
+function replace(){
+ if(!row||!unsaved||confirm('Replace this face?\n\nIt is not saved in the Studio yet.'))return true;
+ say(describe());return false;
+}
+// Something pasted, dropped or linked.
 async function take(found,limit){
  if(!found)throw Error(messages.empty);
- if(row&&unsaved&&!confirm('Replace this face?\n\nIt is not saved in the Studio yet.'))return say(describe());
+ if(!replace())return;
  if(found.file){
   if(/^video\//.test(found.file.type))return useClip(await fromVideo(found.file,say));
   return readPhoto(found.file,limit);
@@ -225,6 +230,7 @@ function useClip(found){
  say(n>1?n+' good front views found. Fit face & hair joins them.':'One good front view found. A longer clip, looking at the camera, gives more.');
 }
 async function askCamera(){
+ if(!replace())return;
  const box=$('camera');let stop=false;
  box.onclose=()=>{stop=true};
  const tell=(text,share=0)=>{if($('cameraHint').textContent!==text)$('cameraHint').textContent=text;$('cameraBar').value=share};
@@ -289,6 +295,7 @@ async function reopenSaved(){
  const fit=savedStyle('c06').fit;
  if(!fit)return;
  const saved=openFit(fit);
+ say('Opening your saved face…');
  if(saved.hair.pulled)actors[2]??=await make(true);
  row=reopen(actors[1],saved);
  $('lift').value=row.hair.lift;$('strength').value=100*fit.strength;
@@ -335,18 +342,20 @@ async function start(){
  $('choose').onclick=()=>$('file').click();
  $('file').onchange=()=>{
   const file=$('file').files[0];$('file').value='';
-  if(file)task(()=>readPhoto(file));
+  if(file)task(async()=>{if(replace())await readPhoto(file)});
  };
  $('chooseVideo').onclick=()=>$('videoFile').click();
  $('videoFile').onchange=()=>{
   const file=$('videoFile').files[0];$('videoFile').value='';
-  if(file)task(async()=>useClip(await fromVideo(file,say)));
+  if(file)task(async()=>{if(replace())useClip(await fromVideo(file,say))});
  };
  $('useCamera').onclick=()=>task(askCamera);$('closeCamera').onclick=()=>$('camera').close();
  receive();
  $('run').onclick=()=>task(run);
  $('clear').onclick=reset;
- busy=false;reset();
+ // Stay busy until the saved face is there. Otherwise it could replace a photo chosen meanwhile.
+ reset();
  await reopenSaved().catch(e=>{console.error(e);reset()});
+ busy=false;sync();
 }
 start().catch(()=>say('Could not load A06. Check your connection and reload.'));

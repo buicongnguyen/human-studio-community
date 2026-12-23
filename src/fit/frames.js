@@ -46,18 +46,32 @@ export function cost(f,best){
  return yaw/9+pitch/22+1.5*(1-Math.min(1,f.sharp/best))+both(f,'eyeBlink')+both(f,'eyeSquint')+(f.expression.jawOpen||0)*2+both(f,'mouthSmile')*1.5+(1-over(f.size,55,160))*.8;
 }
 const distance=(a,b)=>a.reduce((s,p,i)=>s+Math.hypot(p[0]-b[i][0],p[1]-b[i][1]),0)/a.length;
+// A clip can show more than one person. Stay with the face that most views agree on. Views whose
+// picture was let go (canvas null) were seen too, so they have a say here.
+function person(frames){
+ const eyes=calm(frames),good=frames.filter(f=>!problem(f,eyes));
+ if(!good.length)return [];
+ const best=Math.max(...good.map(f=>f.sharp)),sorted=good.sort((a,b)=>cost(a,best)-cost(b,best));
+ let group=[];
+ for(const f of sorted){const g=sorted.filter(h=>alike(f,h));if(g.length>group.length)group=g}
+ return group;
+}
+export const alike=(a,b)=>distance(a.points,b.points)<.055;
 // The best views, apart in time, all of the same face. Best first.
 export function pick(frames,keep=KEEP,gap=.12){
- const eyes=calm(frames),good=frames.filter(f=>f.canvas!==null&&!problem(f,eyes));
- if(!good.length)return [];
- const best=Math.max(...good.map(f=>f.sharp)),sorted=good.filter(f=>f.sharp>.45*best).sort((a,b)=>cost(a,best)-cost(b,best));
- // A cut in the clip can bring in another person. Stay with the face that most views agree on.
- const near=f=>sorted.filter(g=>distance(f.points,g.points)<.055);
- let group=[];for(const f of sorted){const g=near(f);if(g.length>group.length)group=g}
- const out=[];
- for(const f of group){if(out.length<keep&&out.every(o=>Math.abs(o.time-f.time)>=gap))out.push(f)}
+ const group=person(frames).filter(f=>f.canvas!==null),best=Math.max(...group.map(f=>f.sharp)),out=[];
+ for(const f of group.filter(f=>f.sharp>.45*best).sort((a,b)=>cost(a,best)-cost(b,best)))
+  if(out.length<keep&&out.every(o=>Math.abs(o.time-f.time)>=gap))out.push(f);
  return out;
 }
+// The live views whose pictures are worth keeping. A phone has little room, so there are few. Some
+// belong to other faces: one of those may turn out to be the person in front of the camera.
+export function worth(frames){
+ const main=person(frames);
+ return new Set([...pick(frames),...pick(frames.filter(f=>!main.includes(f)),3)]);
+}
+// How far the camera is, from 0 to 1: enough views of one face, and enough of them with a picture.
+export const progress=frames=>Math.min(1,person(frames).length/8,pick(frames).length/KEEP);
 // One measurement from several: the middle value of each point. The first, best view stays the
 // source for everything that needs a picture, such as the hair.
 export function fuse(refs){

@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {clarity,calm,problem,pick,fuse,blendLooks,times,hints} from '../src/fit/frames.js';
+import {clarity,calm,problem,pick,worth,progress,fuse,blendLooks,times,hints} from '../src/fit/frames.js';
 import {ratios} from '../src/fit/measure.js';
 
 const text=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
@@ -45,6 +45,31 @@ test('blurred views and views close in time are left out, the best comes first',
 test('another person in the clip is not mixed in',()=>{
  const other=face.map(([x,y])=>[x*1.25,y*.85]);
  assert.deepEqual(at([view(0,{points:other,sharp:.9}),view(1),view(2),view(3)]).sort(),[1,2,3]);
+});
+test('the person seen most wins, also when somebody else came first or is sharper',()=>{
+ const other=face.map(([x,y])=>[x*1.25,y*.85]),first=[0,1].map(t=>view(t,{points:other,sharp:1.6})),second=Array.from({length:22},(_,i)=>view(2+i));
+ assert.ok(at([...first,...second]).every(t=>t>=2));
+ // Views whose picture was let go still count as seen, but cannot be chosen.
+ const gone=second.map((f,i)=>i<19?{...f,canvas:null}:{...f,canvas:{}});
+ assert.deepEqual(at([...first.map(f=>({...f,canvas:{}})),...gone]).sort(),[21,22,23]);
+});
+test('a camera that sees two people keeps pictures of both, and ends with the one seen most',()=>{
+ const other=face.map(([x,y])=>[x*1.25,y*.85]),found=[];
+ let most=0;
+ for(let i=0;i<34;i++){
+  found.push(view(i*.2,{points:i<12?other:face,canvas:{}}));
+  const keep=worth(found);for(const f of found)if(f.canvas&&!keep.has(f))f.canvas=null;
+  most=Math.max(most,found.filter(f=>f.canvas).length);
+ }
+ assert.ok(most<=8,'pictures in memory: '+most);
+ assert.equal(pick(found).length,5);assert.ok(pick(found).every(f=>f.points===face&&f.canvas));
+});
+test('the camera counts only views that can be used',()=>{
+ const gone=Array.from({length:9},(_,i)=>view(i,{canvas:null})),kept=[view(20,{canvas:{}}),view(21,{canvas:{}})];
+ assert.equal(progress(gone),0);assert.ok(progress([...gone,...kept])<=.4);
+ assert.equal(progress(Array.from({length:8},(_,i)=>view(i,{canvas:{}}))),1);
+ const other=face.map(([x,y])=>[x*1.25,y*.85]);
+ assert.ok(progress(Array.from({length:8},(_,i)=>view(i,{canvas:{},points:i%2?other:face})))<1,'two people are not eight views of one');
 });
 test('the joined measurement is the middle one, so one bad view cannot pull it',()=>{
  const bad=face.map(([x,y],i)=>i%2?[x*1.4,y]:[x,y*.8]),refs=[view(0,{points:bad,canvas:'first',fit:{a:9}}),view(1),view(2)],one=fuse(refs);

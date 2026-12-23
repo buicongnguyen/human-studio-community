@@ -348,6 +348,9 @@ Lindy hop|Lindy hop|リンディホップ|린디 합|Lindy hop|Lindy hop|Lindy h
 Indian dance|Danse indienne|インド舞踊|인도 춤|Múa Ấn Độ|Danza india|Dança indiana|印度舞
 Indian stage dance|Danse indienne de scène|インド舞台舞踊|인도 무대 춤|Múa Ấn Độ sân khấu|Danza india escénica|Dança indiana de palco|印度舞台舞
 Modern dance|Danse moderne|モダンダンス|현대 무용|Múa hiện đại|Danza moderna|Dança moderna|现代舞
+Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
+Off|Non|オフ|끔|Tắt|No|Não|关
+Extra|Plus fort|強め|강하게|Mạnh hơn|Más|Mais|加强
 Fighting|Combat|格闘|격투|Chiến đấu|Combate|Luta|格斗
 Guard|Garde|構え|가드 자세|Thủ thế|Guardia|Guarda|格斗架势
 Jab|Jab|ジャブ|잽|Đấm thẳng tay trước|Jab|Jab|刺拳

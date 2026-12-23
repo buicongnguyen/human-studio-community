@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {dressed,pose} from './actor.mjs';
-import {secondaryMotion} from '../src/secondary-motion.js';
+import {secondaryMotion,setBounce} from '../src/secondary-motion.js';
 import {dances,fights} from '../src/actions.js';
 import {catalog} from '../src/catalog.js';
 
@@ -52,6 +52,19 @@ for(const {id} of catalog)test(id+' keeps both hands out of the body in every da
   }
  }finally{a.dispose()}
 });
+test('dances look the same on a body that was edited before and on a fresh one',async()=>{
+ // Two bodies whose leg bones have the same total length, found by an independent review.
+ const one={thighLength:-4,shinLength:47,hipWidth:-49},two={thighLength:46,shinLength:-23,hipWidth:-35};
+ const feet=(a,shape,move)=>{const out=[];for(let i=0;i<24;i++){pose(a,'Studio',shape,{move,t:i*.2});a.model.updateMatrixWorld(true);for(const n of ['LeftToeBase','RightToeBase','LeftHand','RightHand'])out.push(a.joints.get(n)[0].getWorldPosition(new T.Vector3()))}return out};
+ for(const move of ['Salsa','ModernDance']){
+  const edited=await dressed('c06-lite.glb'),fresh=await dressed('c06-lite.glb');
+  try{
+   feet(edited,one,move);const a=feet(edited,two,move),b=feet(fresh,two,move);
+   const far=Math.max(...a.map((p,i)=>p.distanceTo(b[i])));
+   assert.ok(far<1e-5,move+' differs by '+(1000*far).toFixed(1)+' mm');
+  }finally{edited.dispose();fresh.dispose()}
+ }
+});
 function frame(a,t,move,profile={},heading=0){
  pose(a,'Studio',profile,{move,t});
  secondaryMotion(a,t,{move,profile},heading);
@@ -85,8 +98,8 @@ test('secondary motion is preview-only, keyed per material, reversible and bound
     frame(a,i/30,'Dance',options);
     mc=Math.max(mc,norm(c));mh=Math.max(mh,norm(l));
    }
-   assert.ok(mc>.001&&mc<.009);
-   assert.ok(mh>.01&&mh<.07);
+   assert.ok(mc>.001&&mc<.014);
+   assert.ok(mh>.01&&mh<.09);
    const snapshot=[...c,...l];
    a.root.rotation.y=2.5;
    frame(a,1,'Dance',options);
@@ -121,10 +134,10 @@ test('supported outfit dampens the same pose, consistent across 20 to 60 Hz',asy
   const [fast,tail]=peak(60,0),[slow,hairSlow]=peak(20,0),[supported]=peak(60,1);
   assert.ok(Math.abs(1-slow/fast)<.2);
   assert.ok(Math.abs(1-hairSlow/tail)<.2);
-  assert.ok(supported<fast*.6&&supported>fast*.35);
+  assert.ok(supported<fast*.6&&supported>fast*.25);
   for(const move of ['Walk','Run',dances[2].id,'Sing']){
    const [mc,mh]=peak(30,1,move);
-   assert.ok(mc>0&&mc<.009&&mh>0&&mh<.07);
+   assert.ok(mc>0&&mc<.014&&mh>0&&mh<.09);
   }
   frame(a,2.03,'Sing',{support:1},.25);
   assert.ok(norm(l)>0);
@@ -155,4 +168,21 @@ test('short hair and hard panels remain static; system preference clears existin
    assert.equal(norm(v),0);
   }finally{a.dispose()}
  }
+});
+
+test('bounce can be off, natural or extra',async()=>{
+ const a=await dressed('f01.glb',{outfit:'tank',haircut:'ponytail01'});
+ try{
+  frame(a,0,'Dance');
+  const {top,hair}=checks(a),c=compiled(top).uniforms.hsFollow.value,l=compiled(hair).uniforms.hsFollow.value;
+  const peak=name=>{
+   setBounce(name);let mc=0,mh=0;
+   for(let i=0;i<=60;i++){frame(a,i/30,'Dance');mc=Math.max(mc,norm(c));mh=Math.max(mh,norm(l))}
+   return [mc,mh];
+  };
+  const [c0,h0]=peak('off'),[c1,h1]=peak('natural'),[c2,h2]=peak('extra');
+  assert.equal(c0+h0,0);
+  assert.ok(c1>.001&&c2>c1*1.4&&c2<.02);
+  assert.ok(h1>.01&&h2>h1*1.1&&h2<.12);
+ }finally{setBounce('natural');a.dispose()}
 });
