@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const observer=new MutationObserver(records=>{
   for(const change of records)for(const node of change.addedNodes)scan(node);
  });
- for(const root of document.querySelectorAll('header,aside,.tools,#play,#songEnd')){
+ for(const root of document.querySelectorAll('header,aside,.tools,#status,#play,#songEnd,#record')){
   observer.observe(root,{childList:true,subtree:true});
  }
 },{once:true});

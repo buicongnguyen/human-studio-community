@@ -7,7 +7,7 @@ import {assets} from './src/catalog.js';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const routes={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css','/support.html':'text/html','/THREE-LICENSE.txt':'text/plain','/hello.json':'application/json','/listen.json':'application/json'};
-Object.assign(routes,{'/shell.js':'text/javascript','/takes.webp':'image/webp','/playground.html':'text/html','/showcase.css':'text/css','/showcase.js':'text/javascript',
+Object.assign(routes,{'/shell.js':'text/javascript','/takes.webp':'image/webp','/cast.webp':'image/webp','/playground.html':'text/html','/showcase.css':'text/css','/showcase.js':'text/javascript',
  '/motion.mp4':'video/mp4','/cover.webp':'image/webp','/a06-card.jpg':'image/jpeg','/GNM-LICENSE.txt':'text/plain'});
 for(let n=0;n<4;n++)routes['/turn-'+n+'.webp']='image/webp';
 routes['/reel.html']='text/html';

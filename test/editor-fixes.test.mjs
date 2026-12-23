@@ -58,19 +58,18 @@ test('an imported clip that holds a single pose shows that pose at any time',asy
  }
 });
 test('a slider drag that returns to its start does not corrupt the next Undo',t=>{
- const saved=Object.fromEntries(['document','Option','localStorage','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+ const saved=Object.fromEntries(['document','localStorage','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
  t.after(()=>{for(const [k,d] of Object.entries(saved))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]});
  const ids=new Map();
- const node=()=>{const n={value:'0',hidden:false,options:[{}],append(){},setAttribute(){},add(o){n.options.push(o)},click(){},
-  set length(v){n.options.length=v},querySelector(){const i=node();i.parentElement=n;i.nextElementSibling={};return n.input=i}};n.parentElement??={hidden:false};return n};
+ const node=()=>{const n={value:'0',hidden:false,options:[{}],dataset:{},append(...kids){n.kids.push(...kids)},kids:[],replaceChildren(){n.kids=[]},querySelectorAll:()=>[],setAttribute(){},click(){},
+  querySelector(){const i=node();i.parentElement=n;i.nextElementSibling={};return n.input=i}};n.parentElement??={hidden:false};return n};
  const define=(k,value)=>Object.defineProperty(globalThis,k,{configurable:true,writable:true,value});
  define('document',{getElementById:id=>{if(!ids.has(id))ids.set(id,node());return ids.get(id)},createElement:()=>{const n=node(),q=n.querySelector;n.querySelector=s=>{const i=q(s);Object.defineProperty(i,'id',{set:v=>ids.set(v,i)});return i};return n}});
- define('Option',class{constructor(text,value){this.text=text;this.value=value}});
  define('localStorage',{getItem:()=>null,setItem(){}});define('requestAnimationFrame',()=>0);define('cancelAnimationFrame',()=>{});
  const body=editor(()=>{}),height=ids.get('fit-height'),weight=ids.get('fit-weight'),preset=ids.get('buildPreset');
  // Chrome fires input, but no change, when the thumb is released where it started.
  height.value=20;height.oninput();height.value=0;height.oninput();
- preset.value='Athletic';preset.onchange();
+ preset.kids[Object.keys(builds).indexOf('Athletic')].onclick();
  weight.value=30;weight.oninput();weight.onchange();
  assert.equal(body.get(0).weight,30);
  ids.get('undoBody').onclick();

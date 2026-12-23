@@ -4,12 +4,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {photoPreview} from './portrait.js';
-import {club,routine,addClub} from './club.js';
+import {club,routine} from './club.js';
+import {choices} from './choices.js';
 import {catalog,pairFor,wardrobe} from './catalog.js';
 import {singer} from './song.js';
 import {dressed} from './wardrobe.js';
 import {exportRig,download} from './export.js';
-let song,recording;
+let song,recording,exporting=false;
 import './language-ui.js';
 import {createRenderer} from './renderer.js';
 import {project,savedStyle} from './project.js';
@@ -21,7 +22,7 @@ import * as T from 'three';
 import {expressions,expression,channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
-const canvas=document.querySelector('canvas');
+const canvas=document.querySelector('#shot canvas');
 const renderer=createRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,20);
@@ -37,28 +38,34 @@ const pairs=Object.fromEntries(labels.map((_,i)=>[i+3,pairFor(i+3)]));
 const characters=[];
 let inspection=null,comparing=false,redo=[],which=3, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
-const realistic={mode:'Studio',zoom:false,rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
+const realistic={mode:'Studio',rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
 const controls=channels.map((id,i)=>{
  const label=document.createElement('label');
  label.append(id[0].toUpperCase()+id.slice(1));
  const input=document.createElement('input'),out=document.createElement('input');
  Object.assign(input,{type:'range',min:0,max:100,id});
  Object.assign(out,{type:'number',min:0,max:100});
- out.setAttribute('aria-label',id+' value');
+ out.setAttribute('aria-label',id[0].toUpperCase()+id.slice(1));
  out.onchange=()=>{if(!out.value){out.value=input.value;return}input.value=out.value;out.value=input.value;input.oninput();keep()};
- input.onchange=()=>{if(keep())message('Saved locally · Recover restores the latest motion.')}
- input.oninput=()=>{stop();values[i]=+input.value/100;dirty=true;message('Preview only · set a keyframe to save your change.');draw()};
+ input.onchange=()=>{if(keep())message('Face animation saved on this device.')}
+ input.oninput=()=>{timelineMode();stop();values[i]=+input.value/100;dirty=true;message('Preview only · Set keyframe keeps it.');draw()};
  label.append(input,out);$('controls').append(label);return [input,out];
 });
 for(const name of Object.keys(expressions)){
  const button=document.createElement('button');button.textContent=name;
  button.onclick=()=>{
-  stop();values=expression(name,values);dirty=true;draw();
-  message(name+' preview · Set keyframe to keep it.');
+  timelineMode();stop();values=expression(name,values);dirty=true;draw();
+  message('Preview only · Set keyframe keeps it.');
  };
  $('looks').append(button);
 }
 function message(t){$('status').textContent=t}
+let hide;
+new MutationObserver(()=>{
+ const text=$('status').textContent;
+ $('status').classList.toggle('show',!!text);clearTimeout(hide);
+ if(!text.endsWith('…'))hide=setTimeout(()=>$('status').classList.remove('show'),Math.max(4500,text.length*90));
+}).observe($('status'),{childList:true});
 function draw(){
  if($('shot').classList.contains('preview'))return;
  const pair=pairs[which];
@@ -72,7 +79,7 @@ function draw(){
  const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent}:realistic;
  characters.forEach((c,j)=>{
    c.root.visible=comparing?pair.includes(j):j===which;
-   c.root.position.set(comparing?(pair.indexOf(j)-.5)*(realistic.zoom?1.64:inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
+   c.root.position.set(comparing?(pair.indexOf(j)-.5)*(inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
    c.pose(pose,vocal?vocal.t:time*(routine(settings.move)?.seconds??4)/4,settings);
@@ -92,17 +99,22 @@ function ticks(){
   const b=document.createElement('b');b.style.left=t*25+'%';return b;
  }));
 }
-function timelineMode(){
- if(!$('play').hasAttribute('data-song'))return;
- $('play').removeAttribute('data-song');
- $('play').removeAttribute('aria-describedby');
- $('play').textContent='Play';
+// The landing page starts on the song. Looking around keeps it. An edit, an action or
+// the time bar switches Play to the timeline for good.
+let welcome=false;
+function offerSong(on){
+ if($('play').hasAttribute('data-song')===on)return;
+ $('play').toggleAttribute('data-song',on);
+ if(on)$('play').setAttribute('aria-describedby','welcomeTitle');
+ else $('play').removeAttribute('aria-describedby');
+ $('play').textContent=on?'Play song':'Play';
 }
+function timelineMode(){welcome=false;offerSong(false)}
 function stop(){
  finishRecording();
  if(song?.active)song.close();
  cancelAnimationFrame(pending);
- if(running)$('play').textContent='Play';
+ if(running){$('play').textContent='Play';$('play').classList.remove('on')}
  running=false;
 }
 function play(t){
@@ -124,13 +136,14 @@ $('play').onclick=()=>{
  if(!$('intro').hidden)return;
  if($('play').hasAttribute('data-song'))return song.playWelcome();
  if(running)return stop();
+ timelineMode();
  if(!keep())return;
  start=performance.now()-250*time*(routine(realistic.move)?.seconds??4);running=true;
- $('play').textContent='Pause';pending=requestAnimationFrame(play);
+ $('play').textContent='Pause';$('play').classList.add('on');pending=requestAnimationFrame(play);
 };
 $('undo').onclick=()=>{stop();if(!undo.length)return;redo.push(keys);keys=undo.pop();persist();ticks();seek(time);message('Undid last edit.')};
 function persist(){
- try{localStorage.setItem('studio-take',JSON.stringify({format:'hs-motion/1',keys}))}catch{message('Local storage unavailable. Save JSON instead.')}
+ try{localStorage.setItem('studio-take',JSON.stringify({format:'hs-motion/1',keys}))}catch{message('Cannot save on this device. Changes last until you close the page.')}
 }
 $('restore').onclick=()=>{
  try{load(validate(JSON.parse(localStorage.getItem('studio-take'))).keys,2)}
@@ -146,13 +159,12 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();$(e.shiftKey?'redo':'undo').click()
  }
 });
-$('time').oninput=e=>{timelineMode();stop();seek(+e.target.value/100);message('Set a keyframe after editing.')};
+$('time').oninput=e=>{timelineMode();stop();seek(+e.target.value/100)};
 function load(data,n){
  timelineMode();
  stop();base=structuredClone(data);keys=structuredClone(base);preset=n;undo=[];redo=[];
- $('take').textContent=['01 / HELLO','02 / LISTEN','03 / IMPORT'][n];
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.preset===n));
- ticks();seek(n===2?0:1.22);message('Adjust a slider, then set a keyframe.');
+ ticks();seek(n===2?0:1.22);message('Move a slider to change the face.');
 }
 $('reset').onclick=()=>load(base,preset);
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load([hello,listen][+b.dataset.preset],+b.dataset.preset));
@@ -161,8 +173,8 @@ $('file').onchange=async e=>{
  try{
   if(f.size>131072)throw Error('Choose a motion file smaller than 128 KiB.');
   const take=validate(JSON.parse(await f.text()));
-  load(take.keys,2);message('Loaded '+take.keys.length+' keys on this device.');
- }catch{message('Could not load this file. Use a valid hs-motion/1 JSON under 128 KiB.')}
+  load(take.keys,2);message('Loaded '+take.keys.length+' keyframes.');
+ }catch{message('Could not open this file. Use an expression file saved here, under 128 KB.')}
 };
 $('save').onclick=()=>{
  if(!keep())return;
@@ -170,7 +182,7 @@ $('save').onclick=()=>{
  const take=validate({format:'hs-motion/1',keys});
  a.href=URL.createObjectURL(new Blob([JSON.stringify(take)],{type:'application/json'}));
  a.download='human-studio-motion.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('Motion saved. No character or images in the file.');
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('Expression file saved.');
 };
 const orbit=new OrbitControls(cam,canvas);
 orbit.minZoom=.45;orbit.maxZoom=9;
@@ -183,7 +195,6 @@ function view(degrees=0,height=.28,zoom=1){
  cam.position.set(7*Math.sin(a),height,7*Math.cos(a));
  orbit.target.set(0,height,0);cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();draw();
 }
-$('center').onclick=()=>realistic.zoom?$('zoom').click():view();
 // Measure the current pose, not just the rest height. Orthographic framing
 // uses world-space joint positions, including the seated pelvis and head.
 function inspect(region){
@@ -210,36 +221,51 @@ function inspect(region){
  orbit.target.copy(target);cam.position.copy(target).add(new T.Vector3(0,0,7));
  cam.updateProjectionMatrix();orbit.update();draw();
 }
-$('view').onchange=e=>{
- const v=e.target.value;
- if(realistic.zoom)$('zoom').click();
+const views=choices($('view'),show);
+function show(v){
  if(v==='Head'||v==='Hips')inspect(v);
  else if(v==='Upper')view(0,1.27,1.7);
  else view(Number(v));
- e.target.selectedIndex=0;
-};
-$('surface').onchange=e=>{realistic.mode=e.target.value;draw()};
+ views.value=v;
+ // Narrow screens scroll the strip. Keep the chosen view in sight.
+ const strip=$('view'),button=views.get(v);
+ strip.scrollLeft=button.offsetLeft-strip.offsetLeft-(strip.clientWidth-button.offsetWidth)/2;
+}
+// A camera that was turned by hand is no longer one of the named views.
+let turning=false;
+orbit.addEventListener('start',()=>{turning=true});
+orbit.addEventListener('end',()=>{turning=false});
+orbit.addEventListener('change',()=>{if(turning)views.value=null});
+function setting(id,items,pick){
+ const list=choices($(id),pick);
+ list.fill(items.map(v=>[v,v]));list.value=items[0];
+}
+setting('surface',['Textured','Clay','Wire'],v=>{realistic.mode=v;draw()});
 const lights=scene.children.filter(o=>o.isLight);
-$('lights').onchange=e=>{
- const [key,rim,intensity]=[[0xfff1d8,0xffdfca,1],[0xfffdf8,0xd0eaff,1.13],[0xffb579,0xff9955,.86],[0xe1efff,0x78fff4,.64]][e.target.selectedIndex];
+const looksOfLight={Studio:[0xfff1d8,0xffdfca,1],Daylight:[0xfffdf8,0xd0eaff,1.13],Sunset:[0xffb579,0xff9955,.86],Cinematic:[0xe1efff,0x78fff4,.64]};
+setting('lights',Object.keys(looksOfLight),v=>{
+ const [key,rim,intensity]=looksOfLight[v];
  lights[0].intensity=1.86*intensity;lights[1].color.setHex(key);lights[3].color.setHex(rim);
  lights[2].intensity=intensity*.92;draw()
-};
+});
+const backdrops=['Slate','Porcelain','Warm grey'];
+let backdrop=0;
+setting('backdrop',backdrops,v=>{$('shot').dataset.bg=backdrop=backdrops.indexOf(v)});
 canvas.onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight','+','-'].includes(e.key))return;
  e.preventDefault();
  if(e.key.startsWith('Arrow')){
   cam.position.sub(orbit.target).applyAxisAngle(cam.up,e.key==='ArrowLeft'?-.2:.2).add(orbit.target);
  }else cam.zoom=T.MathUtils.clamp(cam.zoom*(e.key==='+'?1.2:1/1.2),.45,9);
+ views.value=null;
  cam.updateProjectionMatrix();orbit.update();draw();
 };
 function size(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  renderer.setSize(w,h,false);
  if(!w||!h)return;
- const half=Math.max(realistic.zoom?1.49:catalog[which-3].family==='male'?2.73:2.45,(realistic.zoom?.91:1.55)*(comparing?2:1)*h/w);
- const offset=realistic.zoom?.28:0;
- cam.top=half+offset;cam.bottom=offset-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
+ const half=Math.max(catalog[which-3].family==='male'?2.73:2.45,1.55*(comparing?2:1)*h/w);
+ cam.top=half;cam.bottom=-half;cam.right=half*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();draw();
 }
 load(hello,0);seek(0);size();$('shot').classList.add('waiting');
 new ResizeObserver(()=>{
@@ -249,14 +275,15 @@ new ResizeObserver(()=>{
 const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.15:1.65));
 const names=Object.fromEntries(catalog.map((c,i)=>[i+3,c.route.toUpperCase()]));
+const cast=choices($('cast'),id=>select(+id));
 for(const [i,c] of catalog.entries()){
- const item=$('cast').querySelector('[value="'+(i+3)+'"]');
- if(!item)$('cast').add(new Option(c.label,i+3),$('cast').querySelector('optgroup'));
+ const face=document.createElement('i');face.style.setProperty('--n',i);
+ cast.add(i+3,c.label,face);
 }
 const approved={"14ca17eca0676db117269254d224d4c87375488a7d43e8a6b1d8de5754542c79":3,"cadd8cd1fe4852fc6f2770dc7747e9d80c982a2cfa2ed69508ac91f464a8fd4d":3,"e36c5c59e9080e6fc6fa824ff71e0b39504c2f66fd824912cc3765c85e7d32d1":4,"12dae537882c92e5b9f03a410a1a45e8ecaf49998e4f860dc9e98ebf253a5ef9":4};
 const files=new Map();
 function markEditions(){
- for(const id of [3,4])$('cast').querySelector('[value="'+id+'"]').textContent=names[id]+(files.has(id)?' · Local':' · Community');
+ for(const id of [3,4])cast.get(id).querySelector('span').textContent=labels[id-3]+(files.has(id)?' · Local':'');
  $('restoreCommunity').hidden=!files.size;
 }
 $('restoreCommunity').onclick=()=>{
@@ -296,15 +323,19 @@ function preview(){
  $('editing').hidden=true;
  $('anatomy').hidden=true;
  $('intro').hidden=false;
- $('cast').value=3;
+ cast.value=3;showPanel('Character');
  $('compare').setAttribute('aria-pressed',false);
  $('take').textContent='A06 · R14 RENDER';
- $('play').parentElement.hidden=true;
+ $('play').parentElement.hidden=$('record').hidden=true;
  $('watch').hidden=false;
  message('Load both R26 files together for synchronized comparison.');
 }
 
 let token=0;
+const poses=choices($('pose'),perform),dances=choices($('dances'),perform);
+poses.fill(Object.entries({Still:'Still',Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Dance:'Dance',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'}));
+for(const c of club)dances.add(c.id,c.label).title=c.bpm+' BPM';
+poses.value='Still';
 
 async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(3,true)};
@@ -315,8 +346,10 @@ async function select(i,pair=false){
  stop();
  try{
   const list=pair?pairs[i]:[i];
+  cast.value=i;
   for(const id of list){
    if(characters[id])continue;
+   cast.get(i).setAttribute('aria-busy',true);
    message('Opening '+names[id]+'…');
    const c=files.has(id)?await character(await files.get(id).arrayBuffer()):await dressed(await bundledModel(id),looks[id-3]);
    if(nonce!==token){c.dispose();return}
@@ -328,9 +361,7 @@ async function select(i,pair=false){
   $('intro').hidden=$('watch').hidden=true;
   which=i;comparing=pair;
   for(const id of list)if(id>=3&&!files.has(id))characters[id].applyStyle(looks[id-3]);
-  if(i>=3)for(const [key,options] of Object.entries(wardrobe[catalog[i-3].family])){
-   $(key).replaceChildren(new Option('Original',''),...Object.entries(options).map(([k,v])=>new Option(v,k)));
-  }
+  if(i>=3)for(const [key,options] of Object.entries(wardrobe[catalog[i-3].family]))clothes[key].fill(Object.entries(options));
   syncStyle();
   $('shot').classList.toggle('paired',pair&&i>=3);
   if(i>=3)bodyEditor.select(i-3);
@@ -342,48 +373,44 @@ async function select(i,pair=false){
       scene.remove(characters[j].root);characters[j].dispose();delete characters[j];
     }
   }
-  $('pose').querySelector('[value="Custom"]')?.remove();
-  if(realistic.move==='Custom'||files.has(i)){
-     realistic.move='Still';$('pose').value='Still';
-  }
-  for(const option of $('pose').options)option.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(option.value);
+  poses.remove('Custom');
+  setMove(realistic.move==='Custom'||files.has(i)?'Still':realistic.move);
+  for(const list of [poses,dances])list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
   $('explore').href='explore.html#'+(codes[i-3]||'s06');
   $('anatomy').hidden=false;
   syncTools();
-  $('cast').value=i;
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
   message(pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
-  size();view();return true;
+  size();show(views.value??'0');return true;
  }catch(err){
   if(nonce!==token)return;
-  $('cast').value=which;
+  cast.value=which;
   $('shot').classList.remove('waiting');
-  if(!characters.slice(3).some(Boolean))preview();message('Load failed. Try again, or open the rendered reel.');
+  if(!characters.slice(3).some(Boolean))preview();message('Could not load. Check your connection and try again.');
   console.error(err);
  }finally{
   if(nonce===token)$('play').disabled=!characters[which];
+  if(nonce===token||cast.value!==String(i))cast.get(i).removeAttribute('aria-busy');
  }
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
-$('cast').onchange=e=>select(+e.target.value);
-for(const k of ['zoom','rig']){
- $(k).onclick=()=>{realistic[k]=!realistic[k];if(k==='zoom')view();$(k).setAttribute('aria-pressed',realistic[k]);size()};
-}
-addClub($('pose'));
-$('pose').onchange=e=>{
- const next=e.target.value;
+$('rig').onclick=()=>{realistic.rig=!realistic.rig;$('rig').setAttribute('aria-pressed',realistic.rig);draw()};
+function setMove(move){realistic.move=move;poses.value=dances.value=move}
+function perform(next){
+ // A dance joins the song that is playing. Any other action ends it.
+ if(song.active&&routine(next)){setMove(next);draw();return message('Dancing to the song.')}
  timelineMode();
- if(!keep()){$('pose').value=realistic.move;return}
- realistic.move=next;seek(0);
+ if(!keep())return setMove(realistic.move);
+ setMove(next);seek(0);
  if(next!=='Still')$('play').click();
-};
+}
 function contact(on){
  realistic.contact=on;
  $('contact').setAttribute('aria-pressed',on);
  $('contact').textContent='Eye contact · '+(on?'On':'Off');
- $('gaze').disabled=on;
+ $('gaze').disabled=$('gazeRow').hidden=on;
  draw();
 }
 $('contact').onclick=()=>contact(!realistic.contact);
@@ -395,45 +422,69 @@ $('clip').onchange=async e=>{
  try{
    const {readMotion,retarget}=await import('./import-motion.js');
    const tracks=await readMotion(f);
-   if(token!==id||characters[which]!==c)return message('Character changed. Choose the clip again.');
+   if(token!==id||characters[which]!==c)return message('Character changed. Choose the file again.');
    c.setCustom(retarget(c,tracks));
-   if(!$('pose').querySelector('[value="Custom"]'))$('pose').add(new Option('Local clip','Custom'));
-   $('pose').value='Custom';$('pose').dispatchEvent(new Event('change'));
-   message('Local rotation preview · first compatible clip · no uploads.');
+   if(!poses.get('Custom'))poses.add('Custom','Local clip');
+   perform('Custom');
+   message('Playing your motion. The file stays on this device.');
  }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
 };
 const bodyEditor=editor(draw);
 song=singer($,draw,stop,message,()=>{timelineMode();finishRecording();draw();message('Expression timeline ready.')});
-const panels=[...document.querySelectorAll('[data-panel]')];
+const panels=[...document.querySelectorAll('[data-panel]')],steps=document.querySelector('main');
+let away=null; // the camera to go back to after working on the face
 function showPanel(name){
- if(['Face','Files'].includes(name)){
-  timelineMode();
-  if(song.active)song.close();
- }
+ const last=steps.dataset.step;
+ steps.dataset.step=name;
+ // Facial keys need the time bar. Other panels keep the song on Play until something is edited.
+ if(!song.active)offerSong(welcome&&name!=='Face');
  for(const button of panels)button.setAttribute('aria-pressed',button.dataset.panel===name);
- for(const section of document.querySelectorAll('[data-tool]'))section.hidden=section.dataset.tool!==name;
+ for(const section of document.querySelectorAll('aside [data-tool]'))section.hidden=section.dataset.tool!==name;
  $('panelTitle').textContent=name;
  $('scroll').scrollTop=0;
+ const next=following(name);
+ $('next').hidden=!next;
+ if(next)$('next').querySelector('b').textContent=next.dataset.panel;
+ if(name==='Face'&&last!=='Face'){
+  away={view:views.value,position:cam.position.clone(),target:orbit.target.clone(),zoom:cam.zoom};
+  show('Head');
+ }else if(name!=='Face'&&last==='Face'){
+  // Restore only when the close-up was left as it was.
+  if(away&&views.value==='Head'){
+   if(away.view)show(away.view);
+   else{
+    inspection=views.value=null;
+    cam.position.copy(away.position);orbit.target.copy(away.target);cam.zoom=away.zoom;
+    cam.updateProjectionMatrix();orbit.update();draw();
+   }
+  }
+  away=null;
+ }
 }
+const following=name=>panels.slice(panels.findIndex(b=>b.dataset.panel===name)+1).find(b=>!b.disabled);
+$('next').onclick=()=>showPanel(following(steps.dataset.step).dataset.panel);
 function syncTools(){
  $('stylePanel').hidden=files.has(which);
  $('saveProject').disabled=which<3||files.has(which)||comparing;
- $('rigExport').hidden=which<3||files.has(which)||comparing;
- $('record').hidden=files.has(which)||!window.MediaRecorder||!canvas.captureStream;
+ const local=files.has(which);
+ for(const id of ['glb','animated','vrm'])$(id).disabled=local||comparing||exporting;
+ $('exportNote').hidden=!local&&!comparing;
+ if(local||comparing)$('exportNote').textContent=blocked();
+ $('buildFiles').hidden=$('photoShape').hidden=local;
+ $('record').hidden=$('saveVideo').hidden=local||!window.MediaRecorder||!canvas.captureStream;
  for(const button of panels){
   const tool=button.dataset.panel;
   button.disabled=tool==='Body'&&files.has(which);
-  if(button.disabled&&button.matches('[aria-pressed=true]'))showPanel('Face');
+  if(button.disabled&&button.matches('[aria-pressed=true]'))showPanel('Character');
  }
- for(const id of ['zoom','rig','finish'])$(id).hidden=which<3;
+ for(const id of ['rig','finish'])$(id).hidden=which<3;
 }
 for(const button of panels)button.onclick=()=>showPanel(button.dataset.panel);
 $('grid').onclick=()=>$('grid').setAttribute('aria-pressed',$('shot').classList.toggle('showGrid'));
-$('backdrop').onchange=e=>$('shot').dataset.bg=e.target.selectedIndex;
-$('capture').onclick=()=>{
+$('capture').onclick=$('savePicture').onclick=()=>{
  const out=document.createElement('canvas');
  out.width=canvas.width;out.height=canvas.height;
- const ctx=out.getContext('2d'),bg=$('backdrop').selectedIndex;
+ const ctx=out.getContext('2d'),bg=backdrop;
  const [center,edge]=[['#8a93a2','#414855'],['#fff','#c6cfda'],['#f4e9dd','#968981']][bg];
  ctx.save();
  ctx.scale(out.width,out.height);
@@ -443,24 +494,28 @@ $('capture').onclick=()=>{
  ctx.fillStyle=gradient;ctx.fillRect(0,0,1,1);ctx.restore();
  draw();ctx.drawImage(canvas,0,0);
  out.toBlob(blob=>{
-  if(!blob)return message('PNG export failed.');
+  if(!blob)return message('Picture could not be saved.');
   const link=document.createElement('a');
   link.href=URL.createObjectURL(blob);link.download='Human-Studio.png';link.click();
-  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);message('Picture saved.');
  });
 };
 
 function recordFrame(){
  if(!recording)return;
  const {ctx,out}=recording;
- ctx.fillStyle=['#596272','#e5eaf0','#bbaea4'][$('backdrop').selectedIndex];
+ ctx.fillStyle=['#596272','#e5eaf0','#bbaea4'][backdrop];
  ctx.fillRect(0,0,out.width,out.height);
  ctx.drawImage(canvas,0,0,out.width,out.height);
 }
-$('record').onclick=()=>{
+function recordLabel(on){
+ $('record').classList.toggle('on',on);
+ $('record').firstElementChild.textContent=$('saveVideo').textContent=on?'Stop & save':'Record video';
+}
+$('record').onclick=$('saveVideo').onclick=()=>{
  if(recording){finishRecording();return}
  if(song.active&&$('music').paused)return message('Resume the song before recording.');
- if(!song.active&&!running){timelineMode();$('play').click()}
+ if(!song.active&&!running)$('play').click();
  if(!song.active&&!running)return;
  let stream;
  try{
@@ -479,7 +534,7 @@ $('record').onclick=()=>{
    stream.getTracks().forEach(t=>t.stop());
    if(recording?.recorder!==recorder)return;
    clearTimeout(recording.timer);recording=null;
-   $('record').textContent='Record video';
+   recordLabel(false);
    if(!chunks.length)return message('No frames recorded.');
    const ext=recorder.mimeType.includes('mp4')?'mp4':'webm';
    download(new Blob(chunks,{type:recorder.mimeType}),'Studio.'+ext);
@@ -487,7 +542,7 @@ $('record').onclick=()=>{
   };
   recorder.start(1000);
   recording={ctx,out,recorder,timer:setTimeout(finishRecording,90000)};
-  $('record').textContent='Stop & save';
+  recordLabel(true);
   message('Recording · up to 90 seconds');draw();
  }catch{
   stream?.getTracks().forEach(t=>t.stop());
@@ -499,79 +554,87 @@ function finishRecording(){
 }
 $('music').addEventListener('ended',finishRecording);
 $('music').addEventListener('pause',()=>{if(song.active)finishRecording()});
+const blocked=()=>files.has(which)?'Local files cannot be exported here.':comparing?'Turn off Compare to save one character.':'Choose a built-in action first. Your own motion file cannot be saved.';
 async function saveRig(animated,vrm=false){
  if(which<3||comparing||files.has(which)||realistic.move==='Custom'){
-  return message('Choose one public human and a built-in action.');
+  return message(blocked());
  }
  if(animated&&!keep())return;
  const id=which;
  const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.contact?0:realistic.gaze;
  const track=structuredClone(keys);
- $('vrm').disabled=$('glb').disabled=$('animated').disabled=true;
- message('Preparing your rig…');
+ exporting=true;syncTools();
+ message('Preparing your file…');
  try{
   const src=await bundledModel(id);
   const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm});
   download(blob,names[id]+(vrm?'.vrm':(animated?'-motion':'-rig')+'.glb'));
-  message((vrm?'VRM':'GLB')+' ready · see Files for export terms.');
- }catch(err){console.error(err);message('Export failed. Reload the public character and try again.')}
- finally{$('vrm').disabled=$('glb').disabled=$('animated').disabled=false}
+  message('3D file saved · '+(vrm?'VRM':'GLB'));
+ }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
+ finally{exporting=false;syncTools()}
 }
 $('vrm').onclick=()=>saveRig(false,true);
 $('glb').onclick=()=>saveRig(false);
 $('animated').onclick=()=>saveRig(true);
 const looks=codes.map(savedStyle);
 const channelsStyle=['hair','shirt','bottom'];
+const clothes={};
+for(const key of ['haircut','outfit'])clothes[key]=choices($(key),v=>{
+ const style={...looks[which-3]};
+ // The look the character comes with needs no saved setting.
+ if(v===own(key))delete style[key];else style[key]=v;
+ changeLook(style);
+});
+const own=key=>catalog[which-3][key==='haircut'?'hair':'kit'];
 function syncStyle(){
  const colors=looks[which-3];
  if(!colors||files.has(which))return;
- for(const key of ['haircut','outfit'])$(key).value=colors[key]||'';
- for(const key of channelsStyle)$('color-'+key).value=colors[key]||'#ffffff';
+ for(const key in clothes)clothes[key].value=colors[key]||own(key);
+ for(const key of channelsStyle){
+  $('color-'+key).value=colors[key]||'#ffffff';
+  $('color-'+key).parentElement.classList.toggle('plain',!colors[key]);
+ }
+ $('portraitReset').hidden=!colors.portrait;
  characters[which]?.applyStyle(colors);
 }
 function setStyle(colors){
  if(which<3||files.has(which))return;
  looks[which-3]=colors;
- try{localStorage.setItem('look-'+codes[which-3],JSON.stringify(colors))}catch{message('Colors available this session only.')}
+ try{localStorage.setItem('look-'+codes[which-3],JSON.stringify(colors))}catch{message('Cannot save on this device. Changes last until you close the page.')}
  syncStyle();draw();
 }
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
 let fitting=0;
+function lookControls(on){
+ for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button'))el.disabled=!on;
+}
 async function changeLook(style){
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id))return false;
  const request=++token;
- $('cast').value=id; // This cancels any character that is still loading.
+ cast.value=id; // This cancels any character that is still loading.
  if(current.haircut===style.haircut&&current.outfit===style.outfit){setStyle(style);return true}
- $('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=true);
- message('Fitting wardrobe…');fitting++;
+ lookControls(false);
+ message('Changing the look…');fitting++;
  try{
   const next=await dressed(await bundledModel(id),style);
   if(request!==token||which!==id){next.dispose();return false}
-  if(realistic.move==='Custom'){realistic.move='Still';$('pose').value='Still';$('pose').querySelector('[value="Custom"]')?.remove()}
+  if(realistic.move==='Custom'){poses.remove('Custom');setMove('Still')}
   scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);
-  setStyle(style);message('Wardrobe fitted.');return true;
- }catch(e){if(request===token){syncStyle();message('Cannot fit outfit. Please retry.')}return false}
- finally{if(!--fitting)$('stylePanel').querySelectorAll('input,button,select').forEach(el=>el.disabled=false)}
+  setStyle(style);message('Look changed.');return true;
+ }catch(e){if(request===token){syncStyle();message('Could not change the look. Please retry.')}return false}
+ finally{if(!--fitting)lookControls(true)}
 }
-for(const key of ['haircut','outfit'])$(key).onchange=()=>{
- const style={...looks[which-3]};
- for(const field of ['haircut','outfit']){
-  if($(field).value)style[field]=$(field).value;
-  else delete style[field];
- }
- changeLook(style);
-};
 $('clearColors').onclick=()=>{const portrait=looks[which-3]?.portrait;changeLook(portrait?{portrait}:{})};
 $('saveProject').onclick=()=>{
- if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message('Choose one public human with a built-in action.');
+ if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message(blocked());
  if(dirty)time=Math.round(time*100)/100;
  if(!keep())return;
  const id=codes[which-3];
  const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
   move:realistic.move,contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
- message('Share this file to recreate your build, colors and motion.');
+ message('Project saved. Open it here to continue, or send it to a friend.');
 };
 $('loadProject').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=async e=>{
@@ -582,13 +645,13 @@ $('projectFile').onchange=async e=>{
   const data=project(JSON.parse(await f.text()));
   const i=3+codes.indexOf(data.id);
   if(files.has(i))return message('Restore Community models before opening this project.');
-  if(prior!==token)return message('Character changed. Choose your project again.');
+  if(prior!==token)return message('Character changed. Choose the file again.');
   if(!confirm('Replace the expression timeline and saved build and colors for '+names[i]+'?'))return;
   const selection=token+1;
   if(!await select(i,false)||selection!==token)return;
   if(!await changeLook(data.style)||which!==i)return;
   bodyEditor.apply(data.shape);contact(!!data.contact);
-  realistic.move=$('pose').value=data.move;
+  setMove(data.move);
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
   load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');
  }catch{message('Choose a valid .studio.json file under 128 KB.')}
@@ -598,19 +661,17 @@ photoPreview($,()=>which,portrait=>{
  const style={...looks[which-3]};
  if(portrait)style.portrait=portrait;else delete style.portrait;
  setStyle(style);
- message(portrait?'Preview fitted · only proportions are saved.':'Portrait proportions reset.');
+ message(portrait?'Face shape matched to your photo.':'Face shape is back to the original.');
 });
 contact(true);
 const route=location.hash.slice(1);
 // Only the landing page and explicit sing link open on the vocal demo.
 // Shared poses, motion previews and project edits keep the silent timeline.
 if(!route||route==='sing'){
- $('play').setAttribute('data-song','');
- $('play').setAttribute('aria-describedby','welcomeTitle');
- $('play').textContent='Play song';
+ welcome=true;offerSong(true);
 }
-if(route==='club')realistic.move=$('pose').value=club[0].id;
-if(route==='sing'||route==='club')showPanel('Motion');
+if(route==='club')setMove(club[0].id);
+showPanel(route==='sing'||route==='club'?'Motion':'Character');
 const initial=route==='club'?3+codes.indexOf('f01'):route==='sing'?5:catalog.findIndex(c=>c.route===route)+3;
 const group=catalog.findIndex(c=>c.pair===route);
 select(route==='compare'?3:group>=0?group+3:Math.max(3,initial),route==='compare'||group>=0);

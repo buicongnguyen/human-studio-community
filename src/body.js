@@ -13,6 +13,7 @@ export const groups={
  'Legs & feet':'thighLength shinLength thigh calf ankle footWidth footLength'
 };
 export const fields=Object.values(groups).join(' ').split(' ');
+import {choices} from './choices.js';
 import {codes,row,catalog} from './catalog.js';
 export {codes};
 const extra=['pectoral','dorsi','vShape'];
@@ -227,35 +228,29 @@ export function fitBody(actor,data,source){
 export function editor(redraw){
  const $=id=>document.getElementById(id),inputs=new Map(),history=[],profiles=codes.map(saved);
  let revision=0,index=0,before=false,baseline,job;
- const bust=$('bustPreset');
- for(const letter of Object.keys(bustLevels))bust.add(new Option(letter,letter));
- bust.onchange=()=>{
-   if(Object.hasOwn(bustLevels,bust.value))update({...profiles[index],cupsize:bustLevels[bust.value]});
- };
- const picker=$('buildPreset');
- let choices,allowed;
+ const bust=choices($('bustPreset'),letter=>update({...profiles[index],cupsize:bustLevels[letter]}));
+ bust.fill(Object.keys(bustLevels).map(letter=>[letter,letter]));
+ const picker=choices($('buildPreset'),name=>update(shapes[name]));
+ let shapes,allowed;
  function configure(){
-   choices=presets(codes[index]);
+   shapes=presets(codes[index]);
    allowed=controlsFor(codes[index]).concat('height');
-   picker.length=1;
-   for(const name of Object.keys(choices))picker.add(new Option(name,name));
+   picker.fill(Object.keys(shapes).map(name=>[name,name]));
    for(const [key,input] of inputs)input.parentElement.hidden=!allowed.includes(key);
-   bust.parentElement.hidden=$('bustHint').hidden=catalog[index].family==='male';
+   $('bustRow').hidden=catalog[index].family==='male';
  }
  const show=()=>{
    revision++;
    const data=profiles[index];
-   bust.value=Object.keys(bustLevels).find(k=>bustLevels[k]===(data.cupsize??0))||'';
-   const match=Object.keys(choices).find(name=>allowed.every(k=>(choices[name][k]||0)===(data[k]||0)));
-   picker.value=match||'';
-   picker.options[0].textContent='Custom build';
+   bust.value=Object.keys(bustLevels).find(k=>bustLevels[k]===(data.cupsize??0));
+   picker.value=Object.keys(shapes).find(name=>allowed.every(k=>(shapes[name][k]||0)===(data[k]||0)));
    for(const [k,input] of inputs){input.value=data[k]||0;input.nextElementSibling.textContent=input.value+'%'}
-   $('stature').textContent=(before?'Original · ':'Height target · ')+Math.round(catalog[index].height*(1+(before?0:data.height||0)*.00075))+' cm';
+   inputs.get('height').nextElementSibling.textContent=Math.round(catalog[index].height*(1+(data.height||0)*.00075))+' cm';
    $('undoBody').disabled=!history.length;
-   $('beforeBody').setAttribute('aria-pressed',before);$('beforeBody').textContent=before?'Show edits':'Original';
+   $('beforeBody').setAttribute('aria-pressed',before);$('beforeBody').textContent=before?'Show edits':'Show original';
  };
  const commit=()=>{
-   try{localStorage.setItem('body62-'+codes[index],JSON.stringify(profiles[index]))}catch{$('stature').textContent='Storage unavailable · preview only'}
+   try{localStorage.setItem('body62-'+codes[index],JSON.stringify(profiles[index]))}catch{$('status').textContent='Cannot save on this device. Changes last until you close the page.'}
  };
  function update(next){
    baseline=null; // A slider released where it started sends no change event.
@@ -275,12 +270,16 @@ export function editor(redraw){
    parent.append(label);inputs.set(k,input);
  }
  field($('regions'),'height');
+ // One tap on a body part shows its sliders in the same place.
+ const panels=new Map();
+ const parts=choices($('parts'),name=>{for(const [key,panel] of panels)panel.hidden=key!==name});
  for(const [group,names] of Object.entries(groups)){
-   const panel=document.createElement('details');panel.innerHTML='<summary>'+group+'</summary>';
+   const panel=document.createElement('div');panel.hidden=panels.size>0;
    for(const k of names.split(' '))field(panel,k);
    if(group==='Torso')for(const k of extra)field(panel,k);
-   $('regions').append(panel);
+   panels.set(group,panel);parts.add(group,group);$('partSliders').append(panel);
  }
+ parts.value='Build';
  $('exportBuild').onclick=()=>{
    const link=document.createElement('a');
    const shape=before?{}:profiles[index];
@@ -298,19 +297,18 @@ export function editor(redraw){
     if(file.size>16384)throw Error();
     const shape=readBuild(JSON.parse(await file.text()));
     if(current!==revision||$('bodyPanel').hidden||$('anatomy').hidden){
-     $('status').textContent='Character changed. Choose the preset again.';return;
+     $('status').textContent='Character changed. Choose the file again.';return;
     }
     const omitted=Object.keys(shape).filter(k=>!allowed.includes(k));
     if(omitted.length&&!confirm('Apply shared proportions only? Omit '+omitted.join(', ')+' and reset other controls.'))return;
     for(const k of omitted)delete shape[k];
     update(shape);
-    $('status').textContent='Build applied. Undo restores the previous proportions.';
-   }catch{$('status').textContent='Choose a valid Studio body preset under 16 KB.'}
+    $('status').textContent='Body shape opened. Undo brings back the previous one.';
+   }catch{$('status').textContent='Choose a body shape file saved here, under 16 KB.'}
  };
- picker.onchange=()=>{if(Object.hasOwn(choices,picker.value))update(choices[picker.value])};
  $('undoBody').onclick=()=>{baseline=null;if(history.length){profiles[index]=history.pop();before=false;show();commit();redraw()}};
  $('beforeBody').onclick=()=>{before=!before;show();redraw()};
- $('clearShape').onclick=()=>update(choices.Balanced);
+ $('clearShape').onclick=()=>update(shapes.Balanced);
  configure();show();
  return {apply:update,select(i){index=i;configure();history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
 }

@@ -16,7 +16,7 @@ export function photoPreview($,current,apply){
    ctx.strokeStyle='#59ffda';ctx.lineWidth=canvas.width*.004;ctx.stroke();
   }
   const ready=points.length===5&&portraitFit(points);
-  $('portraitStep').textContent=steps[points.length]||(ready?'Ready · approximate cheek width and chin height':'Check point order and face angle. Undo to retry.');
+  $('portraitStep').textContent=steps[points.length]||(ready?'Ready · press Apply fit.':'Check point order and face angle. Undo to retry.');
   $('portraitApply').disabled=!ready;$('portraitUndo').disabled=!points.length;
  }
  $('portraitPick').onclick=()=>{owner=current();file.click()};

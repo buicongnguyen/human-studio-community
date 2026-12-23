@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 const el=id=>document.getElementById(id);
-const shareLabel=el('share').textContent;
+const shareLabel=el('share').textContent,focusLabel=el('focus').textContent;
 try{document.body.classList.toggle('light',localStorage.theme==='light')}catch{}
 el('theme').onclick=()=>{
  const light=document.body.classList.toggle('light');
@@ -12,7 +12,7 @@ el('theme').onclick=()=>{
 };
 el('focus').onclick=()=>{
  const focus=document.body.classList.toggle('focus');
- el('focus').textContent=focus?'Exit':'Focus';
+ el('focus').textContent=focus?'Exit':focusLabel;
 };
 el('share').onclick=async()=>{
  const url=new URL(location.pathname,location.href);

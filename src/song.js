@@ -117,8 +117,8 @@ export function singer($,draw,stop,message,restore){
   const id=serial;
   if(timingFile&&timingFile.size<3000000)timingFile.text().then(s=>{
    if(id!==serial)return;
-   track=validateTrack(JSON.parse(s));message('Using vocal timing · '+file.name);
-  }).catch(()=>{if(id===serial)message('Invalid timing · using sound level instead.')});
+   track=validateTrack(JSON.parse(s));message('Exact lip timing is on.');
+  }).catch(()=>{if(id===serial)message('The lip timing file is not valid. Lips follow the sound instead.')});
   try{
    if(!ctx){
     ctx=new AudioContext();
@@ -126,7 +126,7 @@ export function singer($,draw,stop,message,restore){
     bins=new Uint8Array(meter.frequencyBinCount);
     ctx.createMediaElementSource(audio).connect(meter).connect(ctx.destination);
    }
-   ctx.resume().catch(()=>{if(id===serial)message('Tap play to enable sound.')});
+   ctx.resume().catch(()=>{if(id===serial)message('Tap play to start the sound.')});
    active=true;
    $('play').parentElement.hidden=true;$('songBar').hidden=false;
    if(village){
@@ -136,9 +136,9 @@ export function singer($,draw,stop,message,restore){
     if(fromVocals)audio.currentTime=welcomeStart;
    }
    else{url=URL.createObjectURL(file||melody());audio.src=url;}
-   message(village?'Good Morning, Little Village · 55 s':demo?'Studio vocalise · synthesized vowels':'Sound-reactive · '+file.name);
-   audio.play().catch(()=>{if(id===serial)message('Tap play or choose a supported audio file.')});
-  }catch{close();message('Audio unavailable in this browser.')}
+   message(village?'Good Morning, Little Village · 55 s':demo?'♪ Short melody':file.name);
+   audio.play().catch(()=>{if(id===serial)message('Tap play to start the sound.')});
+  }catch{close();message('Could not play this audio. Try MP3 or WAV.')}
  }
  audio.onplay=()=>{ctx?.resume();paint()};
  audio.onended=()=>{if(active&&audio.ended&&track===timing)close()};
@@ -151,7 +151,7 @@ export function singer($,draw,stop,message,restore){
  $('songFile').onchange=e=>{
   const files=[...e.target.files];e.target.value='';
   const file=files.find(f=>/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name));
-  if(!file)return message('Choose an audio file with optional matching .mouth.json.');
+  if(!file)return message('Could not play this audio. Try MP3 or WAV.');
   const name=file.name.replace(/\.[^.]+$/,'.mouth.json');
   start(file,files.find(f=>f.name===name));
  };
@@ -159,5 +159,5 @@ export function singer($,draw,stop,message,restore){
   if(!output){output=ctx.createMediaStreamDestination();meter.connect(output)}
   return output.stream.getAudioTracks()[0].clone();
  },get active(){return active},sample,close,pause:()=>audio.pause(),
-  toggle:()=>audio.paused?audio.play().catch(()=>message('Tap play to resume.')):audio.pause()};
+  toggle:()=>audio.paused?audio.play().catch(()=>message('Tap play to start the sound.')):audio.pause()};
 }

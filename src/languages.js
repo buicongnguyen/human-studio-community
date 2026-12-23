@@ -13,27 +13,18 @@ Copy view link without local edits|Copier le lien sans les modifications locales
 Editor tools|Outils|編集ツール|편집 도구|Công cụ chỉnh sửa|Herramientas|Ferramentas|编辑工具
 Character|Personnage|キャラクター|캐릭터|Nhân vật|Personaje|Personagem|角色
 View|Vue|ビュー|보기|Góc nhìn|Vista|Vista|视角
-Front view|Vue de face|正面|정면|Chính diện|Vista frontal|Vista frontal|正面
-Face close-up|Gros plan du visage|顔を拡大|얼굴 확대|Cận mặt|Primer plano|Rosto em close|面部特写
 Alignment grid|Grille d’alignement|グリッド|격자|Lưới căn chỉnh|Cuadrícula|Grade de alinhamento|对齐网格
 Save viewport PNG|Enregistrer la vue en PNG|ビューをPNGで保存|화면을 PNG로 저장|Lưu ảnh PNG|Guardar vista en PNG|Salvar vista em PNG|保存视图为 PNG
 Timeline|Chronologie|タイムライン|타임라인|Dòng thời gian|Línea de tiempo|Linha do tempo|时间轴
 Expression timeline ready.|Chronologie des expressions prête.|表情のタイムラインを再生できます。|표정 타임라인 준비 완료.|Đã sẵn sàng phát biểu cảm.|Secuencia de expresiones lista.|Sequência de expressões pronta.|表情时间轴已就绪。
-Face Fit · Photo to 3D ↗|Visage · Photo en 3D ↗|顔写真を3Dに ↗|얼굴 사진을 3D로 ↗|Tạo mặt 3D từ ảnh ↗|Rostro · Foto a 3D ↗|Rosto · Foto em 3D ↗|人脸 · 照片转 3D ↗
 Body preset|Préréglage du corps|体型プリセット|체형 프리셋|Mẫu cơ thể|Tipo de cuerpo|Tipo de corpo|体型预设
-A–G are relative levels, not bra sizes. Fine-tune in Torso.|A–G sont des niveaux relatifs, pas des tailles de soutien-gorge. Ajustez dans Torse.|A〜Gは相対的な段階で、下着のサイズではありません。胴体で微調整できます。|A–G는 상대적인 단계이며 브라 사이즈가 아닙니다. 몸통에서 조정하세요.|A–G là các mức tương đối, không phải cỡ áo ngực. Tinh chỉnh ở phần thân trên.|A–G son niveles relativos, no tallas de sujetador. Ajusta en Torso.|A–G são níveis relativos, não tamanhos de sutiã. Ajuste em Tronco.|A–G 是相对等级，不是内衣尺寸。可在躯干中微调。
-Reset returns to Balanced. Use Camera → Side to check depth. Use Files to save your project or export a 3D model.|Réinitialisez pour retrouver les proportions équilibrées. Vérifiez le profil avec Caméra → Côté. Dans Fichiers, enregistrez ou exportez en 3D.|リセットで標準体型に戻ります。カメラの側面で厚みを確認し、ファイルから保存や3D出力ができます。|초기화하면 기본 체형으로 돌아갑니다. 카메라의 측면 보기로 두께를 확인하세요. 파일에서 저장하거나 3D 모델을 내보내세요.|Đặt lại để trở về dáng cân đối. Chọn góc nhìn bên để xem độ dày. Vào Tệp để lưu dự án hoặc xuất mô hình 3D.|Restablece las proporciones equilibradas. Comprueba el perfil con la cámara lateral. En Archivos puedes guardar el proyecto o exportar el modelo 3D.|Redefina para voltar às proporções equilibradas. Confira o perfil na câmera lateral. Em Arquivos, salve o projeto ou exporte o modelo 3D.|重置可恢复均衡体型。使用相机侧视图检查厚度。在文件中保存项目或导出 3D 模型。
 Facial expressions|Expressions du visage|表情|얼굴 표정|Biểu cảm khuôn mặt|Expresiones faciales|Expressões faciais|面部表情
-Pose|Pose|ポーズ|포즈|Tư thế|Pose|Pose|姿势
 Support the studio ↗|Soutenir le studio ↗|スタジオを支援 ↗|스튜디오 후원 ↗|Ủng hộ studio ↗|Apoya al estudio ↗|Apoie o estúdio ↗|支持工作室 ↗
-Club · Choose a routine in Action, then start a song to dance and sing.|Club · Choisissez une danse dans Action, puis lancez une chanson.|クラブ · アクションでダンスを選び、曲を再生すると歌って踊ります。|클럽 · 동작에서 춤을 고르고 노래를 재생하면 함께 춤추고 노래합니다.|Club · Chọn điệu nhảy trong mục hành động rồi phát nhạc để vừa hát vừa nhảy.|Club · Elige un baile en Acción y reproduce una canción para bailar y cantar.|Clube · Escolha uma dança em Ação e toque uma música para dançar e cantar.|舞厅 · 在动作中选择舞蹈，然后播放歌曲即可边唱边跳。
-Local motion · GLB / FBX|Animation locale · GLB / FBX|ローカルモーション · GLB / FBX|로컬 동작 · GLB / FBX|Chuyển động cục bộ · GLB / FBX|Movimiento local · GLB / FBX|Movimento local · GLB / FBX|本地动作 · GLB / FBX
 Studio|Studio|編集|편집|Studio|Estudio|Estúdio|工作室
 Explore|Explorer|探索|탐험|Khám phá|Explorar|Explorar|探索
 Reel|Démo|映像|영상|Video|Vídeo|Vídeo|短片
 Focus|Isoler|集中|집중|Tập trung|Enfocar|Foco|专注
 Exit|Quitter|戻る|종료|Thoát|Salir|Sair|退出
-Link|Lien|リンク|링크|Liên kết|Enlace|Link|链接
 Share|Partager|共有|공유|Chia sẻ|Compartir|Partilhar|分享
 Copied|Copié|コピー済|복사됨|Đã sao chép|Copiado|Copiado|已复制
 Body|Corps|体型|체형|Cơ thể|Cuerpo|Corpo|身体
@@ -56,8 +47,6 @@ Play|Lire|再生|재생|Phát|Reproducir|Reproduzir|播放
 Pause|Pause|一時停止|일시 정지|Tạm dừng|Pausa|Pausa|暂停
 End song|Arrêter|曲を停止|노래 종료|Dừng nhạc|Detener|Parar|停止歌曲
 ▶ Play motion|▶ Lire|▶ 動きを再生|▶ 동작 재생|▶ Phát động tác|▶ Animar|▶ Animar|▶ 播放动作
-Hair, wardrobe & photo|Coiffure, tenue et photo|髪型・服装・写真|머리, 의상 및 사진|Tóc, trang phục và ảnh|Pelo, ropa y foto|Cabelo, roupas e foto|发型、服装和照片
-Fit from one photo|Ajuster avec une photo|写真から調整|사진으로 맞추기|Khớp theo ảnh|Ajustar con foto|Ajustar por foto|根据照片调整
 Reset face fit|Réinitialiser le visage|顔をリセット|얼굴 초기화|Đặt lại mặt|Restablecer cara|Redefinir rosto|重置脸型
 Photo preview · 5 points|Aperçu · 5 points|写真プレビュー・5点|사진 미리보기 · 5점|Xem ảnh · 5 điểm|Vista previa · 5 puntos|Prévia · 5 pontos|照片预览 · 5点
 Use a straight-on portrait. Photo stays in this tab.|Utilisez un portrait de face. Il reste dans cet onglet.|正面の写真を使用してください。写真はこのタブ内に留まります。|정면 사진을 사용하세요. 사진은 이 탭에만 남습니다.|Dùng ảnh chụp chính diện. Ảnh chỉ ở trong thẻ này.|Usa un retrato frontal. La foto queda en esta pestaña.|Use uma foto de frente. Ela fica nesta aba.|请用正面照。照片仅保留在此标签页中。
@@ -76,8 +65,6 @@ Hair|Cheveux|髪|머리|Tóc|Pelo|Cabelo|头发
 Top|Haut|トップス|상의|Áo|Parte superior|Parte de cima|上装
 Bottom|Bas|ボトムス|하의|Quần|Parte inferior|Parte de baixo|下装
 Reset wardrobe|Réinitialiser la tenue|服装をリセット|의상 초기화|Đặt lại trang phục|Restablecer ropa|Redefinir roupa|重置服装
-Body proportions|Proportions|体のバランス|신체 비율|Tỷ lệ cơ thể|Proporciones|Proporções|身体比例
-Custom build|Sur mesure|カスタム体型|사용자 체형|Tùy chỉnh|Personalizado|Personalizado|自定义体型
 Custom|Sur mesure|カスタム|사용자 설정|Tùy chỉnh|Personalizado|Personalizado|自定义
 Bust volume|Volume de poitrine|バストの大きさ|가슴 크기|Kích thước ngực|Volumen del busto|Volume do busto|胸部大小
 Reset|Réinitialiser|リセット|초기화|Đặt lại|Restablecer|Redefinir|重置
@@ -108,7 +95,6 @@ Model too complex for Lite.|Modèle trop complexe pour Lite.|Liteでは複雑す
 Export failed. Try a simpler file.|Échec de l’export. Essayez un fichier plus simple.|出力失敗。簡単なモデルを試してください。|내보내기 실패. 더 단순한 파일을 사용하세요.|Xuất thất bại. Hãy thử tệp đơn giản hơn.|Error al exportar. Prueba un archivo más sencillo.|Falha na exportação. Tente um arquivo mais simples.|导出失败。请尝试更简单的文件。
 Use one upright person with arms spread, facing +Z.|Un seul personnage debout, bras écartés, face à +Z.|正面+Zの直立した1人のモデルで腕を広げてください。|+Z 방향을 보고 팔을 벌린 한 명만 사용하세요.|Dùng một người đứng thẳng, dang tay, nhìn về +Z.|Usa una persona de pie con brazos abiertos hacia +Z.|Use uma pessoa em pé de braços abertos voltada para +Z.|请使用一个面向 +Z、双臂张开的直立人形。
 Cannot find separated arms, torso and legs. Use a complete A/T pose.|Membres mal séparés. Utilisez une pose A/T complète.|手足と胴体を識別できません。全身のA/Tポーズを使用してください。|팔다리와 몸통 구분 실패. 전신 A/T 자세를 사용하세요.|Không tách được tay, thân và chân. Dùng tư thế A/T toàn thân.|No se distinguen las extremidades. Usa una pose A/T completa.|Não foi possível separar os membros. Use a pose A/T completa.|无法区分四肢与躯干。请使用完整 A/T 姿势。
-Performance|Animation|演技|공연|Biểu diễn|Actuación|Atuação|表演
 Action|Action|動作|행동|Hành động|Acción|Ação|动作
 Still|Immobile|静止|정지|Đứng yên|Quieto|Parado|静止
 Idle|Repos|待機|대기|Nghỉ|Reposo|Repouso|待机
@@ -125,29 +111,18 @@ Sing gesture|Geste de chant|歌うしぐさ|노래 동작|Động tác hát|Gest
 Sway|Se balancer|揺れる|흔들기|Đung đưa|Balancearse|Balançar|摇摆
 Reach|Tendre le bras|手を伸ばす|손 뻗기|Vươn tay|Alcanzar|Estender o braço|伸手
 Sit on bench|S’asseoir sur le banc|ベンチに座る|벤치에 앉기|Ngồi ghế đá|Sentarse en el banco|Sentar no banco|坐长椅
-Sing along|Karaoké|一緒に歌う|따라 부르기|Hát theo|Cantar juntos|Cantar junto|跟唱
-♪ Sing demo|♪ Démo|♪ 歌のデモ|♪ 노래 데모|♪ Hát thử|♪ Demo|♪ Demo|♪ 试唱
-Choose song|Choisir un titre|曲を選択|노래 선택|Chọn bài|Elegir canción|Escolher música|选择歌曲
 Record video|Enregistrer une vidéo|録画|녹화|Quay video|Grabar vídeo|Gravar vídeo|录制视频
 Stop & save|Arrêter et sauver|停止して保存|중지 및 저장|Dừng và lưu|Parar y guardar|Parar e salvar|停止并保存
 Eye contact · Off|Contact visuel · Non|視線追従・オフ|눈 맞춤 · 끔|Giao tiếp mắt · Tắt|Contacto visual · No|Contato visual · Não|眼神跟随 · 关
 Eye contact · On|Contact visuel · Oui|視線追従・オン|눈 맞춤 · 켬|Giao tiếp mắt · Bật|Contacto visual · Sí|Contato visual · Sim|眼神跟随 · 开
 Gaze|Regard|視線|시선|Ánh mắt|Mirada|Olhar|视线
 Expression|Expression|表情|표정|Biểu cảm|Expresión|Expressão|表情
-Animation tracks|Pistes d’animation|アニメーション|애니메이션 트랙|Kênh hoạt ảnh|Pistas de animación|Faixas de animação|动画轨道
 Hello|Bonjour|挨拶|인사|Xin chào|Hola|Olá|你好
 Listen|Écouter|聞く|듣기|Lắng nghe|Escuchar|Ouvir|倾听
 Set keyframe|Image clé|キーを設定|키프레임 설정|Đặt khung khóa|Fotograma clave|Quadro-chave|设关键帧
-Studio project|Projet Studio|プロジェクト|프로젝트|Dự án Studio|Proyecto|Projeto|工作室项目
 Save project|Enregistrer|保存|저장|Lưu dự án|Guardar|Salvar|保存项目
 Open project|Ouvrir|開く|열기|Mở dự án|Abrir|Abrir|打开项目
-· Rig a static GLB|· Articuler un GLB statique|· 静止GLBに骨格を追加|· 정적 GLB 리깅|· Gắn xương cho GLB tĩnh|· Articular GLB estático|· Rig de GLB estático|· 绑定静态 GLB
-Character export|Export du personnage|キャラクター出力|캐릭터 내보내기|Xuất nhân vật|Exportar personaje|Exportar personagem|导出角色
-Rig GLB|GLB articulé|リグGLB|리깅 GLB|GLB có xương|GLB con rig|GLB com rig|骨架 GLB
-Animated GLB|GLB animé|動画GLB|동작 GLB|GLB động|GLB animado|GLB animado|动画 GLB
 Expression timeline|Chronologie des expressions|表情タイムライン|표정 타임라인|Dòng thời gian biểu cảm|Secuencia facial|Linha de expressões|表情时间轴
-Import|Importer|読込|가져오기|Nhập|Importar|Importar|导入
-Save JSON|Sauver JSON|JSON保存|JSON 저장|Lưu JSON|Guardar JSON|Salvar JSON|保存 JSON
 Recover|Récupérer|復元|복구|Khôi phục|Recuperar|Recuperar|恢复
 Viewport|Vue|表示|화면|Khung nhìn|Vista|Visor|视图
 Lighting|Éclairage|照明|조명|Ánh sáng|Iluminación|Iluminação|灯光
@@ -169,7 +144,6 @@ Support|Soutien|サポート|지원|Hỗ trợ|Apoyo|Apoio|支持
 Licenses & support|Licences et soutien|ライセンスと支援|라이선스 및 후원|Giấy phép và hỗ trợ|Licencias y apoyo|Licenças e apoio|许可与支持
 Financial support|Soutien financier|寄付|후원|Ủng hộ tài chính|Apoyo económico|Apoio financeiro|赞助
 Support Bui Cong Nguyen on PayPal ↗|Soutenir Bui Cong Nguyen sur PayPal ↗|PayPalでBui Cong Nguyenを支援 ↗|PayPal로 Bui Cong Nguyen 후원 ↗|Ủng hộ Bui Cong Nguyen qua PayPal ↗|Apoya a Bui Cong Nguyen en PayPal ↗|Apoie Bui Cong Nguyen no PayPal ↗|通过 PayPal 支持 Bui Cong Nguyen ↗
-Height target · {0} cm|Taille cible · {0} cm|目標身長 · {0} cm|목표 키 · {0} cm|Chiều cao mục tiêu · {0} cm|Altura objetivo · {0} cm|Altura alvo · {0} cm|目标身高 · {0} cm
 Height|Taille|身長|키|Chiều cao|Altura|Altura|身高
 Weight|Poids|体重|체중|Cân nặng|Peso|Peso|体重
 Muscle|Muscles|筋肉|근육|Cơ bắp|Músculo|Músculos|肌肉
@@ -289,7 +263,115 @@ Next frame|Image suivante|次のフレーム|다음 프레임|Khung sau|Fotogram
 Pose paused. Save a PNG in Scene.|Pose figée. Enregistrez un PNG dans Scène.|シーンからPNGを保存できます。|장면에서 PNG로 저장하세요.|Đã dừng tạo dáng. Lưu PNG ở mục Cảnh.|Pose en pausa. Guarda un PNG en Escena.|Pose pausada. Salve um PNG em Cena.|已暂停。请在场景中保存 PNG。
 Project saved on this device.|Projet enregistré sur cet appareil.|端末に保存しました。|이 기기에 저장했습니다.|Đã lưu dự án trên thiết bị.|Proyecto guardado aquí.|Projeto salvo neste dispositivo.|项目已保存在本机。
 Viewport PNG|PNG de la vue|表示をPNG保存|화면 PNG|PNG khung nhìn|PNG de vista|PNG da tela|视图 PNG
-5 portraits · PNG|5 portraits · PNG|顔5方向・PNG|얼굴 5컷 · PNG|5 ảnh mặt · PNG|5 retratos · PNG|5 retratos · PNG|5 张肖像 · PNG`;
+5 portraits · PNG|5 portraits · PNG|顔5方向・PNG|얼굴 5컷 · PNG|5 ảnh mặt · PNG|5 retratos · PNG|5 retratos · PNG|5 张肖像 · PNG
+Full view|Plein écran|大きく表示|크게 보기|Xem toàn màn|Vista completa|Tela cheia|全屏查看
+Copy link|Copier le lien|リンクをコピー|링크 복사|Chép liên kết|Copiar enlace|Copiar link|复制链接
+Choose a character|Choisissez un personnage|キャラクターを選ぶ|캐릭터 선택|Chọn nhân vật|Elige un personaje|Escolha um personagem|选择角色
+Face from a photo|Visage à partir d’une photo|写真から顔を作る|사진으로 얼굴 만들기|Tạo mặt từ ảnh|Cara desde una foto|Rosto a partir de foto|用照片制作脸部
+Rig your model|Animer votre modèle|自分のモデルに骨格を追加|내 모델에 뼈대 넣기|Gắn khung xương|Añadir esqueleto|Adicionar esqueleto|为模型添加骨架
+Turn one portrait into a 3D head|Transformer un portrait en tête 3D|正面写真1枚から3Dの頭部を作ります|인물 사진 한 장으로 3D 머리를 만듭니다|Biến một ảnh chân dung thành đầu 3D|Convierte un retrato en una cabeza 3D|Transforme um retrato em uma cabeça 3D|将一张人像变成 3D 头部
+Add a moving skeleton to your own GLB file|Ajouter un squelette animable à votre fichier GLB|手持ちのGLBに動く骨格を追加します|내 GLB 파일에 움직이는 뼈대를 추가합니다|Thêm khung xương chuyển động vào tệp GLB của bạn|Añade un esqueleto animable a tu archivo GLB|Adicione um esqueleto animável ao seu arquivo GLB|为您的 GLB 文件添加可动骨架
+Mark five points on a portrait to adjust this face|Placez cinq points sur un portrait pour ajuster ce visage|写真に5点を付けて顔の形を合わせます|사진에 다섯 점을 찍어 이 얼굴을 맞춥니다|Đánh dấu năm điểm trên ảnh để chỉnh khuôn mặt này|Marca cinco puntos en un retrato para ajustar esta cara|Marque cinco pontos em um retrato para ajustar este rosto|在人像上标出五个点来调整此脸型
+Walk in the park with this character|Se promener au parc avec ce personnage|このキャラクターで公園を歩く|이 캐릭터로 공원 산책하기|Đi dạo công viên cùng nhân vật này|Pasea por el parque con este personaje|Passeie no parque com este personagem|和这个角色一起逛公园
+Watch finished examples|Voir des exemples terminés|完成例を見る|완성된 예시 보기|Xem các ví dụ hoàn chỉnh|Ver ejemplos terminados|Ver exemplos prontos|观看成品示例
+Show two characters side by side|Afficher deux personnages côte à côte|2人を並べて表示|두 캐릭터를 나란히 보기|Xem hai nhân vật cạnh nhau|Mostrar dos personajes juntos|Mostrar dois personagens lado a lado|并排显示两个角色
+Character. Drag to orbit, scroll or pinch to zoom.|Personnage. Faites glisser pour tourner, défilez ou pincez pour zoomer.|キャラクター。ドラッグで回転、スクロールかピンチで拡大。|캐릭터. 드래그하여 회전, 스크롤이나 두 손가락으로 확대.|Nhân vật. Kéo để xoay, cuộn hoặc chụm để thu phóng.|Personaje. Arrastra para girar, desplaza o pellizca para ampliar.|Personagem. Arraste para girar, role ou faça pinça para ampliar.|角色。拖动旋转，滚动或双指缩放。
+Rendered fallback|Images de secours|画像で表示中|이미지로 표시 중|Ảnh thay thế|Imagen de respaldo|Imagem alternativa|备用图像
+The live character could not load.|Le personnage 3D n’a pas pu se charger.|3Dキャラクターを読み込めませんでした。|3D 캐릭터를 불러오지 못했습니다.|Không tải được nhân vật 3D.|No se pudo cargar el personaje 3D.|Não foi possível carregar o personagem 3D.|无法加载 3D 角色。
+Compare A06 and A08 →|Comparer A06 et A08 →|A06とA08を比較 →|A06과 A08 비교 →|So sánh A06 và A08 →|Comparar A06 y A08 →|Comparar A06 e A08 →|对比 A06 和 A08 →
+Colors|Couleurs|色|색상|Màu sắc|Colores|Cores|颜色
+Body type|Morphologie|体型タイプ|체형 유형|Kiểu dáng người|Tipo de cuerpo|Tipo de corpo|体型类型
+Relative levels, not bra sizes.|Niveaux relatifs, pas des tailles de soutien-gorge.|相対的な段階で、下着のサイズではありません。|상대적인 단계이며 브라 사이즈가 아닙니다.|Các mức tương đối, không phải cỡ áo ngực.|Niveles relativos, no tallas de sujetador.|Níveis relativos, não tamanhos de sutiã.|仅为相对级别，并非内衣尺码。
+Fine-tune|Ajuster en détail|細かく調整|세부 조정|Tinh chỉnh|Ajuste fino|Ajuste fino|细节调整
+Show original|Voir l’original|元の体型を表示|원본 보기|Xem bản gốc|Ver original|Ver original|显示原始
+Actions|Actions|動作|동작|Hành động|Acciones|Ações|动作
+Dances|Danses|ダンス|댄스|Điệu nhảy|Bailes|Danças|舞蹈
+Songs|Chansons|曲|노래|Bài hát|Canciones|Músicas|歌曲
+Pick a dance, then a song, to dance and sing together.|Choisissez une danse, puis une chanson, pour danser et chanter.|ダンスを選んでから曲を選ぶと、踊りながら歌います。|댄스를 고른 뒤 노래를 고르면 춤추며 노래합니다.|Chọn điệu nhảy rồi chọn bài hát để vừa nhảy vừa hát.|Elige un baile y luego una canción para bailar y cantar.|Escolha uma dança e depois uma música para dançar e cantar.|先选舞蹈，再选歌曲，即可边唱边跳。
+♪ Short melody|♪ Courte mélodie|♪ 短いメロディー|♪ 짧은 멜로디|♪ Giai điệu ngắn|♪ Melodía corta|♪ Melodia curta|♪ 短旋律
+Your song file|Votre chanson|自分の曲|내 노래 파일|Bài hát của bạn|Tu canción|Sua música|您的歌曲
+Your song stays on this device. Add its .mouth.json file for exact lip timing.|Votre chanson reste sur cet appareil. Ajoutez son fichier .mouth.json pour des lèvres bien synchronisées.|曲はこの端末から送信されません。.mouth.jsonも選ぶと口の動きが正確になります。|노래는 이 기기에만 남습니다. .mouth.json 파일을 함께 고르면 입 모양이 정확해집니다.|Bài hát chỉ ở trên thiết bị này. Thêm tệp .mouth.json để khớp môi chính xác.|Tu canción se queda en este dispositivo. Añade su archivo .mouth.json para sincronizar bien los labios.|Sua música fica neste dispositivo. Adicione o arquivo .mouth.json para sincronizar bem os lábios.|歌曲只保留在此设备上。同时选择 .mouth.json 文件可精确对口型。
+Your motion file|Votre animation|自分のモーション|내 동작 파일|Tệp chuyển động của bạn|Tu animación|Sua animação|您的动作文件
+Open GLB or FBX motion|Ouvrir une animation GLB ou FBX|GLB・FBXのモーションを開く|GLB 또는 FBX 동작 열기|Mở chuyển động GLB hoặc FBX|Abrir animación GLB o FBX|Abrir animação GLB ou FBX|打开 GLB 或 FBX 动作
+Motion credits ↗|Crédits des animations ↗|モーションのクレジット ↗|동작 출처 ↗|Nguồn chuyển động ↗|Créditos de animación ↗|Créditos das animações ↗|动作来源 ↗
+Match face shape|Ajuster la forme du visage|顔の形を合わせる|얼굴형 맞추기|Khớp dáng mặt|Ajustar forma de la cara|Ajustar formato do rosto|匹配脸型
+Eyes|Yeux|目|눈|Mắt|Ojos|Olhos|眼睛
+Animate the face|Animer le visage|顔をアニメーション|얼굴 애니메이션|Tạo chuyển động mặt|Animar la cara|Animar o rosto|制作面部动画
+Move the time bar, change the face, then press Set keyframe.|Déplacez la barre de temps, modifiez le visage, puis appuyez sur Image clé.|時間バーを動かし、表情を変えて「キーを設定」を押します。|시간 막대를 옮기고 표정을 바꾼 뒤 키프레임 설정을 누르세요.|Kéo thanh thời gian, đổi nét mặt, rồi nhấn Đặt khung khóa.|Mueve la barra de tiempo, cambia la cara y pulsa Fotograma clave.|Mova a barra de tempo, mude o rosto e toque em Quadro-chave.|拖动时间条，改变表情，然后点“设关键帧”。
+Examples|Exemples|サンプル|예시|Ví dụ|Ejemplos|Exemplos|示例
+Expression file|Fichier d’expressions|表情ファイル|표정 파일|Tệp biểu cảm|Archivo de expresiones|Arquivo de expressões|表情文件
+Recover last|Récupérer|前回を復元|마지막 복구|Khôi phục|Recuperar|Recuperar|恢复上次
+Picture and video|Image et vidéo|写真と動画|사진과 동영상|Ảnh và video|Imagen y vídeo|Imagem e vídeo|图片和视频
+Save picture|Enregistrer l’image|画像を保存|사진 저장|Lưu ảnh|Guardar imagen|Salvar imagem|保存图片
+Video records what is playing, with the song, for up to 90 seconds.|La vidéo capture ce qui est joué, avec la chanson, pendant 90 secondes maximum.|再生中の動きと曲を最長90秒録画します。|재생 중인 동작과 노래를 최대 90초까지 녹화합니다.|Video ghi lại phần đang phát, kèm bài hát, tối đa 90 giây.|El vídeo graba lo que se reproduce, con la canción, hasta 90 segundos.|O vídeo grava o que está tocando, com a música, por até 90 segundos.|视频会录制正在播放的内容和歌曲，最长 90 秒。
+Project|Projet|プロジェクト|프로젝트|Dự án|Proyecto|Projeto|项目
+Keeps the character, look, body, motion and face in one small file. Audio and your own files are not included.|Conserve le personnage, la tenue, le corps, l’action et le visage dans un petit fichier. Sans l’audio ni vos propres fichiers.|キャラクター、服装、体型、動き、表情を1つの小さなファイルに保存します。音声や自分のファイルは含みません。|캐릭터, 의상, 체형, 동작, 표정을 작은 파일 하나에 저장합니다. 오디오와 내 파일은 포함되지 않습니다.|Giữ nhân vật, trang phục, dáng người, động tác và khuôn mặt trong một tệp nhỏ. Không gồm âm thanh và tệp riêng của bạn.|Guarda el personaje, la ropa, el cuerpo, la acción y la cara en un archivo pequeño. No incluye audio ni tus archivos.|Guarda o personagem, a roupa, o corpo, a ação e o rosto em um arquivo pequeno. Não inclui áudio nem seus arquivos.|将角色、服装、体型、动作和表情保存为一个小文件。不含音频和您自己的文件。
+3D model|Modèle 3D|3Dモデル|3D 모델|Mô hình 3D|Modelo 3D|Modelo 3D|3D 模型
+Turn off Compare to save one character.|Désactivez Comparer pour enregistrer un seul personnage.|1人を保存するには比較をオフにします。|캐릭터 하나를 저장하려면 비교를 끄세요.|Tắt So sánh để lưu một nhân vật.|Desactiva Comparar para guardar un personaje.|Desative Comparar para salvar um personagem.|请关闭“对比”以保存单个角色。
+Local files cannot be exported here.|Les fichiers locaux ne peuvent pas être exportés ici.|ローカルファイルはここから出力できません。|로컬 파일은 여기서 내보낼 수 없습니다.|Không thể xuất tệp cục bộ tại đây.|Los archivos locales no se pueden exportar aquí.|Arquivos locais não podem ser exportados aqui.|本地文件无法在此导出。
+Still character · GLB|Personnage immobile · GLB|静止キャラクター · GLB|정지 캐릭터 · GLB|Nhân vật đứng yên · GLB|Personaje quieto · GLB|Personagem parado · GLB|静态角色 · GLB
+With a skeleton, for Blender, Unity and games.|Avec squelette, pour Blender, Unity et les jeux.|骨格付き。Blender、Unity、ゲーム向け。|뼈대 포함. Blender, Unity, 게임용.|Có khung xương, dùng cho Blender, Unity và game.|Con esqueleto, para Blender, Unity y juegos.|Com esqueleto, para Blender, Unity e jogos.|带骨架，适用于 Blender、Unity 和游戏。
+Moving character · GLB|Personnage animé · GLB|動くキャラクター · GLB|움직이는 캐릭터 · GLB|Nhân vật chuyển động · GLB|Personaje animado · GLB|Personagem animado · GLB|动态角色 · GLB
+Adds the chosen action and face animation.|Ajoute l’action choisie et l’animation du visage.|選んだ動作と表情アニメーション付き。|고른 동작과 얼굴 애니메이션을 더합니다.|Thêm động tác đã chọn và chuyển động mặt.|Añade la acción elegida y la animación facial.|Inclui a ação escolhida e a animação do rosto.|包含所选动作和面部动画。
+Avatar · VRM|Avatar · VRM|アバター · VRM|아바타 · VRM|Avatar · VRM|Avatar · VRM|Avatar · VRM|虚拟形象 · VRM
+For VTuber and VR apps, in a T-pose.|Pour les applis VTuber et VR, en pose T.|VTuber・VRアプリ向け。Tポーズ。|VTuber 및 VR 앱용, T 포즈.|Dùng cho ứng dụng VTuber và VR, tư thế chữ T.|Para apps de VTuber y RV, en pose T.|Para apps de VTuber e RV, em pose T.|适用于 VTuber 和 VR 应用，T 姿势。
+No audio or your own motion files.|Sans audio ni vos fichiers d’animation.|音声と自分のモーションは含みません。|오디오와 내 동작 파일은 제외됩니다.|Không gồm âm thanh và tệp chuyển động của bạn.|Sin audio ni tus archivos de animación.|Sem áudio nem seus arquivos de animação.|不含音频和您自己的动作文件。
+Export terms ↗|Conditions d’export ↗|出力の利用条件 ↗|내보내기 조건 ↗|Điều khoản xuất ↗|Condiciones de exportación ↗|Termos de exportação ↗|导出条款 ↗
+Body shape only|Silhouette seule|体型だけ|체형만|Chỉ dáng người|Solo la forma del cuerpo|Só o formato do corpo|仅体型
+About|À propos|このアプリについて|정보|Giới thiệu|Acerca de|Sobre|关于
+Originals · local R26 files|Originaux · fichiers R26 locaux|オリジナル · ローカルのR26|원본 · 로컬 R26 파일|Bản gốc · tệp R26 cục bộ|Originales · archivos R26 locales|Originais · arquivos R26 locais|原版 · 本地 R26 文件
+Open rigs|Ouvrir les fichiers|ファイルを開く|파일 열기|Mở tệp|Abrir archivos|Abrir arquivos|打开文件
+Restore Community|Rétablir Community|Community版に戻す|Community로 되돌리기|Về bản Community|Restaurar Community|Restaurar Community|恢复 Community 版
+Fictional Studio & Community editions ·|Personnages fictifs, éditions Studio et Community ·|架空の人物 · Studio版とCommunity版 ·|가상 인물 · Studio 및 Community 버전 ·|Nhân vật hư cấu, bản Studio và Community ·|Personajes ficticios, ediciones Studio y Community ·|Personagens fictícios, edições Studio e Community ·|虚构人物 · Studio 与 Community 版 ·
+Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or the right mouse button.|Faites glisser pour tourner. Pincez ou défilez pour zoomer. Deux doigts ou clic droit pour déplacer.|ドラッグで回転、ピンチかスクロールで拡大、2本指か右ボタンで移動します。|드래그하여 회전하고, 두 손가락이나 스크롤로 확대하고, 두 손가락이나 오른쪽 버튼으로 이동하세요.|Kéo để xoay. Chụm hoặc cuộn để thu phóng. Di chuyển bằng hai ngón hoặc chuột phải.|Arrastra para girar. Pellizca o desplaza para ampliar. Mueve con dos dedos o el botón derecho.|Arraste para girar. Use pinça ou role para ampliar. Mova com dois dedos ou o botão direito.|拖动旋转，双指或滚轮缩放，用两指或鼠标右键平移。
+Next|Suite|次へ|다음|Tiếp|Siguiente|Próximo|下一步
+Picture|Image|写真|사진|Ảnh|Imagen|Imagem|图片
+Grid|Grille|グリッド|격자|Lưới|Cuadrícula|Grade|网格
+Face animation saved on this device.|Animation du visage enregistrée sur cet appareil.|表情アニメーションをこの端末に保存しました。|얼굴 애니메이션을 이 기기에 저장했습니다.|Đã lưu chuyển động mặt trên thiết bị này.|Animación facial guardada en este dispositivo.|Animação do rosto salva neste dispositivo.|面部动画已保存在此设备上。
+Preview only · Set keyframe keeps it.|Aperçu seulement · Image clé pour le garder.|プレビュー中 ·「キーを設定」で保存します。|미리보기 · 키프레임 설정을 누르면 유지됩니다.|Chỉ xem trước · Đặt khung khóa để giữ lại.|Solo vista previa · Fotograma clave la conserva.|Só uma prévia · Quadro-chave para manter.|仅为预览 · 点“设关键帧”保留。
+Maximum 241 frames. Edit an existing key.|241 images clés au maximum. Modifiez-en une.|キーは最大241個です。既存のキーを編集してください。|키프레임은 최대 241개입니다. 기존 키를 수정하세요.|Tối đa 241 khung. Hãy sửa khung đã có.|Máximo 241 fotogramas. Edita uno existente.|Máximo de 241 quadros. Edite um existente.|最多 241 帧。请编辑已有关键帧。
+Keyframe saved at {0} s.|Image clé enregistrée à {0} s.|{0}秒にキーを保存しました。|{0}초에 키프레임을 저장했습니다.|Đã lưu khung khóa tại {0} giây.|Fotograma clave guardado en {0} s.|Quadro-chave salvo em {0} s.|已在 {0} 秒保存关键帧。
+Undid last edit.|Dernière modification annulée.|直前の編集を取り消しました。|마지막 편집을 취소했습니다.|Đã hoàn tác lần sửa cuối.|Último cambio deshecho.|Última alteração desfeita.|已撤销上次编辑。
+No saved motion on this device.|Aucune animation enregistrée sur cet appareil.|この端末に保存された動きはありません。|이 기기에 저장된 동작이 없습니다.|Chưa có chuyển động nào lưu trên thiết bị này.|No hay animaciones guardadas en este dispositivo.|Nenhuma animação salva neste dispositivo.|此设备上没有已保存的动作。
+Move a slider to change the face.|Déplacez un curseur pour changer le visage.|スライダーを動かして表情を変えます。|슬라이더를 움직여 표정을 바꾸세요.|Kéo thanh trượt để đổi nét mặt.|Mueve un control para cambiar la cara.|Mova um controle para mudar o rosto.|拖动滑块改变表情。
+Loaded {0} keyframes.|{0} images clés chargées.|キーを{0}個読み込みました。|키프레임 {0}개를 불러왔습니다.|Đã mở {0} khung khóa.|{0} fotogramas clave cargados.|{0} quadros-chave carregados.|已加载 {0} 个关键帧。
+Could not open this file. Use an expression file saved here, under 128 KB.|Impossible d’ouvrir ce fichier. Utilisez un fichier d’expressions enregistré ici, de moins de 128 Ko.|開けませんでした。ここで保存した128KB未満の表情ファイルを選んでください。|파일을 열 수 없습니다. 여기서 저장한 128KB 미만의 표정 파일을 사용하세요.|Không mở được tệp. Hãy dùng tệp biểu cảm lưu từ đây, dưới 128 KB.|No se pudo abrir. Usa un archivo de expresiones guardado aquí, de menos de 128 KB.|Não foi possível abrir. Use um arquivo de expressões salvo aqui, com menos de 128 KB.|无法打开此文件。请使用在此保存的表情文件，且小于 128 KB。
+Expression file saved.|Fichier d’expressions enregistré.|表情ファイルを保存しました。|표정 파일을 저장했습니다.|Đã lưu tệp biểu cảm.|Archivo de expresiones guardado.|Arquivo de expressões salvo.|表情文件已保存。
+Same pose, time and view.|Même pose, même moment, même vue.|ポーズ・時間・視点を揃えて表示します。|같은 자세, 시간, 시점입니다.|Cùng tư thế, thời điểm và góc nhìn.|Misma pose, momento y vista.|Mesma pose, momento e vista.|姿势、时间和视角一致。
+Could not load. Check your connection and try again.|Chargement impossible. Vérifiez la connexion et réessayez.|読み込めませんでした。接続を確認してもう一度お試しください。|불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.|Không tải được. Hãy kiểm tra kết nối và thử lại.|No se pudo cargar. Revisa la conexión e inténtalo de nuevo.|Não foi possível carregar. Verifique a conexão e tente novamente.|无法加载。请检查网络后重试。
+Dancing to the song.|Danse sur la chanson.|曲に合わせて踊ります。|노래에 맞춰 춤춥니다.|Đang nhảy theo bài hát.|Bailando con la canción.|Dançando com a música.|正随歌曲起舞。
+Character changed. Choose the file again.|Le personnage a changé. Choisissez à nouveau le fichier.|キャラクターが変わりました。もう一度ファイルを選んでください。|캐릭터가 바뀌었습니다. 파일을 다시 고르세요.|Nhân vật đã đổi. Hãy chọn lại tệp.|El personaje cambió. Elige el archivo otra vez.|O personagem mudou. Escolha o arquivo novamente.|角色已更改，请重新选择文件。
+Playing your motion. The file stays on this device.|Lecture de votre animation. Le fichier reste sur cet appareil.|モーションを再生中です。ファイルは送信されません。|내 동작을 재생합니다. 파일은 이 기기에만 남습니다.|Đang phát chuyển động của bạn. Tệp chỉ ở trên thiết bị này.|Reproduciendo tu animación. El archivo se queda en este dispositivo.|Reproduzindo sua animação. O arquivo fica neste dispositivo.|正在播放您的动作。文件只保留在此设备上。
+Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.|Import impossible. Utilisez un GLB ou FBX autonome avec des os Mixamo ou Studio.|読み込めません。MixamoかStudioの骨格を持つ単体のGLB・FBXを使ってください。|가져올 수 없습니다. Mixamo 또는 Studio 뼈대가 있는 단일 GLB나 FBX를 사용하세요.|Không nhập được. Hãy dùng tệp GLB hoặc FBX độc lập có xương Mixamo hoặc Studio.|No se pudo importar. Usa un GLB o FBX autónomo con huesos Mixamo o Studio.|Não foi possível importar. Use um GLB ou FBX completo com ossos Mixamo ou Studio.|无法导入。请使用带 Mixamo 或 Studio 骨骼的独立 GLB 或 FBX。
+Picture saved.|Image enregistrée.|画像を保存しました。|사진을 저장했습니다.|Đã lưu ảnh.|Imagen guardada.|Imagem salva.|图片已保存。
+Picture could not be saved.|Impossible d’enregistrer l’image.|画像を保存できませんでした。|사진을 저장하지 못했습니다.|Không lưu được ảnh.|No se pudo guardar la imagen.|Não foi possível salvar a imagem.|无法保存图片。
+Resume the song before recording.|Reprenez la chanson avant d’enregistrer.|録画の前に曲を再開してください。|녹화하기 전에 노래를 다시 재생하세요.|Hãy phát tiếp bài hát trước khi quay.|Reanuda la canción antes de grabar.|Retome a música antes de gravar.|录制前请先继续播放歌曲。
+No frames recorded.|Aucune image enregistrée.|録画できませんでした。|녹화된 화면이 없습니다.|Chưa ghi được hình nào.|No se grabó nada.|Nada foi gravado.|没有录到画面。
+Video saved · {0}|Vidéo enregistrée · {0}|動画を保存しました · {0}|동영상 저장됨 · {0}|Đã lưu video · {0}|Vídeo guardado · {0}|Vídeo salvo · {0}|视频已保存 · {0}
+Recording · up to 90 seconds|Enregistrement · 90 secondes maximum|録画中 · 最長90秒|녹화 중 · 최대 90초|Đang quay · tối đa 90 giây|Grabando · hasta 90 segundos|Gravando · até 90 segundos|录制中 · 最长 90 秒
+Recording unavailable. Try current Chrome.|Enregistrement indisponible. Essayez Chrome à jour.|録画できません。最新のChromeをお試しください。|녹화할 수 없습니다. 최신 Chrome을 사용해 보세요.|Không quay được. Hãy thử Chrome bản mới.|Grabación no disponible. Prueba Chrome actualizado.|Gravação indisponível. Tente o Chrome atualizado.|无法录制。请尝试最新版 Chrome。
+Choose a built-in action first. Your own motion file cannot be saved.|Choisissez d’abord une action intégrée. Votre animation ne peut pas être enregistrée.|先に内蔵の動作を選んでください。自分のモーションは保存できません。|먼저 기본 동작을 고르세요. 내 동작 파일은 저장할 수 없습니다.|Hãy chọn động tác có sẵn trước. Không lưu được tệp chuyển động riêng.|Elige primero una acción incluida. Tu animación no se puede guardar.|Escolha primeiro uma ação incluída. Sua animação não pode ser salva.|请先选择内置动作。您自己的动作文件无法保存。
+Preparing your file…|Préparation du fichier…|ファイルを準備中…|파일 준비 중…|Đang chuẩn bị tệp…|Preparando el archivo…|Preparando o arquivo…|正在准备文件…
+3D file saved · {0}|Fichier 3D enregistré · {0}|3Dファイルを保存しました · {0}|3D 파일 저장됨 · {0}|Đã lưu tệp 3D · {0}|Archivo 3D guardado · {0}|Arquivo 3D salvo · {0}|3D 文件已保存 · {0}
+Could not save. Choose the character again and retry.|Enregistrement impossible. Choisissez à nouveau le personnage et réessayez.|保存できませんでした。キャラクターを選び直してください。|저장하지 못했습니다. 캐릭터를 다시 고른 뒤 시도하세요.|Không lưu được. Hãy chọn lại nhân vật rồi thử lại.|No se pudo guardar. Elige de nuevo el personaje y reinténtalo.|Não foi possível salvar. Escolha o personagem novamente e tente de novo.|无法保存。请重新选择角色后再试。
+Changing the look…|Changement de tenue…|着替え中…|의상을 바꾸는 중…|Đang đổi trang phục…|Cambiando el aspecto…|Trocando o visual…|正在更换造型…
+Look changed.|Tenue modifiée.|着替えました。|의상을 바꿨습니다.|Đã đổi trang phục.|Aspecto cambiado.|Visual alterado.|造型已更换。
+Could not change the look. Please retry.|Changement impossible. Réessayez.|着替えできませんでした。もう一度お試しください。|의상을 바꾸지 못했습니다. 다시 시도하세요.|Không đổi được trang phục. Hãy thử lại.|No se pudo cambiar el aspecto. Inténtalo de nuevo.|Não foi possível trocar o visual. Tente de novo.|无法更换造型，请重试。
+Project saved. Open it here to continue, or send it to a friend.|Projet enregistré. Ouvrez-le ici pour continuer ou envoyez-le à un ami.|保存しました。ここで開いて続けるか、友だちに送れます。|프로젝트를 저장했습니다. 여기서 다시 열거나 친구에게 보내세요.|Đã lưu dự án. Mở lại tại đây để làm tiếp hoặc gửi cho bạn bè.|Proyecto guardado. Ábrelo aquí para seguir o envíalo a un amigo.|Projeto salvo. Abra aqui para continuar ou envie a um amigo.|项目已保存。可在此打开继续，或发给朋友。
+Project opened · press Play to preview.|Projet ouvert · appuyez sur Lire.|開きました · 再生を押してください。|프로젝트를 열었습니다 · 재생을 누르세요.|Đã mở dự án · nhấn Phát để xem.|Proyecto abierto · pulsa Reproducir.|Projeto aberto · toque em Reproduzir.|项目已打开 · 点播放预览。
+Choose a valid .studio.json file under 128 KB.|Choisissez un fichier .studio.json valide de moins de 128 Ko.|128KB未満の有効な.studio.jsonを選んでください。|128KB 미만의 올바른 .studio.json 파일을 고르세요.|Hãy chọn tệp .studio.json hợp lệ dưới 128 KB.|Elige un archivo .studio.json válido de menos de 128 KB.|Escolha um arquivo .studio.json válido com menos de 128 KB.|请选择小于 128 KB 的有效 .studio.json 文件。
+Face shape matched to your photo.|Forme du visage ajustée à votre photo.|写真に顔の形を合わせました。|사진에 얼굴형을 맞췄습니다.|Đã khớp dáng mặt theo ảnh.|Forma de la cara ajustada a tu foto.|Formato do rosto ajustado à sua foto.|已按照片匹配脸型。
+Face shape is back to the original.|Le visage a retrouvé sa forme d’origine.|顔の形を元に戻しました。|얼굴형을 원래대로 되돌렸습니다.|Dáng mặt đã về như ban đầu.|La cara vuelve a su forma original.|O rosto voltou ao formato original.|脸型已恢复原状。
+Cannot save on this device. Changes last until you close the page.|Impossible d’enregistrer sur cet appareil. Les changements durent jusqu’à la fermeture de la page.|この端末に保存できません。変更はページを閉じるまで有効です。|이 기기에 저장할 수 없습니다. 변경 내용은 페이지를 닫을 때까지 유지됩니다.|Không lưu được trên thiết bị này. Thay đổi chỉ giữ đến khi đóng trang.|No se puede guardar en este dispositivo. Los cambios duran hasta cerrar la página.|Não é possível salvar neste dispositivo. As mudanças duram até fechar a página.|无法保存到此设备。更改仅保留到关闭页面为止。
+Body shape opened. Undo brings back the previous one.|Silhouette chargée. Annuler rétablit la précédente.|体型を読み込みました。元に戻すで前の体型に戻ります。|체형을 불러왔습니다. 실행 취소로 이전 체형으로 돌아갑니다.|Đã mở dáng người. Hoàn tác để về dáng trước.|Forma del cuerpo abierta. Deshacer recupera la anterior.|Formato do corpo aberto. Desfazer volta ao anterior.|体型已加载。撤销可恢复之前的体型。
+Choose a body shape file saved here, under 16 KB.|Choisissez un fichier de silhouette enregistré ici, de moins de 16 Ko.|ここで保存した16KB未満の体型ファイルを選んでください。|여기서 저장한 16KB 미만의 체형 파일을 고르세요.|Hãy chọn tệp dáng người lưu từ đây, dưới 16 KB.|Elige un archivo de cuerpo guardado aquí, de menos de 16 KB.|Escolha um arquivo de corpo salvo aqui, com menos de 16 KB.|请选择在此保存且小于 16 KB 的体型文件。
+Tap play to start the sound.|Appuyez sur lecture pour activer le son.|再生を押すと音が出ます。|재생을 누르면 소리가 납니다.|Nhấn phát để bật âm thanh.|Pulsa reproducir para activar el sonido.|Toque em reproduzir para ativar o som.|点播放开启声音。
+Could not play this audio. Try MP3 or WAV.|Lecture impossible. Essayez MP3 ou WAV.|この音声を再生できません。MP3かWAVをお試しください。|이 오디오를 재생할 수 없습니다. MP3나 WAV를 사용해 보세요.|Không phát được âm thanh này. Hãy thử MP3 hoặc WAV.|No se pudo reproducir. Prueba MP3 o WAV.|Não foi possível reproduzir. Tente MP3 ou WAV.|无法播放此音频。请尝试 MP3 或 WAV。
+Ready · press Apply fit.|Prêt · appuyez sur Appliquer.|準備完了 · 適用を押してください。|준비 완료 · 적용을 누르세요.|Sẵn sàng · nhấn áp dụng.|Listo · pulsa aplicar.|Pronto · toque em aplicar.|准备就绪 · 请点应用。
+Check point order and face angle. Undo to retry.|Vérifiez l’ordre des points et l’angle du visage. Annulez pour réessayer.|点の順番と顔の角度を確認し、元に戻してやり直してください。|점의 순서와 얼굴 각도를 확인하세요. 실행 취소 후 다시 하세요.|Kiểm tra thứ tự điểm và góc mặt. Hoàn tác để làm lại.|Revisa el orden de los puntos y el ángulo de la cara. Deshaz para reintentar.|Verifique a ordem dos pontos e o ângulo do rosto. Desfaça para tentar de novo.|请检查点的顺序和脸部角度，撤销后重试。
+Choose a JPEG, PNG or WebP portrait under 16 MB.|Choisissez un portrait JPEG, PNG ou WebP de moins de 16 Mo.|16MB未満のJPEG・PNG・WebPの顔写真を選んでください。|16MB 미만의 JPEG, PNG, WebP 인물 사진을 고르세요.|Hãy chọn ảnh chân dung JPEG, PNG hoặc WebP dưới 16 MB.|Elige un retrato JPEG, PNG o WebP de menos de 16 MB.|Escolha um retrato JPEG, PNG ou WebP com menos de 16 MB.|请选择小于 16 MB 的 JPEG、PNG 或 WebP 人像。
+Exact lip timing is on.|Synchronisation précise des lèvres activée.|正確な口の動きを使用中です。|정확한 입 모양을 사용합니다.|Đang dùng khớp môi chính xác.|Sincronización exacta de labios activada.|Sincronização labial exata ativada.|已启用精确口型。
+The lip timing file is not valid. Lips follow the sound instead.|Fichier de synchronisation non valide. Les lèvres suivent le son.|口の動きのファイルが無効です。音に合わせて動かします。|입 모양 파일이 올바르지 않아 소리에 맞춰 움직입니다.|Tệp khớp môi không hợp lệ. Môi sẽ theo âm thanh.|El archivo de labios no es válido. Los labios siguen el sonido.|Arquivo de sincronização inválido. Os lábios seguem o som.|口型文件无效，嘴唇将跟随声音。`;
 
 export const languages={en:'English',fr:'Français',ja:'日本語',ko:'한국어',vi:'Tiếng Việt',es:'Español',pt:'Português (BR)',zh:'简体中文'};
 export function preferred(saved,browser){
@@ -308,7 +390,10 @@ const patterns=[
  [/^Opening ([A-Z]\d+.*)…$/,'Opening {0}…'],
  [/^(.+) vertices · (\d+) bones · (\d+) ms to rig\. Check joints before export\.$/,'{0} vertices · {1} bones · {2} ms to rig. Check joints before export.'],
  [/^Use 1–(\d+) vertices\.$/,'Use 1–{0} vertices.'],
- [/^Height target · (\d+) cm$/,'Height target · {0} cm']
+ [/^Keyframe saved at ([\d.]+) s\.$/,'Keyframe saved at {0} s.'],
+ [/^Loaded (\d+) keyframes\.$/,'Loaded {0} keyframes.'],
+ [/^Video saved · (.+)$/,'Video saved · {0}'],
+ [/^3D file saved · (.+)$/,'3D file saved · {0}']
 ];
 export function translate(text,lang){
  if(lang==='en')return text;
