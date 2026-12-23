@@ -55,6 +55,8 @@ summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
 #ref{touch-action:auto}
 #photo.picking #ref{cursor:crosshair}
 @media(max-width:850px){
+ #appearance{padding:2px 0}
+ #appearance summary{min-height:44px;padding:12px 4px}
  .swatches,.lookTop{gap:7px}
  #photo.picking{grid-column:1/-1;width:min(100%,340px);justify-self:center}
  #photo.picking~:not([hidden]){grid-column:1/-1}

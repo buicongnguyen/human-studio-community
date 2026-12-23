@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="editor.css">
 </head>
 <body>
-<script defer src="shell.js"></script>
+<script defer src="shell.js?v=portrait2"></script>
 <header><a class="brand" href="./"><b>H</b>Human Studio</a>
 <nav aria-label="Workspace"><a href="./" aria-current="page">Studio</a><a id="explore" href="explore.html">Explore</a><a href="reel.html">Reel</a></nav>
 <button id="theme" title="Switch theme" aria-label="Switch theme">◐</button><button id="focus" title="Focus viewport">Focus</button><button id="share" title="Copy view link without local edits">Link</button></header>
@@ -40,7 +40,7 @@
 
 <section id="anatomy" hidden>
 <div data-tool="Body">
-<a class="fit-link" href="fit.html" target="_blank" rel="noopener">Face Fit · Photo to 3D ↗</a>
+<a class="fit-link" href="fit.html?v=portrait2" target="_blank" rel="noopener">Face Fit · Photo to 3D ↗</a>
 <details id="stylePanel"><summary>Hair, wardrobe & photo</summary>
 <button id="portraitPick">Fit from one photo</button> <button id="portraitReset">Reset face fit</button>
 <input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -76,7 +76,7 @@
 <div data-tool="Face" hidden><button id="contact" aria-pressed="false">Eye contact · Off</button><label>Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
 </div>
 </section>
-<div data-tool="Face" hidden><a class="fit-link" href="fit.html" target="_blank" rel="noopener">Face Fit · Photo to 3D ↗</a><h2>Expression</h2>
+<div data-tool="Face" hidden><a class="fit-link" href="fit.html?v=portrait2" target="_blank" rel="noopener">Face Fit · Photo to 3D ↗</a><h2>Expression</h2>
 <div id="looks" aria-label="Facial expressions" role="group"></div>
 <h2>Animation tracks</h2>
 <div class="row"><button data-preset="0">Hello</button><button data-preset="1">Listen</button><button id="reset">Reset</button></div>
@@ -102,4 +102,4 @@
 </label>
 <label class="field">Backdrop<select id="backdrop"><option>Slate</option><option>Porcelain</option><option>Warm grey</option></select></label>
 <p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or the right mouse button.</p></div>
-</div></div><p role="status" id="status"></p></aside></main><script src="app.js"></script></body></html>
+</div></div><p role="status" id="status"></p></aside></main><script src="app.js?v=portrait2"></script></body></html>
