@@ -19,13 +19,14 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const ramp=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 
 // Every character uses the same skin layout. `base` is the cheek color of its own map,
-// `full` the height of its lips compared with the others.
+// `full` the height of its lips compared with the others, `stubble` a map with a shaved hairline.
 // Brightness moves to the new tone. What is redder or paler than the cheek, like lips,
 // nails and palms, stays so by the same share.
-export function paintSkin(data,w,{skin,lips,blush},base,full=1){
+export function paintSkin(data,w,{skin,lips,blush},base,{lips:full=1,stubble=false}={}){
  const to=skin?rgb(skin):base,from=luma(...base),goal=luma(...to);
  if(skin){
   const gain=goal/from,keep=clamp(gain,.4,1.2);
+  if(stubble&&gain>1)shave(data,w,base,from,clamp((gain-1)/.3,0,1));
   // Lifting a dark map as it is would turn its fine shading into blotches.
   const power=1-.4*clamp((gain-1)/1.5,0,1),room=Math.max(.02,Math.min(1.7,251/Math.max(...to)-1));
   const level=Float32Array.from({length:256},(_,v)=>{
@@ -71,20 +72,40 @@ export function paintSkin(data,w,{skin,lips,blush},base,full=1){
   });
  }
 }
-// Only the ring between the pupil and the white. Its fibers keep their light and dark.
+// Shaved hair is painted a little below the hairline too. On a lighter tone it looked like a
+// dirty patch at the temples. Outline of the bare skin: angle around the eyes, distance.
+const outline=[[-90,162],[-59,186],[-44,221],[-39,221],[-23,190],[8,226]];
+function shave(data,w,base,from,amount){
+ const s=w/2048;
+ for(let x=Math.ceil(-245*s);x<=245*s;x++)for(let y=Math.ceil(-245*s);y<=50*s;y++){
+  const a=Math.abs(x/s),b=y/s,r=Math.hypot(a,b);
+  if(r<122||r>245)continue;
+  const angle=Math.atan2(b,a)*180/Math.PI;
+  let k=1;while(k<outline.length-1&&angle>outline[k][0])k++;
+  const [[a0,r0],[a1,r1]]=[outline[k-1],outline[k]],edge=r0+(r1-r0)*clamp((angle-a0)/(a1-a0),0,1);
+  const t=amount*ramp((r-122)/20)*ramp((edge+18-r)/18)*ramp((12-angle)/14);
+  if(!t)continue;
+  const i=4*((Math.round(1058*s)-x)*w+Math.round(1716*s)+y),q=luma(data[i],data[i+1],data[i+2])/from;
+  if(q>=.98)continue;
+  const l=1-(1-q)*.12;
+  for(let c=0;c<3;c++)data[i+c]+=t*(base[c]*l-data[i+c]);
+ }
+}
+// The iris and the pupil. The fibers keep their light and dark, and the pupil stays black.
 const discs=[[360.5,152.5],[147.5,363.5]];
 export function paintIris(data,w,hex){
- const s=w/512,c=rgb(hex).map(v=>.7*v),R=60*s; // The eye is lit more than the swatch shows.
+ const s=w/512,c=rgb(hex).map(v=>.7*v),R=68*s; // The eye is lit more than the swatch shows.
  for(const [cx,cy] of discs){
   const ring=[];let sum=0,total=0;
   for(let y=Math.floor(cy*s-R);y<=cy*s+R;y++)for(let x=Math.floor(cx*s-R);x<=cx*s+R;x++){
-   const r=Math.hypot(x-cx*s,y-cy*s)/s,t=ramp((r-10)/6)*ramp((59.5-r)/4.5);
+   const r=Math.hypot(x-cx*s,y-cy*s)/s,i=4*(y*w+x),l=luma(data[i],data[i+1],data[i+2]);
+   // The dark rim is not the same width all around. The white next to it is much lighter.
+   const t=Math.max(ramp((59.5-r)/4.5),ramp((67.5-r)/4)*ramp((122-l)/25));
    if(!t)continue;
-   const i=4*(y*w+x),l=luma(data[i],data[i+1],data[i+2]);
-   ring.push([i,t,l]);sum+=t*l;total+=t;
+   ring.push([i,t,l]);if(r>17&&r<55){sum+=l;total++}
   }
   for(const [i,t,l] of ring){
-   const f=clamp(l*total/sum,.25,2)**.8;
+   const f=clamp(l*total/sum,0,2)**.8;
    for(let k=0;k<3;k++)data[i+k]+=t*(c[k]*f-data[i+k]);
   }
  }
@@ -123,7 +144,7 @@ export function facePainter(model,kit){
  }
  return style=>{
   const {skin,lips,blush,iris}=style;
-  if(base)show('skin',['mesh_head','mesh_body'],skin||lips||blush?[skin,lips,blush].join():'',(d,w)=>paintSkin(d,w,style,base,kit.lips));
+  if(base)show('skin',['mesh_head','mesh_body'],skin||lips||blush?[skin,lips,blush].join():'',(d,w)=>paintSkin(d,w,style,base,kit));
   if(base)show('iris',['mesh_eyes'],iris||'',(d,w)=>paintIris(d,w,iris));
  };
 }

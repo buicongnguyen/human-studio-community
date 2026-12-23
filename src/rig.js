@@ -64,6 +64,9 @@ export async function character(src){
    // Some of these are replaced below, by a plain color or a jersey, and still have to be freed.
    for(const v of Object.values(o.material))if(v?.isTexture)textures.add(v);
    if(kit)studioMaterial(o.material);
+   // The clear shell of the eye should only add its highlight. Its white surface laid a gray
+   // veil over dark eyes and the pupil.
+   if(kit&&o.name==='mesh_cornea')o.material.color.set(0);
    // Keep the authored alpha cutoff. Alpha-to-coverage left sparkling
    // gaps along overlapping strands, particularly in the blonde presets.
    if(kit&&o.name.startsWith('mesh_hair-')){

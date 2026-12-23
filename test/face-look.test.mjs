@@ -8,7 +8,10 @@ import assert from 'node:assert/strict';
 import {dressed,pose} from './actor.mjs';
 import {palettes,paintSkin,paintIris} from '../src/face-color.js';
 import {faceControls,faceGroups,mergeFace,LID} from '../src/face-shape.js';
+import {tuckScalp} from '../src/scalp.js';
 import {readStyle} from '../src/project.js';
+import {Vector3} from 'three';
+import {character} from '../src/rig.js';
 import {catalog} from '../src/catalog.js';
 import {entries} from '../src/languages.js';
 
@@ -36,7 +39,12 @@ test('eye color changes the iris only, on both eyes',()=>{
  };
  for(let y=0;y<w;y++)for(let x=0;x<w;x++)d.set([...source(x,y),255],4*(y*w+x));
  const before=d.slice();paintIris(d,w,palettes.iris.Blue);
- for(const [x,y] of [[360,152],[147,363],[360+66,152],[420,152],[147,363-66],[10,10]])
+ // The pupil takes a trace of the color, and stays black next to the iris.
+ for(const [name,hex] of Object.entries(palettes.iris)){
+  const e=before.slice();paintIris(e,w,hex);
+  for(const [x,y] of [[360,152],[147,363]])assert.ok(luma(at(e,y*w+x))<luma(at(e,y*w+x+35))/8,name);
+ }
+ for(const [x,y] of [[360+66,152],[420,152],[147,363-66],[10,10]])
   assert.deepEqual(at(d,y*w+x),at(before,y*w+x),x+','+y);
  for(const [x,y] of [[360+35,152],[147,363+35]]){
   const [r,,b]=at(d,y*w+x);assert.ok(b>r*1.5,x+','+y);
@@ -115,4 +123,43 @@ test('a blink closes the eyes the same way at every eye opening',async()=>{
  }
  assert.ok(LID<.15);
  a.dispose();
+});
+test('a dark eye stays dark: no white film in front, a black pupil and no rim of the old color',async()=>{
+ const a=await dressed('c08.glb',{}),shell=a.model.getObjectByName('mesh_cornea').material;
+ assert.ok(shell.transparent);assert.equal(shell.color.getHex(),0);a.dispose();
+ const w=512,d=new Uint8ClampedArray(w*w*4),source=r=>r<14?[2,3,2]:r<54?[45,85,45]:r<64?[30,62,34]:[168,166,161];
+ for(let y=0;y<w;y++)for(let x=0;x<w;x++)d.set([...source(Math.min(Math.hypot(x-360.5,y-152.5),Math.hypot(x-147.5,y-363.5))),255],4*(y*w+x));
+ paintIris(d,w,palettes.iris['Dark brown']);
+ assert.ok(Math.max(...at(d,152*w+360))<8);
+ for(const r of [20,40,57,61]){const [red,green]=at(d,152*w+360+r);assert.ok(red>green*1.3,'green left at '+r)}
+ assert.deepEqual(at(d,152*w+360+67),[168,166,161]);
+});
+test('shaved hair at the temple goes away on a lighter tone, and only there',()=>{
+ const base=cheek(catalog.find(c=>c.id==='m02')),w=1024,kit={stubble:true};
+ const paint=(skin,k)=>{const d=new Uint8ClampedArray(w*w*4);for(let i=0;i<d.length;i+=4)d.set([...base.map(v=>v*(i%8?.35:.7)),255],i);paintSkin(d,w,{skin},base,k);
+  return (x,y)=>luma(at(d,(529-Math.round(x/2))*w+858+Math.round(y/2)))};
+ const clean=paint(palettes.skin.Light,kit),old=paint(palettes.skin.Light),want=luma(rgb(palettes.skin.Light));
+ for(const x of [-130,130])for(let y=-134;y<-126;y+=2){assert.ok(clean(x,y)>want*.85,x+','+y);assert.ok(old(x,y)<want*.85)}
+ // Under the hair, at the brow and on the beard the map keeps its own shading.
+ for(const [x,y] of [[0,-215],[70,-40],[150,90],[238,-60]])assert.equal(clean(x,y),old(x,y),x+','+y);
+ // It fades in above the brow, without an edge.
+ assert.ok(Math.abs(clean(88,-86)-old(88,-86))<6);
+ const own=paint(palettes.skin.Deepest,kit);assert.ok(own(130,-134)<luma(rgb(palettes.skin.Deepest))*.85);
+});
+for(const [src,style] of [['m02-lite.glb',{}],['m01-lite.glb',{haircut:'short04'}],['m03-lite.glb',{haircut:'short01'}]])test('short lite hair lies over the skull: '+src+' '+(style.haircut||''),async()=>{
+ const a=await dressed(src,style);pose(a);
+ const g=n=>a.model.children.find(m=>m.name.startsWith(n)).geometry,head=g('mesh_head'),hair=g('mesh_hair');
+ const center=g('mesh_eyes').boundingBox.getCenter(new Vector3());center.x=0;center.z-=.09;
+ const more=tuckScalp(head.attributes.position.array,head.index.array,hair.attributes.position.array,hair.index.array,center,{gap:0});
+ let worst=0;for(let i=0;i<more.length;i+=3)worst=Math.max(worst,Math.hypot(more[i],more[i+1],more[i+2]));
+ assert.ok(worst<.0015,'the scalp is still '+(worst*1000).toFixed(1)+' mm above the hair');
+ // The ears and the face are the ones of the file.
+ const plain=await character(src);pose(plain);
+ const p=head.attributes.position.array,q=plain.model.getObjectByName('mesh_head').geometry.attributes.position.array;let moved=0;
+ for(let i=0;i<p.length;i+=3){
+  const d=Math.hypot(p[i]-q[i],p[i+1]-q[i+1],p[i+2]-q[i+2]);if(d>1e-6)moved++;
+  const up=p[i+1]-center.y;
+  if(up<-.06||up<.02&&Math.abs(q[i])>.0781||up<.006&&q[i+2]>center.z)assert.ok(d<1e-6);
+ }
+ assert.ok(moved>20);plain.dispose();a.dispose();
 });

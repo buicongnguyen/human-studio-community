@@ -12,6 +12,7 @@ import {clay} from './clay.js';
 import {tank} from './sport.js';
 import {shadeSmooth} from './seams.js';
 import {finishLook,releaseImage} from './finish.js';
+import {settleHair} from './scalp.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
 // heads share vertex order, even when the outfit hides different skin.
@@ -36,7 +37,7 @@ export function unload(hidden,visible){
 const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
  const actor=await (others[bodyOf(src,style)]?.(src,style,human)??human(src,style));
- try{finishLook(actor);actor.finished=true;actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+ try{finishLook(actor);settleHair(actor,lookup(src));actor.finished=true;actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 async function human(src,style){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);

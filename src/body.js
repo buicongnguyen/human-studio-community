@@ -256,6 +256,12 @@ export function fitBody(actor,data,source){
  const eyeY=eyes?.geometry.boundingBox.getCenter(new T.Vector3()).y;
  const skull=parts.find(p=>p.id==='head'),chin=skull&&eyeY?chinDepth(skull.original,eyeY):0,shift=[0,0,0];
  let hold;
+ // A change of the head itself, before any shape. Call it once, while the shape is neutral.
+ actor.moveHead=offset=>{
+   if(!skull)return;
+   for(let i=0;i<offset.length;i++)skull.original[i]+=offset[i];
+   last='';
+ };
  // The blink of each part, to open the eyes along it.
  for(const p of parts)if(/^(head|lashes-)/.test(p.id)){
    const slots=actor.model.getObjectByName('mesh_'+p.id).morphTargetDictionary;
