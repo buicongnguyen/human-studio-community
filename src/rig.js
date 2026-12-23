@@ -137,6 +137,11 @@ export async function character(src){
  const head=joints.get('Head')[0],neutral=head.getWorldQuaternion(new T.Quaternion()).invert();
  const origin=new T.Vector3(),direction=new T.Vector3(),aim=new T.Quaternion(),orientation=new T.Quaternion();
  const actor={root,model,joints,
+ // The middle of the cheek in the skin map. A fitted face brings its own.
+ skinBase:kit?.skin==null?null:[16,8,0].map(n=>kit.skin>>n&255),
+ // The color a material has without any setting, and a new one for it.
+ tint:material=>colors.find(([,color])=>color===material.color)?.[2].clone(),
+ recolor(material){for(const [,color,original] of colors)if(color===material.color)original.copy(color)},
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
  addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push([mesh,mesh.material])},
  refreshSeat(){actor.seatFit=seatFit(model);actor.refreshReach?.()},
@@ -153,7 +158,7 @@ export async function character(src){
  },
  applyStyle(style={}){
   actor.portrait=mergeFace(style.portrait,style.face);
-  paint??=facePainter(model,kit);
+  paint??=facePainter(model,kit,()=>actor.skinBase);
   // The skin map is finished once, after the outfit is known. Paint only from then on.
   if(actor.finished)paint(style);
   for(const [key,color,original] of colors){

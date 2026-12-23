@@ -126,8 +126,7 @@ function painted(map,old,paint){
  return next;
 }
 // Paint copies of the finished maps, so the original is always one tap away.
-export function facePainter(model,kit){
- const base=kit?.skin==null?null:[16,8,0].map(n=>kit.skin>>n&255);
+export function facePainter(model,kit,tone){
  const slots={};
  function show(slot,names,key,paint){
   const materials=names.map(n=>model.getObjectByName(n)?.material).filter(m=>m?.map);
@@ -143,7 +142,7 @@ export function facePainter(model,kit){
   now.next=next;
  }
  return style=>{
-  const {skin,lips,blush,iris}=style;
+  const {skin,lips,blush,iris}=style,base=tone();
   if(base)show('skin',['mesh_head','mesh_body'],skin||lips||blush?[skin,lips,blush].join():'',(d,w)=>paintSkin(d,w,style,base,kit));
   if(base)show('iris',['mesh_eyes'],iris||'',(d,w)=>paintIris(d,w,iris));
  };

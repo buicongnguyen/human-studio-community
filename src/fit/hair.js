@@ -168,7 +168,7 @@ export function bangs(actor,groom,material){
 // Share intersections along original edges and interpolate UVs, weights and normals.
 function trim(mesh,eye,length){
  const g=mesh.geometry,src=g.attributes,index=g.index.array;
- const keys=Object.keys(src),out=Object.fromEntries(keys.map(k=>[k,[]])),verts=new Map(),indices=[];
+ const keys=Object.keys(src),out=Object.fromEntries(keys.map(k=>[k,[]])),verts=new Map(),indices=[],from=[];
  const signed=Array.from({length:src.position.count},(_,i)=>{
   const x=src.position.getX(i),z=src.position.getZ(i);
   const wave=.0017*Math.sin(295*x+47*z)+.0015*Math.sin(114*z-201*x);
@@ -185,6 +185,7 @@ function trim(mesh,eye,length){
    const a=src[k];
    for(let b=0;b<a.itemSize;b++)out[k].push(T.MathUtils.lerp(a.getComponent(i,b),a.getComponent(j,b),t));
   }
+  from.push([i,j,t]);
   verts.set(key,n);return n;
  }
  for(let i=0;i<index.length;i+=3){
@@ -203,4 +204,12 @@ function trim(mesh,eye,length){
   next.setAttribute(k,a.normalized?new T.Float32BufferAttribute(out[k],a.itemSize):new T.BufferAttribute(new a.array.constructor(out[k]),a.itemSize));
  }
  next.setIndex(indices);next.normalizeNormals();mesh.geometry=next;mesh.normalizeSkinWeights();
+ // The body shape still works on the uncut hair. Take its new places and normals over.
+ mesh.trimmed={source:g,follow(){
+  for(const k of ['position','normal']){
+   const to=next.attributes[k];if(!to)continue;
+   from.forEach(([i,j,t],n)=>{for(let c=0;c<3;c++)to.setComponent(n,c,T.MathUtils.lerp(src[k].getComponent(i,c),src[k].getComponent(j,c),t))});
+  }
+  next.normalizeNormals();
+ }};
 }

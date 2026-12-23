@@ -65,3 +65,7 @@ summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
  #photo.picking{grid-column:1/-1;width:min(100%,340px);justify-self:center}
  #photo.picking~:not([hidden]){grid-column:1/-1}
 }
+
+#use{width:100%;min-height:48px;font-size:15px;margin-bottom:6px}
+.home{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:850px){#next{grid-column:1/-1}}

@@ -41,7 +41,7 @@ export function controls(refresh){
   }
   for(const button of $('tones').children)button.setAttribute('aria-pressed',String(look?.overrides[key]===button.dataset.tone));
   $('swatch').value=look?.overrides[key]||look?.palette[key]||'#000000';
-  $('undoColor').disabled=!look?.overrides[key];
+  $('undoColor').disabled=!look?.overrides[key];$('pick').disabled=!photo;
   for(const k of sliders){
    const slider=$(k);
    slider.value=Math.round((look||defaults())[k]*100);

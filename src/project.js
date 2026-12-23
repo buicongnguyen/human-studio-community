@@ -9,6 +9,7 @@ import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
 import {readPortrait} from './face-measure.js';
 import {readFace} from './face-shape.js';
+import {readFit} from './fit/saved.js';
 
 export function readStyle(style,id){
  if(!style||typeof style!=='object'||Array.isArray(style))throw Error('Invalid style');
@@ -22,6 +23,7 @@ export function readStyle(style,id){
    if(Object.keys(face).length)result.face=face;
    continue;
   }
+  if(key==='fit'&&id==='c06'){result.fit=readFit(color);continue}
   // Human is the default and is not stored. Only some characters have another body.
   if(key==='bodyMode'&&(color==='human'||bodies[id]?.includes(color))){
    if(color!=='human')result.bodyMode=color;

@@ -7,9 +7,9 @@ import * as T from 'three';
 import {extractAppearance} from './palette.js';
 import {restoreMaps,applyAppearance} from './materials.js';
 import {dressed} from '../wardrobe.js';
-import {shadeSmooth} from '../seams.js';
 import {releaseImage} from '../finish.js';
-import {field,smooth,refine,loss,scaled,zero} from './solve.js';
+import {refine,loss,scaled,zero} from './solve.js';
+import {facial,shiftFace,neckLine,blendNormals} from './wear.js';
 import {hairstyle,styleHair,bangs,liftOnly} from './hair.js';
 import {reference,detect,mae,edgeError,guards} from './measure.js';
 export const vector=()=>new T.Vector3();
@@ -88,36 +88,13 @@ export function after(a,row,strength=1,style=true){
   // Older tints are for materials only; fitBody expects numeric shape fields.
   a.applyStyle({...clean,portrait:row.ref.colors});a.portrait=undefined;
  }
- const f=field(scaled(row.c,strength));
- for(const {o,normal,rest} of a.parts){
-  if(!/^mesh_(head|brows-|lashes-|tongue|teeth)/.test(o.name))continue;
-  const g=o.geometry,p=g.attributes.position,arr=p.array;
-  const influence=new Float32Array(p.count);
-  if(strength===0)continue;
-  for(let i=0;i<arr.length;i+=3){
-   const x=rest[i]*1000,y=(a.eye-rest[i+1])*1000,z=rest[i+2]*1000;
-   let [dx,dy,dz]=f(x,y,z,o.name);
-   if(row.c.retain&&row.original?.[o.name]){
-    const weight=row.c.retain*Math.max(smooth(28,55,Math.abs(x)),smooth(72,94,y),row.c.retainCore||0)*(1-smooth(98,115,y));
-    const delta=row.original[o.name];
-    dx+=(strength*delta[i]-dx)*weight;
-    dy+=(-strength*delta[i+1]-dy)*weight;
-    dz+=(strength*delta[i+2]-dz)*weight;
-   }
-   if(!Number.isFinite(dx+dy+dz))throw Error('Invalid displacement');
-   arr[i]+=dx/1000;arr[i+1]-=dy/1000;arr[i+2]+=dz/1000;
-   influence[i/3]=smooth(0,.9,Math.hypot(dx,dy,dz));
-  }
+ for(const part of a.parts){
+  const {o,normal,rest}=part;
+  if(!facial.test(o.name)||strength===0)continue;
+  const g=o.geometry,p=g.attributes.position;
+  const influence=shiftFace(o.name,p.array,rest,a.eye,row.c,strength,row.original?.[o.name],part.hold??=neckLine(o.name,rest,g,a.eye));
   p.needsUpdate=true;
-  shadeSmooth(g);
-  const n=g.attributes.normal,b=vector(),v=vector();
-  for(let j=0;j<p.count;j++){
-   if(!influence[j])n.array.set(normal.subarray(3*j,3*j+3),3*j);
-   else{
-    v.fromArray(normal,3*j).lerp(b.fromBufferAttribute(n,j),influence[j]*.65).normalize();
-    n.setXYZ(j,v.x,v.y,v.z);
-   }
-  }
+  blendNormals(g,normal,influence);
   g.computeBoundingBox();g.computeBoundingSphere();
  }
  if(style)groom(a,row);
@@ -171,6 +148,13 @@ export function solver(shared){
  }
  return {snap,close(){if(!shared){r.dispose();r.forceContextLoss()}}};
 }
+// How far the simple fit moves each part of the face, in millimetres. Call it after `before`.
+const offsets=a=>Object.fromEntries(a.parts.filter(({o})=>facial.test(o.name)).map(({o,rest})=>[o.name,o.geometry.attributes.position.array.map((x,j)=>(x-rest[j])*1000)]));
+// A saved fit has no photo. Find again what the fitting left in memory.
+export function reopen(a,row){
+ if(row.c.retain){before(a,row);row.original=offsets(a);a.reset()}
+ return row;
+}
 export async function solve(canvas,a,snap,progress){
  const ref=await reference(canvas),quality=guards(ref);
  if(!quality.supported)throw Error('Face the camera directly for a more reliable fit.');
@@ -180,7 +164,7 @@ export async function solve(canvas,a,snap,progress){
  a.reset();
  const neutral=await snap(a);
  before(a,row);row.before=await snap(a);
- const original=Object.fromEntries(a.parts.filter(({o})=>/^mesh_(head|brows-|lashes-|tongue|teeth)/.test(o.name)).map(({o,rest})=>[o.name,o.geometry.attributes.position.array.map((x,j)=>(x-rest[j])*1000)]));
+ const original=offsets(a);
  let winning=loss(ref,neutral),obs=neutral;
  for(const step of [1,.82,.52,.32]){
   progress(row.rounds.length+1);

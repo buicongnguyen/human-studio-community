@@ -63,13 +63,13 @@ export function neckEdge(p,index,eyeY){
  return [...ring];
 }
 // How far each point of the head may move: 0 at the neck edge, 1 from 25 mm away.
-export function neckHold(p,index,eyeY){
+export function neckHold(p,index,eyeY,reach=.025){
  const ring=neckEdge(p,index,eyeY),hold=new Float32Array(p.length/3).fill(1);
  for(let i=0;i<p.length;i+=3){
   if(eyeY-p[i+1]<.03)continue;
   let d=1;
   for(const j of ring)d=Math.min(d,(p[i]-p[j])**2+(p[i+1]-p[j+1])**2+(p[i+2]-p[j+2])**2);
-  hold[i/3]=step(Math.sqrt(d),0,.025);
+  hold[i/3]=step(Math.sqrt(d),0,reach);
  }
  return hold;
 }

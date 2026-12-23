@@ -6,13 +6,15 @@
 import * as T from 'three';
 import {createRenderer} from '../renderer.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {make,solver,solve,after,before,regroom,scene} from './engine.js';
+import {make,solver,solve,after,before,regroom,scene,reopen} from './engine.js';
 import {mae,finishDetection} from './measure.js';
 import {controls} from './controls.js';
 import {restoreMaps,applyAppearance} from './materials.js';
 import {guide} from './guide.js';
 import {download} from '../export.js';
 import {packed} from './export.js';
+import {packFit,openFit,withFit} from './saved.js';
+import {savedStyle} from '../project.js';
 const $=id=>document.getElementById(id);
 
 const render=createRenderer({alpha:true,antialias:true,canvas:$('view')});
@@ -20,9 +22,10 @@ const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camer
 orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
 const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});
 const wire=new T.MeshBasicMaterial({color:0x194b4a,wireframe:true});
-let mode='style',exp='rest',actors,selected,row,photo,busy=true,frame,pending;
+let mode='style',exp='rest',actors,selected,row,photo,busy=true,frame,pending,unsaved=false;
 const appearance=controls(full=>{
  if(!row||busy)return;
+ unsaved=true;
  if(full||mode!=='style'||!row.appearance.enabled){
   mode='style';active('modes','mode',mode);show();
  }else{
@@ -75,7 +78,10 @@ function display(a){
 function sync(){
  $('choose').disabled=busy;
  $('run').disabled=busy||!photo;
- $('clear').disabled=busy||!photo;
+ $('clear').disabled=busy||!photo&&!row;
+ $('guides').disabled=!row?.ref.canvas;
+ // One next step at a time: first the fit, then the Studio.
+ $('next').hidden=!row;$('use').disabled=busy;$('run').classList.toggle('primary',!row);
  $('settings').disabled=busy||!row;
  for(const group of ['angles','modes'])for(const b of $(group).children)b.disabled=busy;
  $('wide').disabled=busy;
@@ -113,7 +119,7 @@ function reset(){
  appearance.bind(null,null);
  for(const a of actors){restoreMaps(a,true);a.built=null}
  if(photo)photo.width=photo.height=1;
- photo=row=null;
+ photo=row=null;unsaved=false;
  $('ref').width=$('ref').height=1;
  $('ref').hidden=true;$('hint').hidden=false;
  $('guides').checked=$('wide').checked=false;
@@ -146,6 +152,7 @@ async function readPhoto(file){
  }finally{bitmap.close()}
 }
 function describe(){
+ if(!row.before)return 'Your saved face is open.';
  const error=[row.before,row.after].map(x=>mae(row.ref,x).toFixed(2)).join(' → ');
  const cut=row.hair.valid?row.hair.cut:'Template hair';
  return cut+' · Front error '+error+'% of eye spacing at full fit, with hair held fixed. Not a likeness score.';
@@ -164,7 +171,7 @@ async function run(){
   if(!result.hair.valid)result.hair={valid:false,pulled:false,lift:2};
   if(result.hair.pulled&&!actors[2])actors[2]=await make(true);
   for(const a of actors)restoreMaps(a,true);
-  row=result;
+  row=result;unsaved=true;
   $('lift').value=row.hair.lift;
   appearance.bind(row.appearance,photo);
   $('strength').value=100;
@@ -187,6 +194,24 @@ async function save(ext,level=false){
  say('Export ready. '+describe());
 }
 
+// Back to the editor, where clothes, body, colors and motion are. The face goes along.
+const studio='./?from=fit#a06';
+function keep(){
+ const style=withFit(savedStyle('c06'),packFit(row,+$('strength').value/100));
+ try{localStorage.setItem('look-c06',JSON.stringify(style))}
+ catch{throw Error('This browser does not let the page save the face. Use Save GLB instead.')}
+ unsaved=false;
+}
+async function reopenSaved(){
+ const fit=savedStyle('c06').fit;
+ if(!fit)return;
+ const saved=openFit(fit);
+ if(saved.hair.pulled)actors[2]??=await make(true);
+ row=reopen(actors[1],saved);
+ $('lift').value=row.hair.lift;$('strength').value=100*fit.strength;
+ appearance.bind(row.appearance,null);
+ show();say('Your saved face is open. Change it here, or choose another photo.');
+}
 async function start(){
  sync();
  actors=await Promise.all([make(),make()]);
@@ -209,10 +234,21 @@ async function start(){
  };
  $('guides').onchange=()=>guide($('ref'),row.ref,$('guides').checked);
  for(const id of ['strength','lift'])$(id).oninput=()=>{
+  unsaved=true;
   cancelAnimationFrame(frame);frame=requestAnimationFrame(show);
  };
  for(const k of ['glb','vrm'])$(k).onclick=()=>task(()=>save(k));
  $('glbT').onclick=()=>task(()=>save('glb',true));
+ $('use').onclick=()=>task(async()=>{keep();location.href=studio});
+ for(const a of document.querySelectorAll('a.home'))a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||!row)return;
+  e.preventDefault();
+  if(unsaved&&confirm('Use this face in the Studio?\n\nCancel goes back without it.'))return $('use').click();
+  if(busy)return;
+  const kept=!unsaved;unsaved=false;location.href=kept?studio:'./#a06';
+ };
+ // The browser's own back button, or a closed tab.
+ addEventListener('beforeunload',e=>{if(unsaved)e.preventDefault()});
  $('choose').onclick=()=>$('file').click();
  $('file').onchange=()=>{
   const file=$('file').files[0];$('file').value='';
@@ -221,5 +257,6 @@ async function start(){
  $('run').onclick=()=>task(run);
  $('clear').onclick=reset;
  busy=false;reset();
+ await reopenSaved().catch(e=>{console.error(e);reset()});
 }
 start().catch(()=>say('Could not load A06. Check your connection and reload.'));

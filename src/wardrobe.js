@@ -13,6 +13,7 @@ import {tank} from './sport.js';
 import {shadeSmooth} from './seams.js';
 import {finishLook,releaseImage} from './finish.js';
 import {settleHair} from './scalp.js';
+import {wearFit} from './fit/wear.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
 // heads share vertex order, even when the outfit hides different skin.
@@ -37,7 +38,7 @@ export function unload(hidden,visible){
 const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
  const actor=await (others[bodyOf(src,style)]?.(src,style,human)??human(src,style));
- try{finishLook(actor);settleHair(actor,lookup(src));actor.finished=true;actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+ try{finishLook(actor);settleHair(actor,lookup(src));if(style.fit)wearFit(actor,style.fit);actor.finished=true;actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 async function human(src,style){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
@@ -136,6 +137,10 @@ async function human(src,style){
    }
    actor.refreshSeat();
   };
+  // A borrowed part still gets its color from the character it came with.
+  const {tint,recolor}=actor;
+  actor.tint=material=>{for(const d of [{tint},...donors.values()]){const color=d.tint(material);if(color)return color}};
+  actor.recolor=material=>{recolor(material);for(const d of donors.values())d.recolor(material)};
   actor.applyStyle=look=>{apply(look);for(const d of donors.values())d.applyStyle(look)};
   actor.applyStyle(style);
   return actor;

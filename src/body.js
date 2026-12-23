@@ -254,13 +254,17 @@ export function fitBody(actor,data,source){
  if(deltas.length!==stride*2*meta.controls.length)throw Error('Incorrect shape data');
  const eyes=parts.find(p=>p.id==='eyes');
  const eyeY=eyes?.geometry.boundingBox.getCenter(new T.Vector3()).y;
- const skull=parts.find(p=>p.id==='head'),chin=skull&&eyeY?chinDepth(skull.original,eyeY):0,shift=[0,0,0];
- let hold;
- // A change of the head itself, before any shape. Call it once, while the shape is neutral.
- actor.moveHead=offset=>{
-   if(!skull)return;
-   for(let i=0;i<offset.length;i++)skull.original[i]+=offset[i];
-   last='';
+ const skull=parts.find(p=>p.id==='head'),shift=[0,0,0];
+ let hold,chin=skull&&eyeY?chinDepth(skull.original,eyeY):0;
+ // A change of the head itself, before any shape: one offset per coordinate for each part.
+ actor.moveParts=(offsets,normals={})=>{
+   for(const p of parts){
+     const offset=offsets[p.id];if(!offset)continue;
+     for(let i=0;i<offset.length;i++)p.original[i]+=offset[i];
+     if(normals[p.id])p.normal.set(normals[p.id]);
+   }
+   if(skull&&eyeY)chin=chinDepth(skull.original,eyeY);
+   hold=undefined;last='';
  };
  // The blink of each part, to open the eyes along it.
  for(const p of parts)if(/^(head|lashes-)/.test(p.id)){

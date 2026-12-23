@@ -60,10 +60,10 @@ export function tuckScalp(p,index,hair,hairIndex,center,{gap=.0015,deep=.016}={}
  return out;
 }
 export function settleHair(actor,kit){
- if(!kit?.suffix||kit.family!=='male'||!actor.moveHead)return;
+ if(!kit?.suffix||kit.family!=='male'||!actor.moveParts)return;
  const get=name=>actor.model.children.find(m=>m.name.startsWith(name))?.geometry;
  const head=get('mesh_head'),hair=get('mesh_hair-short'),eyes=get('mesh_eyes');
  if(!head||!hair||!eyes)return;
  const center=eyes.boundingBox.getCenter(new Vector3());center.x=0;center.z-=.09;
- actor.moveHead(tuckScalp(head.attributes.position.array,head.index.array,hair.attributes.position.array,hair.index.array,center));
+ actor.moveParts({head:tuckScalp(head.attributes.position.array,head.index.array,hair.attributes.position.array,hair.index.array,center)});
 }

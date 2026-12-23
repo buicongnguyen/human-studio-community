@@ -700,7 +700,7 @@ function syncStyle(){
  }
  for(const [key,input] of faceSliders){input.value=colors.face?.[key]||0;input.nextElementSibling.textContent=input.value+'%'}
  $('clearFace').hidden=!colors.face;
- $('portraitReset').hidden=!colors.portrait;
+ $('portraitReset').hidden=!colors.portrait&&!colors.fit;
  characters[which]?.applyStyle(colors);
 }
 function setStyle(colors){
@@ -724,7 +724,8 @@ function lookControls(on){
 async function changeLook(style,chosen=false){
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id)||!prior)return false;
- const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear;
+ const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear&&
+  (current.fit===style.fit||JSON.stringify(current.fit)===JSON.stringify(style.fit));
  const before=change.now; // A character or look that is still loading is cancelled here.
  const request=change.begin({kind:'look',mode:swap&&same?style.bodyMode||'human':undefined});
  cast.value=id;
@@ -755,8 +756,11 @@ async function changeLook(style,chosen=false){
 }
 $('clearColors').onclick=()=>{
  // The face keeps its shape and colors.
- const kept=Object.entries(looks[which-3]).filter(([key])=>['portrait','face','bodyMode',...Object.keys(palettes)].includes(key));
- changeLook(Object.fromEntries(kept));
+ const kept=Object.entries(looks[which-3]).filter(([key])=>['portrait','face','fit','bodyMode',...Object.keys(palettes)].includes(key));
+ const style=Object.fromEntries(kept);
+ // Hair that was fitted as a ponytail belongs to the face.
+ if(style.fit?.hair.pulled)style.haircut='ponytail01';
+ changeLook(style);
 };
 $('saveProject').onclick=()=>{
  if(change.now)return message(WAIT);
@@ -790,13 +794,14 @@ $('projectFile').onchange=async e=>{
  }catch{message('Choose a valid .studio.json file under 128 KB.')}
 };
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(catalog[which-3]?.pair||'compare'):names[change.now?.which??which].toLowerCase();
-photoPreview($,()=>which,(portrait,unread)=>{
+photoPreview($,()=>which,async(portrait,unread)=>{
  const style={...looks[which-3]};
  if(portrait){
   // The photo replaces what was set by hand.
+  delete style.fit;
   style.portrait=portrait;delete style.face;if(portrait.skin)delete style.skin;
- }else delete style.portrait;
- setStyle(style);
+ }else{delete style.portrait;delete style.fit}
+ if(!await changeLook(style))return;
  message(unread?'Face shape matched. The two cheeks differ too much to match the skin.':portrait?'Face shape matched to your photo.':'Face shape is back to the original.');
 });
 contact(true);
@@ -815,5 +820,18 @@ const linked=both?null:linkedMode(codes[first-3],location.search);
 if(linked&&linked!==(looks[first-3].bodyMode||'human')){
  looks[first-3]=withMode(looks[first-3],linked);visiting.add(first);
 }
-select(first,both);
+const returned=new URLSearchParams(location.search).get('from')==='fit'&&!!looks[0].fit;
+if(returned){
+ showPanel('Face');
+ const url=new URL(location.href);url.searchParams.delete('from');history.replaceState(null,'',url);
+}
+select(first,both).then(done=>{if(done&&returned){show('Head');message('Your photo face is on A06. Now change anything you like.')}});
+// Another tab changed a look, for example Face Fit. Take it over, or the next change here would undo it.
+addEventListener('storage',e=>{
+ const i=codes.findIndex(id=>e.key==='look-'+id);if(i<0)return;
+ const id=i+3,style=savedStyle(codes[i]);
+ if(id===which&&characters[id]&&!files.has(id))return changeLook(style,true);
+ looks[i]=style;
+ if(characters[id]&&!files.has(id)&&!comparing){scene.remove(characters[id].root);characters[id].dispose();delete characters[id]}
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishRecording();if(document.hidden)song.active?song.pause():stop()});

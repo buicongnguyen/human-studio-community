@@ -29,18 +29,13 @@ function relief(patch,x,y){
  if(a<0||b<0||a>=n-1||b>=n-1)return 0;
  return mix(mix(values[i],values[i+1],u-a),mix(values[i+n],values[i+n+1],u-a),v-b);
 }
-// These UV anchors belong to Community A06, not arbitrary imported models.
-// Coordinates are in the upright face plane relative to the eye midpoint.
-export function skinMap(data,w,h,p,look){
- if(w!==2048||h!==2048)throw Error('Unrecognized A06 skin map');
- const {amount,makeup,detail,patches}=look;
- const skin=p.skin;
+// The color of each channel after the fit, for the 256 levels of the skin map.
+function curve({skin},amount){
  // The skin atlas already has diffuse shading. Preserve it with the same
  // per-channel curve across every island (including the neck and ears).
  // Reserve room for highlights without clipping just the red channel.
  const diffuse=unlit(skin,response.skin);
  const exposure=Math.min(1,251/Math.max(...diffuse));
- const lips={upper:unlit(p.upper,response.upper),lower:unlit(p.lower,response.lower)};
  const full=[237,191,166].map((base,k)=>{
   const level=clamp(diffuse[k]*exposure/base,.08,1.55);
   return Uint8ClampedArray.from({length:256},(_,v)=>{
@@ -48,7 +43,16 @@ export function skinMap(data,w,h,p,look){
    return t<241?t:241+14*(1-Math.exp((241-t)/14));
   });
  });
- const table=amount===1?full:full.map(channel=>channel.map((v,i)=>mix(i,v,amount)));
+ return {full,exposure,table:amount===1?full:full.map(channel=>channel.map((v,i)=>mix(i,v,amount)))};
+}
+// These UV anchors belong to Community A06, not arbitrary imported models.
+// Coordinates are in the upright face plane relative to the eye midpoint.
+export function skinMap(data,w,h,p,look){
+ if(w!==2048||h!==2048)throw Error('Unrecognized A06 skin map');
+ const {amount,makeup,detail,patches}=look;
+ const skin=p.skin;
+ const {full,table,exposure}=curve(p,amount);
+ const lips={upper:unlit(p.upper,response.upper),lower:unlit(p.lower,response.lower)};
  // This lip rectangle does not overlap the other masks. Keep its original pixels
  // for intermediate settings only, not a second copy of the entire skin atlas.
  const lipStart=4*((1058-48)*w+1716+114),stride=65*4;
@@ -143,16 +147,25 @@ const maps={
 // Redraw the previous map in place: a second 2048 px canvas is 16 MB on a phone.
 function bake(part,type,p,look,old){
  const src=part.map,canvas=old?.image||document.createElement('canvas');
- const {width:w,height:h}=src.image;
- if(!old){canvas.width=w;canvas.height=h}
- const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const {width,height}=src.image;
+ if(!old){canvas.width=width;canvas.height=height}
+ // The lite character has the same skin map at half the size. Paint it at full size.
+ const large=type==='skin'&&width===1024&&height===1024,w=large?2048:width,h=large?2048:height;
+ const sheet=large?document.createElement('canvas'):canvas;
+ if(large)sheet.width=sheet.height=2048;
+ const ctx=sheet.getContext('2d',{willReadFrequently:true});
  ctx.clearRect(0,0,w,h);
  if(src.isDataTexture)ctx.putImageData(new ImageData(src.image.data,w,h),0,0);
- else ctx.drawImage(src.image,0,0);
+ else ctx.drawImage(src.image,0,0,w,h);
  const image=ctx.getImageData(0,0,w,h);
+ if(!image?.data)return null;
  const base=part.tint.clone().convertLinearToSRGB().toArray();
  maps[type][0](image.data,w,h,p,look,base);
  ctx.putImageData(image,0,0);
+ if(large){
+  const small=canvas.getContext('2d');small.clearRect(0,0,width,height);
+  small.imageSmoothingQuality='high';small.drawImage(sheet,0,0,width,height);sheet.width=sheet.height=1;
+ }
  if(old){old.needsUpdate=true;return old}
  // Do not clone Texture and assign .image: clones share the source.
  const tex=new T.CanvasTexture(canvas);
@@ -170,7 +183,7 @@ export function restoreMaps(a,release=false){
   a.baked={};
  }
 }
-export function applyAppearance(a,look){
+function pigments(look){
  const p=Object.fromEntries(Object.entries({...look.palette,...look.overrides}).map(([k,v])=>[k,rgb(v)]));
  // A skin override should preserve measured regional offsets, not leave
  // the old cheeks superimposed on the new base.
@@ -180,7 +193,15 @@ export function applyAppearance(a,look){
    p[k]=p[k].map((v,i)=>v+p.skin[i]-old[i]);
   }
  }
- const cache=a.baked??={};
+ return p;
+}
+// What the middle of the cheek becomes. Presets are painted relative to it.
+export function skinTone(base,look){
+ const p=pigments(look),{table}=curve(p,look.amount);
+ return base.map((v,k)=>clamp(table[k][v]+look.amount*clamp(p.cheek[k]-p.skin[k],-55,55),1,255));
+}
+export function applyAppearance(a,look){
+ const p=pigments(look),cache=a.baked??={};
  for(const part of a.parts){
   const {o,material,map,tint}=part;
   const type=/^mesh_(head|body)$/.test(o.name)?'skin':o.name==='mesh_eyes'?'eyes':
@@ -194,7 +215,9 @@ export function applyAppearance(a,look){
   const key=[look.amount,...maps[type][1].split(' ').map(k=>p[k]),...(type==='skin'?[look.detail,look.makeup]:[])].join('/');
   const entry=cache[type];
   if(entry?.look!==look||entry.key!==key){
-   cache[type]={key,tex:bake(part,type,p,look,entry?.tex),look};
+   const tex=bake(part,type,p,look,entry?.tex);
+   if(!tex)continue; // The browser does not let us read a canvas.
+   cache[type]={key,tex,look};
   }
   material.map=cache[type].tex;material.color.set(0xffffff);
  }
