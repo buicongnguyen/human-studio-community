@@ -40,3 +40,22 @@ output{min-width:50px;font-variant-numeric:tabular-nums;color:#d9cfff}
  #settings .bar>label:not(:has([type=checkbox])){width:100%;justify-content:space-between}
  input[type=range]{width:44vw}
 }
+#appearance{border-block:1px solid #353c48;padding:10px 0}
+summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
+#lookStatus{font-size:13px;font-weight:400;color:#c4c8d1;margin-left:8px}
+#paint{border:none;padding:0 4px 4px}
+.lookTop,.swatches{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.lookTop{justify-content:space-between;padding:0 4px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:8px 22px}
+.sliders label{display:grid;grid-template-columns:62px 1fr 47px;min-height:34px}
+.sliders input[type=range]{width:100%;min-width:0}
+#swatch,#region{height:40px;border-radius:8px;background:#252a34;border:1px solid #50596c;cursor:pointer;font:inherit}
+#swatch{width:58px;padding:2px}
+#photo.picking{outline:2px solid #c1b4ff}
+#ref{touch-action:auto}
+#photo.picking #ref{cursor:crosshair}
+@media(max-width:850px){
+ .swatches,.lookTop{gap:7px}
+ #photo.picking{grid-column:1/-1;width:min(100%,340px);justify-self:center}
+ #photo.picking~:not([hidden]){grid-column:1/-1}
+}

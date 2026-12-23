@@ -4,15 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; connect-src 'self' blob: data: https://storage.googleapis.com; object-src 'none'; base-uri 'none'">
-<title>Face Fit · Human Studio</title><link rel="stylesheet" href="fit.css"><link rel="icon" href="data:,">
+<title>Face Fit · Human Studio</title><link rel="stylesheet" href="fit.css?v=portrait1"><link rel="icon" href="data:,">
 </head><body>
-<header><a href="./" class="brand"><b>H</b> Human Studio</a><nav class="group"><a href="fit-examples.html" target="_blank" rel="noopener">12 examples ↗</a> · <a href="./">Back to studio</a></nav></header>
+<header><a href="./" class="brand"><b>H</b> Human Studio</a><nav class="group"><a href="fit-examples.html?v=portrait1" target="_blank" rel="noopener">12 examples ↗</a> · <a href="./">Back to studio</a></nav></header>
 <main>
 <div class="bar"><div><small>COMMUNITY &nbsp; / &nbsp; A06</small><h1>Face Fit</h1></div>
 <div class="group" id="modes"><button data-mode="style" aria-pressed="true">Hair &amp; skin</button><button data-mode="fixed">Same hair</button><button data-mode="clay">Clay</button><button data-mode="wire">Mesh</button></div></div>
 <div id="workspace">
 <div class="panel">
 <div id="photo"><canvas id="ref" hidden></canvas><span id="hint">One front-facing portrait<br>Open eyes, relaxed mouth</span></div>
+<div id="pickHint" hidden><span id="pickText"></span> <button id="stopPick">Cancel</button></div>
 <input id="file" type="file" accept="image/jpeg,image/webp,image/png" hidden>
 <div class="bar"><button id="choose">Choose photo</button><button id="clear" disabled>Clear</button></div>
 <button id="run" class="primary" disabled>Fit face &amp; hair</button>
@@ -31,8 +32,35 @@
 <label>Extra crown <input type="range" min="0" max="6" step=".5" value="2" id="lift"><output id="mm">2 mm</output></label>
 <label><input type="checkbox" id="guides">Contours</label>
 <div class="group" id="expressions"><button data-exp="rest" aria-pressed="true">Rest</button><button data-exp="smile">Smile</button><button data-exp="blink">Blink</button><button data-exp="vowel">Ah</button></div></div>
+<details id="appearance">
+<summary>Appearance <span id="lookStatus">Fit a portrait to begin</span></summary>
+<div class="lookTop">
+<label><input type="checkbox" id="transfer" checked> Use portrait materials</label>
+<button id="auto">Restore automatic</button>
+</div>
+<fieldset id="paint">
+<div class="sliders">
+<label>Color <input type="range" min="0" max="100" value="100" id="amount"><output for="amount">100%</output></label>
+<label>Detail <input type="range" min="0" max="100" value="70" id="detail"><output for="detail">70%</output></label>
+<label>Makeup <input type="range" min="0" max="100" value="0" id="makeup"><output for="makeup">0%</output></label>
+</div>
+<div class="swatches">
+<label>Region <select id="region">
+<option value="skin">Skin</option><option value="cheek">Cheeks</option><option value="forehead">Forehead</option><option value="nose">Nose</option>
+<option value="upper">Upper lip</option><option value="lower">Lower lip</option>
+<option value="iris">Iris</option><option value="brow">Brows</option>
+<option value="root">Hair roots</option><option value="hair">Hair midtones</option><option value="shine">Highlights</option>
+<option value="liner">Eyeliner</option><option value="shadow">Eyeshadow</option>
+</select></label>
+<input type="color" aria-label="Region color" id="swatch">
+<button id="pick" aria-pressed="false">Pick from photo</button>
+<button id="undoColor">Reset color</button>
+</div>
+<p id="paintHelp" aria-live="polite">Makeup adds liner, shadow and lip pigment. Switch to the styled view to see materials.</p>
+</fieldset>
+</details>
 <div class="bar"><p>Export the fitted A06 with hair &amp; skin at rest. <a href="EXPORT_LICENSE.md">Export terms</a></p>
 <div class="group"><button id="glb" class="primary">Save GLB</button><button id="vrm">Save VRM</button></div></div>
 </fieldset>
 <footer>Drag to rotate · Pinch or scroll to zoom. Front measurements guide the fit; depth and hidden hair are estimates. Photos stay in this tab. First fit downloads detection models from Google. Use only images you have permission to use. <a href="THIRD_PARTY_NOTICES.md">Credits</a></footer>
-</main><script type="module" src="fit.js"></script></body></html>
+</main><script type="module" src="fit.js?v=portrait1"></script></body></html>
