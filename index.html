@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="editor.css?v=bodies2">
+<link rel="stylesheet" href="editor.css?v=sport1">
 </head>
 <body>
 <script defer src="shell.js?v=flow1"></script>
@@ -40,6 +40,7 @@
 <section id="stylePanel">
 <h2>Hairstyle</h2><div id="haircut" class="choices two" role="group" aria-label="Hairstyle"></div>
 <h2>Outfit</h2><div id="outfit" class="choices two" role="group" aria-label="Outfit"></div>
+<div id="footwearRow" hidden><h2>Footwear</h2><div id="footwear" class="choices two" role="group" aria-label="Footwear"></div></div>
 <p id="clothesNote" hidden>This body hides clothes. Your outfit is kept for Human.</p>
 <h2>Colors</h2>
 <div class="swatches"><label>Hair<input type="color" id="color-hair"></label><label>Top<input type="color" id="color-shirt"></label><label>Bottom<input type="color" id="color-bottom"></label></div>
@@ -57,7 +58,8 @@
 <h2>Body type</h2>
 <div id="buildPreset" class="choices" role="group" aria-label="Body preset"></div>
 <div id="regions"></div>
-<div id="bustRow"><h2>Bust volume</h2><div id="bustPreset" class="choices seven" role="group" aria-label="Bust volume"></div>
+<div id="bustRow"><h2>Bust volume</h2><div id="bustPreset" class="choices volumes" role="group" aria-label="Bust volume"></div>
+<div id="supportRow"><h2>Support</h2><div id="support" class="choices two" role="group" aria-label="Support"></div></div>
 <p id="bustHint">Relative levels, not bra sizes.</p></div>
 <h2>Fine-tune</h2>
 <div id="parts" class="choices" role="group" aria-label="Fine-tune"></div>
@@ -89,6 +91,7 @@
 <p>Use a straight-on portrait. Photo stays in this tab.</p>
 <p id="portraitStep" aria-live="polite"></p>
 <canvas id="portraitCanvas"></canvas>
+<label><input type="checkbox" id="matchSkin" checked>Match skin tone</label>
 <div class="row"><button id="portraitUndo">Undo</button><button id="portraitCancel">Cancel</button><button id="portraitApply" class="primary">Apply fit</button></div>
 </dialog>
 </div>
@@ -161,4 +164,4 @@
 <button id="record"><span>Record video</span></button>
 </div>
 </section>
-</main><script src="app.js?v=bodies2"></script></body></html>
+</main><script src="app.js?v=sport1"></script></body></html>

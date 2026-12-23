@@ -12,6 +12,10 @@ M01, M02 and M03 are original preset designs based on the adult male MakeHuman l
 
 F01 is an original adult female preset using the MakeHuman system assets listed above, with long01 and ponytail01 hair, fitted and cropped tops, sport leggings and denim shorts. Motion credits: web/motion-credits.txt.
 
+## Tank top outfit
+
+The ten `.sport` files (c06, c08, s06, s08 and f01, each full and lite, in web/ in source) hold the tank top, denim shorts, white sneakers and matching body surface. They are made from the same MakeHuman character definitions and CC0 system assets as the women above. The script is tools/sport/bake.mjs.
+
 ## White Clay bodies
 
 The files `c06.clay`, `c06-lite.clay`, `m01.clay` and `m01-lite.clay` (in web/ in source) are made from the MakeHuman base mesh (CC0, see above) in the proportions of the two characters. Changes: smoothed, cut at the neck, weighted for the Studio's own 112-joint skeleton, with offsets for the body sliders. The script is tools/clay/bake.mjs. No data from SAM 3D Body, MHR or any other AI model is in these files.
