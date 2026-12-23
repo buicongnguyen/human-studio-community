@@ -10,6 +10,7 @@ import {singer} from './song.js';
 import {dressed} from './wardrobe.js';
 import {exportRig,download} from './export.js';
 let song,recording;
+import './language-ui.js';
 import {project,savedStyle} from './project.js';
 import {codes,editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -91,7 +92,19 @@ function ticks(){
   const b=document.createElement('b');b.style.left=t*25+'%';return b;
  }));
 }
-function stop(){finishRecording();if(song?.active)song.close();cancelAnimationFrame(pending);running=false;$('play').textContent='Play'}
+function timelineMode(){
+ if(!$('play').hasAttribute('data-song'))return;
+ $('play').removeAttribute('data-song');
+ $('play').removeAttribute('aria-describedby');
+ $('play').textContent='Play';
+}
+function stop(){
+ finishRecording();
+ if(song?.active)song.close();
+ cancelAnimationFrame(pending);
+ if(running)$('play').textContent='Play';
+ running=false;
+}
 function play(t){
  if(!running)return;
  seek(((t-start)/1000*4/(routine(realistic.move)?.seconds??4)+4)%4);pending=requestAnimationFrame(play);
@@ -109,6 +122,7 @@ $('key').onclick=()=>{time=Math.round(time*100)/100;dirty=true;keep()};
 $('play').onclick=()=>{
  if(song?.active)return song.toggle();
  if(!$('intro').hidden)return;
+ if($('play').hasAttribute('data-song'))return song.playWelcome();
  if(running)return stop();
  if(!keep())return;
  start=performance.now()-250*time*(routine(realistic.move)?.seconds??4);running=true;
@@ -132,8 +146,9 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();$(e.shiftKey?'redo':'undo').click()
  }
 });
-$('time').oninput=e=>{stop();seek(+e.target.value/100);message('Set a keyframe after editing.')};
+$('time').oninput=e=>{timelineMode();stop();seek(+e.target.value/100);message('Set a keyframe after editing.')};
 function load(data,n){
+ timelineMode();
  stop();base=structuredClone(data);keys=structuredClone(base);preset=n;undo=[];redo=[];
  $('take').textContent=['01 / HELLO','02 / LISTEN','03 / IMPORT'][n];
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.preset===n));
@@ -295,6 +310,8 @@ async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(3,true)};
 async function select(i,pair=false){
  const nonce=++token;
+ if(pair||files.has(i))timelineMode();
+ $('play').disabled=!characters[which];
  stop();
  try{
   const list=pair?pairs[i]:[i];
@@ -345,6 +362,8 @@ async function select(i,pair=false){
   $('shot').classList.remove('waiting');
   if(!characters.slice(3).some(Boolean))preview();message('Load failed. Try again, or open the rendered reel.');
   console.error(err);
+ }finally{
+  if(nonce===token)$('play').disabled=!characters[which];
  }
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
@@ -355,6 +374,7 @@ for(const k of ['zoom','rig']){
 addClub($('pose'));
 $('pose').onchange=e=>{
  const next=e.target.value;
+ timelineMode();
  if(!keep()){$('pose').value=realistic.move;return}
  realistic.move=next;seek(0);
  if(next!=='Still')$('play').click();
@@ -383,10 +403,13 @@ $('clip').onchange=async e=>{
  }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
 };
 const bodyEditor=editor(draw);
-song=singer($,draw,stop,message,()=>{finishRecording();draw();message('Expression timeline ready.')});
+song=singer($,draw,stop,message,()=>{timelineMode();finishRecording();draw();message('Expression timeline ready.')});
 const panels=[...document.querySelectorAll('[data-panel]')];
 function showPanel(name){
- if(song.active&&['Face','Files'].includes(name))song.close();
+ if(['Face','Files'].includes(name)){
+  timelineMode();
+  if(song.active)song.close();
+ }
  for(const button of panels)button.setAttribute('aria-pressed',button.dataset.panel===name);
  for(const section of document.querySelectorAll('[data-tool]'))section.hidden=section.dataset.tool!==name;
  $('panelTitle').textContent=name;
@@ -437,7 +460,7 @@ function recordFrame(){
 $('record').onclick=()=>{
  if(recording){finishRecording();return}
  if(song.active&&$('music').paused)return message('Resume the song before recording.');
- if(!song.active&&!running)$('play').click();
+ if(!song.active&&!running){timelineMode();$('play').click()}
  if(!song.active&&!running)return;
  let stream;
  try{
@@ -579,6 +602,13 @@ photoPreview($,()=>which,portrait=>{
 });
 contact(true);
 const route=location.hash.slice(1);
+// Only the landing page and explicit sing link open on the vocal demo.
+// Shared poses, motion previews and project edits keep the silent timeline.
+if(!route||route==='sing'){
+ $('play').setAttribute('data-song','');
+ $('play').setAttribute('aria-describedby','welcomeTitle');
+ $('play').textContent='Play song';
+}
 if(route==='club')realistic.move=$('pose').value=club[0].id;
 if(route==='sing'||route==='club')showPanel('Motion');
 const initial=route==='club'?3+codes.indexOf('f01'):route==='sing'?5:catalog.findIndex(c=>c.route===route)+3;

@@ -108,8 +108,12 @@ test('Space plays after the character was dragged, and Share keeps its name',asy
  const press=target=>keys[0]({code:'Space',key:' ',target,preventDefault(){}});
  press(document.body);press({tagName:'CANVAS'});assert.equal(node('play').clicks,2);
  press({tagName:'INPUT'});press({tagName:'BUTTON'});assert.equal(node('play').clicks,2);
+ const classes=new Set();
+ node('share').classList={add:name=>classes.add(name),remove:name=>classes.delete(name)};
  await node('share').onclick();assert.equal(node('share').textContent,'Copied');
+ assert.ok(classes.has('copied'));
  timers[0]();assert.equal(node('share').textContent,'Link');
+ assert.equal(classes.has('copied'),false);
 });
 test('an FBX import releases only its own embedded images, even on parse errors',async t=>{
  const parse=FBXLoader.prototype.parse,create=URL.createObjectURL,revoke=URL.revokeObjectURL,released=[];

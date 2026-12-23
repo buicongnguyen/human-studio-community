@@ -5,7 +5,50 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {caption,score,length,curve,validateTrack} from '../src/song.js';
+import {caption,score,length,curve,validateTrack,singer} from '../src/song.js';
+import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
+import timing from '../web/good-morning-little-village.mouth.json' with {type:'json'};
+
+test('welcome vocals start on the first tap, share the lyric clock and leave the full song intact',t=>{
+ const mock=(key,value)=>{
+  const old=Object.getOwnPropertyDescriptor(globalThis,key);
+  Object.defineProperty(globalThis,key,{value,configurable:true});
+  t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key]});
+ };
+ mock('cancelAnimationFrame',()=>{});
+ mock('AudioContext',class{
+  createAnalyser(){return {frequencyBinCount:512,connect(){}}}
+  createMediaElementSource(){return {connect:node=>node}}
+  resume(){return Promise.resolve()}
+ });
+ const starts=[];
+ const music={
+  currentTime:0,play(){starts.push([this.src,this.currentTime]);return Promise.resolve()},
+  pause(){},hasAttribute(){return !!this.src},removeAttribute(){delete this.src},load(){this.currentTime=0}
+ };
+ const elements={music,play:{parentElement:{}},songBar:{hidden:true},lyrics:{},songEnd:{},village:{},songDemo:{},songPick:{},songFile:{}};
+ const noop=()=>{};
+ const song=singer(id=>elements[id],noop,noop,noop,noop);
+ assert.deepEqual(starts,[]);
+ song.playWelcome();
+ assert.equal(starts.length,1);
+ const [[src,start]]=starts;
+ assert.equal(src,'good-morning-little-village.m4a');
+ assert.ok(start>=lyrics.lines[0].t&&start<lyrics.lines[0].words[0].e);
+ assert.equal(elements.songBar.hidden,false);
+ assert.equal(song.active,true);
+ assert.equal(caption(start).word,0);
+ assert.equal(curve(timing,start).open,0);
+ assert.ok(Array.from({length:10},(_,i)=>curve(timing,start+i/25).open).some(open=>open>.1));
+ music.ended=true;
+ music.onended();
+ assert.equal(song.active,false);
+ assert.equal(elements.play.parentElement.hidden,false);
+ elements.village.onclick();
+ assert.deepEqual(starts[1],['good-morning-little-village.m4a',0]);
+ elements.songEnd.onclick();
+ assert.equal(elements.songBar.hidden,true);
+});
 
 test('vowel demo closes during breaks and at the end',()=>{
  assert.equal(score(2.91).open,0);

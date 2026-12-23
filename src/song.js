@@ -6,6 +6,12 @@
 import timing from '../web/good-morning-little-village.mouth.json' with {type:'json'};
 import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
 
+// The first caption leads the vocal by 640 ms. Ignore the short breath
+// before the instrumental intro, but allow a small lead-in to the first word.
+const firstWord=lyrics.lines[0].words[0];
+const firstVocal=timing.open.findIndex((v,i)=>i/timing.fps>=firstWord.t&&i/timing.fps<firstWord.e&&v>timing.scale*.1);
+const welcomeStart=Math.max(0,(firstVocal<0?firstWord.t:firstVocal/timing.fps)-.2);
+
 export function caption(t){
  const line=lyrics.lines.find(l=>l.t<=t&&t<l.e);
  return {line,word:line?.words.findIndex(w=>w.t<=t&&t<w.e)??-1};
@@ -105,7 +111,7 @@ export function singer($,draw,stop,message,restore){
   if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null}
   restore();
  }
- function start(file,timingFile,village=false){
+ function start(file,timingFile,village=false,fromVocals=false){
   stop();close();
   demo=!file&&!village;track=village?validateTrack(timing):null;level=0;
   const id=serial;
@@ -123,13 +129,19 @@ export function singer($,draw,stop,message,restore){
    ctx.resume().catch(()=>{if(id===serial)message('Tap play to enable sound.')});
    active=true;
    $('play').parentElement.hidden=true;$('songBar').hidden=false;
-   if(village)audio.src='good-morning-little-village.m4a';
+   if(village){
+    audio.src='good-morning-little-village.m4a';
+    // Queue a seek on the same media clock as the mouth and captions.
+    // Keep play() inside the tap handler, including on mobile Safari.
+    if(fromVocals)audio.currentTime=welcomeStart;
+   }
    else{url=URL.createObjectURL(file||melody());audio.src=url;}
    message(village?'Good Morning, Little Village · 55 s':demo?'Studio vocalise · synthesized vowels':'Sound-reactive · '+file.name);
    audio.play().catch(()=>{if(id===serial)message('Tap play or choose a supported audio file.')});
   }catch{close();message('Audio unavailable in this browser.')}
  }
  audio.onplay=()=>{ctx?.resume();paint()};
+ audio.onended=()=>{if(active&&audio.ended&&track===timing)close()};
  audio.onpause=audio.onseeked=paint;
  audio.onerror=()=>{if(active){close();message('Could not play this audio. Try MP3 or WAV.')}};
  $('songEnd').onclick=close;
@@ -143,7 +155,7 @@ export function singer($,draw,stop,message,restore){
   const name=file.name.replace(/\.[^.]+$/,'.mouth.json');
   start(file,files.find(f=>f.name===name));
  };
- return {recordAudio(){
+ return {playWelcome:()=>start(null,null,true,true),recordAudio(){
   if(!output){output=ctx.createMediaStreamDestination();meter.connect(output)}
   return output.stream.getAudioTracks()[0].clone();
  },get active(){return active},sample,close,pause:()=>audio.pause(),
