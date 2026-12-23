@@ -20,15 +20,16 @@ export const catalog=[
 export const codes=catalog.map(c=>c.id);
 const kits=[...catalog,{...row('f01'),id:'f01alt',motion:'f01',kit:'s',hair:'ponytail01',jersey:21},...catalog.filter(c=>c.family==='male').map(c=>({...c,id:c.alt,motion:c.id,
  kit:c.kit==='sport'?'casual':'sport',jersey:c.kit==='sport'?0:(c.number||1),color:0x8b473a}))];
-// Characters that also have an android body. Its files load only when it is chosen.
-export const shells=['c06','m01'];
+// Characters that also have other bodies. Their files load only when they are chosen.
+// No inherited names, because the character can come from the address of the page.
+export const bodies=Object.assign(Object.create(null),{c06:['white-clay','android'],m01:['white-clay','android']});
 const files=new Map();
 for(const kit of kits)for(const suffix of ['','-lite']){
  const key=kit.id+suffix;
  files.set(key+'.glb',{...kit,suffix,body:key+'.body',moves:(kit.motion||kit.id)+'.moves',public:codes.includes(kit.id),
-  ...(shells.includes(kit.id)?{android:key+'.android'}:{})});
+  ...(bodies[kit.id]?{clay:key+'.clay',android:key+'.android'}:{})});
 }
-export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,info.moves,info.android]).flat().filter(Boolean))];
+export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,info.moves,info.clay,info.android]).flat().filter(Boolean))];
 export const lookup=src=>files.get(src);
 export function row(id){return catalog.find(c=>c.id===id)}
 export function pairFor(index){

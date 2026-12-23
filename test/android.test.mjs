@@ -8,8 +8,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import * as T from 'three';
-import {readShell,hasAndroid,isAndroid,WEAK} from '../src/android.js';
-import {assets,catalog,lookup,shells} from '../src/catalog.js';
+import {readShell,throatGap,WEAK} from '../src/android.js';
+import {readClay} from '../src/clay.js';
+import {bodyOf} from '../src/bodies.js';
+import {assets,catalog,lookup,bodies} from '../src/catalog.js';
 import {controlsFor} from '../src/body.js';
 import {project,readStyle,savedStyle,linkedMode,withMode} from '../src/project.js';
 import {entries} from '../src/languages.js';
@@ -39,9 +41,9 @@ function broken(name,change){
  const data=raw(name),end=data.indexOf(10),meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
  let at=end+1;
  const skins=meta.counts.map(([n,corners])=>{
-  at+=n*6+corners*2;
+  const position=data.subarray(at,at+n*6);at+=n*6+corners*2;
   const joint=data.subarray(at,at+n*4),weight=data.subarray(at+n*4,at+n*8);at+=n*9;
-  return {joint,weight};
+  return {position,joint,weight};
  });
  const part=n=>meta.parts.find(p=>p.name===n);
  change({meta,skins,part});
@@ -63,6 +65,18 @@ function follow(shell,part,{root,bones,rig}){
   }
  }
  return out;
+}
+// Position, joints and weights of the head and the neck skin, straight from the character's file.
+function throat(name){
+ const b=file(name+'.glb'),end=20+b.readUInt32LE(12),j=JSON.parse(b.subarray(20,end));
+ return ['mesh_head','mesh_body'].map(n=>{
+  const {POSITION,JOINTS_0,WEIGHTS_0}=j.meshes[j.nodes.find(x=>x.name===n).mesh].primitives[0].attributes;
+  return [POSITION,JOINTS_0,WEIGHTS_0].map(i=>{
+   const a=j.accessors[i],v=j.bufferViews[a.bufferView],size=a.type==='VEC3'?3:4,Type={5126:Float32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];
+   const at=b.byteOffset+end+8+(v.byteOffset||0)+(a.byteOffset||0);
+   return new T.BufferAttribute(new Type(b.buffer.slice(at,at+a.count*size*Type.BYTES_PER_ELEMENT)),size,!!a.normalized);
+  });
+ });
 }
 const drift=(a,b)=>Math.max(...a.map((p,i)=>p.distanceTo(b[i])))*1000;
 const turn=(bone,x,y,z)=>bone.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)));
@@ -151,34 +165,121 @@ test('damaged shells are refused, and the rigidity check itself notices a blende
   assert.ok(drift(follow(shell,part,rest),follow(shell,part,bent))>1);
  }
 });
-test('only A06 and M01 have an android body, and its files are listed for the build',()=>{
- assert.deepEqual(shells,['c06','m01']);
- assert.deepEqual(assets.filter(a=>a.endsWith('.android')).sort(),NAMES.map(n=>n+'.android').sort());
- for(const {id,alt} of catalog)for(const lod of ['','-lite']){
-  assert.equal(hasAndroid(id+lod+'.glb'),shells.includes(id));
-  if(!shells.includes(alt))assert.equal(isAndroid(alt+lod+'.glb',{bodyMode:'android'}),false);
-  assert.equal(isAndroid(id+lod+'.glb',{}),false);
+test('a header with a wrong scale, count, range or name is refused before anything is built',()=>{
+ const refuse=(name,why,change)=>{
+  const names=skeleton(name).bones.map(b=>b.name);
+  assert.throws(()=>readShell(broken(name,change),lookup(name+'.glb'),names),/android|part|Broken|Flat|Missing|Wrong neighbour/i,name+' '+why);
+ };
+ for(const name of NAMES){
+  for(const unit of [0,-1/16000,'0.0000625','x',null,undefined,1/1600,1e-9,[1/16000]])refuse(name,'unit '+unit,({meta})=>{meta.unit=unit});
+  for(const [why,change] of Object.entries({
+   'other version':({meta})=>{meta.format='hs-android/2'},'other detail':({meta})=>{meta.lod=meta.lod?'':'-lite'},
+   'negative count':({meta})=>{meta.counts[0][0]*=-1},'huge count':({meta})=>{meta.counts[0][1]=3e8},'fraction':({meta})=>{meta.counts[1][0]+=.5},'text count':({meta})=>{meta.counts[0][0]=String(meta.counts[0][0])},
+   'fewer layers':({meta})=>{meta.counts.pop()},'other materials':({meta})=>{meta.materials.reverse()},'unknown group':({meta})=>{meta.groups[0]='nowhere'},'repeated joint':({meta})=>{meta.joints[1]=meta.joints[0]},
+   'range outside':({part})=>{part('Chest').ranges[0][2]+=60000},'negative range':({part})=>{part('Chest').ranges[0][1]=-1},'range in no layer':({part})=>{part('Chest').ranges[0][0]=7},
+   'pivot':({part})=>{part('LeftKneeBall').pivot='nowhere'},'neck limits':({meta})=>{meta.neck.front='1.4'},'neck too high':({meta})=>{meta.neck.front=meta.neck.back=2},'narrow neck':({meta})=>{meta.neck.reach=.02},
+   'extra bytes':({meta})=>{meta.counts[0][1]-=3},'no hand plate':({meta,part})=>{part('LeftRing2').kind='ball'},'no neck':({meta})=>{delete meta.neck},'no parts':({meta})=>{meta.parts=[]},'part twice':({meta})=>{meta.parts[1].name=meta.parts[0].name},
+   'flat body':({skins})=>{for(const s of skins)s.position.fill(0)},'flat panel':({skins,part})=>{const [m,s,c]=part('LeftForeArm').ranges[0];skins[m].position.fill(0,s*6,(s+c)*6)}
+  }))refuse(name,why,change);
  }
- for(const id of shells)for(const name of WEAK[id])assert.ok(controlsFor(id).includes(name),name);
+});
+test('every plate and ball is a closed body',()=>{
+ for(const name of NAMES){
+  const raw=gunzipSync(file(name+'.android')),end=raw.indexOf(10),meta=JSON.parse(raw.subarray(0,end));let at=end+1;
+  const layers=meta.counts.map(([p,c])=>{const b=raw.buffer.slice(raw.byteOffset+at,raw.byteOffset+at+p*15+c*2);at+=p*15+c*2;return {p:new Int16Array(b,0,p*3),i:new Uint16Array(b.slice(p*6,p*6+c*2))}});
+  for(const part of meta.parts.filter(p=>p.kind!=='sleeve')){
+   const sides=new Map();
+   for(const [m,,,first,count] of part.ranges)for(let q=first;q<first+count;q+=3){
+    const t=[0,1,2].map(k=>layers[m].p.subarray(layers[m].i[q+k]*3,layers[m].i[q+k]*3+3).join());
+    for(let k=0;k<3;k++){const a=t[k],b=t[(k+1)%3];if(a!==b){const key=a<b?a+'|'+b:b+'|'+a;sides.set(key,(sides.get(key)||0)+(a<b?1:-1))}}
+   }
+   assert.equal([...sides.values()].filter(Boolean).length,0,name+' '+part.name+' is open');
+  }
+ }
+});
+test('the boot around the throat has to bend with the neck',()=>{
+ for(const name of NAMES){
+  const {bones}=skeleton(name),names=bones.map(b=>b.name),open=change=>readShell(broken(name,change),lookup(name+'.glb'),names);
+  const pin=owner=>({meta,skins,part})=>{
+   const [m,start,count]=part('NeckBoot').ranges[0],k=meta.joints.indexOf(owner);
+   for(let i=start*4;i<(start+count)*4;i+=4){skins[m].joint.set([k,0,0,0],i);skins[m].weight.set([255,0,0,0],i)}
+  };
+  for(const [part_,change] of [['LeftKneeBall',p=>{p.pivot='Head'}],['LeftKneeBall',p=>{delete p.pivot}],['LeftForeArm',(p,m)=>{p.groups[0]=m.groups.indexOf('RightShin')}],['LeftElbowCuff',p=>{p.joints=['LeftUpLeg','LeftLeg']}],['LeftForeArm',p=>{p.pivot='LeftHand'}]])
+   assert.throws(()=>open(({meta,part})=>change(part(part_),meta)),/Wrong (neighbour|group|joint): Left/,name+' '+part_+' '+change);
+  assert.throws(()=>open(({meta,skins,part})=>{
+   const {ranges:[[m,start]],rings:[rings,seg]}=part('NeckBoot'),k=meta.joints.indexOf('Head');
+   for(let i=(start+2*seg)*4;i<(start+(rings-1)*seg)*4;i+=4){skins[m].joint.set([k,0,0,0],i);skins[m].weight.set([255,0,0,0],i)}
+  }),/Loose throat/,name+' middle rings');
+  for(const owner of ['Spine2','Neck','Head'])assert.throws(()=>open(pin(owner)),/Loose (throat|sleeve): NeckBoot/,name+' '+owner);
+  // Three joints are for the boot alone. Another part cannot borrow its exception.
+  assert.throws(()=>open(({part})=>{part('LeftElbowCuff').joints.push('Neck')}),/Wrong binding: LeftElbowCuff/);
+  assert.throws(()=>open(({part})=>{part('NeckBoot').name='NeckTube'}),/Wrong binding: NeckTube/);
+  assert.throws(()=>open(({part})=>{part('NeckBoot').joints=['Spine2','Head','Neck']}),/Wrong binding: NeckBoot/);
+  assert.throws(()=>open(({part})=>{part('Collar').joints=['Neck']}),/Wrong binding: Collar/);
+ }
+});
+test('when the head turns, the top of the boot stays on the skin it covers',()=>{
+ for(const name of NAMES){
+  const rest=skeleton(name),names=rest.bones.map(b=>b.name),shell=shellOf(name),skin=throat(name);
+  const boot=shell.parts.find(p=>p.name==='NeckBoot'),[rings,seg]=boot.rings;
+  const gap=throatGap(shell,names,skin);
+  assert.ok(gap.mean<.12&&gap.worst<.3,name+' '+JSON.stringify(gap));
+  // Skin points right under the ring, moved with their own weights.
+  const [material,start]=boot.ranges[0],p=new T.Vector3(),q=new T.Vector3(),m=new T.Matrix4();
+  const place=(who,at,js,ws)=>{who.root.updateMatrixWorld(true);who.rig.update();const s=new T.Vector3();js.forEach((j,c)=>{if(ws[c])s.addScaledVector(q.copy(at).applyMatrix4(m.fromArray(who.rig.boneMatrices,j*16)),ws[c])});return s};
+  const pairs=Array.from({length:seg},(_,i)=>{
+   const v=start+(rings-1)*seg+i,at=p.fromArray(shell.layers[material].position,v*3).clone();let best=Infinity,near;
+   for(const [P,J,W] of skin)for(let k=0;k<P.count;k++){const d=(P.getX(k)-at.x)**2+(P.getY(k)-at.y)**2+(P.getZ(k)-at.z)**2;if(d<best){best=d;near=[[0,1,2,3].map(c=>J.getComponent(k,c)),[0,1,2,3].map(c=>W.getComponent(k,c))]}}
+   return {at,boot:[[0,1,2,3].map(c=>shell.layers[material].joint[v*4+c]),[0,1,2,3].map(c=>shell.layers[material].weight[v*4+c]/255)],near};
+  });
+  const pinned=[[names.indexOf('Spine2')],[1]];
+  let worst=0,loose=0;
+  for(const [x,y,z] of [[.3,0,0],[-.25,0,0],[0,.4,0],[0,-.4,0],[0,0,.25],[.2,.3,.1]]){
+   const bent=skeleton(name);turn(bent.by.Neck,x/2,y/2,z/2);turn(bent.by.Head,x/2,y/2,z/2);
+   for(const {at,boot:b,near} of pairs){
+    const skinAt=place(bent,at,...near);
+    worst=Math.max(worst,place(bent,at,...b).distanceTo(skinAt)*1000);loose=Math.max(loose,place(bent,at,...pinned).distanceTo(skinAt)*1000);
+   }
+  }
+  assert.ok(worst<4,name+' leaves the skin by '+worst.toFixed(2)+' mm');
+  assert.ok(loose>worst*2,name+': a pinned boot would leave it by '+loose.toFixed(2)+' mm');
+ }
+});
+test('only A06 and M01 have other bodies, and their files are listed for the build',()=>{
+ assert.deepEqual({...bodies},{c06:['white-clay','android'],m01:['white-clay','android']});
+ for(const type of ['.android','.clay'])assert.deepEqual(assets.filter(a=>a.endsWith(type)).sort(),NAMES.map(n=>n+type).sort());
+ for(const {id,alt} of catalog)for(const lod of ['','-lite']){
+  for(const bodyMode of ['android','white-clay']){
+   assert.equal(bodyOf(id+lod+'.glb',{bodyMode}),bodies[id]?bodyMode:'human');
+   if(!bodies[alt])assert.equal(bodyOf(alt+lod+'.glb',{bodyMode}),'human');
+  }
+  for(const style of [undefined,{},{bodyMode:'human'},{bodyMode:'clay'},{bodyMode:'constructor'}])assert.equal(bodyOf(id+lod+'.glb',style),'human');
+ }
+ for(const id in bodies)for(const name of WEAK[id])assert.ok(controlsFor(id).includes(name),name);
 });
 test('the body mode is stored with the look, and Human stays the unwritten default',()=>{
  assert.deepEqual(readStyle({bodyMode:'android',haircut:'ponytail01'},'c06'),{bodyMode:'android',haircut:'ponytail01'});
  assert.deepEqual(readStyle({bodyMode:'human',shirt:'#112233'},'m01'),{shirt:'#112233'});
- for(const [id,mode] of [['s06','android'],['m02','android'],['m01alt','android'],['c06','robot'],['c06',true],['c06',null],['c06','../m01.android']])
+ for(const [id,mode] of [['s06','android'],['m02','android'],['m01alt','android'],['c06','robot'],['c06',true],['c06',null],['c06','clay'],['s06','white-clay'],['c06','../m01.android']])
   assert.throws(()=>readStyle({bodyMode:mode},id),undefined,id+' '+mode);
  const base={format:'hs-project/1',id:'m01',shape:{thigh:20},gaze:.1,move:'Walk',time:1,keys:hello};
  const style={bodyMode:'android',outfit:'sport',haircut:'short04',hair:'#993322'};
  assert.deepEqual(project(JSON.parse(JSON.stringify(project({...base,style})))),{...base,style});
  assert.deepEqual(project({...base,style:{outfit:'sport'}}).style,{outfit:'sport'},'older projects open as Human');
- assert.throws(()=>project({...base,id:'f01',shape:{},style:{bodyMode:'android'}}));
+ assert.deepEqual(project(JSON.parse(JSON.stringify({...base,style:{...style,bodyMode:'white-clay'}}))).style,{...style,bodyMode:'white-clay'});
+ for(const bodyMode of ['android','white-clay'])assert.throws(()=>project({...base,id:'f01',shape:{},style:{bodyMode}}));
  assert.deepEqual(withMode({hair:'#993322'},'android'),{hair:'#993322',bodyMode:'android'});
+ assert.deepEqual(withMode(style,'white-clay'),{...style,bodyMode:'white-clay'});
+ assert.deepEqual(withMode({hair:'#993322'},undefined),{hair:'#993322'});
  assert.deepEqual(withMode(style,'human'),{outfit:'sport',haircut:'short04',hair:'#993322'});
  assert.equal(style.bodyMode,'android','the given look is not changed');
 });
 test('a link can ask for a body with known words only',()=>{
  assert.equal(linkedMode('c06','?body=android'),'android');
+ for(const id of ['constructor','toString','__proto__','nosuch']){assert.equal(linkedMode(id,'?body=android'),null);assert.throws(()=>readStyle({bodyMode:'android'},id))}
  assert.equal(linkedMode('m01','?x=1&body=human'),'human');
- for(const [id,search] of [['s06','?body=android'],['c06',''],['c06','?body=Android'],['c06','?body=https://example.com/x.android'],['','?body=android'],[undefined,'?body=android']])
+ assert.equal(linkedMode('m01','?body=white-clay'),'white-clay');
+ for(const [id,search] of [['s06','?body=android'],['f01','?body=white-clay'],['c06','?body=clay'],['c06',''],['c06','?body=Android'],['c06','?body=https://example.com/x.android'],['','?body=android'],[undefined,'?body=android']])
   assert.equal(linkedMode(id,search),null);
 });
 test('a look saved by hand with a wrong body falls back instead of failing',t=>{
@@ -191,7 +292,7 @@ test('a look saved by hand with a wrong body falls back instead of failing',t=>{
 test('the switch sits above the body presets and speaks all languages',()=>{
  const page=file('index.html').toString();
  assert.ok(page.indexOf('id="bodyMode"')>page.indexOf('data-tool="Body"')&&page.indexOf('id="bodyMode"')<page.indexOf('id="buildPreset"'));
- for(const text of ['Body mode','Human','Android','Changing the body…','Body changed.','Could not load the Android body. Choose it again in Body.'])
+ for(const text of ['Body mode','Human','White Clay','Android','A smooth, plain figure on the same skeleton. Face, hair, motion and songs stay the same.','This body hides clothes. Your outfit is kept for Human.','Could not load the White Clay body. Choose it again in Body.','Changing the body…','Body changed.','Could not load the Android body. Choose it again in Body.'])
   assert.equal(entries.get(text)?.length,8,text);
 });
 
@@ -205,6 +306,51 @@ test('the soles rest on the floor and the rigid toes curve up like a shoe',()=>{
    const toe=points('Toe'),low=list=>Math.min(...list.map(p=>p.y))*1000,tip=Math.max(...toe.map(p=>p.z));
    assert.ok(Math.abs(low([...points('Foot'),...toe]))<.5,name+side+' sole '+low([...points('Foot'),...toe]));
    assert.ok(low(toe.filter(p=>p.z>tip-.01))>10,name+side+' toe tip '+low(toe.filter(p=>p.z>tip-.01)));
+  }
+ }
+});
+// Outline of a set of triangles at one height: [width, depth]. Only the piece around the middle.
+function outline(tris,y){
+ const list=[];
+ for(const t of tris){
+  const hit=[];
+  for(let k=0;k<3;k++){const p=t[k],q=t[(k+1)%3];if((p.y-y)*(q.y-y)<0)hit.push(p.clone().lerp(q,(p.y-y)/(p.y-q.y)))}
+  if(hit.length===2)list.push(hit);
+ }
+ let low=0,high=0;
+ for(let i=0;i<list.length;i++){
+  const near=list.filter(h=>Math.min(h[0].x,h[1].x)<=high+.006&&Math.max(h[0].x,h[1].x)>=low-.006).flat().map(p=>p.x),a=Math.min(...near),b=Math.max(...near);
+  if(a===low&&b===high)break;
+  low=a;high=b;
+ }
+ const z=list.flat().filter(p=>p.x>=low-.001&&p.x<=high+.001&&Math.abs(p.x)<.075).map(p=>p.z);
+ return [high-low,Math.max(...z)-Math.min(...z)];
+}
+test('the trunk panels have the proportions of the character, not of the shirt',()=>{
+ for(const name of ['c06','m01']){
+  const {rig,by}=skeleton(name),bones=rig.bones,shell=shellOf(name),clay=readClay(new Uint8Array(gunzipSync(file(name+'.clay'))),lookup(name+'.glb'),bones.map(b=>b.name),
+   JSON.parse(gunzipSync(file(name+'.body')).toString('utf8').split('\n')[0]).controls);
+  const tris=(position,index)=>Array.from({length:index.length/3},(_,i)=>[0,1,2].map(k=>new T.Vector3().fromArray(position,index[i*3+k]*3)));
+  const skin=tris(clay.position,clay.index),panels=shell.parts.filter(p=>/^(Chest|UpperAbdomen|LowerAbdomen|Pelvis)$/.test(p.name)).flatMap(p=>p.ranges.flatMap(([m,,,from,count])=>tris(shell.layers[m].position,shell.layers[m].index.subarray(from,from+count))));
+  const at=n=>new T.Vector3().setFromMatrixPosition(by[n].matrixWorld).y,hip=at('LeftUpLeg'),arm=at('LeftArm');
+  // Between two seams, so that a gap between panels is not measured.
+  let checked=0;
+  for(let k=.25;k<.75;k+=.05){
+   const y=hip+(arm-hip)*k,a=outline(skin,y),b=outline(panels,y);
+   if(a[0]>.45||!(b[0]>.1))continue; // The hands hang beside the body here, or this is a seam.
+   checked++;
+   for(const n of [0,1])assert.ok(b[n]/a[n]>.93&&b[n]/a[n]<1.07,`${name} at ${y.toFixed(2)}: ${(b[n]/a[n]).toFixed(2)} of the ${n?'depth':'width'}`);
+  }
+  assert.ok(checked>5,name+' heights '+checked);
+ }
+});
+test('the toe seal stays under the toe panel instead of showing between the toes',()=>{
+ for(const name of NAMES){
+  const {by}=skeleton(name),shell=shellOf(name);
+  for(const side of SIDES){
+   const {ranges:[[m,start,count]]}=shell.parts.find(p=>p.name===side+'ToeSeal'),z=Array.from({length:count},(_,i)=>shell.layers[m].position[(start+i)*3+2]);
+   const joint=new T.Vector3().setFromMatrixPosition(by[side+'ToeBase'].matrixWorld).z;
+   assert.ok(Math.max(...z)<joint+.016,name+side+' '+((Math.max(...z)-joint)*1000).toFixed(1));
   }
  }
 });

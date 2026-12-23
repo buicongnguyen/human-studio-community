@@ -17,6 +17,8 @@
 
 **ロボットの体**：[A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) または [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01) で **体型 → ボディモード → アンドロイド** を選びます。頭部、髪、表情はそのままに、指の30関節を含む112関節の骨格で動きます。既定の **人間** に戻すと、元の服装に戻ります。
 
+同じメニューの [白いクレイ](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06) では、体型の設定に合わせた滑らかなマネキンの形状に切り替わります。材質だけを変えるクレイ表示とは異なります。
+
 ## 写真から顔を作る
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) は、A06をベースにした独立したツールです。顔全体に均等に光が当たった、1人の正面写真（JPEG、PNG、WebP、12 MB以下かつ2,400万画素以下）を選びます。**Fit face & hair** を押し、**Appearance** で色や質感を調整します。

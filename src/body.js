@@ -163,6 +163,7 @@ export function fitBody(actor,data,source){
  if(deltas.length!==stride*2*meta.controls.length)throw Error('Incorrect shape data');
  const eyes=parts.find(p=>p.id==='eyes');
  const eyeY=eyes?.geometry.boundingBox.getCenter(new T.Vector3()).y;
+ actor.sliders=meta.controls;
  let last='';
  return shape=>{
    const key=JSON.stringify([shape,actor.portrait]);

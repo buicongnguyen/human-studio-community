@@ -17,6 +17,8 @@
 
 **机器人身体**：打开 [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) 或 [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01)，选择 **身体 → 身体模式 → 机器人**。角色保留原有的头部、头发和表情，继续使用同一套包含 30 个手指关节在内的 112 关节骨架。切回默认的 **真人** 模式即可恢复原来的服装。
 
+同一菜单中的 [白色黏土](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06) 模式会切换为随身体滑块调整的平滑人偶网格，与仅改变材质的黏土预览不同。
+
 ## 用照片调整脸型
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) 是独立的工具，使用 A06 作为基础模型。选择一张光线均匀的单人正面照（JPEG、PNG 或 WebP，最大 12 MB 且不超过 2,400 万像素），点击 **Fit face & hair**，再用 **Appearance** 调整颜色和细节。

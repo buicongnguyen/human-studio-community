@@ -13,9 +13,11 @@ Chọn **Phát bài hát** ở màn hình đầu tiên để xem A06 hát *Good 
 1. **Nhân vật → Cơ thể:** chọn nhân vật, kiểu tóc và trang phục rồi điều chỉnh tỷ lệ cơ thể. Bạn có thể [so sánh A06 và A08](https://buicongnguyen.github.io/human-studio-community/#pair) khi cả hai thể hiện cùng một chuỗi biểu cảm.
 2. **Khuôn mặt:** di chuyển thanh thời gian, chỉnh nụ cười hoặc động tác chớp mắt, rồi chọn **Đặt khung khóa**. Tính năng nhìn theo máy quay chỉ có trong bản xem trước.
 3. **Động tác → Điệu nhảy:** chọn một trong [12 điệu nhảy](https://buicongnguyen.github.io/human-studio-community/#club) rồi bật nhạc để nhân vật vừa hát vừa nhảy. Bài hát mẫu có sẵn lời và dữ liệu đồng bộ khẩu hình. Với nhạc riêng không kèm dữ liệu này, ứng dụng ước lượng chuyển động miệng từ âm thanh.
-4. **Cảnh → Lưu:** chọn góc nhìn và chờ các thay đổi tải xong trước khi lưu.
+4. **Cảnh → Lưu:** chọn phông nền, ánh sáng và chờ các thay đổi tải xong trước khi lưu.
 
 **Cơ thể người máy:** mở [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) hoặc [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01). Chọn **Cơ thể → Chế độ cơ thể → Người máy**. Đầu, tóc và biểu cảm được giữ nguyên trên bộ xương gồm 112 khớp, trong đó có 30 khớp ngón tay. Chuyển về **Người** (mặc định) để khôi phục trang phục.
+
+Bạn cũng có thể chọn [Đất sét trắng](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06) để xem hình nhân liền khối theo tỷ lệ đã chỉnh. Chế độ này thay đổi lưới 3D, khác với hiệu ứng xem trước chỉ đổi chất liệu.
 
 ## Tạo khuôn mặt từ ảnh chân dung
 

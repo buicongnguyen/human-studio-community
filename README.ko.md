@@ -17,6 +17,8 @@ PC나 모바일 브라우저에서 뼈대가 있는 3D 캐릭터를 편집하고
 
 **로봇 몸체**: [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) 또는 [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01)에서 **체형 → 바디 모드 → 안드로이드**를 선택합니다. 머리와 머리카락, 표정은 그대로 유지되며 손가락 관절 30개를 포함한 기존 112개 관절로 움직입니다. 기본값인 **사람**으로 돌아가면 원래 의상이 복원됩니다.
 
+같은 메뉴의 [화이트 클레이](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06)는 체형 설정에 따라 매끄러운 마네킹 메시로 바뀝니다. 재질만 바꾸는 클레이 미리보기와 다릅니다.
+
 ## 인물 사진으로 얼굴 만들기
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html)은 A06을 기반으로 하는 별도의 작업 공간입니다. 한 사람의 얼굴에 빛이 고르게 비치는 정면 사진을 선택하세요. JPEG, PNG, WebP 형식을 지원하며 12 MB 이하, 2,400만 화소 이하여야 합니다. **Fit face & hair**를 누른 뒤 **Appearance**에서 색과 질감을 조절합니다.

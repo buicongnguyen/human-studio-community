@@ -36,7 +36,7 @@ export async function character(src){
  const lines=new T.SkeletonHelper(model);
  lines.material.depthTest=false;lines.renderOrder=10;
  lines.matrix=new T.Matrix4();lines.matrixAutoUpdate=true;
- const skin=[],face=[],materials=[];
+ const skin=[],face=[],materials=[],textures=new Set();
  const eyes=model.getObjectByName('mesh_eyes');
  const eyeY=eyes?eyes.geometry.boundingBox.getCenter(new T.Vector3()).y:1.565;
  const clay=new T.MeshStandardMaterial({color:0xc1b9aa,side:T.DoubleSide});
@@ -51,6 +51,8 @@ export async function character(src){
    if(!o.isMesh)return;
    o.frustumCulled=false;
    const part=communityPart(o.name);
+   // Some of these are replaced below, by a plain color or a jersey, and still have to be freed.
+   for(const v of Object.values(o.material))if(v?.isTexture)textures.add(v);
    if(kit)studioMaterial(o.material);
    // Hair cards share overlapping normals; soften the hard crown highlight.
    if((kit?.family==='male'||kit?.hairTint)&&o.name.startsWith('mesh_hair-')){
@@ -122,7 +124,7 @@ export async function character(src){
  const origin=new T.Vector3(),direction=new T.Vector3(),aim=new T.Quaternion(),orientation=new T.Quaternion();
  const actor={root,model,joints,
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
- addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push(mesh)},
+ addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push([mesh,mesh.material])},
  refreshSeat(){actor.seatFit=seatFit(model)},
  contact(camera){
   head.getWorldQuaternion(orientation).multiply(neutral).invert();
@@ -148,17 +150,16 @@ export async function character(src){
   }
  },dispose(){
    lines.dispose();
-   const textures=new Set(),skeletons=new Set();
-   for(const [mesh,material] of materials){
-     mesh.geometry.dispose();
+   // The materials each part was made with. What it wears now may be the shared Clay or Wire.
+   // Parts share geometry data, materials and textures, so everything is released once.
+   const geometries=new Set(),skeletons=new Set(),own=new Set([clay,wire]);
+   for(const [mesh,material] of [...materials,...added]){
+     geometries.add(mesh.geometry);own.add(material);
      if(mesh.skeleton)skeletons.add(mesh.skeleton);
      for(const v of Object.values(material))if(v?.isTexture)textures.add(v);
-     material.dispose();
    }
-   for(const mesh of added){mesh.geometry.dispose();mesh.material.dispose()}
-   for(const t of textures){t.dispose();t.image?.close?.()}
-   for(const s of skeletons)s.dispose();
-   clay.dispose();wire.dispose();
+   for(const pool of [geometries,own,textures,skeletons])for(const item of pool)item.dispose();
+   for(const t of textures)t.image?.close?.();
  },pose(values,t,c){
    const [smile,blink,jaw,brow,turn,tilt,wave]=values;
    if(actor.fit)actor.fit(c.profile||{});
