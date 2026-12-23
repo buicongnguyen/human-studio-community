@@ -1,0 +1,170 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import * as T from 'three';
+import {dressed} from '../wardrobe.js';
+import {field,smooth,refine,loss,scaled,zero} from './solve.js';
+import {hairstyle,styleHair,bangs,liftOnly} from './hair.js';
+import {reference,detect,mae,edgeError,guards} from './measure.js';
+export const vector=()=>new T.Vector3();
+export function scene(){
+ const s=new T.Scene(),light=new T.DirectionalLight(0xfff4e6,2.1);
+ light.position.set(3,5,4);s.add(light,new T.HemisphereLight(0xffffff,0xd4deec,1.65));return s;
+}
+export const head=a=>a.model.getObjectByName('mesh_head').geometry;
+const clean={shirt:'#137970',bottom:'#263537'};
+export async function make(ponytail=false){
+ const a=await dressed('c06.glb',{...clean,haircut:ponytail?'ponytail01':'long01'});
+ a.fit({});
+ a.hair=a.model.children.find(o=>o.name.startsWith('mesh_hair-'));
+ a.parts=a.model.children.filter(o=>o.isMesh).map(o=>{
+  const attr=o.geometry.attributes;
+  return {o,geometry:o.geometry,material:o.material,roughness:o.material.roughness,rest:attr.position.array.slice(),normal:attr.normal.array.slice(),
+   hair:o===a.hair?[attr.skinIndex.array.slice(),attr.skinWeight.array.slice()]:null};
+ });
+ a.reset=()=>{
+  if(a.fringe){a.fringe.removeFromParent();a.fringe.material.dispose();a.fringe.geometry.dispose();a.fringe=null}
+  for(const {o,geometry} of a.parts)if(o.geometry!==geometry){o.geometry.dispose();o.geometry=geometry}
+  a.applyStyle(clean);a.fit({});
+  for(const {o,rest,normal,material,roughness,hair} of a.parts){
+   const attr=o.geometry.attributes;
+   o.material=material;material.roughness=roughness;o.visible=true;
+   attr.position.array.set(rest);attr.normal.array.set(normal);
+   attr.position.needsUpdate=attr.normal.needsUpdate=true;
+   if(hair){
+    attr.skinIndex.array.set(hair[0]);attr.skinWeight.array.set(hair[1]);
+    attr.skinIndex.needsUpdate=attr.skinWeight.needsUpdate=true;
+   }
+   if(o.morphTargetInfluences)o.morphTargetInfluences.fill(0);
+  }
+ };
+ return a;
+}
+export function before(a,row,color=false){
+ a.reset();a.applyStyle({...clean,portrait:{...row.ref.fit,...color?row.ref.colors:{}}});a.fit({});
+}
+export function after(a,row,strength=1,style=true){
+ a.reset();
+ if(style)a.applyStyle({...clean,portrait:row.ref.colors});
+ const f=field(scaled(row.c,strength));
+ for(const {o,normal,rest} of a.parts){
+  if(!/^mesh_(head|brows-|lashes-|tongue|teeth)/.test(o.name))continue;
+  const g=o.geometry,p=g.attributes.position,arr=p.array;
+  const influence=new Float32Array(p.count);
+  if(strength===0)continue;
+  for(let i=0;i<arr.length;i+=3){
+   const x=rest[i]*1000,y=(a.eye-rest[i+1])*1000,z=rest[i+2]*1000;
+   let [dx,dy,dz]=f(x,y,z,o.name);
+   if(row.c.retain&&row.original?.[o.name]){
+    const weight=row.c.retain*Math.max(smooth(28,55,Math.abs(x)),smooth(72,94,y),row.c.retainCore||0)*(1-smooth(98,115,y));
+    const delta=row.original[o.name];
+    dx+=(strength*delta[i]-dx)*weight;
+    dy+=(-strength*delta[i+1]-dy)*weight;
+    dz+=(strength*delta[i+2]-dz)*weight;
+   }
+   if(!Number.isFinite(dx+dy+dz))throw Error('Invalid displacement');
+   arr[i]+=dx/1000;arr[i+1]-=dy/1000;arr[i+2]+=dz/1000;
+   influence[i/3]=smooth(0,.9,Math.hypot(dx,dy,dz));
+  }
+  p.needsUpdate=true;
+  g.computeVertexNormals();
+  const n=g.attributes.normal,b=vector(),v=vector();
+  for(let j=0;j<p.count;j++){
+   if(!influence[j])n.array.set(normal.subarray(3*j,3*j+3),3*j);
+   else{
+    v.fromArray(normal,3*j).lerp(b.fromBufferAttribute(n,j),influence[j]*.65).normalize();
+    n.setXYZ(j,v.x,v.y,v.z);
+   }
+  }
+  g.computeBoundingBox();g.computeBoundingSphere();
+ }
+ if(style&&row.hair.valid){
+  const hair=a.hair;
+  hair.material.color.set(row.hair.color).multiplyScalar(1.15);
+  hair.material.roughness=.74;
+  styleHair(hair,a,row.hair,1);
+  a.fringe=bangs(a,row.hair,hair.material);
+ }else if(style){
+  liftOnly(a.hair.geometry,a.eye,row.hair.lift);
+ }
+}
+export function verify(a){
+ const {o,rest,normal}=a.parts.find(p=>p.o.name==='mesh_head');
+ const g=o.geometry,arr=g.attributes.position.array,indices=g.index.array;
+ const v=vector(),q=vector(),u=vector(),old=vector();
+ const norm=(p,i)=>{v.fromArray(p,3*indices[i]);return q.fromArray(p,3*indices[i+1]).sub(v).cross(u.fromArray(p,3*indices[i+2]).sub(v))};
+ let flips=0,max=0,seam=0,normalError=0;
+ for(let i=0;i<indices.length;i+=3){
+  old.copy(norm(rest,i));if(norm(arr,i).dot(old)<0)flips++;
+ }
+ for(let i=0;i<rest.length;i+=3){
+  const d=v.fromArray(arr,i).distanceTo(q.fromArray(rest,i))*1000;
+  max=Math.max(max,d);
+  if(rest[i+1]<=1.45){
+   seam=Math.max(seam,d);normalError=Math.max(normalError,v.fromArray(g.attributes.normal.array,i).distanceTo(q.fromArray(normal,i)));
+  }
+ }
+ const body=a.parts.find(m=>m.o.name==='mesh_body');
+ const same=body.rest.every((v,i)=>v===body.o.geometry.attributes.position.array[i]);
+ return {flips,max,seam,normalError,same,valid:!flips&&!seam&&!normalError&&same&&max<=10};
+}
+export function solver(){
+ const s=scene(),r=new T.WebGLRenderer({antialias:true}),cam=new T.PerspectiveCamera(23,.8,.01,10);
+ s.background=new T.Color('#d7ddda');
+ async function snap(a){
+  const w=640;
+  if(r.domElement.width!==w)r.setSize(w,w*1.25,false);
+  cam.position.set(0,a.eye-.019,.952);
+  s.add(a.model);r.render(s,cam);a.model.removeFromParent();
+  return detect(r.domElement);
+ }
+ return {snap,close(){r.dispose();r.forceContextLoss()}};
+}
+export async function solve(canvas,a,snap,progress){
+ const ref=await reference(canvas),quality=guards(ref);
+ if(!quality.supported)throw Error('Face the camera directly for a more reliable fit.');
+ const hair=ref.mask?hairstyle(ref):{valid:false};
+ hair.lift=2;
+ const row={ref,hair,quality,rounds:[],c:zero()};
+ a.reset();
+ const neutral=await snap(a);
+ before(a,row);row.before=await snap(a);
+ const original=Object.fromEntries(a.parts.filter(({o})=>/^mesh_(head|brows-|lashes-|tongue|teeth)/.test(o.name)).map(({o,rest})=>[o.name,o.geometry.attributes.position.array.map((x,j)=>(x-rest[j])*1000)]));
+ let winning=loss(ref,neutral),obs=neutral;
+ for(const step of [1,.82,.52,.32]){
+  progress(row.rounds.length+1);
+  let c=refine(ref,obs,row.c,step),geometry;
+  for(const k of [1,.75,.5]){
+   const trial=scaled(c,k);
+   after(a,{...row,c:trial},1,false);geometry=verify(a);
+   if(geometry.valid){c=trial;break}
+  }
+  if(!geometry.valid)continue;
+  const render=await snap(a),value=loss(ref,render);
+  const accept=value<winning-.006;
+  row.rounds.push({step,accept,value,mae:mae(ref,render),edge:edgeError(ref,render)});
+  if(accept){winning=value;row.c=c;obs=render}
+ }
+ // When the eight dimensions improve but the jaw outline regresses, try
+ // restoring just the contour controls. Keep the correction only if the base ratio error also improves.
+ const limit=edgeError(ref,row.before),target=mae(ref,row.before);
+ if(edgeError(ref,obs)>limit){
+  const seed=row.c;
+  row.original=original;
+  for(const [retain,retainCore,chin] of [[.65,0,seed.chin],[0,0,0],[1,0,seed.chin],[1,.5,seed.chin],[1,.8,seed.chin],[1,.92,seed.chin]]){
+   const c={...seed,retain,retainCore,chin};
+   after(a,{...row,c},1,false);
+   if(!verify(a).valid)continue;
+   const r=await snap(a),edge=edgeError(ref,r),score=mae(ref,r);
+   const accept=edge<edgeError(ref,obs)&&score<target&&(loss(ref,r)<winning+.25||edge<=limit);
+   row.rounds.push({step:'guard',accept,edge,mae:score});
+   if(accept){obs=r;row.c=c}
+   if(edgeError(ref,obs)<=limit)break;
+  }
+ }
+ row.after=obs;
+ after(a,row,1,false);row.geo=verify(a);
+ return row;
+}

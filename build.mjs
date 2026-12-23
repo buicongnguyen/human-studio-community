@@ -23,3 +23,10 @@ await build({banner,entryPoints:['src/explore.js'],outfile:'site/explore.js',bun
 await build({banner,entryPoints:{rig:'src/auto-ui.js','rig-worker':'src/rig-worker.js'},outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 import {buildSample} from './build-sample.mjs';
 await buildSample();
+for(const file of ['fit.html','fit.css','mediapipe-license.txt'])await copyFile('web/'+file,'site/'+file);
+await build({banner,entryPoints:{fit:'src/fit/app.js','fit-worker':'src/fit/worker.js'},
+ outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
+for(const variant of ['internal','nosimd_internal'])for(const ext of ['js','wasm']){
+ const name='vision_wasm_'+variant+'.'+ext;
+ await copyFile('node_modules/@mediapipe/tasks-vision/wasm/'+name,'site/'+name);
+}

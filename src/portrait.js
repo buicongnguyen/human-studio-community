@@ -3,16 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-export function portraitFit([a,b,l,r,c]){
- const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;
- const x=p=>((p.x-a.x)*dx+(p.y-a.y)*dy)/d;
- const y=p=>((p.y-a.y)*dx-(p.x-a.x)*dy)/d;
- const width=x(r)-x(l),height=y(c);
- if(!(dx>10&&Math.abs(dy)<dx*.45&&width>1.6&&width<2.9&&height>1.15&&height<2.25&&
-   x(l)<-.2&&x(r)>1.2&&Math.abs(x(c)-.5)<.32&&[l,r].every(p=>y(p)>-.15&&y(p)<.95)))return null;
- const limit=v=>Math.min(.065,Math.max(-.065,v));
- return {width:limit(.55*(width/2.16-1)),length:limit(.5*(height/1.65-1))};
-}
+import {portraitFit} from './face-measure.js';
+export {portraitFit};
 export function photoPreview($,current,apply){
  const file=$('portraitFile'),box=$('portraitBox'),canvas=$('portraitCanvas'),ctx=canvas.getContext('2d');
  const steps=['Left pupil (your left)','Right pupil','Left outer cheek below the eye','Right outer cheek at the same height','Bottom of chin'];

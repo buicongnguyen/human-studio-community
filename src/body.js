@@ -181,12 +181,25 @@ export function fitBody(actor,data,source){
      const target=attr.array;
      for(let i=0;i<target.length;i++)target[i]=change(original[i],start+i);
      // Adjust the lower face and oral parts together. Pin the neck, eyes and scalp.
-     const fit=actor.portrait&&eyeY&&['head','teeth','tongue'].includes(id);
+     const face=actor.portrait;
+     const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id);
      if(fit)for(let i=0;i<target.length;i+=3){
        const down=eyeY-original[i+1];
        const front=T.MathUtils.smoothstep(original[i+2],.064,.123);
        const w=front*T.MathUtils.smoothstep(down,.008,.038)*(1-T.MathUtils.smoothstep(down,.108,.15));
-       target[i]*=1+w*actor.portrait.width;
+       const x=original[i],ax=Math.abs(x);
+       const bump=(a,b)=>Math.exp(-a*a-b*b);
+       const jaw=(face.jaw||0)*.05*bump((down-.081)/.027,(ax-.049)/.032);
+       const nose=(face.nose||0)*.10*bump((down-.041)/.014,x/.024);
+       const mouth=bump((down-.072)/.017,x/.038);
+       const eyes=bump(down/.017,(ax-.035)/.026);
+       target[i]*=1+w*(face.width+jaw+nose+mouth*(face.mouth||0)*.095);
+       if(id==='head'||id.startsWith('lashes-')){
+        target[i]+=scale*front*eyes*(x-Math.sign(x)*.033)*(face.eyes||0)*.09;
+        target[i+1]-=scale*front*mouth*(down-.071)*(face.lips||0)*.10;
+       }
+       if(id==='head'||id.startsWith('brows-'))
+        target[i+1]+=scale*front*(face.brows||0)*.0025*bump((down+.021)/.012,(ax-.034)/.028);
        target[i+1]-=w*down*scale*actor.portrait.length;
      }
      attr.needsUpdate=true;

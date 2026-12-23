@@ -21,6 +21,12 @@ routes['/good-morning-little-village.lyrics.json']='application/json';
 for(const doc of ["LICENSE","ASSET_LICENSE.md","MUSIC_LICENSE.md","EXPORT_LICENSE.md","THIRD_PARTY_NOTICES.md"])routes['/'+doc]='text/plain';
 routes['/rig.html']='text/html';routes['/rig.js']=routes['/rig-worker.js']='text/javascript';
 routes['/rig-sample.glb']='model/gltf-binary';
+Object.assign(routes,{'/fit.html':'text/html','/fit.js':'text/javascript','/fit-worker.js':'text/javascript',
+ '/fit.css':'text/css','/mediapipe-license.txt':'text/plain'});
+for(const variant of ['internal','nosimd_internal']){
+ routes['/vision_wasm_'+variant+'.js']='text/javascript';
+ routes['/vision_wasm_'+variant+'.wasm']='application/wasm';
+}
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
  const url=req.url.split('?')[0],path=url==='/'?'/index.html':url;

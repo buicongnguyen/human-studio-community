@@ -1,0 +1,181 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {make,solver,solve,after,before,scene} from './engine.js';
+import {mae,finishDetection} from './measure.js';
+import {guide} from './guide.js';
+import {download} from '../export.js';
+import {packed} from './export.js';
+const $=id=>document.getElementById(id);
+
+const render=new T.WebGLRenderer({alpha:true,antialias:true,canvas:$('view')});
+const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camera,$('view'));
+orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
+const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});
+const wire=new T.MeshBasicMaterial({color:0x194b4a,wireframe:true});
+let mode='style',exp='rest',angle=0,actors,selected,row,photo,busy=true,frame;
+const say=text=>$('status').textContent=text;
+const active=(id,key,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset[key]===String(v))};
+function draw(){
+ if(!actors)return;
+ const w=$('view').clientWidth,h=$('view').clientHeight;
+ if(!w||!h)return;
+ render.setScissorTest(true);
+ [left,right].forEach((s,i)=>{
+  const x=Math.floor(i*w/2),width=Math.floor((i+1)*w/2)-x;
+  render.setScissor(x,0,width,h);render.setViewport(x,0,width,h);render.render(s,camera);
+ });
+ render.setScissorTest(false);
+}
+function turn(v){
+ angle=v;active('angles','yaw',v);
+ const a=v*Math.PI/180,wide=$('wide').checked;
+ const d=wide?2.50:.894;
+ orbit.target.set(0,actors[0].eye-(wide?.25:.019),.058);
+ camera.position.copy(orbit.target).add(new T.Vector3(d*Math.sin(a),0,d*Math.cos(a)));
+ orbit.update();draw();
+}
+function display(a){
+ const weights={rest:{},blink:{eyeBlinkLeft:1,eyeBlinkRight:1},smile:{mouthSmileLeft:.7,mouthSmileRight:.7},vowel:{jawOpen:.45,mouthOpenLips:.24}};
+ for(const o of a.model.children){
+  if(!o.isMesh)continue;
+  if(mode==='clay'||mode==='wire'){
+   o.visible=!/^mesh_(hair-|lashes-|brows-|cornea|fringe)/.test(o.name);
+   o.material=mode==='clay'?clay:wire;
+  }
+  if(o.morphTargetInfluences)for(const [key,value] of Object.entries(weights[exp])){
+   const n=o.morphTargetDictionary[key];if(n!=null)o.morphTargetInfluences[n]=value;
+  }
+ }
+}
+function sync(){
+ $('choose').disabled=busy;
+ $('run').disabled=busy||!photo;
+ $('clear').disabled=busy||!photo;
+ $('settings').disabled=busy||!row;
+ for(const group of ['angles','modes'])for(const b of $(group).children)b.disabled=busy;
+ $('wide').disabled=busy;
+ $('lift').disabled=mode!=='style';
+ orbit.enabled=!busy;
+}
+function show(){
+ const [base,loose,tied]=actors;
+ const style=mode==='style',level=+$('strength').value/100;
+ const fit=style&&row?.hair.pulled?tied:loose;
+ if(selected!==fit){
+  selected?.model.removeFromParent();selected=fit;right.add(fit.model);
+ }
+ if(row){
+  row.hair.lift=+$('lift').value;
+  before(base,row,style);after(fit,row,level,style);
+ }else{base.reset();fit.reset()}
+ display(base);display(fit);draw();
+ $('pct').textContent=Math.round(level*100)+'%';
+ $('mm').textContent=$('lift').value+' mm';
+ $('label').textContent=row?'After · Face Fit':'A06 · Preview';
+ $('labels').firstElementChild.textContent=row?'Before · Basic fit':'A06 · Original';
+ sync();
+}
+function reset(){
+ cancelAnimationFrame(frame);
+ if(photo)photo.width=photo.height=1;
+ photo=row=null;
+ $('ref').width=$('ref').height=1;
+ $('ref').hidden=true;$('hint').hidden=false;
+ $('guides').checked=$('wide').checked=false;
+ $('lift').value=2;$('strength').value=100;
+ mode='style';exp='rest';
+ active('modes','mode',mode);active('expressions','exp',exp);
+ show();turn(0);
+ say('Choose a portrait to start. JPEG, PNG or WebP up to 12 MB.');
+}
+async function task(fn){
+ if(busy)return;
+ busy=true;cancelAnimationFrame(frame);show();
+ try{await fn()}catch(e){say(e.message||'Please try another portrait.')}
+ finally{busy=false;sync()}
+}
+async function readPhoto(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12e6)throw Error('Choose a JPEG, PNG or WebP up to 12 MB.');
+ const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Could not read this image.')});
+ try{
+  if(bitmap.width*bitmap.height>24e6||Math.min(bitmap.width,bitmap.height)<100)throw Error('Use a photo at least 100 px across and under 24 MP.');
+  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+  const c=document.createElement('canvas');
+  c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
+  c.getContext('2d',{willReadFrequently:true}).drawImage(bitmap,0,0,c.width,c.height);
+  reset();photo=c;
+  const ref=$('ref');ref.width=c.width;ref.height=c.height;
+  ref.getContext('2d').drawImage(c,0,0);
+  ref.hidden=false;$('hint').hidden=true;
+  say('Photo ready. Fit face & hair to compare the results.');
+ }finally{bitmap.close()}
+}
+function describe(){
+ const error=[row.before,row.after].map(x=>mae(row.ref,x).toFixed(2)).join(' → ');
+ const cut=row.hair.valid?row.hair.cut:'Template hair';
+ return cut+' · Front error '+error+'% of eye spacing at full fit, with hair held fixed. Not a likeness score.';
+}
+async function run(){
+ if(!photo)return;
+ say('Loading models and measuring the portrait…');
+ const loop=solver(),study=actors[1];
+ try{
+  const result=await solve(photo,study,loop.snap,n=>say('Refining the face · '+n+' / 4'));
+  if(!result.geo.valid)throw Error('Try another portrait with a relaxed expression.');
+  if(!result.hair.valid)result.hair={valid:false,pulled:false,lift:2};
+  if(result.hair.pulled&&!actors[2])actors[2]=await make(true);
+  row=result;
+  $('strength').value=100;
+  exp='rest';mode='style';active('modes','mode',mode);active('expressions','exp',exp);
+  guide($('ref'),row.ref,$('guides').checked);
+  say(describe());
+ }finally{
+  finishDetection();loop.close();
+  // The measuring scene temporarily borrows this mesh.
+  if(selected===study)right.add(study.model);
+  show();turn(0);
+ }
+}
+async function save(ext){
+ say('Preparing '+ext.toUpperCase()+'…');
+ const blob=await packed(row,ext==='vrm',+$('strength').value/100);
+ download(blob,'Human-Studio-Face-Fit.'+ext);
+ say('Export ready. '+describe());
+}
+
+async function start(){
+ sync();
+ actors=await Promise.all([make(),make()]);
+ left.add(actors[0].model);
+ new ResizeObserver(()=>{
+  const {clientWidth:w,clientHeight:h}=$('stage');
+  if(!w||!h)return;
+  render.setPixelRatio(Math.min(devicePixelRatio,2));render.setSize(w,h,false);
+  camera.aspect=w/h*.5;camera.updateProjectionMatrix();draw();
+ }).observe($('stage'));
+ orbit.addEventListener('change',draw);
+ orbit.addEventListener('start',()=>active('angles','yaw','none'));
+ for(const b of $('angles').children)b.onclick=()=>turn(+b.dataset.yaw);
+ for(const b of $('expressions').children)b.onclick=()=>{exp=b.dataset.exp;active('expressions','exp',exp);show()};
+ for(const b of $('modes').children)b.onclick=()=>{mode=b.dataset.mode;active('modes','mode',mode);show()};
+ $('wide').onchange=()=>turn(angle);
+ $('guides').onchange=()=>guide($('ref'),row.ref,$('guides').checked);
+ for(const id of ['strength','lift'])$(id).oninput=()=>{
+  cancelAnimationFrame(frame);frame=requestAnimationFrame(show);
+ };
+ for(const k of ['glb','vrm'])$(k).onclick=()=>task(()=>save(k));
+ $('choose').onclick=()=>$('file').click();
+ $('file').onchange=()=>{
+  const file=$('file').files[0];$('file').value='';
+  if(file)task(()=>readPhoto(file));
+ };
+ $('run').onclick=()=>task(run);
+ $('clear').onclick=reset;
+ busy=false;reset();
+}
+start().catch(()=>say('Could not load A06. Check your connection and reload.'));

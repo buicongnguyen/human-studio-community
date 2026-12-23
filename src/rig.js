@@ -107,6 +107,9 @@ export async function character(src){
  for(const [mesh,material] of materials){
   const key=mesh.name.startsWith('mesh_hair-')?'hair':communityPart(mesh.name)==='shirt'?'shirt':
     /^mesh_(shorts|leggings|base-shorts|jeans)(-|$)/.test(mesh.name)?'bottom':null;
+  const region=/^mesh_(head|body)$/.test(mesh.name)?'skin':mesh.name==='mesh_eyes'?'iris':
+   mesh.name.startsWith('mesh_brows-')?'brow':null;
+  if(region)colors.push([region,material.color,material.color.clone()]);
   if(key)colors.push([key,material.color,material.color.clone()]);
  }
  const surfaces=materials.slice();
@@ -129,7 +132,13 @@ export async function character(src){
  applyStyle(style={}){
   actor.portrait=style.portrait;
   for(const [key,color,original] of colors){
-   if(style[key])color.set(style[key]);else color.copy(original);
+   color.copy(original);
+   if(style[key])color.set(style[key]);
+   else if(style.portrait?.[key]){
+    const sampled=new T.Color(style.portrait[key]);
+    if(key==='iris')sampled.multiplyScalar(1/Math.max(.04,sampled.r,sampled.g,sampled.b));
+    color.lerp(sampled,key==='iris'?.16:key==='skin'?.35:.55);
+   }
   }
  },dispose(){
    lines.dispose();
