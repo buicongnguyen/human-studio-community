@@ -12,6 +12,7 @@ import {bodyOf} from './bodies.js';
 import {catalog,codes,row} from './catalog.js';
 import {saved} from './body.js';
 import {advance} from './stride.js';
+import {secondaryMotion} from './secondary-motion.js';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),who=$('who'),tip=$('tip');
 const renderer=createRenderer({canvas,antialias:true});
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.04,110);
@@ -118,9 +119,7 @@ function grounding(a){
  const up=new T.Vector3(0,1,0);
  const contacts=feet.map(()=>({anchor:null}));
  const soles=feet.map(f=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y);
- const hair=a.model.children.find(o=>o.name.startsWith('mesh_hair'));
- const p=hair?.geometry.attributes.position,base=p?.array.slice(),bounds=hair?.geometry.boundingBox;
- return (motion,t)=>{
+ return motion=>{
    read();let gap=1;
    let support=-1;
    feet.forEach((f,i)=>{
@@ -141,15 +140,6 @@ function grounding(a){
      hip.position.add(v);
    }
    if(motion!=='SitIdle')a.joints.get('Hips')[0].position.y-=T.MathUtils.clamp(gap,-.12,motion==='Run'||motion==='Skip'?.012:.1);
-   if(p&&bounds.max.y-bounds.min.y>.26&&(blend>.001||p.swung)){
-     p.swung=blend>.001;
-     const sway=p.swung?.06*blend*Math.sin(t*Math.PI*2-.6):0;
-     for(let i=0;i<p.count;i++){
-       const w=Math.max(0,(bounds.max.y-base[i*3+1])/(bounds.max.y-bounds.min.y)-.38);
-       p.setX(i,base[i*3]+w*w*sway);
-     }
-     p.needsUpdate=true;
-   }
  };
 }
 const start=location.hash.slice(1);
@@ -181,7 +171,8 @@ function frame(now){
  blend+=((moved>.00001?1:0)-blend)*Math.min(1,dt*14);
  pose.move=moved>.00001?(fast?'Run':'Walk'):activity.value;
  pose.phase=moved>.00001?phase:null;pose.dt=dt;
- actor.pose([.13,now%4600<105?.85:0,0,.05,.5,.5,0],now*.001,pose);walk(pose.move,phase);
+ actor.pose([.13,now%4600<105?.85:0,0,.05,.5,.5,0],now*.001,pose);walk(pose.move);
+ secondaryMotion(actor,now*.001,pose,heading);
  actor.root.scale.setScalar(1/2.4);actor.root.rotation.y=heading;actor.root.position.copy(pos);actor.root.position.y=.86-.25/2.4;
  // The raised path and grass have different top surfaces in park.js.
  const floor=Math.abs(pos.x)<=2.07||Math.abs(pos.z+6)<=2.07?0:-.02;

@@ -10,7 +10,7 @@ import {straighten} from './vrm.js';
 import {trimNeck} from './neckline.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {studioMaterial} from './studio-light.js';
+import {studioMaterial,hairMaterial} from './studio-light.js';
 // Angle limits in the head frame, with a soft release before Avatar Studio's 35° cutoff.
 export function eyeAim(direction,euler){
  const yaw=Math.atan2(direction.x,direction.z);
@@ -25,6 +25,13 @@ export function communityPart(name){
  return 'other';
 }
 const gauss=x=>Math.exp(-x*x);
+// Ratio of a photo color to the map, in linear light. Limited, so that a very
+// light photo on dark skin does not wash out the texture.
+export function skinRatio(color,base){
+ const own=new T.Color(base);
+ for(const c of 'rgb')color[c]=T.MathUtils.clamp(color[c]/own[c],.12,2.4);
+ return color;
+}
 export async function character(src){
  const loader=new GLTFLoader(),kit=lookup(src);
  const file=typeof src==='string'?await loader.loadAsync(src):await loader.parseAsync(src,'');
@@ -54,10 +61,10 @@ export async function character(src){
    // Some of these are replaced below, by a plain color or a jersey, and still have to be freed.
    for(const v of Object.values(o.material))if(v?.isTexture)textures.add(v);
    if(kit)studioMaterial(o.material);
-   // Hair cards share overlapping normals; soften the hard crown highlight.
-   if((kit?.family==='male'||kit?.hairTint)&&o.name.startsWith('mesh_hair-')){
-     o.material.roughness=.79;
-     o.material.alphaToCoverage=true;
+   // Keep the authored alpha cutoff. Alpha-to-coverage left sparkling
+   // gaps along overlapping strands, particularly in the blonde presets.
+   if(kit&&o.name.startsWith('mesh_hair-')){
+     hairMaterial(o.material);
      if(kit.hairTint)o.material.color.set(kit.hairTint);
    }
    if(kit?.jersey&&part==='shirt')jersey(o,kit.jersey,kit.family==='male');
@@ -145,6 +152,9 @@ export async function character(src){
    else if(style.portrait?.[key]){
     const sampled=new T.Color(style.portrait[key]);
     if(key==='iris')sampled.multiplyScalar(1/Math.max(.04,sampled.r,sampled.g,sampled.b));
+    // The tint multiplies a map that already has a skin color. Compare with that
+    // color, or every photo darkens the skin, also one of the same tone.
+    if(key==='skin'&&kit?.skin!=null)skinRatio(sampled,kit.skin);
     color.lerp(sampled,key==='iris'?.16:key==='skin'?.35:.55);
    }
   }

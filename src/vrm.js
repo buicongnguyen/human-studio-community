@@ -34,7 +34,7 @@ export function tPose(model){
    p.setXYZ(i,v.x,v.y,v.z);
   }
   if(mesh.shade)mesh.shade(); // White Clay leaves out the hidden part of its collar.
-  else if(/^mesh_(tee-|body|android-)/.test(mesh.name))g.computeVertexNormals();
+  else if(/^mesh_(tee-|base-top|body|android-)/.test(mesh.name))g.computeVertexNormals();
   if(mesh.material.normalMap&&g.index&&g.attributes.uv){
    g.computeTangents();
    // Flat UV strips on the jersey have no derivative. Supply an orthogonal basis.

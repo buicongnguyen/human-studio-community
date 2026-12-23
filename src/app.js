@@ -9,6 +9,7 @@ import {choices} from './choices.js';
 import {changes} from './change.js';
 import {catalog,pairFor,wardrobe,bodies} from './catalog.js';
 import {singer} from './song.js';
+import {secondaryMotion} from './secondary-motion.js';
 import {dressed} from './wardrobe.js';
 import {WEAK} from './android.js';
 import {bodyOf} from './bodies.js';
@@ -85,7 +86,9 @@ function draw(){
    c.root.position.set(comparing?(pair.indexOf(j)-.5)*(inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
-   c.pose(pose,vocal?vocal.t:time*(routine(settings.move)?.seconds??4)/4,settings);
+   const length=routine(settings.move)?.seconds??4,seconds=vocal?vocal.t:time*length/4;
+   c.pose(pose,seconds,settings);
+   secondaryMotion(c,seconds,settings,0,running&&!vocal?length:0);
    if(j>=3&&realistic.contact)c.contact(cam);
  });
  renderer.render(scene,cam);
@@ -615,6 +618,7 @@ function syncBody(){
  modes.each((button,key)=>button.setAttribute('aria-busy',key===change.now?.mode));
  $('clothesNote').hidden=!on;$('modeNote').hidden=$('plateNote').hidden=on!=='android';$('clayNote').hidden=on!=='white-clay';
  bodyEditor.limit(on==='android'?WEAK[code]:[]);
+ $('supportRow').hidden=!!on;
  lookControls(change.now?.kind!=='look');
  exploreLink();
 }
@@ -634,16 +638,19 @@ function settle(id){
 }
 const channelsStyle=['hair','shirt','bottom'];
 const clothes={};
-for(const key of ['haircut','outfit'])clothes[key]=choices($(key),v=>{
+for(const key of ['haircut','outfit','footwear'])clothes[key]=choices($(key),v=>{
  const style={...looks[which-3]};
  // The look the character comes with needs no saved setting.
  if(v===own(key))delete style[key];else style[key]=v;
+ if(style.outfit!=='tank')delete style.footwear;
  changeLook(style);
 });
-const own=key=>catalog[which-3][key==='haircut'?'hair':'kit'];
+clothes.footwear.fill([['shoes','Sneakers'],['bare','Barefoot']]);
+const own=key=>key==='footwear'?'shoes':catalog[which-3][key==='haircut'?'hair':'kit'];
 function syncStyle(){
  const colors=looks[which-3];
  if(!colors||files.has(which))return;
+ $('footwearRow').hidden=colors.outfit!=='tank'||!!colors.bodyMode;
  for(const key in clothes)clothes[key].value=colors[key]||own(key);
  for(const key of channelsStyle){
   $('color-'+key).value=colors[key]||'#ffffff';
@@ -673,7 +680,7 @@ function lookControls(on){
 async function changeLook(style,chosen=false){
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id)||!prior)return false;
- const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit;
+ const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear;
  const before=change.now; // A character or look that is still loading is cancelled here.
  const request=change.begin({kind:'look',mode:swap&&same?style.bodyMode||'human':undefined});
  cast.value=id;
@@ -738,11 +745,11 @@ $('projectFile').onchange=async e=>{
  }catch{message('Choose a valid .studio.json file under 128 KB.')}
 };
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(catalog[which-3]?.pair||'compare'):names[change.now?.which??which].toLowerCase();
-photoPreview($,()=>which,portrait=>{
+photoPreview($,()=>which,(portrait,unread)=>{
  const style={...looks[which-3]};
  if(portrait)style.portrait=portrait;else delete style.portrait;
  setStyle(style);
- message(portrait?'Face shape matched to your photo.':'Face shape is back to the original.');
+ message(unread?'Face shape matched. The two cheeks differ too much to match the skin.':portrait?'Face shape matched to your photo.':'Face shape is back to the original.');
 });
 contact(true);
 const route=location.hash.slice(1);

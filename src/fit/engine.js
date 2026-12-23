@@ -125,7 +125,6 @@ function groom(a,row){
  if(!row.hair.valid)return liftOnly(a.hair.geometry,a.eye,row.hair.lift);
  const hair=a.hair;
  hair.material.color.set(row.hair.color).multiplyScalar(1.15);
- hair.material.roughness=.74;
  styleHair(hair,a,row.hair,1);
  a.fringe=bangs(a,row.hair,hair.material);
 }

@@ -57,7 +57,8 @@ aside{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1
 .choices span{min-width:0}
 .two{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 #bodyMode{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seven{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.volumes{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#outfit button:last-child:nth-child(odd){grid-column:1/-1}
 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cards button{flex-direction:column;gap:0;padding:0 0 6px;overflow:hidden;font-size:12px;line-height:1.2;justify-content:start}
 .cards i{width:100%;aspect-ratio:9/10;margin-bottom:5px;background:url(cast.webp?v=1) calc(var(--n)*100%/7) 0/800% 100% #59637a}

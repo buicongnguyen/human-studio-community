@@ -33,6 +33,17 @@ export async function prepare(actor,src){
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
  const dance=dancer(actor);
+ // Use the model frame for gestures. Bone-local axes differ between arms;
+ // applying mirrored angles to them can drive one wrist through the shirt.
+ const parent=new T.Quaternion(),world=new T.Quaternion(),turn=new T.Quaternion();
+ const dir=new T.Vector3(),goal=new T.Vector3();
+ function aim(from,to,x,y,z){
+   const b=actor.joints.get(from)[0],child=actor.joints.get(to)[0];
+   b.parent.getWorldQuaternion(parent).invert();
+   goal.set(x,y,z).normalize().applyQuaternion(world).applyQuaternion(parent);
+   dir.copy(child.position).normalize().applyQuaternion(b.quaternion);
+   b.quaternion.premultiply(turn.setFromUnitVectors(dir,goal));
+ }
  let active=null;
  function reset(){
    mixer.stopAllAction();
@@ -68,24 +79,19 @@ export async function prepare(actor,src){
    const cycle=time*Math.PI*2;
    const rotate=(bone,x,y,z)=>actor.joints.get(bone)[0].rotateX(x).rotateY(y).rotateZ(z);
    if(club)dance(club,time);
+   if(name==='Dance'||name==='Wave')actor.model.getWorldQuaternion(world);
    if(name==='Dance'){
      const a=Math.sin(cycle);
      hips.position.x+=a*.065;hips.position.y-=.045*Math.sin(cycle*2)**2;
      rotate('Spine',0,.22*a,-.12*a);
      for(const side of ['Left','Right']){
        const sign=side==='Left'?1:-1;
-       rotate(side+'Arm',.45*sign*a,0,-.34*sign);
-       rotate(side+'ForeArm',-.46+.18*a,0,0);
+       const swing=sign*a;
+       aim(side+'Arm',side+'ForeArm',sign*(.53+.23*swing),-.75+.26*swing,.24-.38*swing);
+       aim(side+'ForeArm',side+'Hand',sign*(.18+.29*swing),-.52+.37*swing,.61+.16*Math.cos(cycle));
      }
    }
    if(name==='Wave'){
-     const aim=(from,to,x,y,z)=>{
-       const b=actor.joints.get(from)[0],child=actor.joints.get(to)[0];
-       const parent=b.parent.getWorldQuaternion(new T.Quaternion()).invert();
-       const goal=new T.Vector3(x,y,z).normalize().applyQuaternion(actor.model.getWorldQuaternion(new T.Quaternion())).applyQuaternion(parent);
-       const dir=child.position.clone().normalize().applyQuaternion(b.quaternion);
-       b.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(dir,goal));
-     };
      aim('RightArm','RightForeArm',-.82,-.08,.5);
      aim('RightForeArm','RightHand',.32*Math.sin(2*cycle),1,.25);
    }

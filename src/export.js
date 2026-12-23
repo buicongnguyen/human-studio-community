@@ -10,6 +10,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {dressed} from './wardrobe.js';
 import {tPose,straighten,vrmBlob} from './vrm.js';
 import {sample} from './motion.js';
+import {bakeSkinTint} from './finish.js';
 
 export function download(blob,name){
  const a=document.createElement('a');
@@ -50,6 +51,7 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
    actor.joints.get('Hips')[0].position.copy(actor.home);
    model.position.set(0,0,0);
   }
+  bakeSkinTint(model);
   model.removeFromParent();
   model.updateMatrixWorld(true);
   model.userData={studio:'Human Studio Community',action:animated?move:'Rest'};

@@ -9,6 +9,20 @@ import {character} from './rig.js';
 import {bodyOf} from './bodies.js';
 import {android} from './android.js';
 import {clay} from './clay.js';
+import {tank} from './sport.js';
+import {finishLook} from './finish.js';
+
+// Match the shared neck edge before deforming either mesh. Same-detail
+// heads share vertex order, even when the outfit hides different skin.
+export function neckPairs(from,skin){
+ const key=(p,i)=>[p.getX(i),p.getY(i),p.getZ(i)].join('/');
+ const row=new Map(),pairs=[];
+ for(let i=0;i<from.count;i++)row.set(key(from,i),i);
+ for(let i=0;i<skin.count;i++){
+  const j=row.get(key(skin,i));if(j!=null)pairs.push([i,j]);
+ }
+ return pairs;
+}
 
 export function unload(hidden,visible){
  const used=new Set(visible.filter(o=>o.isMesh).flatMap(o=>Object.values(o.material)).filter(t=>t?.isTexture).map(t=>t.source));
@@ -19,9 +33,17 @@ export function unload(hidden,visible){
 }
 // Every view and every download builds its character here.
 const others={'white-clay':clay,android};
-export const dressed=(src,style={})=>others[bodyOf(src,style)]?.(src,style,human)??human(src,style);
+export async function dressed(src,style={}){
+ const actor=await (others[bodyOf(src,style)]?.(src,style,human)??human(src,style));
+ try{finishLook(actor);return actor}catch(err){actor.dispose();throw err}
+}
 async function human(src,style){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
+ if(family==='female'&&style.outfit==='tank'){
+  const {outfit,footwear,...look}=style;
+  const actor=await human(src,look);
+  try{return await tank(actor,lookup(src),style)}catch(e){actor.dispose();throw e}
+ }
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.
  if((family==='male'||id==='f01')&&style.outfit&&style.outfit!==defaultKit&&style.haircut&&style.haircut!==defaultHair){
@@ -47,11 +69,18 @@ async function human(src,style){
   const kit=await get(suit===defaultKit?id:alt);
   const wig=await get(actor.model.getObjectByName('mesh_hair-'+hair)?id:alt);
   const body=actor.model.getObjectByName('mesh_body'),base=body.skeleton;
-  const removed=[];
+  const removed=[],neck=new Map();
   for(const [other,pattern] of [[kit,/^mesh_(body$|tee-|leggings-|shorts-|base-shorts|jeans-|sneakers-)/],[wig,/^mesh_hair-/]]){
    if(other===actor)continue;
    for(const original of other.model.children.filter(m=>pattern.test(m.name))){
     const mesh=original.clone();
+    // The wearer owns the skin atlas. A Studio head may require vertex
+    // colours that its body does not supply: reuse the body material.
+    if(mesh.name==='mesh_body'){
+     mesh.material=body.material;
+     const from=other.model.getObjectByName('mesh_head').geometry.attributes.position;
+     neck.set(mesh,neckPairs(from,mesh.geometry.attributes.position));
+    }
     const part=mesh.name.split('-')[0];
     const old=actor.model.children.find(m=>m.name.split('-')[0]===part||
       (/^mesh_(leggings|shorts|base-shorts|jeans)/.test(mesh.name)&&/^mesh_(leggings|shorts|base-shorts|jeans)/.test(m.name)));
@@ -80,33 +109,26 @@ async function human(src,style){
     const g=mesh.geometry,{position,skinIndex,skinWeight}=g.attributes;
     const v=new T.Vector3();
     const head=actor.model.getObjectByName('mesh_head').geometry.boundingBox;
-    const neck=mesh.name==='mesh_body',crown=mesh.name.startsWith('mesh_hair-');
-    const original=body.geometry.attributes.position;
+    const isNeck=mesh.name==='mesh_body',crown=mesh.name.startsWith('mesh_hair-');
     const seam=head.min.y;
-    const rim=[];
-    if(neck)for(let j=0;j<original.count;j++){
-     if(original.getY(j)>seam-.04&&Math.abs(original.getX(j))<.095)rim.push(j);
-    }
     for(let i=0;i<position.count;i++){
      v.fromBufferAttribute(position,i);
      for(let k=0;k<4;k++)v.addScaledVector(diff[skinIndex.getComponent(i,k)],skinWeight.getComponent(i,k));
-     // Restore the wearer's neck ring, fading the correction into the shoulders.
-     if(neck&&v.y>seam-.035&&Math.abs(v.x)<.09){
-      let best=.02**2,index=-1;
-      for(const j of rim){
-       const dist=(original.getX(j)-v.x)**2+(original.getY(j)-v.y)**2+(original.getZ(j)-v.z)**2;
-       if(dist<best){best=dist;index=j}
-      }
-      if(index!==-1){
-       const w=T.MathUtils.smoothstep(v.y-seam,-.035,0);
-       v.lerp(new T.Vector3().fromBufferAttribute(original,index),w);
-      }
-     }
      if(crown){
       const w=T.MathUtils.smoothstep(v.y-seam,.05,.18);
       v.x*=1+.035*w;v.y+=.006*w;v.z+=(v.z-.04)*.035*w;
      }
      position.setXYZ(i,v.x,v.y,v.z);
+    }
+    if(isNeck){
+     // Only seam vertices belong on the head ring. Nearest-point snapping
+     // also collapsed the row below it, which separated again on head turns.
+     const anchor=actor.model.getObjectByName('mesh_head').geometry.attributes;
+     for(const [i,j] of neck.get(mesh))position.copyAt(i,anchor.position,j);
+     g.computeVertexNormals();
+     for(const [i,j] of neck.get(mesh))for(const k of ['normal','skinIndex','skinWeight']){
+      g.attributes[k].copyAt(i,anchor[k],j);g.attributes[k].needsUpdate=true;
+     }
     }
     position.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
    }

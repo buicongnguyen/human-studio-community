@@ -5,6 +5,23 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {portraitFit} from './face-measure.js';
 export {portraitFit};
+// Sample the inside of each cheek on the unmarked image. Reject conflicting
+// swatches (side light, hair, hand) rather than tinting the whole character.
+export function cheekTone(ctx,[a,b,l,r]){
+ const d=Math.hypot(b.x-a.x,b.y-a.y),radius=Math.max(1,Math.round(.07*d));
+ const sides=[l,r].map((p,i)=>{
+  const x=Math.round(p.x*.32+[a,b][i].x*.68),y=Math.round(p.y*.32+[a,b][i].y*.68+.31*d);
+  const data=ctx.getImageData(x-radius,y-radius,2*radius,2*radius).data,colors=[];
+  for(let j=0;j<data.length;j+=4){
+   const [r,g,b,a]=data.subarray(j,j+4);
+   if(a>240&&g>13&&g<247&&r>=b*.89)colors.push([r,g,b]);
+  }
+  if(colors.length<data.length/8)return null;
+  return colors.sort((a,b)=>a[1]-b[1])[Math.floor(colors.length/2)];
+ });
+ if(sides.includes(null)||sides[0].some((v,k)=>Math.abs(v-sides[1][k])>48))return;
+ return '#'+sides[0].map((v,i)=>Math.round((v+sides[1][i])/2).toString(16).padStart(2,'0')).join('');
+}
 export function photoPreview($,current,apply){
  const file=$('portraitFile'),box=$('portraitBox'),canvas=$('portraitCanvas'),ctx=canvas.getContext('2d');
  const steps=['Left pupil (your left)','Right pupil','Left outer cheek below the eye','Right outer cheek at the same height','Bottom of chin'];
@@ -40,6 +57,17 @@ export function photoPreview($,current,apply){
  };
  $('portraitUndo').onclick=()=>{points.pop();paint()};
  $('portraitCancel').onclick=()=>box.close();
- $('portraitApply').onclick=()=>{if(current()===owner&&points.length===5&&portraitFit(points))apply(portraitFit(points));box.close()};
+ $('portraitApply').onclick=()=>{
+  const fit=current()===owner&&points.length===5&&portraitFit(points);
+  let unread=false;
+  if(fit){
+   if($('matchSkin').checked){
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const skin=cheekTone(ctx,points);if(skin)fit.skin=skin;else unread=true;
+   }
+   apply(fit,unread);
+  }
+  box.close();
+ };
  box.onclose=()=>{image?.close();image=null;points=[];canvas.width=1};
 }

@@ -24,3 +24,22 @@ export function studioMaterial(material){
  }
  return material;
 }
+
+// Hair cards already contain streaks of reflected light. Keep a soft
+// directional sheen without adding a hard white rim to each separate card.
+function hairFill(shader){
+ diffuseFill(shader);
+ shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`
+  #include <lights_fragment_end>
+  reflectedLight.directSpecular *= 0.22;
+  reflectedLight.indirectSpecular *= 0.22;
+  reflectedLight.directDiffuse *= 0.84;
+  reflectedLight.indirectDiffuse *= 1.08;`);
+}
+export function hairMaterial(material){
+ material.metalness=0;
+ material.roughness=.88;
+ material.alphaToCoverage=false;
+ material.onBeforeCompile=hairFill;
+ return material;
+}

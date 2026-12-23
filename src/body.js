@@ -19,6 +19,61 @@ export {codes};
 const extra=['pectoral','dorsi','vShape'];
 export const controlsFor=id=>row(id)?.family==='male'
  ?fields.filter(k=>!['cupsize','bustHeight','bustSpacing'].includes(k)).concat(extra):fields;
+// A reversible garment effect, not another measurement. Blend in lift and
+// spacing because some shirts already saturate the firmness morph at rest.
+export function supported(shape){
+ if(!shape.support)return shape;
+ const shift=(k,target)=>Math.round((shape[k]||0)*(1-Math.abs(target)/100)+target);
+ return {...shape,firmness:45,bustHeight:shift('bustHeight',35),bustSpacing:shift('bustSpacing',-38)};
+}
+// Fit an opaque, tensioned fabric surface over the chest. Estimate its two
+// broad curves from the garment itself, not a fixed world-space cup size.
+// Operates on the fresh bind shape, never per animation frame.
+export function lineTop(points,scale,support,tank){
+ if(!support&&!tank)return;
+ const region=[];
+ let peak=-Infinity,cy=0;
+ for(let i=0;i<points.length;i+=3){
+   const x=Math.abs(points[i])/scale,y=points[i+1]/scale,z=points[i+2]/scale;
+   if(x>.185||y<1.02||y>1.43||z<.045)continue;
+   region.push({i,x,y,z});
+   if(x>.045&&x<.135&&y>1.145&&y<1.32&&z>peak){peak=z;cy=y}
+ }
+ if(!Number.isFinite(peak))return;
+ // Measure the two halves together. Use a broad cap rather than attaching
+ // spheres. The cups share a fabric bridge; the collar and waist stay pinned.
+ const fade=T.MathUtils.smoothstep;
+ const sx=.035,sy=.028;
+ const band=region.filter(p=>p.x>.043&&p.x<.123&&p.z>peak-.018&&Math.abs(p.y-cy)<.056);
+ const center=T.MathUtils.clamp(band.reduce((n,p)=>n+p.x,0)/band.length,.071,.096)-(support?.005:0);
+ const middle=band.reduce((n,p)=>n+p.y,0)/band.length;
+ const depth=band.reduce((n,p)=>n+p.z,0)/band.length;
+ const radius=T.MathUtils.clamp(.088+.32*(depth-.14),.082,.11)*(support?1.065:1);
+ for(const {i,x,y,z} of region){
+   const w=fade(z,.055,.115)*(1-fade(x,.117,.166))*(1-fade(Math.abs(y-cy),.075,.153));
+   if(!w)continue;
+   let sum=0,n=0;
+   for(const p of region){
+     const d=((x-p.x)/sx)**2+((y-p.y)/sy)**2;
+     if(d>=5)continue;
+     const k=Math.exp(-d)*fade(p.z,.045,.09);
+     sum+=k*p.z;n+=k;
+   }
+   const mean=sum/n;
+   // Ease the top across the midline and leave a small fabric allowance.
+   const bridge=(1-fade(x,.01,.091))*(1-fade(Math.abs(y-cy),.03,.115));
+   const ease=(support?.91:.72)*(mean-z);
+   // A smoothly limited inward offset keeps the cloth outside the skin.
+   const smooth=mean+.004+bridge*.003;
+   const q=((x-center)/radius)**2+((y-middle)/(radius*1.02))**2;
+   const cap=depth+(support?.010:.004)-radius*(.43*q+.060*q*q);
+   const fitted=cap+.5*(smooth-cap+Math.hypot(smooth-cap,.008));
+   const influence=1-fade(q,.34,1.33);
+   const target=T.MathUtils.lerp(z+ease+.004+bridge*.003,fitted,influence);
+   points[i+2]+=scale*w*(target-z);
+ }
+}
+const maxFor=k=>k==='cupsize'?118:100;
 export const maleBuilds={
  Balanced:{chestDepth:18,pectoral:14,waist:9,hipDepth:10,calf:9},
  Lean:{weight:-45,waist:-17,pectoral:8,thigh:-12,upperArm:-14},
@@ -33,7 +88,8 @@ export const maleBuilds={
 const presets=id=>row(id)?.family==='male'?maleBuilds:builds;
 export function clean(input){
  const result={};
- for(const k of fields.concat(extra,'height'))if(Number.isFinite(input?.[k])&&input[k])result[k]=T.MathUtils.clamp(input[k],-100,100);
+ for(const k of fields.concat(extra,'height'))if(Number.isFinite(input?.[k])&&input[k])result[k]=T.MathUtils.clamp(input[k],-100,maxFor(k));
+ if(input?.support===1)result.support=1;
  return result;
 }
 export function readBuild(data,id){
@@ -41,7 +97,8 @@ export function readBuild(data,id){
  if(data?.format!=='hs-body/1'||!shape||typeof shape!=='object'||Array.isArray(shape))
   throw Error('Invalid body file.');
  for(const [name,value] of Object.entries(shape)){
-  if(!((id?controlsFor(id):fields.concat(extra)).includes(name)||name==='height')||!Number.isFinite(value)||Math.abs(value)>100)
+   if(name==='support'&&value===1&&(!id||row(id)?.family==='female'))continue;
+   if(!((id?controlsFor(id):fields.concat(extra)).includes(name)||name==='height')||!Number.isFinite(value)||value>maxFor(name)||value< -100)
    throw Error('Unknown or invalid body control.');
  }
  return clean(shape);
@@ -50,7 +107,7 @@ export function readBuild(data,id){
 // frontal width. Each preset is absolute so switching never stacks changes.
 // The negative morph has less projection per step. C is the original mesh;
 // D and E coincide with Balanced and Curved. Store only the numeric slider.
-export const bustLevels=Object.freeze({A:-100,B:-39,C:0,D:17,E:43,F:71,G:100});
+export const bustLevels=Object.freeze({A:-100,B:-39,C:0,D:17,E:43,F:71,G:100,H:118});
 export const builds={
  Balanced:{chestDepth:39,cupsize:17,waist:16,belly:12,hipDepth:24,seat:13,weight:12,thigh:12,calf:9},
  Athletic:{muscle:76,weight:-8,shoulderWidth:23,shoulderMuscle:21,chestDepth:42,waist:14,hipDepth:28,seat:16,upperArm:18,thigh:26,calf:23},
@@ -140,6 +197,8 @@ export function fitBody(actor,data,source){
    }
  }
  const shorts=parts.find(p=>p.id==='base-shorts');
+ const denim=parts.find(p=>p.id==='shorts-denim');
+ const waist=denim?.geometry.boundingBox.max.y;
  // On the simplified body, a triangle can span the hidden region above
  // the hem. Feather the clearance in rest space, then skin both together.
  if(shorts){
@@ -169,6 +228,7 @@ export function fitBody(actor,data,source){
    const key=JSON.stringify([shape,actor.portrait]);
    if(key===last)return;
    last=key;
+   shape=supported(shape);
    const active=[];
    for(const [i,name] of meta.controls.entries()){
      const v=shape[name];
@@ -182,6 +242,31 @@ export function fitBody(actor,data,source){
    for(const {id,start,attr,geometry,original,normal} of parts){
      const target=attr.array;
      for(let i=0;i<target.length;i++)target[i]=change(original[i],start+i);
+     if(id.startsWith('tee-'))lineTop(target,scale,shape.support,false);
+     if((id==='tee-fitted'||id==='body')&&denim&&parts.some(p=>p.id==='tee-fitted')){
+       // Tuck this jersey inside the shorts. Work in the original bind
+       // coordinates so resizing never moves the seam mask up the torso.
+       for(let i=0;i<target.length;i+=3){
+         const d=original[i+1]-waist;
+         if(Math.abs(original[i])>.225||d<-.18||d>.08)continue;
+         const skin=id==='body';
+         const t=T.MathUtils.smoothstep(d,-.18,-.11)*(1-T.MathUtils.smoothstep(d,skin?-.01:-.038,skin?.077:.024));
+         target[i]*=1-(skin?.18:.102)*t;
+         target[i+2]-=(target[i+2]-.021*scale)*(skin?.26:.18)*t;
+       }
+     }
+     // F01's alternate jersey still uses the earlier skin cut. Extend the
+     // upper thigh *inside* the shorts instead of stretching the garment.
+     if(id==='body'&&/^f01alt(-lite)?\.glb$/.test(source)){
+       for(let i=0;i<target.length;i+=3){
+         const x=original[i],y=original[i+1];
+         if(Math.abs(x)>.24||y<.6||y>.84)continue;
+         const w=T.MathUtils.smoothstep(y,.615,.744);
+         target[i+1]+=.065*w*scale;
+         target[i]-=.105*w*(x-Math.sign(x)*.105)*scale;
+         target[i+2]-=.1*w*(original[i+2]-.02)*scale;
+       }
+     }
      // Adjust the lower face and oral parts together. Pin the neck, eyes and scalp.
      const face=actor.portrait;
      const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id);
@@ -205,7 +290,7 @@ export function fitBody(actor,data,source){
        target[i+1]-=w*down*scale*actor.portrait.length;
      }
      attr.needsUpdate=true;
-     if(fit||active.length||shorts&&(geometry===shorts.geometry||geometry===rootBody))geometry.computeVertexNormals();
+     if(fit||active.length||denim&&(id==='tee-fitted'||id==='body')||shorts&&(geometry===shorts.geometry||geometry===rootBody))geometry.computeVertexNormals();
      else {geometry.attributes.normal.array.set(normal);geometry.attributes.normal.needsUpdate=true}
      geometry.computeBoundingBox();geometry.computeBoundingSphere();
    }
@@ -231,11 +316,14 @@ export function editor(redraw){
  let revision=0,index=0,before=false,baseline,job;
  const bust=choices($('bustPreset'),letter=>update({...profiles[index],cupsize:bustLevels[letter]}));
  bust.fill(Object.keys(bustLevels).map(letter=>[letter,letter]));
+ const support=choices($('support'),key=>update({...profiles[index],support:Number(key)}));
+ support.fill([['0','Natural'],['1','Sports bra fit']]);
  const picker=choices($('buildPreset'),name=>update(shapes[name]));
  let shapes,allowed;
  function configure(){
    shapes=presets(codes[index]);
    allowed=controlsFor(codes[index]).concat('height');
+   if(catalog[index].family==='female')allowed.push('support');
    picker.fill(Object.keys(shapes).map(name=>[name,name]));
    for(const [key,input] of inputs)input.parentElement.hidden=!allowed.includes(key);
    $('bustRow').hidden=catalog[index].family==='male';
@@ -244,6 +332,7 @@ export function editor(redraw){
    revision++;
    const data=profiles[index];
    bust.value=Object.keys(bustLevels).find(k=>bustLevels[k]===(data.cupsize??0));
+   support.value=data.support||0;
    picker.value=Object.keys(shapes).find(name=>allowed.every(k=>(shapes[name][k]||0)===(data[k]||0)));
    for(const [k,input] of inputs){input.value=data[k]||0;input.nextElementSibling.textContent=input.value+'%'}
    inputs.get('height').nextElementSibling.textContent=Math.round(catalog[index].height*(1+(data.height||0)*.00075))+' cm';
@@ -263,6 +352,7 @@ export function editor(redraw){
    const title=({pectoral:'Chest muscle',dorsi:'Back width',vShape:'Torso taper',cupsize:'Bust volume',seat:'Seat volume',thigh:'Thigh girth',upperArm:'Upper arm girth',forearm:'Forearm girth',belly:'Abdomen'})[k]||k.replace(/[A-Z]/g,c=>' '+c.toLowerCase()).replace(/^./,c=>c.toUpperCase());
    label.innerHTML=title+'<input type="range" min="-100" max="100" value="0"><output>0%</output>';
    const input=label.querySelector('input');input.id='fit-'+k;
+   input.max=maxFor(k);
    input.oninput=()=>{
      baseline??=profiles[index];before=false;profiles[index]=clean({...profiles[index],[k]:+input.value});
      show();cancelAnimationFrame(job);job=requestAnimationFrame(redraw);

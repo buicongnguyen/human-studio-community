@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
-import {studioMaterial} from '../studio-light.js';
+import {hairMaterial} from '../studio-light.js';
 import {alignData,mean} from './measure.js';
 import {smooth,clamp} from './solve.js';
 const quant=(v,q)=>v.length?v.sort((a,b)=>a-b)[Math.floor(q*(v.length-1))]:0;
@@ -160,7 +160,7 @@ export function bangs(actor,groom,material){
  if(!index.length)return;
  for(const [name,a,size] of [['position',position,3],['color',color,3],['skinWeight',weight,4]])geo.setAttribute(name,new T.Float32BufferAttribute(a,size));
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));geo.setIndex(index);geo.computeVertexNormals();
- const mat=studioMaterial(new T.MeshStandardMaterial({color:material.color.clone().multiplyScalar(.46),vertexColors:true,roughness:.72,side:T.DoubleSide}));
+ const mat=hairMaterial(new T.MeshStandardMaterial({color:material.color.clone().multiplyScalar(.46),vertexColors:true,side:T.DoubleSide}));
  const fringe=new T.SkinnedMesh(geo,mat);fringe.name='mesh_fringe';fringe.frustumCulled=false;
  actor.model.add(fringe);fringe.bind(skeleton,head.bindMatrix);return fringe;
 }

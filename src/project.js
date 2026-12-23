@@ -7,19 +7,22 @@ import {routine} from './club.js';
 import {wardrobe,row,bodies} from './catalog.js';
 import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
+import {readPortrait} from './face-measure.js';
 
 export function readStyle(style,id){
  if(!style||typeof style!=='object'||Array.isArray(style))throw Error('Invalid style');
  const result={};
  for(const [key,color] of Object.entries(style)){
   if(key==='portrait'){
-   if(![color?.width,color?.length].every(v=>Number.isFinite(v)&&Math.abs(v)<=.065))throw Error('Invalid portrait');
-   result.portrait={width:color.width,length:color.length};continue;
+   result.portrait=readPortrait(color);continue;
   }
   // Human is the default and is not stored. Only some characters have another body.
   if(key==='bodyMode'&&(color==='human'||bodies[id]?.includes(color))){
    if(color!=='human')result.bodyMode=color;
    continue;
+  }
+  if(key==='footwear'&&color==='bare'&&row(id)?.family==='female'&&style.outfit==='tank'){
+   result.footwear=color;continue;
   }
   if(['haircut','outfit'].includes(key)&&typeof color==='string'&&
     Object.hasOwn(wardrobe[row(id)?.family||'female'][key],color)){result[key]=color;continue}

@@ -59,6 +59,13 @@ Original|Origine|元の状態|원본|Gốc|Original|Original|原始
 Long hair|Cheveux longs|ロング|긴 머리|Tóc dài|Pelo largo|Cabelo longo|长发
 Ponytail|Queue de cheval|ポニーテール|포니테일|Tóc đuôi ngựa|Coleta|Rabo de cavalo|马尾
 Outfit|Tenue|服装|의상|Trang phục|Ropa|Roupa|服装
+Tank top & shorts|Débardeur et short|タンクトップと短パン|민소매와 반바지|Áo ba lỗ và quần đùi|Camiseta de tirantes y pantalón corto|Regata e short|背心和短裤
+Footwear|Chaussures|履物|신발|Giày dép|Calzado|Calçados|鞋履
+Barefoot|Pieds nus|裸足|맨발|Chân trần|Descalza|Descalça|赤脚
+Sneakers|Baskets|スニーカー|운동화|Giày thể thao|Zapatillas|Tênis|运动鞋
+Natural|Naturel|ナチュラル|자연스럽게|Tự nhiên|Natural|Natural|自然
+Sports bra fit|Maintien sport|スポーツブラ着用風|스포츠 브라 핏|Dáng áo ngực thể thao|Sujeción deportiva|Suporte esportivo|运动内衣效果
+Match skin tone|Harmoniser le teint|肌の色を合わせる|피부색 맞추기|Khớp màu da|Igualar tono de piel|Ajustar tom de pele|匹配肤色
 Jersey & shorts|Maillot et short|ユニフォームと短パン|유니폼과 반바지|Áo thể thao và quần đùi|Camiseta y pantalón corto|Camisa e short|球衣和短裤
 Tee & leggings|T-shirt et legging|Tシャツとレギンス|티셔츠와 레깅스|Áo thun và quần bó|Camiseta y mallas|Camiseta e legging|T恤和紧身裤
 Hair|Cheveux|髪|머리|Tóc|Pelo|Cabelo|头发
@@ -377,6 +384,7 @@ Project saved. Open it here to continue, or send it to a friend.|Projet enregist
 Project opened · press Play to preview.|Projet ouvert · appuyez sur Lire.|開きました · 再生を押してください。|프로젝트를 열었습니다 · 재생을 누르세요.|Đã mở dự án · nhấn Phát để xem.|Proyecto abierto · pulsa Reproducir.|Projeto aberto · toque em Reproduzir.|项目已打开 · 点播放预览。
 Choose a valid .studio.json file under 128 KB.|Choisissez un fichier .studio.json valide de moins de 128 Ko.|128KB未満の有効な.studio.jsonを選んでください。|128KB 미만의 올바른 .studio.json 파일을 고르세요.|Hãy chọn tệp .studio.json hợp lệ dưới 128 KB.|Elige un archivo .studio.json válido de menos de 128 KB.|Escolha um arquivo .studio.json válido com menos de 128 KB.|请选择小于 128 KB 的有效 .studio.json 文件。
 Face shape matched to your photo.|Forme du visage ajustée à votre photo.|写真に顔の形を合わせました。|사진에 얼굴형을 맞췄습니다.|Đã khớp dáng mặt theo ảnh.|Forma de la cara ajustada a tu foto.|Formato do rosto ajustado à sua foto.|已按照片匹配脸型。
+Face shape matched. The two cheeks differ too much to match the skin.|Forme du visage ajustée. Les deux joues sont trop différentes pour adapter la peau.|顔の形を合わせました。左右の頬の色が違いすぎるため、肌の色は合わせられません。|얼굴형을 맞췄습니다. 양쪽 볼의 색이 너무 달라 피부색은 맞출 수 없습니다.|Đã khớp hình dạng khuôn mặt. Hai má khác màu quá nhiều nên không khớp được màu da.|Forma del rostro ajustada. Las dos mejillas son demasiado distintas para igualar la piel.|Formato do rosto ajustado. As duas bochechas são diferentes demais para igualar a pele.|脸型已匹配。两侧脸颊颜色相差过大，无法匹配肤色。
 Face shape is back to the original.|Le visage a retrouvé sa forme d’origine.|顔の形を元に戻しました。|얼굴형을 원래대로 되돌렸습니다.|Dáng mặt đã về như ban đầu.|La cara vuelve a su forma original.|O rosto voltou ao formato original.|脸型已恢复原状。
 Cannot save on this device. Changes last until you close the page.|Impossible d’enregistrer sur cet appareil. Les changements durent jusqu’à la fermeture de la page.|この端末に保存できません。変更はページを閉じるまで有効です。|이 기기에 저장할 수 없습니다. 변경 내용은 페이지를 닫을 때까지 유지됩니다.|Không lưu được trên thiết bị này. Thay đổi chỉ giữ đến khi đóng trang.|No se puede guardar en este dispositivo. Los cambios duran hasta cerrar la página.|Não é possível salvar neste dispositivo. As mudanças duram até fechar a página.|无法保存到此设备。更改仅保留到关闭页面为止。
 Body shape opened. Undo brings back the previous one.|Silhouette chargée. Annuler rétablit la précédente.|体型を読み込みました。元に戻すで前の体型に戻ります。|체형을 불러왔습니다. 실행 취소로 이전 체형으로 돌아갑니다.|Đã mở dáng người. Hoàn tác để về dáng trước.|Forma del cuerpo abierta. Deshacer recupera la anterior.|Formato do corpo aberto. Desfazer volta ao anterior.|体型已加载。撤销可恢复之前的体型。

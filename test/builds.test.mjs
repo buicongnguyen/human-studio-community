@@ -30,7 +30,9 @@ test('fresh profiles use Balanced, explicit originals and custom builds survive'
  }
 });
 test('bust levels increase, round-trip and preserve unrelated shape controls',()=>{
- assert.equal(Object.keys(bustLevels).join(''),'ABCDEFG');
+ assert.equal(Object.keys(bustLevels).join(''),'ABCDEFGH');
+ assert.equal(bustLevels.G,100);
+ assert.equal(bustLevels.H,118);
  assert.equal(bustLevels.C,0);
  assert.equal(bustLevels.D,builds.Balanced.cupsize);
  let previous=-101;
