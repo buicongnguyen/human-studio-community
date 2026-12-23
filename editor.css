@@ -137,6 +137,12 @@ summary{cursor:pointer;padding:8px 0;font-size:13px}
 #shot canvas,.guides{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #shot canvas:focus-visible{outline-offset:-2px}
 #shot canvas:active{cursor:grabbing}
+#shot canvas.on-circle{cursor:move}
+#circles{position:absolute;inset:0;overflow:hidden;pointer-events:none}#circles[hidden]{display:none}
+#circles i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1.5px solid #fff;background:#1a1530a6;box-shadow:0 0 0 1px #14101f8c,0 1px 4px #0007}
+#circles i[hidden]{display:none}#circles svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#circles .hot{background:#6f4ff2;left:-13px;top:-13px;width:26px;height:26px}
+#circles b{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:#fff;background:#161b25e6;border:1px solid #ffffff26;border-radius:7px;padding:2px 8px}#circles b[hidden]{display:none}
 .guides{pointer-events:none}
 .showGrid .guides{background:linear-gradient(90deg,#fff3 1px,transparent 1px),linear-gradient(#fff3 1px,transparent 1px);background-size:44px 44px;background-position:center}
 #take,#dock,#status{position:absolute;background:#161b25dc;color:white;border:1px solid #ffffff26;border-radius:9px}
