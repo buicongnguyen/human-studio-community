@@ -18,7 +18,8 @@ el('share').onclick=async()=>{
  const url=new URL(location.pathname,location.href);
  url.hash=window.publicView?.()||'';
  try{await navigator.clipboard.writeText(url.href);el('share').textContent='Copied';
- setTimeout(()=>el('share').textContent=shareLabel,1600)}
+ el('share').classList.add('copied');
+ setTimeout(()=>{el('share').textContent=shareLabel;el('share').classList.remove('copied')},1600)}
  catch{prompt('Copy public view (no edits)',url.href)}
 };
 document.addEventListener('keydown',e=>{
