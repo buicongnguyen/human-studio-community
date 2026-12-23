@@ -37,5 +37,5 @@ self.onmessage=async({data:{image,segment,job}})=>{
    try{msg.mask=r.categoryMask.getAsUint8Array().slice()}finally{r.close()}
   }catch{ /* An unsupported segmentation backend must not discard the face. */ }
   postMessage(msg,msg.mask?[msg.mask.buffer]:[]);
- }catch(e){postMessage({job,error:[oneFace,old].includes(e.message)?e.message:'Cannot run face detection. Check your connection and try again.'})}finally{image.close()}
+ }catch(e){postMessage({job,view:e.message===oneFace,error:[oneFace,old].includes(e.message)?e.message:'Cannot run face detection. Check your connection and try again.'})}finally{image.close()}
 };

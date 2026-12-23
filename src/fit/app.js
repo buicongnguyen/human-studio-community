@@ -15,6 +15,7 @@ import {download} from '../export.js';
 import {packed} from './export.js';
 import {packFit,openFit,withFit} from './saved.js';
 import {savedStyle} from '../project.js';
+import {fromVideo,fromCamera} from './video.js';
 const $=id=>document.getElementById(id);
 
 const render=createRenderer({alpha:true,antialias:true,canvas:$('view')});
@@ -22,7 +23,7 @@ const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camer
 orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
 const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});
 const wire=new T.MeshBasicMaterial({color:0x194b4a,wireframe:true});
-let mode='style',exp='rest',actors,selected,row,photo,busy=true,frame,pending,unsaved=false;
+let mode='style',exp='rest',actors,selected,row,photo,clip=null,busy=true,frame,pending,unsaved=false;
 const appearance=controls(full=>{
  if(!row||busy)return;
  unsaved=true;
@@ -76,7 +77,7 @@ function display(a){
  }
 }
 function sync(){
- $('choose').disabled=busy;
+ for(const id of ['choose','chooseVideo','useCamera'])$(id).disabled=busy;
  $('run').disabled=busy||!photo;
  $('clear').disabled=busy||!photo&&!row;
  $('guides').disabled=!row?.ref.canvas;
@@ -119,7 +120,9 @@ function reset(){
  appearance.bind(null,null);
  for(const a of actors){restoreMaps(a,true);a.built=null}
  if(photo)photo.width=photo.height=1;
- photo=row=null;unsaved=false;
+ for(const {canvas} of clip?.refs||[])if(canvas!==photo)canvas.width=canvas.height=1;
+ photo=row=clip=null;unsaved=false;
+ $('frames').replaceChildren();$('frames').hidden=true;finishDetection();
  $('ref').width=$('ref').height=1;
  $('ref').hidden=true;$('hint').hidden=false;
  $('guides').checked=$('wide').checked=false;
@@ -127,7 +130,7 @@ function reset(){
  mode='style';exp='rest';
  active('modes','mode',mode);active('expressions','exp',exp);
  show();turn(0);
- say('Choose a portrait to start. JPEG, PNG or WebP up to 12 MB.');
+ say('Choose a photo or a short video, or use the camera.');
 }
 async function task(fn){
  if(busy)return;
@@ -151,6 +154,31 @@ async function readPhoto(file){
   say('Photo ready. Fit face & hair to compare the results.');
  }finally{bitmap.close()}
 }
+// Views from a video or the camera. The best one takes the place of the photo.
+function useClip(found){
+ reset();clip=found;photo=found.ref.canvas;
+ const ref=$('ref');ref.width=photo.width;ref.height=photo.height;
+ ref.getContext('2d').drawImage(photo,0,0);
+ ref.hidden=false;$('hint').hidden=true;
+ const n=found.refs.length;
+ $('frames').replaceChildren(...found.refs.map(({canvas,p})=>{
+  // Only the face, so that it can be seen at this size.
+  const c=document.createElement('canvas'),xs=p.map(v=>v.x),ys=p.map(v=>v.y),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,s=1.25*Math.max(w,h);
+  c.width=c.height=112;c.getContext('2d').drawImage(canvas,x+w/2-s/2,y+h/2-s/2,s,s,0,0,112,112);return c;
+ }));
+ $('frames').hidden=n<2;
+ say(n>1?n+' good front views found. Fit face & hair joins them.':'One good front view found. A longer clip, looking at the camera, gives more.');
+}
+async function askCamera(){
+ const box=$('camera');let stop=false;
+ box.onclose=()=>{stop=true};
+ const tell=(text,share=0)=>{if($('cameraHint').textContent!==text)$('cameraHint').textContent=text;$('cameraBar').value=share};
+ try{
+  say('Allow the camera to continue…');
+  const found=await fromCamera($('live'),{tell,stopped:()=>stop,open(){tell('Loading the face models…');box.showModal()}});
+  if(found)useClip(found);else say(stop?'Camera closed.':'No clear front view found.');
+ }finally{box.onclose=null;if(box.open)box.close()}
+}
 function describe(){
  if(!row.before)return 'Your saved face is open.';
  const error=[row.before,row.after].map(x=>mae(row.ref,x).toFixed(2)).join(' → ');
@@ -166,7 +194,7 @@ async function run(){
  draw();still.width=view.width;still.height=view.height;
  still.getContext('2d').drawImage(view,0,0);view.after(still);view.style.visibility='hidden';
  try{
-  const result=await solve(photo,study,loop.snap,n=>say('Refining the face · '+n+' / 4'));
+  const result=await solve(photo,study,loop.snap,n=>say('Refining the face · '+n+' / 4'),clip);
   if(!result.geo.valid)throw Error('Try another portrait with a relaxed expression.');
   if(!result.hair.valid)result.hair={valid:false,pulled:false,lift:2};
   if(result.hair.pulled&&!actors[2])actors[2]=await make(true);
@@ -254,6 +282,12 @@ async function start(){
   const file=$('file').files[0];$('file').value='';
   if(file)task(()=>readPhoto(file));
  };
+ $('chooseVideo').onclick=()=>$('videoFile').click();
+ $('videoFile').onchange=()=>{
+  const file=$('videoFile').files[0];$('videoFile').value='';
+  if(file)task(async()=>useClip(await fromVideo(file,say)));
+ };
+ $('useCamera').onclick=()=>task(askCamera);$('closeCamera').onclick=()=>$('camera').close();
  $('run').onclick=()=>task(run);
  $('clear').onclick=reset;
  busy=false;reset();

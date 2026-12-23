@@ -5,6 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {extractAppearance} from './palette.js';
+import {blendLooks} from './frames.js';
 import {restoreMaps,applyAppearance} from './materials.js';
 import {dressed} from '../wardrobe.js';
 import {releaseImage} from '../finish.js';
@@ -155,8 +156,9 @@ export function reopen(a,row){
  if(row.c.retain){before(a,row);row.original=offsets(a);a.reset()}
  return row;
 }
-export async function solve(canvas,a,snap,progress){
- const ref=await reference(canvas),quality=guards(ref);
+// `clip`: several views of one face, already measured.
+export async function solve(canvas,a,snap,progress,clip=null){
+ const ref=clip?.ref??await reference(canvas),quality=guards(ref);
  if(!quality.supported)throw Error('Face the camera directly for a more reliable fit.');
  const hair=ref.mask?hairstyle(ref):{valid:false};
  hair.lift=2;
@@ -199,6 +201,6 @@ export async function solve(canvas,a,snap,progress){
  }
  row.after=obs;
  after(a,row,1,false);row.geo=verify(a);
- row.appearance=extractAppearance(ref);
+ row.appearance=clip?blendLooks(clip.refs.map(extractAppearance)):extractAppearance(ref);
  return row;
 }

@@ -21,11 +21,11 @@ On the opening screen, select **Play song** to see A06 sing *Good Morning, Littl
 
 The same menu offers [White Clay](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06), a smooth mannequin that follows the body sliders. It changes the mesh, unlike the Clay surface preview.
 
-## Fit a face from a portrait
+## Fit a face from a photo, a video or the camera
 
-[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) opens a separate A06 workspace. Choose a single, evenly lit front portrait (JPEG, PNG or WebP, up to 12 MB and 24 megapixels). Select **Fit face & hair**, then adjust **Appearance**. The tool deforms the existing mesh and estimates hair and colors. Depth and hidden features are inferred, not scanned. Export the fitted character at rest from that page; the main editor does not automatically receive the fit.
+[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) opens a separate A06 workspace. Choose a single, evenly lit front portrait (JPEG, PNG or WebP, up to 12 MB and 24 megapixels). Or choose a short **Video**, or use the **Camera**: up to five good front views are found and joined. Select **Fit face & hair**, then adjust **Appearance**. The tool deforms the existing mesh and estimates hair and colors. Depth and hidden features are inferred, not scanned. **Use in Studio** puts the face on A06 in the editor. You can also export the fitted character at rest from that page.
 
-The first fit downloads detection models from Google. The photo stays in the browser tab. Use a photo you have permission to use. Exported textures may reflect the portrait even though the source image is not embedded.
+The first fit downloads detection models from Google. The photo, video or camera picture stays in the browser tab, and nothing is recorded. Use images you have permission to use. Exported textures may reflect the portrait even though the source image is not embedded.
 
 ### Compare the results
 

@@ -7,7 +7,7 @@ import {measure,sampleColors} from '../face-measure.js';
 let worker,sequence=0;
 export async function detect(image,segment=false){
  const bitmap=await createImageBitmap(image),job=++sequence;
- try{worker??=new Worker('fit-worker.js?v=portrait2')}catch(e){bitmap.close();throw e}
+ try{worker??=new Worker('fit-worker.js?v=face6')}catch(e){bitmap.close();throw e}
  const current=worker;
  return new Promise((resolve,reject)=>{
   const stop=()=>{
@@ -18,9 +18,10 @@ export async function detect(image,segment=false){
   current.onerror=current.onmessageerror=stop;
   current.onmessage=({data:r})=>{
    if(r.job!==job)return;clearTimeout(timer);
-   if(r.error)return reject(Error(r.error));
+   // `view`: only this picture is unsuitable. In a clip the next one may be fine.
+   if(r.error)return reject(Object.assign(Error(r.error),{view:!!r.view}));
    const match=measure(r.p);
-   if(!match)return reject(Error('Try a closer front view with eyes open and a relaxed mouth.'));
+   if(!match)return reject(Object.assign(Error('Try a closer front view with eyes open and a relaxed mouth.'),{view:true}));
    const points=align(r.p);
    resolve({...r,points,metrics:ratios(points),fit:match.fit,open:match.mouthOpen});
   };
