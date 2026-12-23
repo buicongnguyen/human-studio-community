@@ -45,5 +45,8 @@ h2{font-size:20px;letter-spacing:-.6px}
 #status{margin-top:16px;font-size:13px;min-height:38px}
 footer{margin:23px 0;color:#53696b;font-size:13px}
 .help{max-width:680px;padding:10vh 0}.help p{margin:22px 0}.help a{text-decoration:underline}
+.help .guides{flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.help .guides a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #98b4aa;border-radius:10px;background:#fff;text-decoration:none;font-weight:600}
+.help .guides a:hover,.help .guides a:focus-visible{background:#1d4746;color:#fff}
 @media(max-width:880px){.layout{grid-template-columns:100%}.intro{align-items:start;flex-direction:column}.panel{padding:18px}#shot{min-height:52vh}}
 @media(max-width:550px){header{padding:14px 0}nav{gap:11px;font-size:13px}.logo{font-size:16px}.logo small,.caption{display:none}.intro{margin:16px 0}.intro p{font-size:14px}.btn,button{font-size:13px;padding:12px}.transport{gap:9px;padding:12px}#play{width:61px}#shot{min-height:385px}.cast{left:9px;top:9px}#center{top:9px;right:9px}footer{align-items:start;font-size:12px}.layout{gap:13px}footer a{white-space:nowrap}}
