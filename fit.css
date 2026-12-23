@@ -1,0 +1,42 @@
+/* Human Studio Community · SPDX-License-Identifier: MPL-2.0 */
+*{box-sizing:border-box}body{background:#14171d;color:#eff2f8;font:14px/1.45 system-ui;margin:0;padding:16px max(12px,3vw);color-scheme:dark}
+header,main{max-width:1160px;margin:auto}
+header,.bar,.group,label,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}header{border-bottom:1px solid #343942;padding-bottom:14px}
+a{color:#c6baff;text-decoration:none}a:hover{text-decoration:underline}
+.brand{color:inherit;font-size:17px;font-weight:640}.brand b{background:#c1b4ff;border-radius:9px;padding:4px 9px;color:#221c33}
+h1{margin:0;letter-spacing:-.04em;font-size:30px;line-height:1.13}
+small{color:#b9aef4;letter-spacing:.12em;font-size:11px}
+.bar{margin:14px 0}.group{gap:4px}
+button{background:#252a34;border:1px solid #3b414f;font:inherit;font-weight:550;color:inherit;cursor:pointer;border-radius:8px;min-height:40px;padding:6px 12px}
+button:hover,button[aria-pressed=true]{background:#3c3558;color:#d6ceff;border-color:#b1a2fe}
+button:disabled{cursor:default;opacity:.5}.primary{background:#c1b4ff;color:#211a38;border-color:transparent}
+#choose{flex:1}#run{width:100%}
+#workspace{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.9fr);gap:20px}
+#photo,#stage{overflow:hidden;border-radius:12px;position:relative}
+#photo{aspect-ratio:4/5;background:#232832;border:1px dashed #566073;display:grid;place-items:center;text-align:center}
+#stage{aspect-ratio:8/5;background:radial-gradient(ellipse,#eeeef0,#b8c0c7)}
+canvas{display:block;position:absolute;object-fit:contain;width:100%;height:100%;inset:0;touch-action:none}
+#view{cursor:grab}#view:active{cursor:grabbing}[hidden]{display:none!important}
+#labels{position:absolute;bottom:12px;width:100%;display:grid;grid-template-columns:1fr 1fr;justify-items:center;pointer-events:none}
+#labels b{font-size:13px;font-weight:550;background:#101b20d9;padding:5px 12px;border-radius:7px;color:white}
+fieldset{margin:0;border:1px solid #353c48;min-width:0;background:#1c2028;border-radius:12px;padding:0 16px}fieldset:disabled{opacity:.6}
+p,footer,#hint{color:#b4bfd0;font-size:13px}p{margin:0}#status{margin:10px 0}
+footer{margin:18px 0;max-width:90ch}
+input{accent-color:#c1b4ff;margin:0;width:clamp(90px,12vw,180px)}input[type=checkbox]{width:17px;height:17px}
+output{min-width:50px;font-variant-numeric:tabular-nums;color:#d9cfff}
+@media(max-width:850px){
+ #workspace{display:flex;flex-direction:column;gap:8px}
+ .panel{display:grid;grid-template-columns:106px minmax(0,1fr);gap:6px 12px}
+ #photo{grid-row:1/4}#hint{font-size:11px}.panel .bar{margin:0;gap:4px}#status{font-size:12px;margin:0}
+ button{font-size:13px;padding:6px 9px}.preview .bar,#settings .bar{justify-content:center;gap:8px}
+ .bar{margin:10px 0}#labels{bottom:5px}#labels b{font-size:11px;padding:3px 6px}
+ label{gap:6px}fieldset{padding:0 8px}header{padding-bottom:8px}
+}
+@media(max-width:480px){
+ body{padding-top:10px}header{font-size:12px}.brand{font-size:14px}h1{font-size:24px}
+ .group{justify-content:center}#modes{width:100%}#modes button{flex:1;white-space:nowrap;padding:5px}
+ #angles button{padding:5px 7px;font-size:12px}.panel{grid-template-columns:88px minmax(0,1fr)}
+ #settings .bar>label:not(:has([type=checkbox])){width:100%;justify-content:space-between}
+ input[type=range]{width:44vw}
+}
