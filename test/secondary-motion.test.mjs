@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {dressed,pose} from './actor.mjs';
 import {secondaryMotion} from '../src/secondary-motion.js';
-import {club} from '../src/club.js';
+import {dances,fights} from '../src/actions.js';
 import {catalog} from '../src/catalog.js';
 
 function compiled(o){
@@ -20,22 +20,37 @@ function checks(a){
  return {hair,body,top};
 }
 const norm=v=>Math.hypot(v.x,v.y,v.z);
-test('Dance keeps both wrists outside the torso across the cast, regardless of viewer rotation',async()=>{
- for(const {id} of catalog){
-  const a=await dressed(id+'-lite.glb');
-  try{
-   const local=name=>a.model.worldToLocal(a.joints.get(name)[0].getWorldPosition(new T.Vector3()));
-   for(let i=0;i<=120;i++){
-    a.root.rotation.set(.3,i*.07,0);
-    pose(a,'Studio',{}, {move:'Dance',t:i/30});
-    const hips=local('Hips');
-    for(const side of ['Left','Right']){
-     const hand=local(side+'Hand').sub(hips);
-     assert.ok(Math.hypot(hand.x,hand.z)>.12*a.height*.01,id+' '+side+' frame '+i);
-    }
-   }
-  }finally{a.dispose()}
+// Skin and clothes of the trunk, posed. Heights are signed: below 0 is inside.
+function trunk(a){
+ return a.model.children.filter(o=>o.isSkinnedMesh&&o.visible&&!/^mesh_(hair|head|eyes|brows|lashes|teeth|tongue|sneakers)/.test(o.name)).map(o=>{
+  const {position,skinIndex,skinWeight}=o.geometry.attributes,own=o.skeleton.bones.map(b=>/^(Hips|Spine\d?|Neck|(Left|Right)UpLeg.*)$/.test(b.name)),ids=[];
+  for(let i=0;i<position.count;i+=3){let s=0;for(let k=0;k<4;k++)if(own[skinIndex.getComponent(i,k)])s+=skinWeight.getComponent(i,k);if(s>.9)ids.push(i)}
+  return {o,ids};
+ });
+}
+function depths(a,parts){
+ const found=['Left','Right'].flatMap(s=>['Hand','HandMiddle1','HandMiddle3','HandPinky2'].map(n=>({n:s+n,v:a.joints.get(s+n)[0].getWorldPosition(new T.Vector3()),d:.02,h:0}))),p=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4();
+ for(const {o,ids} of parts){
+  const {position,skinIndex,skinWeight,normal}=o.geometry.attributes;
+  const mats=o.skeleton.bones.map((b,k)=>new T.Matrix4().multiplyMatrices(b.matrixWorld,o.skeleton.boneInverses[k]).multiply(o.bindMatrix).elements);
+  for(const i of ids){
+   m.elements.fill(0);
+   for(let k=0;k<4;k++){const w=skinWeight.getComponent(i,k);if(w)mats[skinIndex.getComponent(i,k)].forEach((x,j)=>{m.elements[j]+=x*w})}
+   p.fromBufferAttribute(position,i).applyMatrix4(m);
+   for(const f of found){const d=p.distanceToSquared(f.v);if(d<f.d){f.d=d;f.h=n.fromBufferAttribute(normal,i).transformDirection(m).dot(p.clone().sub(f.v))*-1}}
+  }
  }
+ return found;
+}
+for(const {id} of catalog)test(id+' keeps both hands out of the body in every dance and fighting move',async()=>{
+ const a=await dressed(id+'-lite.glb');
+ try{
+  const parts=trunk(a);
+  for(const act of [...dances,...fights])for(let t=0;t<act.once;t+=.1){
+   pose(a,'Studio',{},{move:act.id,t});a.model.updateMatrixWorld(true);
+   for(const f of depths(a,parts))assert.ok(f.h>-.02,`${id} ${act.id} ${f.n} at ${t.toFixed(1)} s: ${(100*f.h).toFixed(1)} cm`);
+  }
+ }finally{a.dispose()}
 });
 function frame(a,t,move,profile={},heading=0){
  pose(a,'Studio',profile,{move,t});
@@ -107,7 +122,7 @@ test('supported outfit dampens the same pose, consistent across 20 to 60 Hz',asy
   assert.ok(Math.abs(1-slow/fast)<.2);
   assert.ok(Math.abs(1-hairSlow/tail)<.2);
   assert.ok(supported<fast*.6&&supported>fast*.35);
-  for(const move of ['Walk','Run',club[2].id,'Sing']){
+  for(const move of ['Walk','Run',dances[2].id,'Sing']){
    const [mc,mh]=peak(30,1,move);
    assert.ok(mc>0&&mc<.009&&mh>0&&mh<.07);
   }

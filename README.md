@@ -12,7 +12,7 @@ On the opening screen, select **Play song** to see A06 sing *Good Morning, Littl
 
 1. **Character → Body:** choose a character, hairstyle and outfit, then adjust proportions. [Compare A06 and A08](https://buicongnguyen.github.io/human-studio-community/#pair) using the same expression track.
 2. **Face:** move the timeline, adjust a smile or blink and select **Set keyframe**. Eye contact follows the camera in the preview only.
-3. **Motion → Dances:** choose one of [12 Club routines](https://buicongnguyen.github.io/human-studio-community/#club), then select a song to keep dancing while singing. The demo has timed lyrics and lip movements. Local audio without timing data uses an estimate.
+3. **Motion → Dances:** choose one of [six recorded dances](https://buicongnguyen.github.io/human-studio-community/#club), then select a song to keep dancing while singing. The demo has timed lyrics and lip movements. Local audio without timing data uses an estimate.
 4. **Scene → Save:** choose a backdrop and lighting, then select an output below. Wait for changes to finish loading before saving.
 
 **Sports outfit:** all five women, such as [F01](https://buicongnguyen.github.io/human-studio-community/#f01), can wear **Tank top & shorts**, with shoes or barefoot. **Body → Support → Sports bra fit** gives a rounder, steadier shape. Hair and chest follow the movement on screen; saved models contain the skeleton motion only.
@@ -23,9 +23,9 @@ The same menu offers [White Clay](https://buicongnguyen.github.io/human-studio-c
 
 ## Fit a face from a photo, a video or the camera
 
-[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) opens a separate A06 workspace. Choose a single, evenly lit front portrait (JPEG, PNG or WebP, up to 12 MB and 24 megapixels). Or choose a short **Video**, or use the **Camera**: up to five good front views are found and joined. Select **Fit face & hair**, then adjust **Appearance**. The tool deforms the existing mesh and estimates hair and colors. Depth and hidden features are inferred, not scanned. **Use in Studio** puts the face on A06 in the editor. You can also export the fitted character at rest from that page.
+[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) opens a separate A06 workspace. Choose a single, evenly lit front portrait (JPEG, PNG or WebP, up to 12 MB and 24 megapixels). You can also paste a picture (Ctrl+V or **Paste**), drop a file on the page, or paste a link to a picture. Links work only when the website allows it; copying the picture itself works on more sites. Or choose a short **Video**, or use the **Camera**: up to five good front views are found and joined. Select **Fit face & hair**, then adjust **Appearance**. The tool deforms the existing mesh and estimates hair and colors. Depth and hidden features are inferred, not scanned. **Use in Studio** puts the face on A06 in the editor. You can also export the fitted character at rest from that page.
 
-The first fit downloads detection models from Google. The photo, video or camera picture stays in the browser tab, and nothing is recorded. Use images you have permission to use. Exported textures may reflect the portrait even though the source image is not embedded.
+The first fit downloads detection models from Google. The photo, video or camera picture stays in the browser tab, and nothing is recorded. A picture link is opened directly from its own website, which sees a normal visit. Use images you have permission to use. Exported textures may reflect the portrait even though the source image is not embedded.
 
 ### Compare the results
 
@@ -63,7 +63,8 @@ In the editor, select **one built-in character** and a built-in action. Leave co
 | Goal | Choose in Save | What you get |
 |---|---|---|
 | Continue editing | Save project | A `.studio.json` settings file, not a model. **Copy link** shares a starting view without edits. |
-| Open in a 3D tool | Still / Moving character · GLB | A rigged character, optionally with one Club routine or four seconds of built-in motion and expression keys. No audio or custom clips. |
+| Open in a 3D tool | Still / Moving character · GLB | A rigged character, optionally with one dance, one fighting move or four seconds of built-in motion and expression keys. No audio or custom clips. |
+| Use in a game | Game fighter · GLB | One rigged character with 18 fighting moves, each as its own named clip. |
 | Use an avatar | Avatar · VRM | VRM 1.0 in T-pose, 54 humanoid mappings and nine expression presets. |
 | Capture the performance | Record video | Up to 90 seconds with the playing song, in WebM or MP4 depending on browser support. |
 

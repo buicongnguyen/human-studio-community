@@ -16,6 +16,7 @@ import {packed} from './export.js';
 import {packFit,openFit,withFit} from './saved.js';
 import {savedStyle} from '../project.js';
 import {fromVideo,fromCamera} from './video.js';
+import {incoming,pictureLink,fromClipboard,openLink,messages} from './incoming.js';
 const $=id=>document.getElementById(id);
 
 const render=createRenderer({alpha:true,antialias:true,canvas:$('view')});
@@ -77,7 +78,7 @@ function display(a){
  }
 }
 function sync(){
- for(const id of ['choose','chooseVideo','useCamera'])$(id).disabled=busy;
+ for(const id of ['choose','chooseVideo','useCamera','link','paste'])$(id).disabled=busy;
  $('run').disabled=busy||!photo;
  $('clear').disabled=busy||!photo&&!row;
  $('guides').disabled=!row?.ref.canvas;
@@ -130,7 +131,7 @@ function reset(){
  mode='style';exp='rest';
  active('modes','mode',mode);active('expressions','exp',exp);
  show();turn(0);
- say('Choose a photo or a short video, or use the camera.');
+ say('Choose, paste or drop a photo or a short video, or use the camera.');
 }
 async function task(fn){
  if(busy)return;
@@ -138,21 +139,75 @@ async function task(fn){
  try{show();await fn()}catch(e){say(e.message||'Please try another portrait.')}
  finally{busy=false;sync()}
 }
-async function readPhoto(file){
- if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12e6)throw Error('Choose a JPEG, PNG or WebP up to 12 MB.');
+// A copied picture arrives as PNG, several times larger than the photo it came from.
+async function readPhoto(file,limit=12){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>limit*1e6)throw Error('Choose a JPEG, PNG or WebP up to '+limit+' MB.');
  const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Could not read this image.')});
- try{
-  if(bitmap.width*bitmap.height>24e6||Math.min(bitmap.width,bitmap.height)<100)throw Error('Use a photo at least 100 px across and under 24 MP.');
-  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
-  const c=document.createElement('canvas');
-  c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
-  c.getContext('2d',{willReadFrequently:true}).drawImage(bitmap,0,0,c.width,c.height);
-  reset();photo=c;
-  const ref=$('ref');ref.width=c.width;ref.height=c.height;
-  ref.getContext('2d').drawImage(c,0,0);
-  ref.hidden=false;$('hint').hidden=true;
-  say('Photo ready. Fit face & hair to compare the results.');
- }finally{bitmap.close()}
+ try{usePicture(bitmap,bitmap.width,bitmap.height)}finally{bitmap.close()}
+}
+function usePicture(image,width,height){
+ if(width*height>24e6||Math.min(width,height)<100)throw Error('Use a photo at least 100 px across and under 24 MP.');
+ const scale=Math.min(1,1200/Math.max(width,height));
+ const c=document.createElement('canvas');
+ c.width=Math.round(width*scale);c.height=Math.round(height*scale);
+ c.getContext('2d',{willReadFrequently:true}).drawImage(image,0,0,c.width,c.height);
+ reset();photo=c;
+ const ref=$('ref');ref.width=c.width;ref.height=c.height;
+ ref.getContext('2d').drawImage(c,0,0);
+ ref.hidden=false;$('hint').hidden=true;
+ say('Photo ready. Fit face & hair to compare the results.');
+}
+// Something pasted, dropped or linked. This can happen by accident, so unsaved work is safe.
+async function take(found,limit){
+ if(!found)throw Error(messages.empty);
+ if(row&&unsaved&&!confirm('Replace this face?\n\nIt is not saved in the Studio yet.'))return say(describe());
+ if(found.file){
+  if(/^video\//.test(found.file.type))return useClip(await fromVideo(found.file,say));
+  return readPhoto(found.file,limit);
+ }
+ say('Opening the picture link…');
+ const image=await openLink(found.link);
+ usePicture(image,image.naturalWidth,image.naturalHeight);
+ $('link').value='';
+}
+function receive(){
+ const link=$('link'),box=$('photo'),label=()=>{$('paste').textContent=link.value.trim()?'Open':'Paste'};
+ link.oninput=label;
+ $('add').onsubmit=e=>{
+  e.preventDefault();
+  task(async()=>{
+   if(!link.value.trim())return take(await fromClipboard(),60);
+   const address=pictureLink(link.value);
+   if(!address)throw Error(messages.link);
+   await take({link:address});
+  }).then(label);
+ };
+ addEventListener('paste',e=>{
+  const found=incoming(e.clipboardData);
+  // Other text goes into the box as usual.
+  if(!found&&e.target===link)return;
+  e.preventDefault();
+  if(found?.link&&e.target===link)link.value=found.link;
+  task(()=>take(found,60)).then(label);
+ });
+ // Links and pictures of this page can be dragged too. They are not new faces.
+ let own=false;
+ addEventListener('dragstart',()=>{own=true});addEventListener('dragend',()=>{own=false});
+ const outside=e=>!own&&[...e.dataTransfer?.types||[]].some(t=>/^(Files|text\/uri-list|text\/html)$/.test(t));
+ const mark=on=>box.classList.toggle('dropping',on);
+ // Always take the drop: otherwise the browser leaves this page to show the file.
+ addEventListener('dragover',e=>{
+  if(!outside(e))return;
+  e.preventDefault();e.dataTransfer.dropEffect=busy?'none':'copy';mark(!busy);
+ });
+ addEventListener('dragleave',e=>{if(!e.relatedTarget)mark(false)});
+ addEventListener('drop',e=>{
+  mark(false);
+  if(!outside(e))return;
+  e.preventDefault();
+  const found=incoming(e.dataTransfer);
+  task(()=>take(found)).then(label);
+ });
 }
 // Views from a video or the camera. The best one takes the place of the photo.
 function useClip(found){
@@ -288,6 +343,7 @@ async function start(){
   if(file)task(async()=>useClip(await fromVideo(file,say)));
  };
  $('useCamera').onclick=()=>task(askCamera);$('closeCamera').onclick=()=>$('camera').close();
+ receive();
  $('run').onclick=()=>task(run);
  $('clear').onclick=reset;
  busy=false;reset();

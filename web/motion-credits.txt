@@ -6,10 +6,15 @@ https://creativecommons.org/licenses/by/3.0/
 Female1_A02_Sway (Idle), Female1_A04_Look (Look around),
 Female1_D3_ConversationGestures (Talk), Female1_B03_Walk1 (Walk),
 Female1_C03_Run (Run), Female1_A13_Skipping (Skip).
-Adapted by Human Studio: retargeted, edited, looped, resampled and compressed.
-Wave, Dance and Sing are authored overlays on Idle or Talk.
+Fighting: Male2_E8_Bounce (Guard), Male2_E1_JabLeft (Jab), Male2_E4_CrossRight (Cross punch), Male2_E6_HookRight (Hook punch), Male2_E5_HookLeft (Left hook), Male2_E8_UppercutRight (Uppercut), Male2_E11_BackfistLeft (Backfist), Male2_G2_FrontKick (Front kick), Male2_G1_SidekickLeadingLeft (Side kick), Male2_G9_RoundhouseRightT2 (Roundhouse kick), Male2_G4_SpinningBackKick (Spin kick), Male2_G6_AxeKick (Axe kick), Male2_G16_DoubleKick (Double kick), Male2_E17_BlockMiddleHigh (Block), Male2_E19_DodgeLeft (Dodge left), Male2_E20_DodgeRight (Dodge right), Male2_E21_DuckLeft (Duck), Male2_D11_ReadyToTaunt1ToReady (Taunt).
+Adapted by Human Studio: retargeted, trimmed, turned to the front, smoothed, looped, resampled and compressed; finger poses added.
+Wave and Sing are authored overlays on Idle or Talk.
 Seated pose: Sitting_Idle_Loop, Quaternius Universal Animation Library Standard.
 https://quaternius.com/packs/universalanimationlibrary.html
 CC0 https://creativecommons.org/publicdomain/zero/1.0/ — authored, retargeted.
 No endorsement implied.
-Club: original procedural dance sequences on an Idle reference pose. No Mixamo clips included.
+Dances: Carnegie Mellon University Motion Capture Database, takes 61_01 (Salsa), 93_03 (Charleston), 93_06 (Lindy hop), 94_02 (Indian dance), 94_01 (Indian stage dance), 05_02 (Modern dance).
+http://mocap.cs.cmu.edu
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Adapted in the same way. These recordings may be used in products; the recordings themselves may not be resold, even converted.
+No Mixamo clips included.

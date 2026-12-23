@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {project} from '../src/project.js';
 import {hello} from '../src/motion.js';
 import {codes} from '../src/body.js';
-const data={format:'hs-project/1',id:'s06',style:{shirt:'#294aff',hair:'#993322',bottom:'#ffff00'},shape:{thigh:20},gaze:.12,move:'Dance',time:1,keys:hello};
+const data={format:'hs-project/1',id:'s06',style:{shirt:'#294aff',hair:'#993322',bottom:'#ffff00'},shape:{thigh:20},gaze:.12,move:'Salsa',time:1,keys:hello};
 test('projects restore all public humans without including arbitrary fields or imported files',()=>{
  for(const id of codes){
   const input={...data,id,source:'local.glb',audio:'private.wav'};

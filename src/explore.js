@@ -3,6 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {travelled,along} from './recorded.js';
 import * as T from 'three';
 import {createRenderer} from './renderer.js';
 import {dressed} from './wardrobe.js';
@@ -20,6 +21,7 @@ scene.background=new T.Color(0xc2e3ef);scene.fog=new T.FogExp2(0xc2e3ef,.035);
 scene.add(new T.HemisphereLight(0xfffaf2,0xffdbbc,1.66));
 const sun=new T.DirectionalLight(0xfff4dc,2);sun.position.set(-4,7,3);scene.add(sun);
 const blocks=park(scene),pos=new T.Vector3();
+const way=new T.Vector3();
 const shadow=new T.Mesh(new T.CircleGeometry(.43,32),new T.MeshBasicMaterial({color:0x553a23,transparent:true,opacity:.26}));
 shadow.rotation.x=-Math.PI/2;shadow.scale.y=.57;scene.add(shadow);
 const lite=matchMedia('(pointer:coarse),(max-width:900px)').matches;
@@ -98,9 +100,9 @@ async function load(id){
 who.replaceChildren(...catalog.map(c=>new Option(c.label,c.id)));
 who.onchange=()=>load(who.value);
 canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent='Graphics interrupted. Reload to restart.'});
-import {addClub} from './club.js';
+import {addRoutines,routine} from './actions.js';
 import {onPress} from './press.js';
-const activity=$('activity');addClub(activity);
+const activity=$('activity');addRoutines(activity);
 let seated=false;
 activity.onchange=()=>{activity.blur();
  if(seated)pos.x-=Math.sign(pos.x)*.9;
@@ -120,6 +122,7 @@ function grounding(a){
  const contacts=feet.map(()=>({anchor:null}));
  const soles=feet.map(f=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y);
  return motion=>{
+   if(routine(motion))return; // Recorded moves stand on the floor already, and may jump.
    read();let gap=1;
    let support=-1;
    feet.forEach((f,i)=>{
@@ -176,7 +179,8 @@ function frame(now){
  actor.root.scale.setScalar(1/2.4);actor.root.rotation.y=heading;actor.root.position.copy(pos);actor.root.position.y=.86-.25/2.4;
  // The raised path and grass have different top surfaces in park.js.
  const floor=Math.abs(pos.x)<=2.07||Math.abs(pos.z+6)<=2.07?0:-.02;
- actor.root.position.y+=floor;shadow.position.set(pos.x,floor+.006,pos.z);
+ actor.root.position.y+=floor;travelled(actor,way);shadow.position.set(pos.x+way.x,floor+.006,pos.z+way.z);
+ if(routine(pose.move))along(way,.3);else way.set(0,0,0);
  const dist=zoom*Math.max(1,.59/cam.aspect),r=Math.cos(pitch)*dist;
  // Keep the follower in front of intervening trunks, posts and benches.
  let reach=r;
@@ -184,8 +188,8 @@ function frame(now){
    const u=x-pos.x,v=z-pos.z,t=u*si+v*co;
    if(t>0&&t<reach+.4&&Math.abs(u*co-v*si)<radius)reach=Math.min(reach,Math.max(.8,t-radius));
  }
- cam.position.set(pos.x+si*reach,Math.max(.23,1+Math.sin(pitch)*dist+(r-reach)*.35),pos.z+co*reach);
- cam.lookAt(pos.x,.91,pos.z);
+ cam.position.set(pos.x+way.x+si*reach,Math.max(.23,1+Math.sin(pitch)*dist+(r-reach)*.35),pos.z+way.z+co*reach);
+ cam.lookAt(pos.x+way.x,.91,pos.z+way.z);
  actor.contact(cam);
  renderer.render(scene,cam);
 }

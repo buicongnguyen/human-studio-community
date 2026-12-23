@@ -3,14 +3,19 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {routine,dancer} from './club.js';
+import {routine,packFile} from './actions.js';
+import {readPack,recorded} from './recorded.js';
+import {skinHelpers} from './skin-helpers.js';
 import {lookup} from './catalog.js';
 import * as T from 'three';
 import {unpack,fitBody} from './body.js';
 import {clearance} from './clearance.js';
+// One recording serves everybody, so load it once. Try again after a failure.
+let pack;
+const recording=()=>pack??=unpack(packFile).then(readPack).catch(e=>{pack=null;throw e});
 export async function prepare(actor,src){
- const [body,tracks]=await Promise.all([
-   unpack(lookup(src).body),unpack(lookup(src).moves)
+ const [body,tracks,moves]=await Promise.all([
+   unpack(lookup(src).body),unpack(lookup(src).moves),recording()
  ]);
  actor.home=actor.joints.get('Hips')[0].position.clone();
  actor.fit=fitBody(actor,body,src);
@@ -33,7 +38,7 @@ export async function prepare(actor,src){
    }
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
- const dance=dancer(actor),clear=clearance(actor);
+ const perform=recorded(actor,moves),helpers=skinHelpers(actor),clear=clearance(actor);
  actor.refreshReach=()=>clear?.refresh();
  // Use the model frame for gestures. Bone-local axes differ between arms;
  // applying mirrored angles to them can drive one wrist through the shirt.
@@ -55,17 +60,24 @@ export async function prepare(actor,src){
  }
  actor.stopMotion=reset;
  actor.playMotion=(name,time,dt,phase)=>{
-   const club=routine(name);
-   const gesture=club||['Dance','Wave','Sing'].includes(name);
+   const known=routine(name);
+   if(known){
+     mixer.stopAllAction();active=null;
+     perform(known.id,time);
+     // The recorded people were slimmer than some of ours.
+     clear?.apply();
+     return;
+   }
+   const gesture=['Wave','Sing'].includes(name);
    const action=actions[gesture?(name==='Sing'?'Talk':'Idle'):name];
    if(!action)return;
    if(active!==action){
      action.reset().play();
-     if(active&&dt&&!club)action.crossFadeFrom(active,.19,false);
+     if(active&&dt)action.crossFadeFrom(active,.19,false);
      else if(active)active.stop();
      active=action;
    }
-   if(club){action.stopFading().setEffectiveWeight(1);action.time=0;mixer.update(0)}else if(dt){
+   if(dt){
      if(phase!=null)action.time=phase*action.getClip().duration-dt;
      mixer.update(dt);
    }else{
@@ -80,26 +92,15 @@ export async function prepare(actor,src){
    hips.position.copy(target.getObjectByName('Hips').position).sub(origin).multiplyScalar(actor.home.y/origin.y).add(actor.home);
    const cycle=time*Math.PI*2;
    const rotate=(bone,x,y,z)=>actor.joints.get(bone)[0].rotateX(x).rotateY(y).rotateZ(z);
-   if(club)dance(club,time);
-   if(name==='Dance'||name==='Wave')actor.model.getWorldQuaternion(world);
-   if(name==='Dance'){
-     const a=Math.sin(cycle);
-     hips.position.x+=a*.065;hips.position.y-=.045*Math.sin(cycle*2)**2;
-     rotate('Spine',0,.22*a,-.12*a);
-     for(const side of ['Left','Right']){
-       const sign=side==='Left'?1:-1;
-       const swing=sign*a;
-       aim(side+'Arm',side+'ForeArm',sign*(.53+.23*swing),-.75+.26*swing,.24-.38*swing);
-       aim(side+'ForeArm',side+'Hand',sign*(.18+.29*swing),-.52+.37*swing,.61+.16*Math.cos(cycle));
-     }
-   }
+   if(name==='Wave')actor.model.getWorldQuaternion(world);
    if(name==='Wave'){
      aim('RightArm','RightForeArm',-.82,-.08,.5);
      aim('RightForeArm','RightHand',.32*Math.sin(2*cycle),1,.25);
+     helpers();
    }
    if(name==='Sing')rotate('Head',.05*Math.sin(cycle),.09*Math.cos(cycle*.5),0);
-   // Dances and imported moves keep their own arms.
-   if(!club&&name!=='Dance'&&name!=='Custom')clear?.apply();
+   // Imported moves keep their own arms, and do not know our extra joints.
+   if(name==='Custom')helpers();else clear?.apply();
  };
  // Hold the sitting pose for a moment to fit clothes to it. Returns the way back.
  actor.seatedPose=()=>{
@@ -111,7 +112,7 @@ export async function prepare(actor,src){
    }
    return ()=>{for(const [b,q] of kept)b.quaternion.copy(q);actor.model.updateMatrixWorld(true)};
  };
- actor.hasMotion=name=>!!routine(name)||!!actions[name]||['Wave','Dance','Sing'].includes(name);
+ actor.hasMotion=name=>!!routine(name)||!!actions[name]||['Wave','Sing'].includes(name);
  actor.setCustom=clip=>{
    reset();
    const tracks=clip.tracks.filter(t=>t.name.endsWith('.quaternion')&&rest.has(t.name.split('.')[0]));

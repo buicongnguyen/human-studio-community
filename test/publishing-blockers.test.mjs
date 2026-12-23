@@ -8,7 +8,7 @@ import {secondaryMotion} from '../src/secondary-motion.js';
 import {outline} from '../src/tank-edge.js';
 import {bakeSkinTint} from '../src/finish.js';
 import {catalog} from '../src/catalog.js';
-import {club} from '../src/club.js';
+import {dances,routine} from '../src/actions.js';
 
 const women=catalog.filter(c=>c.family==='female').flatMap(c=>[c.id,c.id+'-lite']);
 const TURNS=6;
@@ -75,8 +75,8 @@ test('hair and chest carry on when a clip loops, and still reset when the time b
   const a=await dressed('f01-lite.glb',{outfit:'tank',haircut});
   try{
    const hair=a.model.children.find(o=>o.name.startsWith('mesh_hair-'));
-   for(const move of ['Dance','Run','Walk',club[7].id]){
-    const seconds=club.find(c=>c.id===move)?.seconds??4,n=Math.round(seconds*60);
+   for(const move of ['Run','Walk',dances[3].id]){
+    const seconds=routine(move)?.seconds??4,n=Math.round(seconds*60);
     const step=(t,period=seconds)=>{pose(a,'Studio',{},{move,t});secondaryMotion(a,t,{move,profile:{}},0,period)};
     step(0);
     const shader={...T.ShaderLib.standard,uniforms:{}};hair.material.onBeforeCompile(shader);

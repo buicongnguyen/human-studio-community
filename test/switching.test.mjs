@@ -32,7 +32,7 @@ test('saving, exporting and the Explore link all look at the change that is on i
   assert.match(body(name,end),/^[^\n]+\n if\(change\.now\)return message\(WAIT\);/,name);
  const tools=body('function syncTools()','\n}');
  assert.match(tools,/\$\('saveProject'\)\.disabled=[^;]*!!change\.now;/);
- assert.match(tools,/\['glb','animated','vrm'\]\)\$\(id\)\.disabled=[^;]*!!change\.now;/);
+ assert.match(tools,/\['glb','animated','fightPack','vrm'\]\)\$\(id\)\.disabled=[^;]*!!change\.now;/);
  assert.match(body('function exploreLink()','\n}'),/removeAttribute\('href'\)/);
  for(const text of ['Wait until the character is ready.','Stopped. The body stays as it was.'])assert.equal(entries.get(text)?.length,8,text);
 });

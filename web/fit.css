@@ -12,6 +12,8 @@ button{background:#252a34;border:1px solid #3b414f;font:inherit;font-weight:550;
 button:hover,button[aria-pressed=true]{background:#3c3558;color:#d6ceff;border-color:#b1a2fe}
 button:disabled{cursor:default;opacity:.5}.primary{background:#c1b4ff;color:#211a38;border-color:transparent}
 #sources{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 8px}#go{display:flex;gap:6px}.panel button{min-height:44px}#run{flex:1}
+#add{display:flex;gap:6px;margin:0 0 8px}#link{flex:1;width:0;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#1c2028;border:1px solid #3b414f;border-radius:8px;padding:6px 10px}#link::placeholder{color:#a3aec0;font-size:13px}#paste{min-width:66px}
+#photo.dropping{outline:3px solid #c1b4ff;background:#3c3558}
 #workspace{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.9fr);gap:20px}
 #photo,#stage{overflow:hidden;border-radius:12px;position:relative}
 #photo{aspect-ratio:1;background:#232832;border:1px dashed #566073;display:grid;place-items:center;text-align:center}
@@ -74,4 +76,4 @@ summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
 #liveBox{position:relative;overflow:hidden;border-radius:10px;background:#0c0e12;aspect-ratio:3/4;max-height:62vh;margin:auto}
 #live{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#liveBox i{position:absolute;inset:14% 22%;border:3px solid #c1b4ffb0;border-radius:50%}
 #cameraHint{font-size:18px;font-weight:600;color:#eff2f8;margin:12px 0 8px;min-height:1.45em}#cameraBar{width:100%;height:10px;accent-color:#c1b4ff;margin-bottom:12px}#closeCamera{width:100%;min-height:44px}
-@media(max-width:850px){#photo{grid-row:1/3}#sources{margin:0;gap:4px}#go{align-self:start}#frames,#status{grid-column:1/-1}#frames{order:1;grid-template-columns:repeat(5,56px);margin:0}#status{order:2}#next{order:3}}
+@media(max-width:850px){#photo{grid-row:1/3}#sources{margin:0;gap:4px}#go{align-self:start}#add,#frames,#status{grid-column:1/-1}#add{order:1;margin:0}#frames{order:1;grid-template-columns:repeat(5,56px);margin:0}#status{order:2}#next{order:3}}

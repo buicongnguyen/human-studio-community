@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="editor.css?v=face6">
+<link rel="stylesheet" href="editor.css?v=moves1">
 </head>
 <body>
 <script defer src="shell.js?v=flow1"></script>
@@ -30,7 +30,7 @@
 <div data-tool="Character">
 <h2>Choose a character</h2>
 <div id="cast" class="cards" role="group" aria-label="Character"></div>
-<div class="pair"><a class="card" href="fit.html?v=face6" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a></div>
+<div class="pair"><a class="card" href="fit.html?v=moves1" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a></div>
 </div>
 <div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare A06 and A08 →</a></div>
 <div id="editing">
@@ -73,6 +73,8 @@
 <div id="pose" class="choices" role="group" aria-label="Actions"></div>
 <h2>Dances</h2>
 <div id="dances" class="choices" role="group" aria-label="Dances"></div>
+<h2>Fighting</h2>
+<div id="fights" class="choices" role="group" aria-label="Fighting"></div>
 <section id="sing"><h2>Songs</h2>
 <p>Pick a dance, then a song, to dance and sing together.</p>
 <button id="village">▶ Good Morning, Little Village</button>
@@ -83,7 +85,7 @@
 <div id="motionFile"><h2>Your motion file</h2><button id="importClip">Open GLB or FBX motion</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
 <p><a href="motion-credits.txt">Motion credits ↗</a> · <a href="support.html#donate" target="_blank" rel="noopener">Support the studio ↗</a></p></div>
 <div data-tool="Face" hidden>
-<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=face6" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
+<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=moves1" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
 <button id="portraitReset" hidden>Reset face fit</button>
 <input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <dialog id="portraitBox" aria-label="Photo preview · 5 points">
@@ -134,6 +136,7 @@
 <h3>Starting pose</h3><div id="rest" class="choices two" role="group" aria-label="Starting pose"></div>
 <button id="glb" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 9h14M12 9v6m-3 7 1-7V9m5 13-1-7V9"/></svg><span><b>Still character · GLB</b><small>With a skeleton, for Blender, Unity and games.</small></span></button>
 <button id="animated" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM4 11l4-4 5 2 3 4h5m-9-4-3 6 6 2 1 5m-7-7-3 5H2"/></svg><span><b>Moving character · GLB</b><small>Adds the chosen action and face animation.</small></span></button>
+<button id="fightPack" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm2 4v6l-4 7m4-7 4 7M11 10l5 1 4-3m-9 2-5 1V7"/></svg><span><b>Game fighter · GLB</b><small>All fighting moves in one file, each as its own clip.</small></span></button>
 <button id="vrm" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 10c0-9 16-9 16 0"/></svg><span><b>Avatar · VRM</b><small>For VTuber and VR apps, in a T-pose.</small></span></button>
 <p>No audio or your own motion files. <a href="EXPORT_LICENSE.md" target="_blank" rel="noopener">Export terms ↗</a></p></section>
 <div id="buildFiles"><h2>Body shape only</h2>
@@ -161,7 +164,7 @@
 <button id="compare" aria-pressed="false" title="Show two characters side by side"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button></div>
 <div id="shot"><div class="guides"></div><canvas tabindex="0" aria-label="Character. Drag to orbit, scroll or pinch to zoom."></canvas>
 <div id="lyrics" hidden></div><span id="take"></span>
-<div id="dock"><button id="capture" title="Save viewport PNG"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3Zm13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span>Picture</span></button><button id="rig" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><span>Skeleton</span></button><button id="grid" aria-pressed="false" title="Alignment grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 8h16M12 4v16"/></svg><span>Grid</span></button></div>
+<div id="dock"><button id="capture" title="Save viewport PNG"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3Zm13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span>Picture</span></button><button id="rig" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><span>Skeleton</span></button><button id="grid" aria-pressed="false" title="Alignment grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 8h16M12 4v16"/></svg><span>Grid</span></button><button id="dots" aria-pressed="true" title="Drag circles on the face to change its shape" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3c9 0 9 9 6 14-3 5-9 5-12 0C3 12 3 3 12 3Z"/><path d="M8.500 10a1 1 0 1 0 0 .1m8 0a1 1 0 1 0 0 .1M13 16a1 1 0 1 0 0 .1"/></svg><span>Circles</span></button></div>
 <p role="status" id="status"></p>
 </div>
 <div class="bar">
@@ -174,4 +177,4 @@
 <button id="record"><span>Record video</span></button>
 </div>
 </section>
-</main><script src="app.js?v=face6"></script></body></html>
+</main><script src="app.js?v=moves1"></script></body></html>

@@ -6,7 +6,9 @@
 import {photoPreview} from './portrait.js';
 import {palettes} from './face-color.js';
 import {faceGroups} from './face-shape.js';
-import {club,routine} from './club.js';
+import {faceCircles} from './face-circles.js';
+import {travelled,along} from './recorded.js';
+import {dances as danceList,fights as fightList,routine} from './actions.js';
 import {choices} from './choices.js';
 import {changes} from './change.js';
 import {catalog,pairFor,wardrobe,bodies} from './catalog.js';
@@ -16,7 +18,7 @@ import {dressed} from './wardrobe.js';
 import {WEAK} from './android.js';
 import {bodyOf} from './bodies.js';
 import {exportRig,download} from './export.js';
-let song,recording,exporting=false;
+let song,recording,exporting=false,faceDots;
 import './language-ui.js';
 import {createRenderer} from './renderer.js';
 import {project,savedStyle,linkedMode,withMode} from './project.js';
@@ -72,6 +74,7 @@ new MutationObserver(()=>{
  $('status').classList.toggle('show',!!text);clearTimeout(hide);
  if(!text.endsWith('…'))hide=setTimeout(()=>$('status').classList.remove('show'),Math.max(4500,text.length*90));
 }).observe($('status'),{childList:true});
+const follow=new T.Vector3();
 function draw(){
  if($('shot').classList.contains('preview'))return;
  const pair=pairs[which];
@@ -93,7 +96,13 @@ function draw(){
    secondaryMotion(c,seconds,settings,0,running&&!vocal?length:0);
    if(j>=3&&realistic.contact)c.contact(cam);
  });
+ const dancer=characters[which];
+ if(!comparing&&dancer?.home&&routine(settings.move)&&!shaping())along(travelled(dancer,follow));else follow.set(0,0,0);
+ if(recording)faceDots?.clean();
+ cam.position.add(follow);cam.updateMatrixWorld();
  renderer.render(scene,cam);
+ cam.position.sub(follow);cam.updateMatrixWorld();
+ faceDots?.update();
  recordFrame();
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
  $('time').value=Math.round(time*100);
@@ -123,7 +132,7 @@ function stop(){
  if(song?.active)song.close();
  cancelAnimationFrame(pending);
  if(running){$('play').textContent='Play';$('play').classList.remove('on')}
- running=false;
+ if(running){running=false;faceDots?.update()}
 }
 function play(t){
  if(!running)return;
@@ -216,19 +225,24 @@ function inspect(region){
  bone.getWorldPosition(target);
 
  const half=cam.top-cam.bottom;
- const vertical=head ? .51:.81;
- const horizontal=(head ? .54:.93)+(comparing?(head ? .795:1.475):0);
+ // Close enough to reach the circles with a finger.
+ const close=head&&shaping(),eyes=close&&actor.joints.get('LeftEye')?.[0].getWorldPosition(new T.Vector3()).y;
+ const vertical=close?.38:head ? .51:.81;
+ const horizontal=(close?.3:head ? .54:.93)+(comparing?(head ? .795:1.475):0);
  if(comparing){
   const other=characters[pairs[which].find(id=>id!==which)];
   const point=other.joints.get(head?'Head':'Hips')[0].getWorldPosition(new T.Vector3());
   target.lerp(point,.5);
  }
+ target.sub(follow);
  const zoom=Math.min(half/(2*vertical),(cam.right-cam.left)/(2*horizontal));
- target.y+=head ? .135:-.13;
+ if(eyes)target.y=eyes-.07;else target.y+=head ? .135:-.13;
  cam.zoom=T.MathUtils.clamp(zoom,.45,9);
  orbit.target.copy(target);cam.position.copy(target).add(new T.Vector3(0,0,7));
  cam.updateProjectionMatrix();orbit.update();draw();
 }
+// The face can be shaped on screen: one person of the Studio, with the Face panel open.
+const shaping=()=>!!faceDots?.on&&steps.dataset.step==='Face'&&!comparing&&!files.has(which)&&!!characters[which]?.faceReach;
 const views=choices($('view'),show);
 function show(v){
  if(v==='Head'||v==='Hips')inspect(v);
@@ -340,10 +354,11 @@ function preview(){
 }
 
 const change=changes(()=>syncTools()),WAIT='Wait until the character is ready.';
-const poses=choices($('pose'),perform),dances=choices($('dances'),perform);
+const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform);
 const still=[['Still','A-pose'],['TPose','T-pose']];
-poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Dance:'Dance',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
-for(const c of club)dances.add(c.id,c.label).title=c.bpm+' BPM';
+poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
+for(const a of danceList)dances.add(a.id,a.label);
+for(const a of fightList)fights.add(a.id,a.label);
 poses.value='Still';
 // The pose that GLB files start in. It follows the pose on screen, and changes it when nothing else plays.
 const rest=choices($('rest'),v=>{if(standing(realistic.move)){setMove(v);draw()}});
@@ -353,6 +368,7 @@ const standing=move=>still.some(([key])=>key===move);
 async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(3,true)};
 async function select(i,pair=false){
+ faceDots?.release();
  const nonce=change.begin({kind:'cast',which:i});
  if(pair||files.has(i))timelineMode();
  $('play').disabled=!characters[which];
@@ -400,7 +416,7 @@ async function select(i,pair=false){
   }
   poses.remove('Custom');
   setMove(files.has(i)?'Still':realistic.move==='Custom'?rest.value:realistic.move);
-  for(const list of [poses,dances])list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
+  for(const list of [poses,dances,fights])list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
   $('anatomy').hidden=false;
   syncTools();
   $('compare').setAttribute('aria-pressed',pair);
@@ -422,10 +438,10 @@ async function select(i,pair=false){
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
 $('rig').onclick=()=>{realistic.rig=!realistic.rig;$('rig').setAttribute('aria-pressed',realistic.rig);draw()};
-function setMove(move){realistic.move=move;poses.value=dances.value=move;if(standing(move))rest.value=move}
+function setMove(move){realistic.move=move;poses.value=dances.value=fights.value=move;if(standing(move))rest.value=move}
 function perform(next){
  // A dance joins the song that is playing. Any other action ends it.
- if(song.active&&routine(next)){setMove(next);draw();return message('Dancing to the song.')}
+ if(song.active&&routine(next)?.kind==='dance'){setMove(next);draw();return message('Dancing to the song.')}
  timelineMode();
  if(!keep())return setMove(realistic.move);
  setMove(next);seek(0);
@@ -466,7 +482,7 @@ function showPanel(name){
  if(!song.active)offerSong(welcome&&name!=='Face');
  for(const button of panels)button.setAttribute('aria-pressed',button.dataset.panel===name);
  for(const section of document.querySelectorAll('aside [data-tool]'))section.hidden=section.dataset.tool!==name;
- $('panelTitle').textContent=name;
+ $('panelTitle').textContent=name;$('dots').hidden=name!=='Face';
  $('scroll').scrollTop=0;
  const next=following(name);
  $('next').hidden=!next;
@@ -474,6 +490,7 @@ function showPanel(name){
  if(name==='Face'&&last!=='Face'){
   away={view:views.value,position:cam.position.clone(),target:orbit.target.clone(),zoom:cam.zoom};
   show('Head');
+  if(shaping())message('Drag a circle to shape the face.');
  }else if(name!=='Face'&&last==='Face'){
   // Restore only when the close-up was left as it was.
   if(away&&views.value==='Head'){
@@ -493,7 +510,7 @@ function syncTools(){
  $('stylePanel').hidden=files.has(which);
  const local=files.has(which);
  $('saveProject').disabled=which<3||local||comparing||!!change.now;
- for(const id of ['glb','animated','vrm'])$(id).disabled=local||comparing||exporting||!!change.now;
+ for(const id of ['glb','animated','fightPack','vrm'])$(id).disabled=local||comparing||exporting||!!change.now;
  $('exportNote').hidden=!local&&!comparing;
  if(local||comparing)$('exportNote').textContent=blocked();
  $('buildFiles').hidden=$('photoShape').hidden=$('faceLook').hidden=local;
@@ -510,7 +527,7 @@ for(const button of panels)button.onclick=()=>showPanel(button.dataset.panel);
 $('grid').onclick=()=>$('grid').setAttribute('aria-pressed',$('shot').classList.toggle('showGrid'));
 $('capture').onclick=$('savePicture').onclick=()=>{
  const out=document.createElement('canvas');
- out.width=canvas.width;out.height=canvas.height;
+ out.width=canvas.width;out.height=canvas.height;faceDots.clean();
  const ctx=out.getContext('2d'),bg=backdrop;
  const [center,edge]=[['#8a93a2','#414855'],['#fff','#c6cfda'],['#f4e9dd','#968981']][bg];
  ctx.save();
@@ -582,7 +599,7 @@ function finishRecording(){
 $('music').addEventListener('ended',finishRecording);
 $('music').addEventListener('pause',()=>{if(song.active)finishRecording()});
 const blocked=()=>files.has(which)?'Local files cannot be exported here.':comparing?'Turn off Compare to save one character.':'Choose a built-in action first. Your own motion file cannot be saved.';
-async function saveRig(animated,vrm=false){
+async function saveRig(animated,vrm=false,pack=false){
  if(change.now)return message(WAIT);
  if(exporting)return;
  if(which<3||comparing||files.has(which)||realistic.move==='Custom'){
@@ -596,8 +613,8 @@ async function saveRig(animated,vrm=false){
  message('Preparing your file…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm,rest:start});
-  download(blob,names[id]+(style.bodyMode?'-'+style.bodyMode:'')+(vrm?'.vrm':(animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
+  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm,rest:start,pack});
+  download(blob,names[id]+(style.bodyMode?'-'+style.bodyMode:'')+(vrm?'.vrm':(pack?'-fighting':animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
   message('3D file saved · '+(vrm?'VRM':'GLB'));
  }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
  finally{exporting=false;syncTools()}
@@ -605,6 +622,7 @@ async function saveRig(animated,vrm=false){
 $('vrm').onclick=()=>saveRig(false,true);
 $('glb').onclick=()=>saveRig(false);
 $('animated').onclick=()=>saveRig(true);
+$('fightPack').onclick=()=>saveRig(true,false,true);
 const looks=codes.map(savedStyle);
 // Body mode. A mode that came from a link, or that replaced one that could not load, is not saved.
 const visiting=new Set(),NO_BODY={android:'Could not load the Android body. Choose it again in Body.','white-clay':'Could not load the White Clay body. Choose it again in Body.'};
@@ -621,7 +639,7 @@ function syncBody(){
  $('clothesNote').hidden=!on;$('modeNote').hidden=$('plateNote').hidden=on!=='android';$('clayNote').hidden=on!=='white-clay';
  bodyEditor.limit(on==='android'?WEAK[code]:[]);
  $('supportRow').hidden=!!on;
- lookControls(change.now?.kind!=='look');
+ lookControls(change.now?.kind!=='look');faceDots.update();
  exploreLink();
 }
 // Explore loads its own character. While one is on its way, the link names that one, never the
@@ -670,19 +688,35 @@ for(const [group,controls] of Object.entries(faceGroups)){
   const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
   input.type='range';input.min=-100;input.max=100;input.id='face-'+key;
   label.append(name,input,output);panel.append(label);faceSliders.set(key,input);
-  const change=save=>{
-   const face=Object.fromEntries([...faceSliders].map(([k,i])=>[k,+i.value]).filter(([,v])=>v));
-   const {face:_,...rest}=looks[which-3],style=Object.keys(face).length?{...rest,face}:rest;
-   cancelAnimationFrame(faceFrame);
-   if(save)return setStyle(style);
-   looks[which-3]=style;output.textContent=input.value+'%';
-   faceFrame=requestAnimationFrame(()=>{syncStyle();draw()});
-  };
-  input.oninput=()=>change(false);input.onchange=()=>change(true);
+  input.oninput=()=>{output.textContent=input.value+'%';faceDots.slide(key);shapeFace(false)};
+  input.onchange=()=>{shapeFace(true);faceDots.fade()};
  }
  facePanels.set(group,panel);faceParts.add(group,group);$('faceSliders').append(panel);
 }
 faceParts.value='Face';
+// Both the sliders and the circles on the face end here.
+function shapeFace(save){
+ const face=Object.fromEntries([...faceSliders].map(([k,i])=>[k,+i.value]).filter(([,v])=>v));
+ const {face:_,...rest}=looks[which-3],style=Object.keys(face).length?{...rest,face}:rest;
+ cancelAnimationFrame(faceFrame);
+ if(save)return setStyle(style);
+ looks[which-3]=style;
+ faceFrame=requestAnimationFrame(()=>{syncStyle();draw()});
+}
+faceDots=faceCircles({shot:$('shot'),canvas,scene,cam,redraw:draw,
+ actor:()=>characters[which],
+ values:()=>Object.fromEntries([...faceSliders].map(([k,i])=>[k,+i.value])),
+ enabled:()=>shaping()&&!running&&!song.active&&!recording&&!faceSliders.get('jaw').disabled&&!document.body.classList.contains('focus'),
+ change(face,save){for(const [k,v] of Object.entries(face)){const input=faceSliders.get(k);input.value=v;input.nextElementSibling.textContent=v+'%'}shapeFace(save)},
+ open(group){message('');faceParts.value=group;for(const [key,panel] of facePanels)panel.hidden=key!==group}});
+try{if(localStorage.getItem('face-circles')==='off')faceDots.on=false}catch{}
+$('dots').setAttribute('aria-pressed',faceDots.on);
+$('dots').onclick=()=>{
+ faceDots.on=!faceDots.on;$('dots').setAttribute('aria-pressed',faceDots.on);
+ try{localStorage.setItem('face-circles',faceDots.on?'on':'off')}catch{}
+ if(views.value==='Head')show('Head');else draw();
+ if(faceDots.on)message('Drag a circle to shape the face.');
+};
 $('clearFace').onclick=()=>{const {face,...style}=looks[which-3];setStyle(style)};
 function syncStyle(){
  const colors=looks[which-3];
@@ -722,6 +756,7 @@ function lookControls(on){
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
 async function changeLook(style,chosen=false){
+ faceDots.release();
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id)||!prior)return false;
  const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear&&
@@ -811,7 +846,7 @@ const route=location.hash.slice(1);
 if(!route||route==='sing'){
  welcome=true;offerSong(true);
 }
-if(route==='club')setMove(club[0].id);
+if(route==='club')setMove(danceList[0].id);
 showPanel(route==='sing'||route==='club'?'Motion':'Character');
 const initial=route==='club'?3+codes.indexOf('f01'):route==='sing'?5:catalog.findIndex(c=>c.route===route)+3;
 const group=catalog.findIndex(c=>c.pair===route);

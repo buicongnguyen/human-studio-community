@@ -31,6 +31,7 @@ for(const kit of kits)for(const suffix of ['','-lite']){
   ...(bodies[kit.id]?{clay:key+'.clay',android:key+'.android'}:{})});
 }
 export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,info.moves,info.clay,info.android]).flat().filter(Boolean))];
+assets.push('actions.moves');
 for(const c of catalog)if(c.family==='female')assets.push(c.id+'.sport',c.id+'-lite.sport');
 export const lookup=src=>files.get(src);
 export function row(id){return catalog.find(c=>c.id===id)}

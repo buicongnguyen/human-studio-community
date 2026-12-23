@@ -3,7 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {routine} from './club.js';
+import {routine} from './actions.js';
 import {wardrobe,row,bodies} from './catalog.js';
 import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
@@ -54,11 +54,11 @@ export function savedStyle(id){
 }
 export function project(data){
  if(data?.format!=='hs-project/1'||!codes.includes(data.id)||
-   !routine(data.move)&&!['Still','TPose','Idle','Walk','Run','Skip','LookAround','Talk','SitIdle','Wave','Dance','Sing','Sway','Reach'].includes(data.move)||
+   !routine(data.move)&&!['Still','TPose','Idle','Walk','Run','Skip','LookAround','Talk','SitIdle','Wave','Sing','Sway','Reach'].includes(data.move)||
    !Number.isFinite(data.gaze)||Math.abs(data.gaze)>.22||
    !Number.isFinite(data.time)||data.time<0||data.time>4)throw Error('Invalid project');
  if(data.contact!==undefined&&typeof data.contact!=='boolean')throw Error('Invalid contact');
  return {...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
-  shape:readBuild({format:'hs-body/1',shape:data.shape},data.id),move:data.move,gaze:data.gaze,time:data.time,
+  shape:readBuild({format:'hs-body/1',shape:data.shape},data.id),move:routine(data.move)?.id??data.move,gaze:data.gaze,time:data.time,
   keys:validate({format:'hs-motion/1',keys:data.keys}).keys};
 }

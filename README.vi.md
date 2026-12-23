@@ -12,7 +12,7 @@ Chọn **Phát bài hát** ở màn hình đầu tiên để xem A06 hát *Good 
 
 1. **Nhân vật → Cơ thể:** chọn nhân vật, kiểu tóc và trang phục rồi điều chỉnh tỷ lệ cơ thể. Bạn có thể [so sánh A06 và A08](https://buicongnguyen.github.io/human-studio-community/#pair) khi cả hai thể hiện cùng một chuỗi biểu cảm.
 2. **Khuôn mặt:** di chuyển thanh thời gian, chỉnh nụ cười hoặc động tác chớp mắt, rồi chọn **Đặt khung khóa**. Tính năng nhìn theo máy quay chỉ có trong bản xem trước.
-3. **Động tác → Điệu nhảy:** chọn một trong [12 điệu nhảy](https://buicongnguyen.github.io/human-studio-community/#club) rồi bật nhạc để nhân vật vừa hát vừa nhảy. Bài hát mẫu có sẵn lời và dữ liệu đồng bộ khẩu hình. Với nhạc riêng không kèm dữ liệu này, ứng dụng ước lượng chuyển động miệng từ âm thanh.
+3. **Động tác → Điệu nhảy:** chọn một trong [6 điệu nhảy](https://buicongnguyen.github.io/human-studio-community/#club) rồi bật nhạc để nhân vật vừa hát vừa nhảy. Bài hát mẫu có sẵn lời và dữ liệu đồng bộ khẩu hình. Với nhạc riêng không kèm dữ liệu này, ứng dụng ước lượng chuyển động miệng từ âm thanh.
 4. **Cảnh → Lưu:** chọn phông nền, ánh sáng và chờ các thay đổi tải xong trước khi lưu.
 
 **Đồ thể thao:** cả năm nhân vật nữ, chẳng hạn [F01](https://buicongnguyen.github.io/human-studio-community/#f01), đều có thể mặc **Áo ba lỗ và quần đùi**, đi giày hoặc để chân trần. Chọn **Cơ thể → Hỗ trợ → Dáng áo ngực thể thao** để dáng ngực tròn và ổn định hơn khi chuyển động. Tóc và ngực chỉ đung đưa trên màn hình; tệp mô hình đã lưu chỉ chứa chuyển động của khung xương.

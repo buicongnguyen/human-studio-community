@@ -342,6 +342,33 @@ Relative levels, not bra sizes.|Niveaux relatifs, pas des tailles de soutien-gor
 Fine-tune|Ajuster en détail|細かく調整|세부 조정|Tinh chỉnh|Ajuste fino|Ajuste fino|细节调整
 Show original|Voir l’original|元の体型を表示|원본 보기|Xem bản gốc|Ver original|Ver original|显示原始
 Actions|Actions|動作|동작|Hành động|Acciones|Ações|动作
+Salsa|Salsa|サルサ|살사|Salsa|Salsa|Salsa|萨尔萨舞
+Charleston|Charleston|チャールストン|찰스턴|Charleston|Charlestón|Charleston|查尔斯顿舞
+Lindy hop|Lindy hop|リンディホップ|린디 합|Lindy hop|Lindy hop|Lindy hop|林迪舞
+Indian dance|Danse indienne|インド舞踊|인도 춤|Múa Ấn Độ|Danza india|Dança indiana|印度舞
+Indian stage dance|Danse indienne de scène|インド舞台舞踊|인도 무대 춤|Múa Ấn Độ sân khấu|Danza india escénica|Dança indiana de palco|印度舞台舞
+Modern dance|Danse moderne|モダンダンス|현대 무용|Múa hiện đại|Danza moderna|Dança moderna|现代舞
+Fighting|Combat|格闘|격투|Chiến đấu|Combate|Luta|格斗
+Guard|Garde|構え|가드 자세|Thủ thế|Guardia|Guarda|格斗架势
+Jab|Jab|ジャブ|잽|Đấm thẳng tay trước|Jab|Jab|刺拳
+Cross punch|Direct arrière|クロス|크로스|Đấm thẳng tay sau|Cruzado|Direto|后手直拳
+Hook punch|Crochet|フック|훅|Đấm móc|Gancho|Gancho|勾拳
+Left hook|Crochet gauche|左フック|레프트 훅|Đấm móc trái|Gancho izquierdo|Gancho esquerdo|左勾拳
+Uppercut|Uppercut|アッパー|어퍼컷|Đấm móc lên|Uppercut|Uppercut|上勾拳
+Backfist|Revers du poing|裏拳|백피스트|Đấm lưng nắm tay|Puño invertido|Soco de costas|背拳
+Front kick|Coup de pied avant|前蹴り|앞차기|Đá trước|Patada frontal|Chute frontal|前踢
+Side kick|Coup de pied latéral|横蹴り|옆차기|Đá ngang|Patada lateral|Chute lateral|侧踢
+Roundhouse kick|Coup de pied circulaire|回し蹴り|돌려차기|Đá vòng cầu|Patada circular|Chute circular|回旋踢
+Spin kick|Coup de pied retourné|後ろ回し蹴り|뒤돌려차기|Đá xoay|Patada giratoria|Chute giratório|转身踢
+Axe kick|Coup de pied marteau|かかと落とし|내려차기|Đá chẻ|Patada de hacha|Chute machado|下劈腿
+Double kick|Double coup de pied|二段蹴り|두 번 차기|Đá đôi|Doble patada|Chute duplo|双踢
+Block|Parade|ガード|막기|Đỡ đòn|Bloqueo|Bloqueio|格挡
+Dodge left|Esquive à gauche|左にかわす|왼쪽으로 피하기|Né trái|Esquivar a la izquierda|Esquivar à esquerda|向左闪避
+Dodge right|Esquive à droite|右にかわす|오른쪽으로 피하기|Né phải|Esquivar a la derecha|Esquivar à direita|向右闪避
+Duck|Se baisser|しゃがむ|숙이기|Cúi né|Agacharse|Abaixar|下蹲闪避
+Taunt|Provocation|挑発|도발|Khiêu khích|Provocación|Provocação|挑衅
+Game fighter · GLB|Combattant de jeu · GLB|ゲーム用ファイター · GLB|게임용 파이터 · GLB|Võ sĩ cho game · GLB|Luchador para juegos · GLB|Lutador para jogos · GLB|游戏格斗角色 · GLB
+All fighting moves in one file, each as its own clip.|Tous les mouvements de combat dans un fichier, chacun dans son propre clip.|すべての格闘動作を1つのファイルに、動作ごとのクリップで。|모든 격투 동작을 한 파일에, 동작마다 따로 된 클립으로.|Mọi đòn đánh trong một tệp, mỗi đòn là một clip riêng.|Todos los golpes en un archivo, cada uno en su propio clip.|Todos os golpes em um arquivo, cada um em seu próprio clipe.|所有格斗动作在一个文件中，每个动作一个片段。
 Dances|Danses|ダンス|댄스|Điệu nhảy|Bailes|Danças|舞蹈
 Songs|Chansons|曲|노래|Bài hát|Canciones|Músicas|歌曲
 Pick a dance, then a song, to dance and sing together.|Choisissez une danse, puis une chanson, pour danser et chanter.|ダンスを選んでから曲を選ぶと、踊りながら歌います。|댄스를 고른 뒤 노래를 고르면 춤추며 노래합니다.|Chọn điệu nhảy rồi chọn bài hát để vừa nhảy vừa hát.|Elige un baile y luego una canción para bailar y cantar.|Escolha uma dança e depois uma música para dançar e cantar.|先选舞蹈，再选歌曲，即可边唱边跳。
@@ -390,6 +417,9 @@ Maximum 241 frames. Edit an existing key.|241 images clés au maximum. Modifiez-
 Keyframe saved at {0} s.|Image clé enregistrée à {0} s.|{0}秒にキーを保存しました。|{0}초에 키프레임을 저장했습니다.|Đã lưu khung khóa tại {0} giây.|Fotograma clave guardado en {0} s.|Quadro-chave salvo em {0} s.|已在 {0} 秒保存关键帧。
 Undid last edit.|Dernière modification annulée.|直前の編集を取り消しました。|마지막 편집을 취소했습니다.|Đã hoàn tác lần sửa cuối.|Último cambio deshecho.|Última alteração desfeita.|已撤销上次编辑。
 No saved motion on this device.|Aucune animation enregistrée sur cet appareil.|この端末に保存された動きはありません。|이 기기에 저장된 동작이 없습니다.|Chưa có chuyển động nào lưu trên thiết bị này.|No hay animaciones guardadas en este dispositivo.|Nenhuma animação salva neste dispositivo.|此设备上没有已保存的动作。
+Circles|Cercles|丸印|원|Vòng tròn|Círculos|Círculos|圆圈
+Drag circles on the face to change its shape|Faites glisser les cercles du visage pour changer sa forme|顔の丸印をドラッグして形を変えます|얼굴의 원을 끌어 모양을 바꿉니다|Kéo các vòng tròn trên mặt để đổi hình dáng|Arrastra los círculos de la cara para cambiar su forma|Arraste os círculos no rosto para mudar o formato|拖动脸上的圆圈来改变脸型
+Drag a circle to shape the face.|Faites glisser un cercle pour modeler le visage.|丸印をドラッグして顔の形を変えます。|원을 끌어 얼굴 모양을 바꾸세요.|Kéo một vòng tròn để chỉnh dáng mặt.|Arrastra un círculo para dar forma a la cara.|Arraste um círculo para dar forma ao rosto.|拖动圆圈来塑造脸型。
 Move a slider to change the face.|Déplacez un curseur pour changer le visage.|スライダーを動かして表情を変えます。|슬라이더를 움직여 표정을 바꾸세요.|Kéo thanh trượt để đổi nét mặt.|Mueve un control para cambiar la cara.|Mova um controle para mudar o rosto.|拖动滑块改变表情。
 Loaded {0} keyframes.|{0} images clés chargées.|キーを{0}個読み込みました。|키프레임 {0}개를 불러왔습니다.|Đã mở {0} khung khóa.|{0} fotogramas clave cargados.|{0} quadros-chave carregados.|已加载 {0} 个关键帧。
 Could not open this file. Use an expression file saved here, under 128 KB.|Impossible d’ouvrir ce fichier. Utilisez un fichier d’expressions enregistré ici, de moins de 128 Ko.|開けませんでした。ここで保存した128KB未満の表情ファイルを選んでください。|파일을 열 수 없습니다. 여기서 저장한 128KB 미만의 표정 파일을 사용하세요.|Không mở được tệp. Hãy dùng tệp biểu cảm lưu từ đây, dưới 128 KB.|No se pudo abrir. Usa un archivo de expresiones guardado aquí, de menos de 128 KB.|Não foi possível abrir. Use um arquivo de expressões salvo aqui, com menos de 128 KB.|无法打开此文件。请使用在此保存的表情文件，且小于 128 KB。

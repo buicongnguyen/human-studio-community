@@ -1,0 +1,64 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {dances,fights,routine,packFile} from '../src/actions.js';
+import {readPack,recorded} from '../src/recorded.js';
+import {codes} from '../src/catalog.js';
+import {project} from '../src/project.js';
+import {hello} from '../src/motion.js';
+const web=name=>readFileSync(new URL('../web/'+name,import.meta.url)),all=[...dances,...fights];
+const pack=readPack(gunzipSync(web(packFile)));
+
+test('every name has a recording of the stated length, a source and all translations',()=>{
+ const recipe=JSON.parse(readFileSync(new URL('../tools/moves/recipe.json',import.meta.url))).moves,credits=web('motion-credits.txt').toString();
+ const rows=readFileSync(new URL('../src/languages.js',import.meta.url),'utf8').split('\n').map(l=>l.split('|'));
+ assert.deepEqual(Object.keys(pack.clips).sort(),all.map(a=>a.id).sort());
+ for(const a of all){
+  assert.equal(pack.clips[a.id].seconds,a.once,a.id);assert.ok(a.seconds>=4);
+  assert.ok(credits.includes(recipe[a.id].file.replace(/^.*\/|\.bvh$/g,'')+' ('+a.label+')'),a.id);
+  assert.equal(rows.find(r=>r[0]===a.label)?.filter(Boolean).length,8,a.label);
+ }
+});
+test('projects keep their move, and old dances become new ones',()=>{
+ const open=move=>project({format:'hs-project/1',id:codes[0],move,time:0,keys:hello,style:{},shape:{},gaze:0}).move;
+ for(const a of all)assert.equal(open(a.id),a.id);
+ for(const id of ['Dance','ClubHarbourSalsa','ClubNightMarket','ClubNeonLocks','ClubSidewalkShuffle','ClubSwingExchange','ClubDiscoRelay','ClubPartyRewind','ClubCarnivalLights','ClubTopRockRally','ClubGingaCircle','ClubMidnightCrossover','ClubFestivalFinale'])
+  assert.ok(dances.includes(routine(id))&&open(id)===routine(id).id,id);
+ for(const id of ['constructor','__proto__','Nothing'])assert.equal(routine(id),undefined);
+});
+for(const id of codes)for(const lod of ['','-lite'])test(id+lod+' performs every move: loops, stands still on planted feet, never jumps',()=>{
+ const buf=web(id+lod+'.glb'),{nodes}=JSON.parse(buf.toString('utf8',20,20+buf.readUInt32LE(12)));
+ const model=new T.Group(),joints=new Map();
+ const bones=nodes.slice(0,112).map(n=>{
+  const b=new T.Bone();b.name=n.name;b.position.fromArray(n.translation);b.quaternion.fromArray(n.rotation);
+  joints.set(n.name,[b,b.quaternion.clone()]);return b;
+ });
+ bones.forEach((b,i)=>{for(const j of nodes[i].children||[])if(bones[j])b.add(bones[j])});
+ for(const b of bones)if(!b.parent)model.add(b);
+ model.updateMatrixWorld(true);
+ const watch=['LeftHand','RightHand','LeftToeBase','RightToeBase','Hips'],spot=n=>joints.get(n)[0].getWorldPosition(new T.Vector3());
+ const floor=Math.min(spot('LeftToeBase').y,spot('RightToeBase').y),play=recorded({model,joints,home:joints.get('Hips')[0].position.clone()},pack);
+ for(const a of all){
+  const n=Math.round(a.once*60),paths=watch.map(()=>[]);
+  for(let i=0;i<=n;i++){play(a.id,i*a.once/n);model.updateMatrixWorld(true);watch.forEach((w,k)=>paths[k].push(spot(w)))}
+  for(const [k,p] of paths.entries()){
+   assert.ok(p.every(v=>v.toArray().every(Number.isFinite)),a.id);
+   assert.ok(p[0].distanceTo(p[n])<1e-4,a.id+' does not close at '+watch[k]);
+   // Metres per second between two pictures. A fast kick reaches about 10.
+   for(let i=1;i<=n;i++)assert.ok(p[i].distanceTo(p[i-1])*60<14,a.id+' '+watch[k]+' jumps at '+i);
+  }
+  const low=Math.min(...paths[2].map(v=>v.y),...paths[3].map(v=>v.y));
+  assert.ok(Math.abs(low-floor)<.03,a.id+' floor '+(low-floor));
+  // The foot that stands stays on its spot for most of the time. A Lindy hop is partly in the air.
+  const slide=[];for(let i=1;i<=n;i++)slide.push(Math.min(...[2,3].map(k=>Math.hypot(paths[k][i].x-paths[k][i-1].x,paths[k][i].z-paths[k][i-1].z))));
+  slide.sort((x,y)=>x-y);
+  assert.ok(slide[Math.floor(n*.6)]<(a.id==='LindyHop'?.002:.001),a.id+' slides '+slide[Math.floor(n*.6)]);
+ }
+});

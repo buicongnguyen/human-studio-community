@@ -5,7 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {drape} from './hem.js';
-import {chinDepth,formShift,neckHold,openLids} from './face-shape.js';
+import {chinDepth,formShift,mergeFace,neckHold,openLids} from './face-shape.js';
 import {joinNormals,keepSmooth,shadeSmooth,smoothJoins} from './seams.js';
 export const groups={
  'Build':'weight muscle proportions',
@@ -264,13 +264,56 @@ export function fitBody(actor,data,source){
      if(normals[p.id])p.normal.set(normals[p.id]);
    }
    if(skull&&eyeY)chin=chinDepth(skull.original,eyeY);
-   hold=undefined;last='';
+   hold=undefined;last='';reach.clear();
  };
  // The blink of each part, to open the eyes along it.
  for(const p of parts)if(/^(head|lashes-)/.test(p.id)){
    const slots=actor.model.getObjectByName('mesh_'+p.id).morphTargetDictionary;
    p.lids=['eyeBlinkLeft','eyeBlinkRight'].map(k=>p.geometry.morphAttributes.position?.[slots?.[k]]).filter(Boolean).map(attr=>({attr,rest:attr.array.slice()}));
  }
+ // Adjust the lower face and oral parts together. Pin the neck, eyes and scalp.
+ function sculpt({id,geometry,original},target,face,scale){
+   const form=face.form;
+   if(form&&id==='head')hold??=neckHold(original,geometry.index.array,eyeY);
+   for(let i=0;i<target.length;i+=3){
+     const down=eyeY-original[i+1];
+     const front=T.MathUtils.smoothstep(original[i+2],.064,.123);
+     const w=front*T.MathUtils.smoothstep(down,.008,.038)*(1-T.MathUtils.smoothstep(down,.108,.15));
+     const x=original[i],ax=Math.abs(x);
+     const bump=(a,b)=>Math.exp(-a*a-b*b);
+     const jaw=(face.jaw||0)*.05*bump((down-.081)/.027,(ax-.049)/.032);
+     const nose=(face.nose||0)*.10*bump((down-.041)/.014,x/.024);
+     const mouth=bump((down-.072)/.017,x/.038);
+     const eyes=bump(down/.017,(ax-.035)/.026);
+     target[i]*=1+w*(face.width+jaw+nose+mouth*(face.mouth||0)*.095);
+     if(id==='head'||id.startsWith('lashes-')){
+      target[i]+=scale*front*eyes*(x-Math.sign(x)*.033)*(face.eyes||0)*.09;
+      target[i+1]-=scale*front*mouth*(down-.071)*(face.lips||0)*.10;
+     }
+     if(id==='head'||id.startsWith('brows-'))
+      target[i+1]+=scale*front*(face.brows||0)*.0025*bump((down+.021)/.012,(ax-.034)/.028);
+     target[i+1]-=w*down*scale*face.length;
+     if(form&&id==='head'){
+      formShift(form,x,down,original[i+2],chin,shift);
+      for(let k=0;k<3;k++)target[i+k]+=scale*hold[i/3]*shift[k];
+     }
+   }
+ }
+ // How far each point of the head follows one face slider: 0 to 255, for the glow.
+ const reach=new Map();
+ actor.faceReach=name=>{
+   if(!reach.has(name)){
+     const {original:rest}=skull,far=new Float32Array(rest.length/3),out=new Uint8Array(far.length);
+     const now=rest.slice();
+     if(name==='open')for(const lid of skull.lids||[])for(let i=0;i<now.length;i++)now[i]+=lid.rest[i];
+     else sculpt(skull,now,mergeFace(null,{[name]:100}),1);
+     let most=0;
+     for(let i=0;i<far.length;i++)most=Math.max(most,far[i]=Math.hypot(now[3*i]-rest[3*i],now[3*i+1]-rest[3*i+1],now[3*i+2]-rest[3*i+2]));
+     if(most)for(let i=0;i<far.length;i++)out[i]=Math.round(255*far[i]/most);
+     reach.set(name,out);
+   }
+   return reach.get(name);
+ };
  actor.sliders=meta.controls;
  let last='',neck;
  return shape=>{
@@ -319,34 +362,9 @@ export function fitBody(actor,data,source){
          target[i+2]-=.1*w*(original[i+2]-.02)*scale;
        }
      }
-     // Adjust the lower face and oral parts together. Pin the neck, eyes and scalp.
      const face=actor.portrait;
-     const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id);
-     const form=fit&&face.form,open=form?.open||0;
-     if(form&&id==='head')hold??=neckHold(original,geometry.index.array,eyeY);
-     if(fit)for(let i=0;i<target.length;i+=3){
-       const down=eyeY-original[i+1];
-       const front=T.MathUtils.smoothstep(original[i+2],.064,.123);
-       const w=front*T.MathUtils.smoothstep(down,.008,.038)*(1-T.MathUtils.smoothstep(down,.108,.15));
-       const x=original[i],ax=Math.abs(x);
-       const bump=(a,b)=>Math.exp(-a*a-b*b);
-       const jaw=(face.jaw||0)*.05*bump((down-.081)/.027,(ax-.049)/.032);
-       const nose=(face.nose||0)*.10*bump((down-.041)/.014,x/.024);
-       const mouth=bump((down-.072)/.017,x/.038);
-       const eyes=bump(down/.017,(ax-.035)/.026);
-       target[i]*=1+w*(face.width+jaw+nose+mouth*(face.mouth||0)*.095);
-       if(id==='head'||id.startsWith('lashes-')){
-        target[i]+=scale*front*eyes*(x-Math.sign(x)*.033)*(face.eyes||0)*.09;
-        target[i+1]-=scale*front*mouth*(down-.071)*(face.lips||0)*.10;
-       }
-       if(id==='head'||id.startsWith('brows-'))
-        target[i+1]+=scale*front*(face.brows||0)*.0025*bump((down+.021)/.012,(ax-.034)/.028);
-       target[i+1]-=w*down*scale*actor.portrait.length;
-       if(form&&id==='head'){
-        formShift(form,x,down,original[i+2],chin,shift);
-        for(let k=0;k<3;k++)target[i+k]+=scale*hold[i/3]*shift[k];
-       }
-     }
+     const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id),open=fit&&face.form?.open||0;
+     if(fit)sculpt(part,target,face,scale);
      if(part.lids?.length&&(open||part.open)){
        openLids(target,part.lids,open);
        // The graphics copy of a blink is only made again for a new geometry.
