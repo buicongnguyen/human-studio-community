@@ -4,6 +4,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {extractAppearance} from './palette.js';
+import {restoreMaps,applyAppearance} from './materials.js';
 import {dressed} from '../wardrobe.js';
 import {field,smooth,refine,loss,scaled,zero} from './solve.js';
 import {hairstyle,styleHair,bangs,liftOnly} from './hair.js';
@@ -21,10 +23,13 @@ export async function make(ponytail=false){
  a.hair=a.model.children.find(o=>o.name.startsWith('mesh_hair-'));
  a.parts=a.model.children.filter(o=>o.isMesh).map(o=>{
   const attr=o.geometry.attributes;
-  return {o,geometry:o.geometry,material:o.material,roughness:o.material.roughness,rest:attr.position.array.slice(),normal:attr.normal.array.slice(),
+  return {o,map:o.material.map,tint:o.material.color.clone(),geometry:o.geometry,material:o.material,roughness:o.material.roughness,rest:attr.position.array.slice(),normal:attr.normal.array.slice(),
    hair:o===a.hair?[attr.skinIndex.array.slice(),attr.skinWeight.array.slice()]:null};
  });
+ const dispose=a.dispose;
+ a.dispose=()=>{restoreMaps(a,true);dispose.call(a)};
  a.reset=()=>{
+  restoreMaps(a);
   if(a.fringe){a.fringe.removeFromParent();a.fringe.material.dispose();a.fringe.geometry.dispose();a.fringe=null}
   for(const {o,geometry} of a.parts)if(o.geometry!==geometry){o.geometry.dispose();o.geometry=geometry}
   a.applyStyle(clean);a.fit({});
@@ -38,6 +43,10 @@ export async function make(ponytail=false){
     attr.skinIndex.needsUpdate=attr.skinWeight.needsUpdate=true;
    }
    if(o.morphTargetInfluences)o.morphTargetInfluences.fill(0);
+   if(hair||/^mesh_(head|brows-|lashes-|tongue|teeth)/.test(o.name)){
+    o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere();
+    if(o.isSkinnedMesh)o.boundingBox=o.boundingSphere=null;
+   }
   }
  };
  return a;
@@ -47,7 +56,10 @@ export function before(a,row,color=false){
 }
 export function after(a,row,strength=1,style=true){
  a.reset();
- if(style)a.applyStyle({...clean,portrait:row.ref.colors});
+ if(style&&!row.appearance?.enabled){
+  // Older tints are for materials only; fitBody expects numeric shape fields.
+  a.applyStyle({...clean,portrait:row.ref.colors});a.portrait=undefined;
+ }
  const f=field(scaled(row.c,strength));
  for(const {o,normal,rest} of a.parts){
   if(!/^mesh_(head|brows-|lashes-|tongue|teeth)/.test(o.name))continue;
@@ -89,6 +101,7 @@ export function after(a,row,strength=1,style=true){
  }else if(style){
   liftOnly(a.hair.geometry,a.eye,row.hair.lift);
  }
+ if(style&&row.appearance?.enabled)applyAppearance(a,row.appearance);
 }
 export function verify(a){
  const {o,rest,normal}=a.parts.find(p=>p.o.name==='mesh_head');
@@ -107,8 +120,9 @@ export function verify(a){
   }
  }
  const body=a.parts.find(m=>m.o.name==='mesh_body');
+ const finite=arr.every(Number.isFinite)&&g.attributes.normal.array.every(Number.isFinite);
  const same=body.rest.every((v,i)=>v===body.o.geometry.attributes.position.array[i]);
- return {flips,max,seam,normalError,same,valid:!flips&&!seam&&!normalError&&same&&max<=10};
+ return {flips,max,seam,normalError,same,finite,valid:finite&&!flips&&!seam&&!normalError&&same&&max<=10};
 }
 export function solver(){
  const s=scene(),r=new T.WebGLRenderer({antialias:true}),cam=new T.PerspectiveCamera(23,.8,.01,10);
@@ -166,5 +180,6 @@ export async function solve(canvas,a,snap,progress){
  }
  row.after=obs;
  after(a,row,1,false);row.geo=verify(a);
+ row.appearance=extractAppearance(ref);
  return row;
 }

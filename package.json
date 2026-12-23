@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
+    "review:appearance": "node test/review/run.mjs",
     "start": "node serve.mjs"
   },
   "dependencies": {

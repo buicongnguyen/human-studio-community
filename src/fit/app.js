@@ -7,6 +7,8 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {make,solver,solve,after,before,scene} from './engine.js';
 import {mae,finishDetection} from './measure.js';
+import {controls} from './controls.js';
+import {restoreMaps,applyAppearance} from './materials.js';
 import {guide} from './guide.js';
 import {download} from '../export.js';
 import {packed} from './export.js';
@@ -17,7 +19,15 @@ const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camer
 orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
 const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});
 const wire=new T.MeshBasicMaterial({color:0x194b4a,wireframe:true});
-let mode='style',exp='rest',angle=0,actors,selected,row,photo,busy=true,frame;
+let mode='style',exp='rest',actors,selected,row,photo,busy=true,frame;
+const appearance=controls(full=>{
+ if(!row||busy)return;
+ if(full||mode!=='style'||!row.appearance.enabled){
+  mode='style';active('modes','mode',mode);show();
+ }else{
+  applyAppearance(selected,row.appearance);draw();
+ }
+});
 const say=text=>$('status').textContent=text;
 const active=(id,key,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset[key]===String(v))};
 function draw(){
@@ -32,7 +42,7 @@ function draw(){
  render.setScissorTest(false);
 }
 function turn(v){
- angle=v;active('angles','yaw',v);
+ active('angles','yaw',v);
  const a=v*Math.PI/180,wide=$('wide').checked;
  const d=wide?2.50:.894;
  orbit.target.set(0,actors[0].eye-(wide?.25:.019),.058);
@@ -82,6 +92,8 @@ function show(){
 }
 function reset(){
  cancelAnimationFrame(frame);
+ appearance.bind(null,null);
+ for(const a of actors)restoreMaps(a,true);
  if(photo)photo.width=photo.height=1;
  photo=row=null;
  $('ref').width=$('ref').height=1;
@@ -95,8 +107,8 @@ function reset(){
 }
 async function task(fn){
  if(busy)return;
- busy=true;cancelAnimationFrame(frame);show();
- try{await fn()}catch(e){say(e.message||'Please try another portrait.')}
+ busy=true;cancelAnimationFrame(frame);appearance.pause();
+ try{show();await fn()}catch(e){say(e.message||'Please try another portrait.')}
  finally{busy=false;sync()}
 }
 async function readPhoto(file){
@@ -129,7 +141,10 @@ async function run(){
   if(!result.geo.valid)throw Error('Try another portrait with a relaxed expression.');
   if(!result.hair.valid)result.hair={valid:false,pulled:false,lift:2};
   if(result.hair.pulled&&!actors[2])actors[2]=await make(true);
+  for(const a of actors)restoreMaps(a,true);
   row=result;
+  $('lift').value=row.hair.lift;
+  appearance.bind(row.appearance,photo);
   $('strength').value=100;
   exp='rest';mode='style';active('modes','mode',mode);active('expressions','exp',exp);
   guide($('ref'),row.ref,$('guides').checked);
@@ -163,7 +178,14 @@ async function start(){
  for(const b of $('angles').children)b.onclick=()=>turn(+b.dataset.yaw);
  for(const b of $('expressions').children)b.onclick=()=>{exp=b.dataset.exp;active('expressions','exp',exp);show()};
  for(const b of $('modes').children)b.onclick=()=>{mode=b.dataset.mode;active('modes','mode',mode);show()};
- $('wide').onchange=()=>turn(angle);
+ $('wide').onchange=()=>{
+  // Preserve manual yaw and pitch while changing the framing.
+  const wide=$('wide').checked;
+  const offset=camera.position.clone().sub(orbit.target).setLength(wide?2.50:.894);
+  orbit.target.y=actors[0].eye-(wide?.25:.019);
+  camera.position.copy(orbit.target).add(offset);
+  orbit.update();draw();
+ };
  $('guides').onchange=()=>guide($('ref'),row.ref,$('guides').checked);
  for(const id of ['strength','lift'])$(id).oninput=()=>{
   cancelAnimationFrame(frame);frame=requestAnimationFrame(show);

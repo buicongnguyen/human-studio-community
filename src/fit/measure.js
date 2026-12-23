@@ -7,12 +7,16 @@ import {measure,sampleColors} from '../face-measure.js';
 let worker,sequence=0;
 export async function detect(image,segment=false){
  const bitmap=await createImageBitmap(image),job=++sequence;
- worker??=new Worker('fit-worker.js');
+ try{worker??=new Worker('fit-worker.js')}catch(e){bitmap.close();throw e}
+ const current=worker;
  return new Promise((resolve,reject)=>{
-  const stop=e=>{worker?.terminate();worker=null;reject(Error('Detection failed or timed out. Check your connection and try again.'))};
-  const timer=setTimeout(stop,45000,{});
-  worker.onerror=e=>{clearTimeout(timer);stop(e)};
-  worker.onmessage=({data:r})=>{
+  const stop=()=>{
+   clearTimeout(timer);current.terminate();if(worker===current)worker=null;
+   reject(Error('Detection failed or timed out. Check your connection and try again.'));
+  };
+  const timer=setTimeout(stop,45000);
+  current.onerror=current.onmessageerror=stop;
+  current.onmessage=({data:r})=>{
    if(r.job!==job)return;clearTimeout(timer);
    if(r.error)return reject(Error(r.error));
    const match=measure(r.p);
@@ -20,7 +24,7 @@ export async function detect(image,segment=false){
    const points=align(r.p);
    resolve({...r,points,metrics:ratios(points),fit:match.fit,open:match.mouthOpen});
   };
-  worker.postMessage({image:bitmap,segment,job},[bitmap]);
+  try{current.postMessage({image:bitmap,segment,job},[bitmap])}catch{bitmap.close();stop()}
  });
 }
 export function finishDetection(){

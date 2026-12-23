@@ -26,8 +26,8 @@ export function hairstyle(ref){
   if(v<0)top.push(v);
   if(v>.77&&v<2.22)tail[+(u>0)].push(Math.abs(u));
   if(v>-.6&&v<1.3)sides[+(u>0)].push(Math.abs(u));
-  const index=4*(Math.round(j/yScale)*ref.canvas.width+Math.round(i/xScale));
-  tones.push([pix[index],pix[index+1],pix[index+2]]);
+  const index=4*(Math.floor((j+.5)/yScale)*ref.canvas.width+Math.floor((i+.5)/xScale));
+  if(pix[index+3]>=245)tones.push([pix[index],pix[index+1],pix[index+2]]);
  }
  for(let k=0;k<33;k++){
   const x=(k-16)/20;
@@ -57,7 +57,7 @@ export function hairstyle(ref){
  const crown=clamp((-h-1.68)*.034,0,.012);
  const color=new T.Color(...[0,1,2].map(k=>quant(tones.map(v=>v[k]),.6)/255)).convertSRGBToLinear();
  const curtains=tail.map(v=>v.length>75?clamp(quant(v,.94)*.065,.054,.096):0);
- return {curtains,cut,lower,pulled,down,cover,center,spread,length,crown,fringe,color:'#'+color.getHexString(),incomplete,valid:ends.length>200};
+ return {curtains,cut,lower,pulled,down,cover,center,spread,length,crown,fringe,color:'#'+color.getHexString(),incomplete,valid:ends.length>200&&tones.length>200};
 }
 // Additional volume in millimetres, fading out above the hairline.
 export function crownLift(yAboveEyes,mm=2){
