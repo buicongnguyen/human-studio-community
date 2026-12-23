@@ -23,7 +23,12 @@ await build({banner,entryPoints:['src/explore.js'],outfile:'site/explore.js',bun
 await build({banner,entryPoints:{rig:'src/auto-ui.js','rig-worker':'src/rig-worker.js'},outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 import {buildSample} from './build-sample.mjs';
 await buildSample();
-for(const file of ['fit.html','fit.css','mediapipe-license.txt'])await copyFile('web/'+file,'site/'+file);
+for(const file of ['fit.html','fit.css','fit-examples.html','fit-examples.css','mediapipe-license.txt'])await copyFile('web/'+file,'site/'+file);
+// Publish only the reviewed gallery renders, never the source portraits.
+for(let i=1;i<=12;i++)for(const kind of ['pair','sheet']){
+ const file=kind+'-'+String(i).padStart(2,'0')+'.webp';
+ await copyFile('docs/face-fit/'+file,'site/'+file);
+}
 await build({banner,entryPoints:{fit:'src/fit/app.js','fit-worker':'src/fit/worker.js'},
  outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 for(const variant of ['internal','nosimd_internal'])for(const ext of ['js','wasm']){

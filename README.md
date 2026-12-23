@@ -6,7 +6,7 @@ Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs
 
 ## Face Fit examples
 
-[Try Face Fit in your browser](https://buicongnguyen.github.io/human-studio-community/fit.html) · [Browse all 12 full-size sheets](docs/face-fit/README.md)
+[Try Face Fit in your browser](https://buicongnguyen.github.io/human-studio-community/fit.html) · [Open the web gallery](https://buicongnguyen.github.io/human-studio-community/fit-examples.html) · [Browse all 12 full-size sheets](docs/face-fit/README.md)
 
 Each pair shows **Basic fit on the left** and **Face Fit on the right**. Select a pair to see the same 3D head from five angles. All 12 examples use the A06 preset and one front-facing portrait each, with no manual adjustments.
 
