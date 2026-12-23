@@ -151,10 +151,10 @@ function create(a){
   // Explore heading is an actual body turn, unlike the inspector's orbit.
   const turnSpeed=reset?0:-.11*Math.sin(heading-turn)/dt;
   turn=heading;
-  // More volume moves further and more slowly. Support holds it, and stops it sooner.
+  // More volume moves further and more slowly. A sports bra shortens the travel, but keeps the momentum.
   const size=(profile?.cupsize||0)/100,held=profile?.support ? 1 : 0;
-  const k=T.MathUtils.clamp(.86+.8*size,.12,1.5)*(held?.55:1);
-  const c=cloth.advance(chest,reset?0:dt,(31-4.5*size)*(1+.12*held),.42+.36*held);
+  const k=T.MathUtils.clamp(.86+.8*size,.12,1.5)*(held?.8:1);
+  const c=cloth.advance(chest,reset?0:dt,(31-4.5*size)*(1+.06*held),.42+.06*held);
   const end=hair.geometry.boundingBox.min.y,h=a.height*.01,size0=a.eye-end;
   // Long hair swings slowly and runs on. A bob is quick and short.
   const long=T.MathUtils.clamp(size0/h/.5,.3,1);

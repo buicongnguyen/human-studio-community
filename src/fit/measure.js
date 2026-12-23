@@ -7,7 +7,7 @@ import {measure,sampleColors} from '../face-measure.js';
 let worker,sequence=0;
 export async function detect(image,segment=false){
  const bitmap=await createImageBitmap(image),job=++sequence;
- try{worker??=new Worker('fit-worker.js?v=bounce1')}catch(e){bitmap.close();throw e}
+ try{worker??=new Worker('fit-worker.js?v=bounce2')}catch(e){bitmap.close();throw e}
  const current=worker;
  return new Promise((resolve,reject)=>{
   const stop=()=>{

@@ -134,7 +134,7 @@ test('supported outfit dampens the same pose, consistent across 20 to 60 Hz',asy
   const [fast,tail]=peak(60,0),[slow,hairSlow]=peak(20,0),[supported]=peak(60,1);
   assert.ok(Math.abs(1-slow/fast)<.2);
   assert.ok(Math.abs(1-hairSlow/tail)<.2);
-  assert.ok(supported<fast*.6&&supported>fast*.25);
+  assert.ok(supported<fast*.85&&supported>fast*.55);
   for(const move of ['Walk','Run',dances[2].id,'Sing']){
    const [mc,mh]=peak(30,1,move);
    assert.ok(mc>0&&mc<.014&&mh>0&&mh<.09);
