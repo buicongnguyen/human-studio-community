@@ -333,9 +333,14 @@ function preview(){
 
 let token=0;
 const poses=choices($('pose'),perform),dances=choices($('dances'),perform);
-poses.fill(Object.entries({Still:'Still',Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Dance:'Dance',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'}));
+const still=[['Still','A-pose'],['TPose','T-pose']];
+poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Dance:'Dance',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
 for(const c of club)dances.add(c.id,c.label).title=c.bpm+' BPM';
 poses.value='Still';
+// The pose that GLB files start in. It follows the pose on screen, and changes it when nothing else plays.
+const rest=choices($('rest'),v=>{if(standing(realistic.move)){setMove(v);draw()}});
+rest.fill(still);rest.value='Still';
+const standing=move=>still.some(([key])=>key===move);
 
 async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(3,true)};
@@ -374,7 +379,7 @@ async function select(i,pair=false){
     }
   }
   poses.remove('Custom');
-  setMove(realistic.move==='Custom'||files.has(i)?'Still':realistic.move);
+  setMove(files.has(i)?'Still':realistic.move==='Custom'?rest.value:realistic.move);
   for(const list of [poses,dances])list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
   $('explore').href='explore.html#'+(codes[i-3]||'s06');
   $('anatomy').hidden=false;
@@ -397,14 +402,14 @@ async function select(i,pair=false){
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
 $('rig').onclick=()=>{realistic.rig=!realistic.rig;$('rig').setAttribute('aria-pressed',realistic.rig);draw()};
-function setMove(move){realistic.move=move;poses.value=dances.value=move}
+function setMove(move){realistic.move=move;poses.value=dances.value=move;if(standing(move))rest.value=move}
 function perform(next){
  // A dance joins the song that is playing. Any other action ends it.
  if(song.active&&routine(next)){setMove(next);draw();return message('Dancing to the song.')}
  timelineMode();
  if(!keep())return setMove(realistic.move);
  setMove(next);seek(0);
- if(next!=='Still')$('play').click();
+ if(!standing(next))$('play').click();
 }
 function contact(on){
  realistic.contact=on;
@@ -562,13 +567,13 @@ async function saveRig(animated,vrm=false){
  if(animated&&!keep())return;
  const id=which;
  const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=realistic.move,gaze=realistic.contact?0:realistic.gaze;
- const track=structuredClone(keys);
+ const track=structuredClone(keys),start=rest.value;
  exporting=true;syncTools();
  message('Preparing your file…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm});
-  download(blob,names[id]+(vrm?'.vrm':(animated?'-motion':'-rig')+'.glb'));
+  const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm,rest:start});
+  download(blob,names[id]+(vrm?'.vrm':(animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
   message('3D file saved · '+(vrm?'VRM':'GLB'));
  }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
  finally{exporting=false;syncTools()}
@@ -619,7 +624,7 @@ async function changeLook(style){
  try{
   const next=await dressed(await bundledModel(id),style);
   if(request!==token||which!==id){next.dispose();return false}
-  if(realistic.move==='Custom'){poses.remove('Custom');setMove('Still')}
+  if(realistic.move==='Custom'){poses.remove('Custom');setMove(rest.value)}
   scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);
   setStyle(style);message('Look changed.');return true;
  }catch(e){if(request===token){syncStyle();message('Could not change the look. Please retry.')}return false}

@@ -6,7 +6,7 @@
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {vrmBlob,tPose} from '../vrm.js';
 import {make,after,verify} from './engine.js';
-export async function packed(row,vrm=false,strength=1){
+export async function packed(row,vrm=false,strength=1,level=vrm){
  const a=await make(row.hair.pulled);
  try{
   after(a,row,strength,true);
@@ -14,7 +14,7 @@ export async function packed(row,vrm=false,strength=1){
   a.model.removeFromParent();
   a.model.updateMatrixWorld(true);
   a.model.userData={studio:'Human Studio Community · Face Fit',terms:'See Human Studio Community EXPORT_LICENSE.md · personal evaluation'};
-  if(vrm)tPose(a.model);
+  if(level)tPose(a.model);
   const bytes=await new GLTFExporter().parseAsync(a.model,{binary:true,trs:true});
   return vrm?vrmBlob(bytes,'Human Studio A06 · Portrait'):new Blob([bytes],{type:'model/gltf-binary'});
  }finally{a.reset();a.dispose()}

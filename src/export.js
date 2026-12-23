@@ -8,7 +8,7 @@ import {lookup} from './catalog.js';
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {dressed} from './wardrobe.js';
-import {tPose,vrmBlob} from './vrm.js';
+import {tPose,straighten,vrmBlob} from './vrm.js';
 import {sample} from './motion.js';
 
 export function download(blob,name){
@@ -19,7 +19,7 @@ export function download(blob,name){
 
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
-export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=false}){
+export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=false,rest='Still'}){
  if(!lookup(src)?.public||move==='Custom')throw Error('Unsupported model or action');
  const actor=await dressed(src,style);
  try{
@@ -58,7 +58,10 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
    if(!res.ok)throw Error('Missing motion credits');
    model.userData.credits=await res.text();
   }
-  if(vrm)tPose(model);
+  // VRM always starts in a T-pose. A moving file only turns its joints: baking the surface
+  // in a T-pose would pull the shoulders in by up to 2 cm once the arms come down.
+  if(vrm||rest==='TPose'&&!animated)tPose(model);
+  else if(rest==='TPose')straighten(model);
   const bytes=await new GLTFExporter().parseAsync(model,{binary:true,animations,trs:true});
   if(vrm)return vrmBlob(bytes,"Human Studio "+src.split(".")[0]);
   return new Blob([bytes],{type:'model/gltf-binary'});

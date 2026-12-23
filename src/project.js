@@ -29,7 +29,7 @@ export function savedStyle(id){
 }
 export function project(data){
  if(data?.format!=='hs-project/1'||!codes.includes(data.id)||
-   !routine(data.move)&&!['Still','Idle','Walk','Run','Skip','LookAround','Talk','SitIdle','Wave','Dance','Sing','Sway','Reach'].includes(data.move)||
+   !routine(data.move)&&!['Still','TPose','Idle','Walk','Run','Skip','LookAround','Talk','SitIdle','Wave','Dance','Sing','Sway','Reach'].includes(data.move)||
    !Number.isFinite(data.gaze)||Math.abs(data.gaze)>.22||
    !Number.isFinite(data.time)||data.time<0||data.time>4)throw Error('Invalid project');
  if(data.contact!==undefined&&typeof data.contact!=='boolean')throw Error('Invalid contact');

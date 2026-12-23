@@ -5,20 +5,25 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 
-// Bake the arm pose into a disposable export rig, not into the editor.
-export function tPose(model){
+// Turn both arms level with the palms down. The model itself may be turned in the view.
+export function straighten(model){
  model.updateMatrixWorld(true);
+ const facing=model.getWorldQuaternion(new T.Quaternion());
  for(const [side,x] of [['Left',1],['Right',-1]]){
   for(const [from,to] of [['Arm','ForeArm'],['ForeArm','Hand'],['Hand','HandMiddle1']]){
    const bone=model.getObjectByName(side+from);
    const delta=model.getObjectByName(side+to).getWorldPosition(new T.Vector3())
     .sub(bone.getWorldPosition(new T.Vector3())).normalize();
    const parent=bone.parent.getWorldQuaternion(new T.Quaternion());
-   const rot=new T.Quaternion().setFromUnitVectors(delta,new T.Vector3(x,0,0));
+   const rot=new T.Quaternion().setFromUnitVectors(delta,new T.Vector3(x,0,0).applyQuaternion(facing));
    bone.quaternion.premultiply(parent.clone().invert().multiply(rot).multiply(parent));
    model.updateMatrixWorld(true);
   }
  }
+}
+// Bake the arm pose into a disposable export rig, not into the editor.
+export function tPose(model){
+ straighten(model);
  const rigs=new Set();
  model.traverse(mesh=>{
   if(!mesh.isSkinnedMesh)return;

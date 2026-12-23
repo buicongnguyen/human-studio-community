@@ -6,6 +6,8 @@
 import {seatFit} from './body.js';
 import {lookup} from './catalog.js';
 import {prepare} from './moves.js';
+import {straighten} from './vrm.js';
+import {trimNeck} from './neckline.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {studioMaterial} from './studio-light.js';
@@ -27,6 +29,7 @@ export async function character(src){
  const loader=new GLTFLoader(),kit=lookup(src);
  const file=typeof src==='string'?await loader.loadAsync(src):await loader.parseAsync(src,'');
  const model=file.scene, root=new T.Group(),pivot=new T.Group();
+ if(kit)trimNeck(model);
  root.add(pivot);pivot.add(model);
  const bones=(model.getObjectByName('Body')||model.getObjectByName('mesh_body')).skeleton.bones;
  if(bones.length!==112)throw Error('Wrong rig');
@@ -196,7 +199,10 @@ export async function character(src){
      rot(side+'Leg',Math.max(0,-s*step)*.92,0,0);
      rot(side+'Arm',-s*step,0,s*(c.move==='Reach'?wave*.85:0));
      rot(side+'ForeArm',0,0,s*(c.move==='Reach'?wave*.57:0));
+     if(actor.level)rot(side+'Hand',0,0,0);
    }
+   actor.level=c.move==='TPose';
+   if(actor.level)straighten(model);
    if(actor.hasMotion?.(c.move)){
      actor.playing=true;actor.playMotion(c.move,t,c.dt,c.phase);
      const head=joints.get('Head')[0];head.rotateY((turn-.5)*.72).rotateZ((tilt-.5)*.42);

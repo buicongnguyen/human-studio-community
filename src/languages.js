@@ -96,7 +96,9 @@ Export failed. Try a simpler file.|Échec de l’export. Essayez un fichier plus
 Use one upright person with arms spread, facing +Z.|Un seul personnage debout, bras écartés, face à +Z.|正面+Zの直立した1人のモデルで腕を広げてください。|+Z 방향을 보고 팔을 벌린 한 명만 사용하세요.|Dùng một người đứng thẳng, dang tay, nhìn về +Z.|Usa una persona de pie con brazos abiertos hacia +Z.|Use uma pessoa em pé de braços abertos voltada para +Z.|请使用一个面向 +Z、双臂张开的直立人形。
 Cannot find separated arms, torso and legs. Use a complete A/T pose.|Membres mal séparés. Utilisez une pose A/T complète.|手足と胴体を識別できません。全身のA/Tポーズを使用してください。|팔다리와 몸통 구분 실패. 전신 A/T 자세를 사용하세요.|Không tách được tay, thân và chân. Dùng tư thế A/T toàn thân.|No se distinguen las extremidades. Usa una pose A/T completa.|Não foi possível separar os membros. Use a pose A/T completa.|无法区分四肢与躯干。请使用完整 A/T 姿势。
 Action|Action|動作|행동|Hành động|Acción|Ação|动作
-Still|Immobile|静止|정지|Đứng yên|Quieto|Parado|静止
+A-pose|Pose A|Aポーズ|A 포즈|Tư thế chữ A|Pose A|Pose A|A 姿势
+T-pose|Pose T|Tポーズ|T 포즈|Tư thế chữ T|Pose T|Pose T|T 姿势
+Starting pose|Pose de départ|開始ポーズ|시작 포즈|Tư thế ban đầu|Pose inicial|Pose inicial|起始姿势
 Idle|Repos|待機|대기|Nghỉ|Reposo|Repouso|待机
 Walk|Marcher|歩く|걷기|Đi bộ|Caminar|Andar|行走
 Run|Courir|走る|달리기|Chạy|Correr|Correr|跑步

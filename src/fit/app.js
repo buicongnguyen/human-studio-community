@@ -180,10 +180,10 @@ async function run(){
   resize();show();turn(0);
  }
 }
-async function save(ext){
+async function save(ext,level=false){
  say('Preparing '+ext.toUpperCase()+'…');
- const blob=await packed(row,ext==='vrm',+$('strength').value/100);
- download(blob,'Human-Studio-Face-Fit.'+ext);
+ const blob=await packed(row,ext==='vrm',+$('strength').value/100,level||ext==='vrm');
+ download(blob,'Human-Studio-Face-Fit'+(level?'-tpose':'')+'.'+ext);
  say('Export ready. '+describe());
 }
 
@@ -212,6 +212,7 @@ async function start(){
   cancelAnimationFrame(frame);frame=requestAnimationFrame(show);
  };
  for(const k of ['glb','vrm'])$(k).onclick=()=>task(()=>save(k));
+ $('glbT').onclick=()=>task(()=>save('glb',true));
  $('choose').onclick=()=>$('file').click();
  $('file').onchange=()=>{
   const file=$('file').files[0];$('file').value='';

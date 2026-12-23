@@ -49,18 +49,34 @@ export async function readMotion(file){
      if(!t.name.endsWith('.quaternion'))continue;
      const name=canonical(t.name.slice(0,-11)),bone=source.get(name);
      if(!bone||t.values.length!==4*t.times.length||!t.values.every(Number.isFinite)||!t.times.every(Number.isFinite))continue;
-     tracks.push({name,track:t,parent:bone.parent.getWorldQuaternion(new T.Quaternion()),world:bone.getWorldQuaternion(new T.Quaternion())});
+     const world=bone.getWorldQuaternion(new T.Quaternion()),next=source.get(armNext(name));
+     tracks.push({name,track:t,parent:bone.parent.getWorldQuaternion(new T.Quaternion()),world,
+      points:next?.parent===bone?next.position.clone().applyQuaternion(world).normalize():null});
    }
    return tracks;
  }finally{
    root.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[])){for(const item of Object.values(m))if(item?.isTexture)item.dispose();m.dispose()}});
  }
 }
+// The next joint along the arm shows which way a part points.
+function armNext(name){
+ const [,side,part]=/^(Left|Right)(Arm|ForeArm|Hand)$/.exec(name)||[];
+ return part&&side+{Arm:'ForeArm',ForeArm:'Hand',Hand:'HandMiddle1'}[part];
+}
 export function retarget(actor,tracks){
  const mapped=[],world=new Map(),q=new T.Quaternion();
+ const points=new Map(tracks.map(t=>[t.name,t.points]));
  for(const [b,rest] of actor.joints.values()){
    const parent=world.get(b.parent)||new T.Quaternion();
-   world.set(b,parent.clone().multiply(rest));
+   // Files often start in a T-pose and our people in an A-pose. Match the arms first,
+   // or every arm would hang too low by the difference.
+   const own=parent.clone().multiply(rest);
+   const goal=points.get(b.name),next=goal&&actor.joints.get(armNext(b.name))?.[0];
+   if(next){
+    const from=next.position.clone().applyQuaternion(own).normalize();
+    if(from.angleTo(goal)>.02)own.premultiply(new T.Quaternion().setFromUnitVectors(from,goal));
+   }
+   world.set(b,own);
  }
  for(const {name,track,parent,world:src} of tracks){
    const b=actor.joints.get(name)?.[0];if(!b||name.endsWith('Eye'))continue;
