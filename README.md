@@ -4,6 +4,21 @@ Original code © 2026 **Bui Cong Nguyen** · [SolluxLabs.com](https://solluxlabs
 
 [Open A06](https://buicongnguyen.github.io/human-studio-community/) · [Open A08](https://buicongnguyen.github.io/human-studio-community/#a08) · [Compare both](https://buicongnguyen.github.io/human-studio-community/#pair) · [R14 reel](https://buicongnguyen.github.io/human-studio-community/reel.html)
 
+## Face Fit examples
+
+[Try Face Fit in your browser](https://buicongnguyen.github.io/human-studio-community/fit.html) · [Browse all 12 full-size sheets](docs/face-fit/README.md)
+
+Each pair shows **Basic fit on the left** and **Face Fit on the right**. Select a pair to see the same 3D head from five angles. All 12 examples use the A06 preset and one front-facing portrait each, with no manual adjustments.
+
+| Examples 01–04 | Examples 05–08 | Examples 09–12 |
+|:---:|:---:|:---:|
+| [![Example 01: basic fit (left) and Face Fit (right), bob](docs/face-fit/pair-01.webp)](docs/face-fit/sheet-01.webp)<br>[01 · Bob](docs/face-fit/sheet-01.webp) | [![Example 05: basic fit (left) and Face Fit (right), swept back](docs/face-fit/pair-05.webp)](docs/face-fit/sheet-05.webp)<br>[05 · Swept back](docs/face-fit/sheet-05.webp) | [![Example 09: basic fit (left) and Face Fit (right), shoulder length](docs/face-fit/pair-09.webp)](docs/face-fit/sheet-09.webp)<br>[09 · Shoulder length](docs/face-fit/sheet-09.webp) |
+| [![Example 02: basic fit (left) and Face Fit (right), bob](docs/face-fit/pair-02.webp)](docs/face-fit/sheet-02.webp)<br>[02 · Bob](docs/face-fit/sheet-02.webp) | [![Example 06: basic fit (left) and Face Fit (right), long · cropped input](docs/face-fit/pair-06.webp)](docs/face-fit/sheet-06.webp)<br>[06 · Long · cropped input](docs/face-fit/sheet-06.webp) | [![Example 10: basic fit (left) and Face Fit (right), shoulder length](docs/face-fit/pair-10.webp)](docs/face-fit/sheet-10.webp)<br>[10 · Shoulder length](docs/face-fit/sheet-10.webp) |
+| [![Example 03: basic fit (left) and Face Fit (right), shoulder length](docs/face-fit/pair-03.webp)](docs/face-fit/sheet-03.webp)<br>[03 · Shoulder length](docs/face-fit/sheet-03.webp) | [![Example 07: basic fit (left) and Face Fit (right), bob](docs/face-fit/pair-07.webp)](docs/face-fit/sheet-07.webp)<br>[07 · Bob](docs/face-fit/sheet-07.webp) | [![Example 11: basic fit (left) and Face Fit (right), long · cropped input](docs/face-fit/pair-11.webp)](docs/face-fit/sheet-11.webp)<br>[11 · Long · cropped input](docs/face-fit/sheet-11.webp) |
+| [![Example 04: basic fit (left) and Face Fit (right), swept back](docs/face-fit/pair-04.webp)](docs/face-fit/sheet-04.webp)<br>[04 · Swept back](docs/face-fit/sheet-04.webp) | [![Example 08: basic fit (left) and Face Fit (right), swept back](docs/face-fit/pair-08.webp)](docs/face-fit/sheet-08.webp)<br>[08 · Swept back](docs/face-fit/sheet-08.webp) | [![Example 12: basic fit (left) and Face Fit (right), shoulder length](docs/face-fit/pair-12.webp)](docs/face-fit/sheet-12.webp)<br>[12 · Shoulder length](docs/face-fit/sheet-12.webp) |
+
+To try it, choose a portrait and select **Fit face & hair**. Switch to **Same hair** to compare just the face shape. Side views and hidden hair are estimates from a single image.
+
 ## Auto Rig Lite (experimental)
 
 Open Files → Auto Rig Lite. Try the static F01 sample, or choose one trusted, unrigged Y-up, +Z-facing humanoid GLB in a symmetric A or T pose, with separated legs. The local worker estimates a skeleton from cross-sections and assigns four bone weights per vertex by distance to bone segments. Inspect the skeleton and motion, then download a GLB with or without the test animation. No upload or AI weights.
