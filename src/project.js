@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {routine} from './club.js';
-import {wardrobe,row} from './catalog.js';
+import {wardrobe,row,shells} from './catalog.js';
 import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
 
@@ -16,6 +16,11 @@ export function readStyle(style,id){
    if(![color?.width,color?.length].every(v=>Number.isFinite(v)&&Math.abs(v)<=.065))throw Error('Invalid portrait');
    result.portrait={width:color.width,length:color.length};continue;
   }
+  // Human is the default and is not stored. Only some characters have another body.
+  if(key==='bodyMode'&&(color==='human'||color==='android'&&shells.includes(id))){
+   if(color==='android')result.bodyMode=color;
+   continue;
+  }
   if(['haircut','outfit'].includes(key)&&typeof color==='string'&&
     Object.hasOwn(wardrobe[row(id)?.family||'female'][key],color)){result[key]=color;continue}
   if(!['hair','shirt','bottom'].includes(key)||typeof color!=='string'||!/^#[a-f0-9]{6}$/i.test(color))
@@ -23,6 +28,15 @@ export function readStyle(style,id){
   result[key]=color;
  }
  return result;
+}
+export function withMode(style,mode){
+ const {bodyMode,...rest}=style;
+ return mode==='android'?{...rest,bodyMode:mode}:rest;
+}
+// A link can ask for a body for one visit, like ?body=android#a06. Only known words count.
+export function linkedMode(id,search){
+ const mode=new URLSearchParams(search).get('body');
+ return shells.includes(id)&&['human','android'].includes(mode)?mode:null;
 }
 export function savedStyle(id){
  try{return readStyle(JSON.parse(localStorage.getItem('look-'+id)),id)}catch{return {}}

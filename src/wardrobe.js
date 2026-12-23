@@ -6,6 +6,7 @@
 import {lookup} from './catalog.js';
 import * as T from 'three';
 import {character} from './rig.js';
+import {android,isAndroid} from './android.js';
 
 export function unload(hidden,visible){
  const used=new Set(visible.filter(o=>o.isMesh).flatMap(o=>Object.values(o.material)).filter(t=>t?.isTexture).map(t=>t.source));
@@ -14,7 +15,9 @@ export function unload(hidden,visible){
   tex.dispose();tex.image?.close?.();material[slot]=null;
  }
 }
-export async function dressed(src,style={}){
+// Every view and every download builds its character here.
+export const dressed=(src,style={})=>isAndroid(src,style)?android(src,style,human):human(src,style);
+async function human(src,style){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.

@@ -7,7 +7,8 @@ import * as T from 'three';
 import {createRenderer} from './renderer.js';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
-import {savedStyle} from './project.js';
+import {savedStyle,linkedMode,withMode} from './project.js';
+import {isAndroid} from './android.js';
 import {catalog,codes,row} from './catalog.js';
 import {saved} from './body.js';
 import {advance} from './stride.js';
@@ -73,14 +74,23 @@ $('reset').onclick=()=>{clear();seated=false;activity.value='Idle';pos.set(0,0,0
 async function load(id){
  const t=++token;tip.hidden=false;tip.textContent='Opening character…';
  try{
-   const next=await dressed(id+(lite?'-lite':'')+'.glb',savedStyle(id));
+   const src=id+(lite?'-lite':'')+'.glb',mode=visit[id];
+   let look=savedStyle(id),note='';
+   if(mode)look=withMode(look,mode);
+   const next=await dressed(src,look).catch(err=>{
+    if(!isAndroid(src,look))throw err;
+    console.error(err);look=withMode(look,'human');
+    note='Could not load the Android body. Walking as Human.';
+    return dressed(src,look);
+   });
    if(t!==token){next.dispose();return}
-   pose.profile=saved(id);next.fit(pose.profile);next.applyStyle(savedStyle(id));
+   pose.profile=saved(id);next.fit(pose.profile);next.applyStyle(look);
    const step=grounding(next);
    if(actor){scene.remove(actor.root);actor.dispose()}
    actor=next;walk=step;scene.add(actor.root);current=who.value=id;who.blur();
-   history.replaceState(null,'','#'+id);$('home').href='index.html#'+row(id).route;
-   tip.textContent=lite?'Left stick to move · Drag to look':'WASD to move  /  Shift to run  /  Drag to look';
+   const search=mode?'?body='+mode:'';
+   history.replaceState(null,'',location.pathname+search+'#'+id);$('home').href='index.html'+search+'#'+row(id).route;
+   tip.textContent=note||(lite?'Left stick to move · Drag to look':'WASD to move  /  Shift to run  /  Drag to look');
    setTimeout(()=>{if(token===t)tip.hidden=true},5500);
  }catch(err){if(t===token){who.value=current||id;tip.textContent='Could not load. Choose another walker.'}console.error(err)}
 }
@@ -142,7 +152,10 @@ function grounding(a){
    }
  };
 }
-const start=location.hash.slice(1);load(codes.includes(start)?start:'s06');
+const start=location.hash.slice(1);
+// The editor passes a body that is not saved. It belongs to this one walker.
+const visit={[start]:linkedMode(start,location.search)};
+load(codes.includes(start)?start:'s06');
 const pose={shape:[0,0,0,0,0],mode:'Studio',move:'Still',gaze:0};
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
 

@@ -310,5 +310,7 @@ export function editor(redraw){
  $('beforeBody').onclick=()=>{before=!before;show();redraw()};
  $('clearShape').onclick=()=>update(shapes.Balanced);
  configure();show();
- return {apply:update,select(i){index=i;configure();history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
+ // Some sliders do nothing useful under a hard shell. They keep their values.
+ const limit=list=>{for(const [k,input] of inputs)input.disabled=list.includes(k)};
+ return {limit,apply:update,select(i){index=i;configure();history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
 }

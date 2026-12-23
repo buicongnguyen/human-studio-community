@@ -6,14 +6,15 @@
 import {photoPreview} from './portrait.js';
 import {club,routine} from './club.js';
 import {choices} from './choices.js';
-import {catalog,pairFor,wardrobe} from './catalog.js';
+import {catalog,pairFor,wardrobe,shells} from './catalog.js';
 import {singer} from './song.js';
 import {dressed} from './wardrobe.js';
+import {isAndroid,WEAK} from './android.js';
 import {exportRig,download} from './export.js';
 let song,recording,exporting=false;
 import './language-ui.js';
 import {createRenderer} from './renderer.js';
-import {project,savedStyle} from './project.js';
+import {project,savedStyle,linkedMode,withMode} from './project.js';
 import {codes,editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
@@ -351,12 +352,24 @@ async function select(i,pair=false){
  stop();
  try{
   const list=pair?pairs[i]:[i];
+  let plain=false;
   cast.value=i;
   for(const id of list){
    if(characters[id])continue;
    cast.get(i).setAttribute('aria-busy',true);
    message('Opening '+names[id]+'…');
-   const c=files.has(id)?await character(await files.get(id).arrayBuffer()):await dressed(await bundledModel(id),looks[id-3]);
+   let c;
+   if(files.has(id))c=await character(await files.get(id).arrayBuffer());
+   else{
+    const src=await bundledModel(id),look=looks[id-3];
+    try{c=await dressed(src,look)}
+    catch(err){
+     if(!isAndroid(src,look)||nonce!==token)throw err;
+     // The person still opens. The saved choice stays for the next visit.
+     console.error(err);c=await dressed(src,withMode(look,'human'));
+     if(nonce===token){plain=true;looks[id-3]=withMode(look,'human');visiting.add(id)}
+    }
+   }
    if(nonce!==token){c.dispose();return}
    characters[id]=c;c.root.visible=false;scene.add(c.root);
   }
@@ -381,13 +394,12 @@ async function select(i,pair=false){
   poses.remove('Custom');
   setMove(files.has(i)?'Still':realistic.move==='Custom'?rest.value:realistic.move);
   for(const list of [poses,dances])list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
-  $('explore').href='explore.html#'+(codes[i-3]||'s06');
   $('anatomy').hidden=false;
   syncTools();
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
-  message(pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
+  message(plain?NO_ANDROID:pair?'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
   size();show(views.value??'0');return true;
  }catch(err){
   if(nonce!==token)return;
@@ -428,12 +440,13 @@ $('clip').onchange=async e=>{
    const {readMotion,retarget}=await import('./import-motion.js');
    const tracks=await readMotion(f);
    if(token!==id||characters[which]!==c)return message('Character changed. Choose the file again.');
-   c.setCustom(retarget(c,tracks));
+   custom=retarget(c,tracks);c.setCustom(custom);
    if(!poses.get('Custom'))poses.add('Custom','Local clip');
    perform('Custom');
    message('Playing your motion. The file stays on this device.');
  }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
 };
+let custom;
 const bodyEditor=editor(draw);
 song=singer($,draw,stop,message,()=>{timelineMode();finishRecording();draw();message('Expression timeline ready.')});
 const panels=[...document.querySelectorAll('[data-panel]')],steps=document.querySelector('main');
@@ -483,6 +496,7 @@ function syncTools(){
   if(button.disabled&&button.matches('[aria-pressed=true]'))showPanel('Character');
  }
  for(const id of ['rig','finish'])$(id).hidden=which<3;
+ syncBody();
 }
 for(const button of panels)button.onclick=()=>showPanel(button.dataset.panel);
 $('grid').onclick=()=>$('grid').setAttribute('aria-pressed',$('shot').classList.toggle('showGrid'));
@@ -573,7 +587,7 @@ async function saveRig(animated,vrm=false){
  try{
   const src=await bundledModel(id);
   const blob=await exportRig({src,profile,style,move,gaze,keys:track,animated,vrm,rest:start});
-  download(blob,names[id]+(vrm?'.vrm':(animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
+  download(blob,names[id]+(style.bodyMode==='android'?'-android':'')+(vrm?'.vrm':(animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
   message('3D file saved · '+(vrm?'VRM':'GLB'));
  }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
  finally{exporting=false;syncTools()}
@@ -582,6 +596,26 @@ $('vrm').onclick=()=>saveRig(false,true);
 $('glb').onclick=()=>saveRig(false);
 $('animated').onclick=()=>saveRig(true);
 const looks=codes.map(savedStyle);
+// Body mode. A mode that came from a link, or that replaced one that could not load, is not saved.
+const visiting=new Set(),NO_ANDROID='Could not load the Android body. Choose it again in Body.';
+const modes=choices($('bodyMode'),mode=>changeLook(withMode(looks[which-3],mode),true));
+modes.fill([['human','Human'],['android','Android']]);
+const plated=()=>!files.has(which)&&looks[which-3]?.bodyMode==='android';
+function syncBody(){
+ const code=codes[which-3],on=plated();
+ $('modePanel').hidden=!shells.includes(code)||files.has(which);
+ modes.value=on?'android':'human';
+ for(const id of ['modeNote','clothesNote','plateNote'])$(id).hidden=!on;
+ bodyEditor.limit(on?WEAK[code]:[]);
+ lookControls(!fitting);
+ $('explore').href='explore.html'+(visiting.has(which)?'?body='+modes.value:'')+'#'+code;
+}
+function settle(id){
+ visiting.delete(id);
+ const url=new URL(location.href);
+ if(!url.searchParams.has('body'))return;
+ url.searchParams.delete('body');history.replaceState(null,'',url);
+}
 const channelsStyle=['hair','shirt','bottom'];
 const clothes={};
 for(const key of ['haircut','outfit'])clothes[key]=choices($(key),v=>{
@@ -604,33 +638,53 @@ function syncStyle(){
 }
 function setStyle(colors){
  if(which<3||files.has(which))return;
+ const code=codes[which-3];
  looks[which-3]=colors;
- try{localStorage.setItem('look-'+codes[which-3],JSON.stringify(colors))}catch{message('Cannot save on this device. Changes last until you close the page.')}
- syncStyle();draw();
+ const kept=visiting.has(which)?withMode(colors,savedStyle(code).bodyMode):colors;
+ try{localStorage.setItem('look-'+code,JSON.stringify(kept))}catch{message('Cannot save on this device. Changes last until you close the page.')}
+ syncStyle();syncBody();draw();
 }
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
 let fitting=0;
 function lookControls(on){
- for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button'))el.disabled=!on;
+ for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button'))
+  el.disabled=!on||plated()&&(!!el.closest('#outfit')||['color-shirt','color-bottom'].includes(el.id));
 }
-async function changeLook(style){
+// `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
+async function changeLook(style,chosen=false){
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id))return false;
  const request=++token;
  cast.value=id; // This cancels any character that is still loading.
- if(current.haircut===style.haircut&&current.outfit===style.outfit){setStyle(style);return true}
- lookControls(false);
- message('Changing the look…');fitting++;
+ const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit;
+ if(same&&!swap){
+  if(chosen)settle(id);
+  setStyle(style);if(fitting)message('Look changed.');
+  return true;
+ }
+ fitting++;lookControls(false);
+ message(swap?'Changing the body…':'Changing the look…');
  try{
   const next=await dressed(await bundledModel(id),style);
   if(request!==token||which!==id){next.dispose();return false}
-  if(realistic.move==='Custom'){poses.remove('Custom');setMove(rest.value)}
+  // Both bodies move on the same skeleton, so an imported motion fits either.
+  if(poses.get('Custom')){
+   if(swap&&same)next.setCustom(custom);
+   else{poses.remove('Custom');if(realistic.move==='Custom')setMove(rest.value)}
+  }
   scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);
-  setStyle(style);message('Look changed.');return true;
- }catch(e){if(request===token){syncStyle();message('Could not change the look. Please retry.')}return false}
+  if(chosen)settle(id);
+  setStyle(style);message(swap?'Body changed.':'Look changed.');return true;
+ }catch(e){
+  if(request===token){syncStyle();syncBody();message(swap&&style.bodyMode?NO_ANDROID:'Could not change the look. Please retry.')}
+  console.error(e);return false;
+ }
  finally{if(!--fitting)lookControls(true)}
 }
-$('clearColors').onclick=()=>{const portrait=looks[which-3]?.portrait;changeLook(portrait?{portrait}:{})};
+$('clearColors').onclick=()=>{
+ const {portrait,bodyMode}=looks[which-3];
+ changeLook(withMode(portrait?{portrait}:{},bodyMode));
+};
 $('saveProject').onclick=()=>{
  if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message(blocked());
  if(dirty)time=Math.round(time*100)/100;
@@ -654,7 +708,7 @@ $('projectFile').onchange=async e=>{
   if(!confirm('Replace the expression timeline and saved build and colors for '+names[i]+'?'))return;
   const selection=token+1;
   if(!await select(i,false)||selection!==token)return;
-  if(!await changeLook(data.style)||which!==i)return;
+  if(!await changeLook(data.style,true)||which!==i)return;
   bodyEditor.apply(data.shape);contact(!!data.contact);
   setMove(data.move);
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
@@ -679,5 +733,10 @@ if(route==='club')setMove(club[0].id);
 showPanel(route==='sing'||route==='club'?'Motion':'Character');
 const initial=route==='club'?3+codes.indexOf('f01'):route==='sing'?5:catalog.findIndex(c=>c.route===route)+3;
 const group=catalog.findIndex(c=>c.pair===route);
-select(route==='compare'?3:group>=0?group+3:Math.max(3,initial),route==='compare'||group>=0);
+const first=route==='compare'?3:group>=0?group+3:Math.max(3,initial),both=route==='compare'||group>=0;
+const linked=both?null:linkedMode(codes[first-3],location.search);
+if(linked&&linked!==(looks[first-3].bodyMode||'human')){
+ looks[first-3]=withMode(looks[first-3],linked);visiting.add(first);
+}
+select(first,both);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishRecording();if(document.hidden)song.active?song.pause():stop()});

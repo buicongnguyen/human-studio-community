@@ -58,6 +58,9 @@ export async function exportRig({src,profile,style,move,gaze,keys,animated,vrm=f
    if(!res.ok)throw Error('Missing motion credits');
    model.userData.credits=await res.text();
   }
+  if(actor.android)model.userData.body='Android shell adapted from Body-chan and Body-kun by vinchau, https://blendswap.com/blend/23521 (CC0)';
+  // Hidden parts were needed for the fit and the motion. A file holds only what can be seen.
+  actor.strip?.();
   // VRM always starts in a T-pose. A moving file only turns its joints: baking the surface
   // in a T-pose would pull the shoulders in by up to 2 cm once the arms come down.
   if(vrm||rest==='TPose'&&!animated)tPose(model);

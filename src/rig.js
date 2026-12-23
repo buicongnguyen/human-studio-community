@@ -117,11 +117,12 @@ export async function character(src){
   if(region)colors.push([region,material.color,material.color.clone()]);
   if(key)colors.push([key,material.color,material.color.clone()]);
  }
- const surfaces=materials.slice();
+ const surfaces=materials.slice(),added=[];
  const head=joints.get('Head')[0],neutral=head.getWorldQuaternion(new T.Quaternion()).invert();
  const origin=new T.Vector3(),direction=new T.Vector3(),aim=new T.Quaternion(),orientation=new T.Quaternion();
  const actor={root,model,joints,
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
+ addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push(mesh)},
  refreshSeat(){actor.seatFit=seatFit(model)},
  contact(camera){
   head.getWorldQuaternion(orientation).multiply(neutral).invert();
@@ -154,6 +155,7 @@ export async function character(src){
      for(const v of Object.values(material))if(v?.isTexture)textures.add(v);
      material.dispose();
    }
+   for(const mesh of added){mesh.geometry.dispose();mesh.material.dispose()}
    for(const t of textures){t.dispose();t.image?.close?.()}
    for(const s of skeletons)s.dispose();
    clay.dispose();wire.dispose();

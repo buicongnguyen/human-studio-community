@@ -33,7 +33,7 @@ export function tPose(model){
    mesh.applyBoneTransform(i,v.fromBufferAttribute(p,i));
    p.setXYZ(i,v.x,v.y,v.z);
   }
-  if(/^mesh_(tee-|body)/.test(mesh.name))g.computeVertexNormals();
+  if(/^mesh_(tee-|body|android-)/.test(mesh.name))g.computeVertexNormals();
   if(mesh.material.normalMap&&g.index&&g.attributes.uv){
    g.computeTangents();
    // Flat UV strips on the jersey have no derivative. Supply an orthogonal basis.
