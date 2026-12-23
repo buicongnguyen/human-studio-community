@@ -8,6 +8,7 @@ import {lookup} from './catalog.js';
 import {prepare} from './moves.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {studioMaterial} from './studio-light.js';
 // Angle limits in the head frame, with a soft release before Avatar Studio's 35° cutoff.
 export function eyeAim(direction,euler){
  const yaw=Math.atan2(direction.x,direction.z);
@@ -47,6 +48,7 @@ export async function character(src){
    if(!o.isMesh)return;
    o.frustumCulled=false;
    const part=communityPart(o.name);
+   if(kit)studioMaterial(o.material);
    // Hair cards share overlapping normals; soften the hard crown highlight.
    if((kit?.family==='male'||kit?.hairTint)&&o.name.startsWith('mesh_hair-')){
      o.material.roughness=.79;

@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {createRenderer} from '../renderer.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {make,solver,solve,after,before,regroom,scene} from './engine.js';
 import {mae,finishDetection} from './measure.js';
@@ -14,7 +15,7 @@ import {download} from '../export.js';
 import {packed} from './export.js';
 const $=id=>document.getElementById(id);
 
-const render=new T.WebGLRenderer({alpha:true,antialias:true,canvas:$('view')});
+const render=createRenderer({alpha:true,antialias:true,canvas:$('view')});
 const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camera,$('view'));
 orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
 const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});

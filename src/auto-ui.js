@@ -4,12 +4,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {createRenderer} from './renderer.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=id=>document.getElementById(id);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.001,100);
-const renderer=new T.WebGLRenderer({antialias:true,canvas:$('stage')});
+const renderer=createRenderer({antialias:true,canvas:$('stage')});
 renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
 renderer.setClearColor(0x303646);
 const orbit=new OrbitControls(cam,renderer.domElement);
@@ -30,10 +31,11 @@ const resize=()=>{
 new ResizeObserver(resize).observe(renderer.domElement);resize();
 function draw(){renderer.render(scene,cam)}
 orbit.addEventListener('change',()=>{dirty=true});
-const clock=new T.Clock();
-renderer.setAnimationLoop(()=>{
- const dt=clock.getDelta();
- if(mixer&&$('play').checked){mixer.update(Math.min(.05,dt));dirty=true}
+const timer=new T.Timer();
+timer.connect(document);
+renderer.setAnimationLoop(time=>{
+ const dt=timer.update(time).getDelta();
+ if(mixer&&$('play').checked){mixer.update(Math.max(0,Math.min(.05,dt)));dirty=true}
  if(dirty&&(!model.children.length||rig)){draw();dirty=false}
 });
 function clear(){

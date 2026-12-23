@@ -108,7 +108,7 @@ Open #f01 for the blonde preset with long hair or a ponytail, and a lavender tee
 
 ## Local setup
 
-Use Node.js 22 or newer, npm, and a browser with WebGL 2. From this directory:
+Use Node.js 22 or newer, npm, and a browser with WebGL 2, WeakRef and FinalizationRegistry for Three.js r188. If the browser cannot start the renderer, the site opens the pre-rendered reel. From this directory:
 
 ```sh
 npm ci --ignore-scripts

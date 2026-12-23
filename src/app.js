@@ -11,6 +11,7 @@ import {dressed} from './wardrobe.js';
 import {exportRig,download} from './export.js';
 let song,recording;
 import './language-ui.js';
+import {createRenderer} from './renderer.js';
 import {project,savedStyle} from './project.js';
 import {codes,editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -21,8 +22,7 @@ import {expressions,expression,channels,hello,listen,sample,validate,put} from '
 
 const $=s=>document.getElementById(s);
 const canvas=document.querySelector('canvas');
-if(!canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:false})){location.replace('reel.html');throw Error('WebGL unavailable')}
-const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
+const renderer=createRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,20);
 cam.position.z=7;

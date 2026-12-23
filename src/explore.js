@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {createRenderer} from './renderer.js';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle} from './project.js';
@@ -11,7 +12,7 @@ import {catalog,codes,row} from './catalog.js';
 import {saved} from './body.js';
 import {advance} from './stride.js';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),who=$('who'),tip=$('tip');
-const renderer=new T.WebGLRenderer({canvas,antialias:true});
+const renderer=createRenderer({canvas,antialias:true});
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.04,110);
 scene.background=new T.Color(0xc2e3ef);scene.fog=new T.FogExp2(0xc2e3ef,.035);
 scene.add(new T.HemisphereLight(0xfffaf2,0xffdbbc,1.66));
