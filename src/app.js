@@ -4,6 +4,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {photoPreview} from './portrait.js';
+import {palettes} from './face-color.js';
+import {faceGroups} from './face-shape.js';
 import {club,routine} from './club.js';
 import {choices} from './choices.js';
 import {changes} from './change.js';
@@ -494,7 +496,7 @@ function syncTools(){
  for(const id of ['glb','animated','vrm'])$(id).disabled=local||comparing||exporting||!!change.now;
  $('exportNote').hidden=!local&&!comparing;
  if(local||comparing)$('exportNote').textContent=blocked();
- $('buildFiles').hidden=$('photoShape').hidden=local;
+ $('buildFiles').hidden=$('photoShape').hidden=$('faceLook').hidden=local;
  $('record').hidden=$('saveVideo').hidden=local||!window.MediaRecorder||!canvas.captureStream;
  for(const button of panels){
   const tool=button.dataset.panel;
@@ -647,6 +649,41 @@ for(const key of ['haircut','outfit','footwear'])clothes[key]=choices($(key),v=>
 });
 clothes.footwear.fill([['shoes','Sneakers'],['bare','Barefoot']]);
 const own=key=>key==='footwear'?'shoes':catalog[which-3][key==='haircut'?'hair':'kit'];
+// Presets for the face. "Original" removes the setting.
+const tones={};
+for(const [key,palette] of Object.entries(palettes)){
+ const group=tones[key]=choices($('tone-'+key),value=>{
+  const style={...looks[which-3]};
+  if(value)style[key]=value;else delete style[key];
+  setStyle(style);
+ });
+ for(const [name,value] of [['Original',''],...Object.entries(palette)]){
+  const button=group.add(value,name);
+  button.title=name;if(value)button.style.setProperty('--tone',value);
+ }
+}
+const faceSliders=new Map(),facePanels=new Map();let faceFrame;
+const faceParts=choices($('faceParts'),name=>{for(const [key,panel] of facePanels)panel.hidden=key!==name});
+for(const [group,controls] of Object.entries(faceGroups)){
+ const panel=document.createElement('div');panel.hidden=facePanels.size>0;
+ for(const [key,name] of Object.entries(controls)){
+  const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
+  input.type='range';input.min=-100;input.max=100;input.id='face-'+key;
+  label.append(name,input,output);panel.append(label);faceSliders.set(key,input);
+  const change=save=>{
+   const face=Object.fromEntries([...faceSliders].map(([k,i])=>[k,+i.value]).filter(([,v])=>v));
+   const {face:_,...rest}=looks[which-3],style=Object.keys(face).length?{...rest,face}:rest;
+   cancelAnimationFrame(faceFrame);
+   if(save)return setStyle(style);
+   looks[which-3]=style;output.textContent=input.value+'%';
+   faceFrame=requestAnimationFrame(()=>{syncStyle();draw()});
+  };
+  input.oninput=()=>change(false);input.onchange=()=>change(true);
+ }
+ facePanels.set(group,panel);faceParts.add(group,group);$('faceSliders').append(panel);
+}
+faceParts.value='Face';
+$('clearFace').onclick=()=>{const {face,...style}=looks[which-3];setStyle(style)};
 function syncStyle(){
  const colors=looks[which-3];
  if(!colors||files.has(which))return;
@@ -656,6 +693,13 @@ function syncStyle(){
   $('color-'+key).value=colors[key]||'#ffffff';
   $('color-'+key).parentElement.classList.toggle('plain',!colors[key]);
  }
+ for(const [key,palette] of Object.entries(palettes)){
+  tones[key].value=colors[key]||'';
+  // A color from an older version or a changed file may have no name.
+  $('name-'+key).textContent=colors[key]?Object.keys(palette).find(n=>palette[n]===colors[key])||'':'Original';
+ }
+ for(const [key,input] of faceSliders){input.value=colors.face?.[key]||0;input.nextElementSibling.textContent=input.value+'%'}
+ $('clearFace').hidden=!colors.face;
  $('portraitReset').hidden=!colors.portrait;
  characters[which]?.applyStyle(colors);
 }
@@ -673,7 +717,7 @@ function setStyle(colors){
 }
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
 function lookControls(on){
- for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button'))
+ for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button,#faceLook button,#faceLook input'))
   el.disabled=!on||worn()&&(!!el.closest('#outfit')||['color-shirt','color-bottom'].includes(el.id));
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
@@ -710,8 +754,9 @@ async function changeLook(style,chosen=false){
  finally{change.end(request)}
 }
 $('clearColors').onclick=()=>{
- const {portrait,bodyMode}=looks[which-3];
- changeLook(withMode(portrait?{portrait}:{},bodyMode));
+ // The face keeps its shape and colors.
+ const kept=Object.entries(looks[which-3]).filter(([key])=>['portrait','face','bodyMode',...Object.keys(palettes)].includes(key));
+ changeLook(Object.fromEntries(kept));
 };
 $('saveProject').onclick=()=>{
  if(change.now)return message(WAIT);
@@ -747,7 +792,10 @@ $('projectFile').onchange=async e=>{
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(catalog[which-3]?.pair||'compare'):names[change.now?.which??which].toLowerCase();
 photoPreview($,()=>which,(portrait,unread)=>{
  const style={...looks[which-3]};
- if(portrait)style.portrait=portrait;else delete style.portrait;
+ if(portrait){
+  // The photo replaces what was set by hand.
+  style.portrait=portrait;delete style.face;if(portrait.skin)delete style.skin;
+ }else delete style.portrait;
  setStyle(style);
  message(unread?'Face shape matched. The two cheeks differ too much to match the skin.':portrait?'Face shape matched to your photo.':'Face shape is back to the original.');
 });

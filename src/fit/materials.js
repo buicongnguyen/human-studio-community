@@ -146,7 +146,9 @@ function bake(part,type,p,look,old){
  const {width:w,height:h}=src.image;
  if(!old){canvas.width=w;canvas.height=h}
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
- ctx.clearRect(0,0,w,h);ctx.drawImage(src.image,0,0);
+ ctx.clearRect(0,0,w,h);
+ if(src.isDataTexture)ctx.putImageData(new ImageData(src.image.data,w,h),0,0);
+ else ctx.drawImage(src.image,0,0);
  const image=ctx.getImageData(0,0,w,h);
  const base=part.tint.clone().convertLinearToSRGB().toArray();
  maps[type][0](image.data,w,h,p,look,base);

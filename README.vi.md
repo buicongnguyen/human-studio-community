@@ -15,6 +15,8 @@ Chọn **Phát bài hát** ở màn hình đầu tiên để xem A06 hát *Good 
 3. **Động tác → Điệu nhảy:** chọn một trong [12 điệu nhảy](https://buicongnguyen.github.io/human-studio-community/#club) rồi bật nhạc để nhân vật vừa hát vừa nhảy. Bài hát mẫu có sẵn lời và dữ liệu đồng bộ khẩu hình. Với nhạc riêng không kèm dữ liệu này, ứng dụng ước lượng chuyển động miệng từ âm thanh.
 4. **Cảnh → Lưu:** chọn phông nền, ánh sáng và chờ các thay đổi tải xong trước khi lưu.
 
+**Đồ thể thao:** cả năm nhân vật nữ, chẳng hạn [F01](https://buicongnguyen.github.io/human-studio-community/#f01), đều có thể mặc **Áo ba lỗ và quần đùi**, đi giày hoặc để chân trần. Chọn **Cơ thể → Hỗ trợ → Dáng áo ngực thể thao** để dáng ngực tròn và ổn định hơn khi chuyển động. Tóc và ngực chỉ đung đưa trên màn hình; tệp mô hình đã lưu chỉ chứa chuyển động của khung xương.
+
 **Cơ thể người máy:** mở [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) hoặc [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01). Chọn **Cơ thể → Chế độ cơ thể → Người máy**. Đầu, tóc và biểu cảm được giữ nguyên trên bộ xương gồm 112 khớp, trong đó có 30 khớp ngón tay. Chuyển về **Người** (mặc định) để khôi phục trang phục.
 
 Bạn cũng có thể chọn [Đất sét trắng](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06) để xem hình nhân liền khối theo tỷ lệ đã chỉnh. Chế độ này thay đổi lưới 3D, khác với hiệu ứng xem trước chỉ đổi chất liệu.

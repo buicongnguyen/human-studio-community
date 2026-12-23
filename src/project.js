@@ -8,6 +8,7 @@ import {wardrobe,row,bodies} from './catalog.js';
 import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
 import {readPortrait} from './face-measure.js';
+import {readFace} from './face-shape.js';
 
 export function readStyle(style,id){
  if(!style||typeof style!=='object'||Array.isArray(style))throw Error('Invalid style');
@@ -15,6 +16,11 @@ export function readStyle(style,id){
  for(const [key,color] of Object.entries(style)){
   if(key==='portrait'){
    result.portrait=readPortrait(color);continue;
+  }
+  if(key==='face'){
+   const face=readFace(color);
+   if(Object.keys(face).length)result.face=face;
+   continue;
   }
   // Human is the default and is not stored. Only some characters have another body.
   if(key==='bodyMode'&&(color==='human'||bodies[id]?.includes(color))){
@@ -26,7 +32,7 @@ export function readStyle(style,id){
   }
   if(['haircut','outfit'].includes(key)&&typeof color==='string'&&
     Object.hasOwn(wardrobe[row(id)?.family||'female'][key],color)){result[key]=color;continue}
-  if(!['hair','shirt','bottom'].includes(key)||typeof color!=='string'||!/^#[a-f0-9]{6}$/i.test(color))
+  if(!['hair','shirt','bottom','skin','iris','lips','blush'].includes(key)||typeof color!=='string'||!/^#[a-f0-9]{6}$/i.test(color))
    throw Error('Invalid tint');
   result[key]=color;
  }

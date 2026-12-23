@@ -50,6 +50,18 @@ The main editor has six steps: **Character**, **Body**, **Face**, **Motion**, **
 3. Save → Save project creates a small .studio.json file. Share it directly; Copy link shares only a public starting view. Save → Open project checks the file before asking to replace your active timeline and the selected character’s settings.
 4. Projects contain public preset ID, body sliders, wardrobe, tints, portrait proportions, eye contact, gaze, action, time and expression keys. They omit photos, audio, imported motion, local models, lighting and camera. Use the same editor version for best results.
 
+## Tank top, support and natural movement
+
+- **Outfit → Tank top & shorts** is available on all five women (A06, A08, S06, S08 and F01), in the full and the lite models. **Footwear** then offers shoes or barefoot. Skin that the fabric covers is left out, and the legs are matched to the color of the arms.
+- **Body → Support** offers Natural or Sports bra fit. It changes the shape and lowers the movement of the chest. Body types keep the setting. Men, White Clay and Android have no such control.
+- Long hair, the ponytail and the chest follow the movement of the body in the editor and in Explore. A larger size moves further and more slowly. The movement stops when your system asks for reduced motion, and it is not part of exported files or of the skeleton.
+- In everyday moves (idle, walk, run, skip, talk, wave, sing and sit) the arms open just enough to keep the hands out of the hips and clothes, and this follows the body sliders. Dances and imported motion keep their original arms. Moving exports include the opened arms.
+- Sitting lays the tank over the lap in the editor and in Explore. A moving GLB of the sitting pose keeps the standing cut of the clothes.
+- **Face → Skin color, Eye color, Lip color and Cheek color** offer ready-made natural colors. Select the crossed-out square to go back to the original. The skin color covers the whole body, and keeps shading, nails and palms. The eye color changes the iris only.
+- **Face → Face shape** has 12 sliders for the face, eyes, nose and mouth. Their limits stay within ordinary adult proportions, a few millimeters each way. They are not a measurement. Matching a new photo replaces them.
+- Face colors and shape are saved with the character and in project files, and appear in Explore, GLB and VRM. **Reset wardrobe** leaves them alone. Under White Clay and Android they apply to the head only.
+- When you match a face to a photo, the skin tone is compared with the character’s own skin first, so a photo of the same tone leaves the color as it was.
+
 ## Portrait fitting
 
 **[Face Fit · Photo to 3D](https://buicongnguyen.github.io/human-studio-community/fit.html)**: Character or Face → Face from a photo opens a separate A06 workspace. Choose a front-facing JPEG, PNG or WebP of one person (up to 12 MB, 24 MP), then **Fit face & hair**. Start with open eyes, closed lips and even lighting. Use Contours to inspect measurements, or choose Same hair to isolate geometry. Face shape controls deformation from the A06 base. Extra crown adds 0–6 mm to the upper hair surface (default 2 mm). Open **Appearance** to adjust Color, Detail and Makeup. Select a region, then edit the swatch or choose **Pick from photo** and tap the original. Reset one region with **Reset color**, or **Restore automatic** for the whole palette. Uncheck **Use portrait materials** to compare with the earlier tint on the same fitted shape. Camera and expression buttons affect preview only; GLB (A-pose or T-pose) and VRM export the fitted, styled A06 at rest, not changes in the main editor.

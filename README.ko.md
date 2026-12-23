@@ -15,6 +15,8 @@ PC나 모바일 브라우저에서 뼈대가 있는 3D 캐릭터를 편집하고
 3. **동작 → 댄스**: [12가지 안무](https://buicongnguyen.github.io/human-studio-community/#club) 중 하나를 선택한 뒤 노래를 재생하면 캐릭터가 춤추면서 노래합니다. 내장곡에는 가사와 입 모양의 타이밍 정보가 있습니다. 타이밍 파일이 없는 개인 음원은 소리로 입의 움직임을 추정합니다.
 4. **장면 → 저장**: 배경과 조명을 선택한 뒤 변경 사항이 모두 적용되면 저장합니다.
 
+**운동복**: [F01](https://buicongnguyen.github.io/human-studio-community/#f01)을 비롯한 여성 캐릭터 5명은 **민소매와 반바지**를 입을 수 있으며, 신발을 신거나 맨발로 둘 수 있습니다. **체형 → 지원 → 스포츠 브라 핏**을 고르면 가슴 모양이 둥글게 정리되고 흔들림이 줄어듭니다. 머리카락과 가슴의 움직임은 화면에서만 보이며, 저장한 모델에는 골격 동작만 들어갑니다.
+
 **로봇 몸체**: [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) 또는 [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01)에서 **체형 → 바디 모드 → 안드로이드**를 선택합니다. 머리와 머리카락, 표정은 그대로 유지되며 손가락 관절 30개를 포함한 기존 112개 관절로 움직입니다. 기본값인 **사람**으로 돌아가면 원래 의상이 복원됩니다.
 
 같은 메뉴의 [화이트 클레이](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06)는 체형 설정에 따라 매끄러운 마네킹 메시로 바뀝니다. 재질만 바꾸는 클레이 미리보기와 다릅니다.

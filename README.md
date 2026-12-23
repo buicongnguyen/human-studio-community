@@ -15,6 +15,8 @@ On the opening screen, select **Play song** to see A06 sing *Good Morning, Littl
 3. **Motion → Dances:** choose one of [12 Club routines](https://buicongnguyen.github.io/human-studio-community/#club), then select a song to keep dancing while singing. The demo has timed lyrics and lip movements. Local audio without timing data uses an estimate.
 4. **Scene → Save:** choose a backdrop and lighting, then select an output below. Wait for changes to finish loading before saving.
 
+**Sports outfit:** all five women, such as [F01](https://buicongnguyen.github.io/human-studio-community/#f01), can wear **Tank top & shorts**, with shoes or barefoot. **Body → Support → Sports bra fit** gives a rounder, steadier shape. Hair and chest follow the movement on screen; saved models contain the skeleton motion only.
+
 **Robot bodies:** open [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) or [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01). **Body → Body mode → Android** keeps the human head, hair and expressions on the same 112-joint skeleton, including 30 finger joints. Switch back to **Human** to restore the outfit. Human is the default.
 
 The same menu offers [White Clay](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06), a smooth mannequin that follows the body sliders. It changes the mesh, unlike the Clay surface preview.

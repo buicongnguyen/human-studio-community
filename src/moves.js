@@ -7,6 +7,7 @@ import {routine,dancer} from './club.js';
 import {lookup} from './catalog.js';
 import * as T from 'three';
 import {unpack,fitBody} from './body.js';
+import {clearance} from './clearance.js';
 export async function prepare(actor,src){
  const [body,tracks]=await Promise.all([
    unpack(lookup(src).body),unpack(lookup(src).moves)
@@ -32,7 +33,8 @@ export async function prepare(actor,src){
    }
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
- const dance=dancer(actor);
+ const dance=dancer(actor),clear=clearance(actor);
+ actor.refreshReach=()=>clear?.refresh();
  // Use the model frame for gestures. Bone-local axes differ between arms;
  // applying mirrored angles to them can drive one wrist through the shirt.
  const parent=new T.Quaternion(),world=new T.Quaternion(),turn=new T.Quaternion();
@@ -96,7 +98,18 @@ export async function prepare(actor,src){
      aim('RightForeArm','RightHand',.32*Math.sin(2*cycle),1,.25);
    }
    if(name==='Sing')rotate('Head',.05*Math.sin(cycle),.09*Math.cos(cycle*.5),0);
-
+   // Dances and imported moves keep their own arms.
+   if(!club&&name!=='Dance'&&name!=='Custom')clear?.apply();
+ };
+ // Hold the sitting pose for a moment to fit clothes to it. Returns the way back.
+ actor.seatedPose=()=>{
+   const kept=Array.from(actor.joints.values(),([b])=>[b,b.quaternion.clone()]);
+   for(const [b,q] of actor.joints.values())b.quaternion.copy(q);
+   for(const track of actions.SitIdle.getClip().tracks){
+     const [name,type]=track.name.split('.');
+     if(type==='quaternion')actor.joints.get(name)[0].quaternion.fromArray(track.createInterpolant().evaluate(0)).normalize();
+   }
+   return ()=>{for(const [b,q] of kept)b.quaternion.copy(q);actor.model.updateMatrixWorld(true)};
  };
  actor.hasMotion=name=>!!routine(name)||!!actions[name]||['Wave','Dance','Sing'].includes(name);
  actor.setCustom=clip=>{

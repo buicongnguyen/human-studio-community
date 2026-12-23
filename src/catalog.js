@@ -14,7 +14,7 @@ export const catalog=[
  {id:'s06',skin:0xe4bca2,route:'s06',height:169,label:'A06 Studio',family:'female',pair:'studio-pair',alt:'c06',kit:'s',hair:'ponytail01',jersey:17},
  {id:'s08',skin:0xebba9c,route:'s08',height:166,label:'A08 Studio',family:'female',pair:'studio-pair',alt:'c08',kit:'s',hair:'long01',jersey:8},
  {id:'m01',skin:0xd5a88e,route:'m01',height:178,label:'M01',family:'male',pair:'men',alt:'m01alt',kit:'casual',hair:'short01',color:0x366a89},
- {id:'m02',skin:0x5f3c28,route:'m02',height:184,label:'M02',family:'male',pair:'men',alt:'m02alt',kit:'sport',hair:'short04',jersey:2},
+ {id:'m02',skin:0x5f3c28,lips:1.34,route:'m02',height:184,label:'M02',family:'male',pair:'men',alt:'m02alt',kit:'sport',hair:'short04',jersey:2},
  {id:'m03',skin:0xeeb898,route:'m03',height:181,label:'M03 · Blond',family:'male',pair:'men-blond',partner:'m01',alt:'m03alt',kit:'casual',hair:'short01',color:0x29595b,number:3,hairTint:0xffce8c},
  {id:'f01',skin:0xe4bba0,route:'f01',height:168,label:'F01 · Blonde',family:'female',pair:'women-blonde',partner:'c06',alt:'f01alt',kit:'c',hair:'long01',color:0x655a9c,hairTint:0xffd58c}
 ];

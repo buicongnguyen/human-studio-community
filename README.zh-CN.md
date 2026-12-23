@@ -15,6 +15,8 @@
 3. **动作 → 舞蹈**：从 [12 套舞蹈](https://buicongnguyen.github.io/human-studio-community/#club)中选择一套，再播放歌曲，角色就会边唱边跳。示例歌曲有配套的歌词和口型时间数据。使用没有时间数据的本地音频时，程序会根据声音估算嘴部动作。
 4. **场景 → 保存**：设置背景和灯光，等更改全部生效后再保存。
 
+**运动装**：[F01](https://buicongnguyen.github.io/human-studio-community/#f01) 等五位女性角色都可以换上 **背心和短裤**，穿鞋或赤脚均可。选择 **身体 → 支持 → 运动内衣效果**，胸部轮廓会更圆润，晃动也更小。头发和胸部的摆动只在屏幕上显示，保存的模型仅包含骨骼动画。
+
 **机器人身体**：打开 [A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) 或 [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01)，选择 **身体 → 身体模式 → 机器人**。角色保留原有的头部、头发和表情，继续使用同一套包含 30 个手指关节在内的 112 关节骨架。切回默认的 **真人** 模式即可恢复原来的服装。
 
 同一菜单中的 [白色黏土](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06) 模式会切换为随身体滑块调整的平滑人偶网格，与仅改变材质的黏土预览不同。

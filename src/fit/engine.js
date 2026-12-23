@@ -7,6 +7,8 @@ import * as T from 'three';
 import {extractAppearance} from './palette.js';
 import {restoreMaps,applyAppearance} from './materials.js';
 import {dressed} from '../wardrobe.js';
+import {shadeSmooth} from '../seams.js';
+import {releaseImage} from '../finish.js';
 import {field,smooth,refine,loss,scaled,zero} from './solve.js';
 import {hairstyle,styleHair,bangs,liftOnly} from './hair.js';
 import {reference,detect,mae,edgeError,guards} from './measure.js';
@@ -25,7 +27,7 @@ export function share(meshes){
   if(!tex?.isTexture||!tex.name)continue;
   let entry=pool.get(tex.name);
   if(!entry)pool.set(tex.name,entry={tex,users:0});
-  else if(entry.tex!==tex){tex.dispose();tex.image?.close?.();material[slot]=entry.tex}
+  else if(entry.tex!==tex){tex.dispose();releaseImage(tex.image);material[slot]=entry.tex}
   entry.users++;held.push([material,slot,entry]);
  }
  // The last user leaves its textures in place, for the rig's own dispose.
@@ -107,7 +109,7 @@ export function after(a,row,strength=1,style=true){
    influence[i/3]=smooth(0,.9,Math.hypot(dx,dy,dz));
   }
   p.needsUpdate=true;
-  g.computeVertexNormals();
+  shadeSmooth(g);
   const n=g.attributes.normal,b=vector(),v=vector();
   for(let j=0;j<p.count;j++){
    if(!influence[j])n.array.set(normal.subarray(3*j,3*j+3),3*j);

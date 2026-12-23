@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {joinNormals,smoothJoins} from './seams.js';
 
 // Turn both arms level with the palms down. The model itself may be turned in the view.
 export function straighten(model){
@@ -29,12 +30,14 @@ export function tPose(model){
   if(!mesh.isSkinnedMesh)return;
   rigs.add(mesh.skeleton);
   const g=mesh.geometry,p=g.attributes.position,v=new T.Vector3();
+  const soft=!mesh.shade&&/^mesh_(tee-|base-top|body|android-)/.test(mesh.name);
+  const joins=soft&&smoothJoins([p.array,g.attributes.normal.array]);
   for(let i=0;i<p.count;i++){
    mesh.applyBoneTransform(i,v.fromBufferAttribute(p,i));
    p.setXYZ(i,v.x,v.y,v.z);
   }
   if(mesh.shade)mesh.shade(); // White Clay leaves out the hidden part of its collar.
-  else if(/^mesh_(tee-|base-top|body|android-)/.test(mesh.name))g.computeVertexNormals();
+  else if(soft){g.computeVertexNormals();joinNormals(joins,g.attributes.normal.array)}
   if(mesh.material.normalMap&&g.index&&g.attributes.uv){
    g.computeTangents();
    // Flat UV strips on the jersey have no derivative. Supply an orthogonal basis.

@@ -10,7 +10,8 @@ import {bodyOf} from './bodies.js';
 import {android} from './android.js';
 import {clay} from './clay.js';
 import {tank} from './sport.js';
-import {finishLook} from './finish.js';
+import {shadeSmooth} from './seams.js';
+import {finishLook,releaseImage} from './finish.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
 // heads share vertex order, even when the outfit hides different skin.
@@ -28,14 +29,14 @@ export function unload(hidden,visible){
  const used=new Set(visible.filter(o=>o.isMesh).flatMap(o=>Object.values(o.material)).filter(t=>t?.isTexture).map(t=>t.source));
  for(const {material} of hidden.filter(o=>o.isMesh))for(const [slot,tex] of Object.entries(material)){
   if(!tex?.isTexture||used.has(tex.source))continue;
-  tex.dispose();tex.image?.close?.();material[slot]=null;
+  tex.dispose();releaseImage(tex.image);material[slot]=null;
  }
 }
 // Every view and every download builds its character here.
 const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
  const actor=await (others[bodyOf(src,style)]?.(src,style,human)??human(src,style));
- try{finishLook(actor);return actor}catch(err){actor.dispose();throw err}
+ try{finishLook(actor);actor.finished=true;actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 async function human(src,style){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
@@ -125,7 +126,7 @@ async function human(src,style){
      // also collapsed the row below it, which separated again on head turns.
      const anchor=actor.model.getObjectByName('mesh_head').geometry.attributes;
      for(const [i,j] of neck.get(mesh))position.copyAt(i,anchor.position,j);
-     g.computeVertexNormals();
+     shadeSmooth(g);
      for(const [i,j] of neck.get(mesh))for(const k of ['normal','skinIndex','skinWeight']){
       g.attributes[k].copyAt(i,anchor[k],j);g.attributes[k].needsUpdate=true;
      }

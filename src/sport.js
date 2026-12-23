@@ -1,8 +1,11 @@
 /* Human Studio Community · © 2026 Bui Cong Nguyen · SolluxLabs.com
  * SPDX-License-Identifier: MPL-2.0 */
 import * as T from 'three';
-import {unpack,supported,lineTop} from './body.js';
+import {unpack,supported,lineTop,blend,bounds} from './body.js';
 import {studioMaterial} from './studio-light.js';
+import {joinNormals,keepSmooth,shadeSmooth} from './seams.js';
+import {drape} from './hem.js';
+import {lapFit} from './lap.js';
 import {evenEdges,hideCovered} from './tank-edge.js';
 
 export function readSport(data,key,controls){
@@ -34,37 +37,6 @@ export function readSport(data,key,controls){
  const {seam}=meta;
  if(!seam?.length||seam.some(([i,j])=>!Number.isInteger(i)||i<0||i>=parts[0].n||!Number.isInteger(j)||j<0))fail();
  return {covered,parts,deltas,stride,seam};
-}
-
-// Stretch the bottom 16 cm, then drape over the fitted waistband. Polar
-// samples follow the shorts' height and hip width, not a fixed waist size.
-export function drape(top,shorts,scale){
- const a=top.attributes.position,b=shorts.attributes.position;
- const low=top.boundingBox.min.y,high=shorts.boundingBox.max.y;
- const rings=[],z0=.022*scale;
- for(let i=0;i<b.count;i++){
-   const y=b.getY(i),x=b.getX(i),z=b.getZ(i)-z0,r=Math.hypot(x,z);
-   if(y>=low-.095*scale&&r>.05)rings.push([x/r,z/r,y,r]);
- }
- for(let i=0;i<a.count;i++){
-   const x=a.getX(i),z=a.getZ(i)-z0;
-   const h=(a.getY(i)-low)/scale;
-   if(h>=.175)continue;
-   const y=a.getY(i)-.05*scale*(1-T.MathUtils.smoothstep(h,.022,.175));
-   const r=Math.hypot(x,z);
-   if(!r)continue;
-   let outside=r;
-   for(const [u,v,yy,d] of rings){
-     const cos=(x*u+z*v)/r;
-     if(cos<.86)continue;
-     outside=Math.max(outside,d+.015*scale-.36*scale*(1-cos)-.32*Math.abs(yy-y));
-   }
-   const ratio=1+(outside/r-1)*(1-T.MathUtils.smoothstep(y,high,high+.081*scale));
-   const back=(1-T.MathUtils.smoothstep(Math.abs(x),.013,.064))*T.MathUtils.smoothstep(-z,.055,.1);
-   const blend=1-T.MathUtils.smoothstep(h,.053,.175);
-   a.setXYZ(i,x*ratio*(1+.012*blend),y,z0+z*ratio-.024*scale*back*blend);
- }
- a.needsUpdate=true;top.computeVertexNormals();top.computeBoundingBox();top.computeBoundingSphere();
 }
 
 // Relax the densely packed vertices at the fabric peaks. Smoothing depth
@@ -102,8 +74,10 @@ export async function tank(actor,kit,style){
  const materials=[old.material,top,shorts,shoe.material];
  if(seam.some(([,j])=>j>=anchor.position.count))throw Error('Wrong head');
  // The old fit still drives the face and skeleton. Only attach the new visible surfaces.
- for(const o of [...model.children])if(/^mesh_(body$|tee-|leggings-|base-shorts|shorts-|sneakers-)/.test(o.name))o.removeFromParent();
- const visible=parts.slice(0,bare?3:4);
+ for(const o of [...model.children])if(/^mesh_(body$|tee-|leggings-|base-shorts|shorts-|sneakers-)/.test(o.name)){
+  o.removeFromParent();(actor.unworn??=new Set()).add(o.geometry);
+ }
+ const visible=parts.slice(0,bare?3:4),surfaces=[];
  const drawn=hideCovered(bare?parts[0].index:covered,parts[0],parts[1]),even=evenEdges(parts[1],kit.suffix?0:.0015);
  for(const [i,part] of visible.entries()){
    const {index,p,normal,uv,bone,weight}=part;
@@ -113,13 +87,14 @@ export async function tank(actor,kit,style){
    // Preserve the bind normals: computeVertexNormals overwrites its buffer.
    // Reusing it as the next fit's padding direction makes every reset drift.
    g.setAttribute('normal',new T.BufferAttribute(normal.slice(),3));
+   keepSmooth(g,p,normal);
    g.setAttribute('uv',new T.BufferAttribute(uv,2));
    g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(bone),4));
    g.setAttribute('skinWeight',new T.BufferAttribute(weight,4,true));
    const obj=new T.SkinnedMesh(g,materials[i]);
    obj.name='mesh_'+part.id;obj.frustumCulled=false;
    obj.bind(old.skeleton,old.bindMatrix);
-   model.add(obj);actor.addSurface(obj);
+   model.add(obj);actor.addSurface(obj);surfaces.push(obj);
  }
  const fit=actor.fit,apply=actor.applyStyle;
  actor.applyStyle=look=>{
@@ -130,6 +105,11 @@ export async function tank(actor,kit,style){
  for(const [i,j] of seam)for(const k of ['skinIndex','skinWeight']){
    for(let d=0;d<4;d++)body[k].setComponent(i,d,anchor[k].getComponent(j,d));
  }
+ // Several vertices of head and body can share one point of the neck.
+ const ring=new Map(),place=j=>[0,1,2].map(k=>Math.round(anchor.position.getComponent(j,k)*2e4)).join();
+ for(const [i,j] of seam)(ring.get(place(j))??ring.set(place(j),[]).get(place(j))).push([1,3*i]);
+ for(let j=0;j<anchor.position.count;j++)ring.get(place(j))?.push([0,3*j]);
+ const neck=[...ring.values()];
  let last;
  actor.fit=profile=>{
    fit(profile);
@@ -144,11 +124,7 @@ export async function tank(actor,kit,style){
    const scale=1+(profile.height||0)*.00075;
    for(const {geo,p,start,normal} of visible){
      const pos=geo.attributes.position;
-     for(let i=0;i<p.length;i++){
-       let value=p[i];
-       for(let k=0;k<active.length;k++)value+=deltas[active[k][0]+start+i]*active[k][1];
-       pos.array[i]=value*scale;
-     }
+     blend(pos.array,p,deltas,start,active,scale);
      if(pos===body.position)for(const [i,j] of seam)pos.copyAt(i,anchor.position,j);
      if(pos===body.position)for(let i=0;i<p.length;i+=3){
        const x=p[i],y=p[i+1],z=p[i+2],side=Math.sign(x);
@@ -172,18 +148,23 @@ export async function tank(actor,kit,style){
        // Keep fabric above the coarser shoulder and torso triangles.
        const band=T.MathUtils.smoothstep(p[i+1]-hem,.21,.28);
        const underarm=T.MathUtils.smoothstep(Math.abs(p[i]),.075,.134)*(1-T.MathUtils.smoothstep(Math.abs(p[i+1]-1.2),.065,.12));
-       const pad=((kit.suffix?.005:.0022)*band-.01*(1-band)+underarm*.007)*scale;
+       // The simplified shoulder blade comes through when the arms reach forward.
+       const blade=kit.suffix?T.MathUtils.smoothstep(-p[i+2],.03,.06)*T.MathUtils.smoothstep(Math.abs(p[i]),.06,.1)*T.MathUtils.smoothstep(p[i+1],1.18,1.24):0;
+       const pad=((kit.suffix?.005:.0022)*band-.01*(1-band)+underarm*.007+blade*.004)*scale;
        for(let j=i;j<i+3;j++)pos.array[j]+=normal[j]*pad;
      }
      if(geo===parts[1].geo)lineTop(pos.array,scale,profile.support,true);
      pos.needsUpdate=true;
-     geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
-     if(pos===body.position)for(const [i,j] of seam)body.normal.copyAt(i,anchor.normal,j);
+     shadeSmooth(geo);bounds(geo);
+     // One direction for both sides, or the neck shows a line in the light.
+     if(pos===body.position)joinNormals(neck,anchor.normal.array,body.normal.array);
    }
    smoothFabric(parts[1].geo,scale);
    even(parts[1].geo.attributes.position.array,parts[1].geo.attributes.normal.array,scale);
    drape(parts[1].geo,parts[2].geo,scale);
    actor.refreshSeat();
+   const [skin,shirt,pants]=surfaces;
+   actor.seatFit=lapFit(actor,shirt,[[skin,false],[pants,true]]);
  };
  actor.applyStyle(style);actor.fit({});
  return actor;

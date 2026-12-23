@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="editor.css?v=sport1">
+<link rel="stylesheet" href="editor.css?v=face3">
 </head>
 <body>
 <script defer src="shell.js?v=flow1"></script>
@@ -95,6 +95,16 @@
 <div class="row"><button id="portraitUndo">Undo</button><button id="portraitCancel">Cancel</button><button id="portraitApply" class="primary">Apply fit</button></div>
 </dialog>
 </div>
+<div id="faceLook">
+<h2>Skin color <span id="name-skin"></span></h2><div id="tone-skin" class="tones" role="group" aria-label="Skin color"></div>
+<h2>Eye color <span id="name-iris"></span></h2><div id="tone-iris" class="tones" role="group" aria-label="Eye color"></div>
+<h2>Lip color <span id="name-lips"></span></h2><div id="tone-lips" class="tones" role="group" aria-label="Lip color"></div>
+<h2>Cheek color <span id="name-blush"></span></h2><div id="tone-blush" class="tones" role="group" aria-label="Cheek color"></div>
+<h2>Face shape</h2>
+<div id="faceParts" class="choices two" role="group" aria-label="Face shape"></div>
+<div id="faceSliders"></div>
+<button id="clearFace">Reset face shape</button>
+</div>
 <h2>Expression</h2>
 <div id="looks" class="choices" aria-label="Facial expressions" role="group"></div>
 <div id="controls"></div>
@@ -164,4 +174,4 @@
 <button id="record"><span>Record video</span></button>
 </div>
 </section>
-</main><script src="app.js?v=sport1"></script></body></html>
+</main><script src="app.js?v=face3"></script></body></html>

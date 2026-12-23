@@ -1,6 +1,7 @@
 /* Human Studio Community · © 2026 Bui Cong Nguyen · SolluxLabs.com
  * SPDX-License-Identifier: MPL-2.0 */
-import {Color,MathUtils,Source} from 'three';
+import {Color,MathUtils,TextureSource} from 'three';
+import {levelSeams} from './seams.js';
 
 // The bundled skin maps use the same layout at 1K and 2K, independent of
 // outfit and body type. Work in source sRGB, before applying portrait tints.
@@ -82,10 +83,42 @@ export function softenHair(data){
  }
 }
 
+// Hidden pixels between the strands are black in the source images. Smaller mip
+// levels mix them in, which darkens the edges of distant hair. Give them the
+// average color of the hair around them. Their opacity stays 0.
+export function spreadHair(data,w,h){
+ const levels=[8,64,Math.max(w,h)].map(size=>{
+   const across=Math.ceil(w/size),sums=new Float64Array(across*Math.ceil(h/size)*4);
+   for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+     const a=data[i+3];if(!a)continue;
+     const k=4*(Math.floor(y/size)*across+Math.floor(x/size));
+     sums[k]+=data[i]*a;sums[k+1]+=data[i+1]*a;sums[k+2]+=data[i+2]*a;sums[k+3]+=a;
+   }
+   return {size,across,sums};
+ });
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+   if(data[i+3])continue;
+   for(const {size,across,sums} of levels){
+     const k=4*(Math.floor(y/size)*across+Math.floor(x/size));
+     if(!sums[k+3])continue;
+     for(let c=0;c<3;c++)data[i+c]=sums[k+c]/sums[k+3];
+     break;
+   }
+ }
+}
+// A closed bitmap or an empty canvas gives its memory back at once. Phones
+// have a small budget for canvases, and collect old ones late.
+export function releaseImage(image){
+ if(!image)return;
+ if(image.close)image.close();
+ else if(image.getContext)image.width=image.height=1;
+}
+
 // Once per visible outfit, before the first GPU upload. Reuse the texture
 // object so the head, arms and legs continue sharing one skin texture.
 const finished=new WeakSet();
-function finishMap(map,hair){
+function finishMap(material,body){
+ const map=material.map,hair=!body;
  const image=map?.image;
  if(!image||finished.has(map.source)||map.flipY||image.width<256||image.width>2048||
     image.width!==image.height||typeof document==='undefined')return;
@@ -98,9 +131,21 @@ function finishMap(map,hair){
    ctx.drawImage(image,0,0);
    if(hair){
      const pixels=ctx.getImageData(0,0,w,h);
-     softenHair(pixels.data);
-     ctx.putImageData(pixels,0,0);
-   }else if(!balanceSkin(ctx,w,h))return;
+     softenHair(pixels.data);spreadHair(pixels.data,w,h);
+     // A canvas drops the color of clear pixels. Hand the bytes over directly.
+     const next=map.clone();
+     next.isDataTexture=true;next.source=new TextureSource({data:pixels.data,width:w,height:h});
+     next.needsUpdate=true;material.map=next;
+     finished.add(next.source);map.dispose();image.close?.();
+     return;
+   }
+   const lifted=balanceSkin(ctx,w,h);
+   const {position,uv}=body.attributes,y=Math.floor(h/2);
+   const legs=ctx.getImageData(0,y,w,h-y);
+   // The lower half of the map holds both legs and both feet.
+   const half={position:position.array,uv:uv.array.map((v,i)=>i%2?2*v-y/h*2:v),index:body.index.array};
+   if(levelSeams(legs.data,w,h-y,half))ctx.putImageData(legs,0,y);
+   else if(!lifted)return;
    map.image=canvas;
    map.needsUpdate=true;
    finished.add(map.source);
@@ -142,16 +187,16 @@ function tinted(map,color){
  const data=pixels.data;
  for(let i=0;i<data.length;i+=4)for(let k=0;k<3;k++)data[i+k]=curve[k][data[i+k]];
  ctx.putImageData(pixels,0,0);
- const next=map.clone();next.source=new Source(canvas);
+ const next=map.clone();next.source=new TextureSource(canvas);
  return next;
 }
 export function finishLook(actor){
  const hair=actor.model.children.find(m=>m.name.startsWith('mesh_hair-'));
  const body=actor.model.getObjectByName('mesh_body');
- if(hair)finishMap(hair.material.map,true);
+ if(hair)finishMap(hair.material);
  const exposed=actor.model.children.some(m=>/^mesh_(?:shorts-denim|base-shorts)$/.test(m.name));
  if(!actor.clay&&!actor.android&&exposed){
-   finishMap(body.material.map,false);
+   finishMap(body.material,body.geometry);
  }
 }
 

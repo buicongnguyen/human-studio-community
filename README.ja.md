@@ -15,6 +15,8 @@
 3. **動き → ダンス**：[12種類のダンス](https://buicongnguyen.github.io/human-studio-community/#club)から1つ選び、曲を再生すると、踊りながら歌います。デモ曲には歌詞と口の動きのタイミングが設定されています。タイミングデータのない手持ちの曲では、音から口の動きを推定します。
 4. **シーン → 保存**：背景や照明を選び、変更が反映されてから保存します。
 
+**スポーツウェア**：[F01](https://buicongnguyen.github.io/human-studio-community/#f01)など女性キャラクター5人は **タンクトップと短パン** を選べます。靴あり、裸足のどちらにも対応します。**体型 → サポート → スポーツブラ着用風** にすると、胸の形が丸く整い、揺れも小さくなります。髪と胸の揺れは画面上の表示だけで、保存したモデルに入るのは骨格の動きのみです。
+
 **ロボットの体**：[A06](https://buicongnguyen.github.io/human-studio-community/?body=android#a06) または [M01](https://buicongnguyen.github.io/human-studio-community/?body=android#m01) で **体型 → ボディモード → アンドロイド** を選びます。頭部、髪、表情はそのままに、指の30関節を含む112関節の骨格で動きます。既定の **人間** に戻すと、元の服装に戻ります。
 
 同じメニューの [白いクレイ](https://buicongnguyen.github.io/human-studio-community/?body=white-clay#a06) では、体型の設定に合わせた滑らかなマネキンの形状に切り替わります。材質だけを変えるクレイ表示とは異なります。

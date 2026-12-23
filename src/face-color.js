@@ -1,0 +1,129 @@
+/* Human Studio Community · Original code © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {TextureSource} from 'three';
+import {releaseImage} from './finish.js';
+
+// Ready-made natural colors. One tap each, instead of an open color picker.
+export const palettes={
+ skin:{Porcelain:'#f4d6c8',Fair:'#f0c9ae',Light:'#e6b594','Light olive':'#dab389',Medium:'#d39a6c',Tan:'#bb8457',Deep:'#946042',Rich:'#6d4630',Deepest:'#4a3126'},
+ iris:{'Dark brown':'#4a2412',Brown:'#66391c','Light brown':'#8a5a34',Amber:'#a8752e',Hazel:'#7d6a3a',Green:'#5b7a4c',Grey:'#7d8790',Blue:'#4a719c','Light blue':'#7a9fbf'},
+ lips:{Rose:'#c4767a',Coral:'#dd7462',Red:'#b3262f',Berry:'#8a2f4a'},
+ blush:{Pink:'#e8909c',Peach:'#ec9d78',Rose:'#cf7276'}
+};
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+const luma=(r,g,b)=>.3*r+.6*g+.1*b;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ramp=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+
+// Every character uses the same skin layout. `base` is the cheek color of its own map,
+// `full` the height of its lips compared with the others.
+// Brightness moves to the new tone. What is redder or paler than the cheek, like lips,
+// nails and palms, stays so by the same share.
+export function paintSkin(data,w,{skin,lips,blush},base,full=1){
+ const to=skin?rgb(skin):base,from=luma(...base),goal=luma(...to);
+ if(skin){
+  const gain=goal/from,keep=clamp(gain,.4,1.2);
+  // Lifting a dark map as it is would turn its fine shading into blotches.
+  const power=1-.4*clamp((gain-1)/1.5,0,1),room=Math.max(.02,Math.min(1.7,251/Math.max(...to)-1));
+  const level=Float32Array.from({length:256},(_,v)=>{
+   const q=v/from;
+   // Stubble and the line between the lips stay dark.
+   return q<=1?q**(power+(1-power)*ramp((.75-q)/.4)):1+room*(1-Math.exp((1-q)/room));
+  });
+  for(let i=0;i<data.length;i+=4){
+   const l=luma(data[i],data[i+1],data[i+2]),f=level[Math.round(l)],q=l/from;
+   for(let k=0;k<3;k++)data[i+k]=to[k]*f+keep*(data[i+k]-base[k]*q);
+  }
+ }
+ // Lips of a dark map are close to gray. On much lighter skin they need some red.
+ const pink=skin&&!lips?.8*clamp((goal/from-1.15)/.6,0,1):0;
+ if(!lips&&!blush&&!pink)return;
+ // The face lies on its side in the map: x runs up, y runs from the eyes to the chin.
+ const s=w/2048,area=(x0,x1,y0,y1,paint)=>{
+  for(let x=Math.ceil(x0*s);x<=x1*s;x++)for(let y=Math.ceil(y0*s);y<=y1*s;y++)
+   paint(4*((Math.round(1058*s)-x)*w+Math.round(1716*s)+y),Math.abs(x/s),y/s);
+ };
+ if(blush){
+  const c=rgb(blush),own=luma(...c),most=.3+.35*clamp(1-goal/190,0,1);
+  area(-166,166,28,128,(i,a,y)=>{
+   const t=most*ramp(1-((a-96)/60)**2-((y-72)/46)**2);
+   if(!t)return;
+   const l=.97*luma(data[i],data[i+1],data[i+2])/own;
+   for(let k=0;k<3;k++)data[i+k]+=t*(c[k]*l-data[i+k]);
+  });
+ }
+ if(lips||pink){
+  const mask=(a,y)=>{
+   const t=a/48,seam=140+1.5*t,edge=full*(y<seam?18+5*Math.exp(-(((a-12)/10)**2)):35);
+   return ramp((1-(t*t+((y-seam)/edge)**2))/.4);
+  };
+  let sum=0,total=0;
+  area(-48,48,100,196,(i,a,y)=>{const t=mask(a,y);sum+=t*luma(data[i],data[i+1],data[i+2]);total+=t});
+  const own=sum/total,shade=.5+.5*clamp(goal/190,0,1),c=lips?rgb(lips).map(v=>v*shade):to.map((v,k)=>v*[.86,.68,.67][k]);
+  area(-48,48,100,196,(i,a,y)=>{
+   const t=(pink||.78)*mask(a,y);
+   if(!t)return;
+   const f=clamp(luma(data[i],data[i+1],data[i+2])/own,.35,1.45);
+   for(let k=0;k<3;k++)data[i+k]+=t*(c[k]*f-data[i+k]);
+  });
+ }
+}
+// Only the ring between the pupil and the white. Its fibers keep their light and dark.
+const discs=[[360.5,152.5],[147.5,363.5]];
+export function paintIris(data,w,hex){
+ const s=w/512,c=rgb(hex).map(v=>.7*v),R=60*s; // The eye is lit more than the swatch shows.
+ for(const [cx,cy] of discs){
+  const ring=[];let sum=0,total=0;
+  for(let y=Math.floor(cy*s-R);y<=cy*s+R;y++)for(let x=Math.floor(cx*s-R);x<=cx*s+R;x++){
+   const r=Math.hypot(x-cx*s,y-cy*s)/s,t=ramp((r-10)/6)*ramp((59.5-r)/4.5);
+   if(!t)continue;
+   const i=4*(y*w+x),l=luma(data[i],data[i+1],data[i+2]);
+   ring.push([i,t,l]);sum+=t*l;total+=t;
+  }
+  for(const [i,t,l] of ring){
+   const f=clamp(l*total/sum,.25,2)**.8;
+   for(let k=0;k<3;k++)data[i+k]+=t*(c[k]*f-data[i+k]);
+  }
+ }
+}
+function painted(map,old,paint){
+ const {width:w,height:h}=map.image,canvas=old?.image||document.createElement('canvas');
+ if(!old){canvas.width=w;canvas.height=h}
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ if(!ctx)return null;
+ ctx.drawImage(map.image,0,0);
+ const pixels=ctx.getImageData(0,0,w,h);
+ if(!pixels?.data)return null;
+ paint(pixels.data,w);ctx.putImageData(pixels,0,0);
+ // Redraw the same canvas on the next choice. A full skin map takes 16 MB.
+ const next=old||map.clone();
+ if(!old)next.source=new TextureSource(canvas);
+ next.needsUpdate=true;
+ return next;
+}
+// Paint copies of the finished maps, so the original is always one tap away.
+export function facePainter(model,kit){
+ const base=kit?.skin==null?null:[16,8,0].map(n=>kit.skin>>n&255);
+ const slots={};
+ function show(slot,names,key,paint){
+  const materials=names.map(n=>model.getObjectByName(n)?.material).filter(m=>m?.map);
+  if(!materials.length)return;
+  const now=slots[slot]??={key:'',map:materials[0].map,next:null};
+  if(now.key===key)return;
+  const next=key?painted(now.map,now.next,paint):null;
+  if(key&&!next)return;
+  now.key=key;
+  for(const m of materials)m.map=next||now.map;
+  if(next)now.map.dispose(); // Frees the graphics copy only. The picture stays for the way back.
+  else if(now.next){now.next.dispose();releaseImage(now.next.image)}
+  now.next=next;
+ }
+ return style=>{
+  const {skin,lips,blush,iris}=style;
+  if(base)show('skin',['mesh_head','mesh_body'],skin||lips||blush?[skin,lips,blush].join():'',(d,w)=>paintSkin(d,w,style,base,kit.lips));
+  if(base)show('iris',['mesh_eyes'],iris||'',(d,w)=>paintIris(d,w,iris));
+ };
+}

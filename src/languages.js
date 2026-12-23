@@ -47,6 +47,40 @@ Play|Lire|再生|재생|Phát|Reproducir|Reproduzir|播放
 Pause|Pause|一時停止|일시 정지|Tạm dừng|Pausa|Pausa|暂停
 End song|Arrêter|曲を停止|노래 종료|Dừng nhạc|Detener|Parar|停止歌曲
 ▶ Play motion|▶ Lire|▶ 動きを再生|▶ 동작 재생|▶ Phát động tác|▶ Animar|▶ Animar|▶ 播放动作
+Skin color|Couleur de peau|肌の色|피부색|Màu da|Color de piel|Cor da pele|肤色
+Eye color|Couleur des yeux|目の色|눈 색|Màu mắt|Color de ojos|Cor dos olhos|眼睛颜色
+Lip color|Couleur des lèvres|唇の色|입술 색|Màu môi|Color de labios|Cor dos lábios|唇色
+Cheek color|Couleur des joues|頬の色|볼 색|Màu má|Color de mejillas|Cor das bochechas|腮红颜色
+Fair|Claire|明るい|밝은 톤|Trắng|Muy clara|Muito clara|白皙
+Light|Claire dorée|やや明るい|연한 톤|Sáng|Clara|Clara|浅色
+Light olive|Olive clair|明るいオリーブ|밝은 올리브|Ô liu sáng|Oliva claro|Oliva claro|浅橄榄
+Medium|Moyenne|標準|중간 톤|Trung bình|Media|Média|中等
+Tan|Hâlée|小麦色|태닝 톤|Rám nắng|Bronceada|Bronzeada|小麦色
+Deep|Foncée|濃いめ|짙은 톤|Đậm|Oscura|Escura|深色
+Rich|Brun foncé|濃い|아주 짙은 톤|Nâu sẫm|Morena intensa|Morena intensa|深棕
+Deepest|Très foncée|とても濃い|가장 짙은 톤|Rất đậm|Muy oscura|Muito escura|最深
+Dark brown|Brun foncé|濃い茶色|짙은 갈색|Nâu đậm|Marrón oscuro|Castanho-escuro|深棕色
+Brown|Brun|茶色|갈색|Nâu|Marrón|Castanho|棕色
+Light brown|Brun clair|薄い茶色|밝은 갈색|Nâu nhạt|Marrón claro|Castanho-claro|浅棕色
+Amber|Ambre|琥珀色|호박색|Hổ phách|Ámbar|Âmbar|琥珀色
+Hazel|Noisette|ヘーゼル|헤이즐|Nâu lục|Avellana|Avelã|榛色
+Green|Vert|緑|초록|Xanh lá|Verde|Verde|绿色
+Grey|Gris|グレー|회색|Xám|Gris|Cinza|灰色
+Blue|Bleu|青|파랑|Xanh dương|Azul|Azul|蓝色
+Light blue|Bleu clair|水色|하늘색|Xanh nhạt|Azul claro|Azul-claro|浅蓝色
+Rose|Rosé|ローズ|로즈|Hồng đất|Rosa viejo|Rosa-antigo|玫瑰色
+Coral|Corail|コーラル|코랄|San hô|Coral|Coral|珊瑚色
+Red|Rouge|赤|빨강|Đỏ|Rojo|Vermelho|红色
+Berry|Baie|ベリー|베리|Mận chín|Baya|Frutas vermelhas|浆果色
+Pink|Rose|ピンク|핑크|Hồng|Rosa|Rosa|粉色
+Peach|Pêche|ピーチ|복숭아색|Đào|Melocotón|Pêssego|桃色
+Reset face shape|Réinitialiser la forme|顔の形をリセット|얼굴형 초기화|Đặt lại dáng mặt|Restablecer la forma|Redefinir formato|重置脸型调整
+Nose|Nez|鼻|코|Mũi|Nariz|Nariz|鼻子
+Mouth|Bouche|口|입|Miệng|Boca|Boca|嘴
+Jaw roundness|Rondeur de la mâchoire|あごの丸み|턱 둥글기|Độ tròn hàm|Redondez de la mandíbula|Arredondamento da mandíbula|下颌圆度
+Chin length|Longueur du menton|あご先の長さ|턱끝 길이|Độ dài cằm|Largo del mentón|Comprimento do queixo|下巴长度
+Eye opening|Ouverture des yeux|目の開き|눈 크기|Độ mở mắt|Apertura de los ojos|Abertura dos olhos|眼睛开合
+Nose bridge|Arête du nez|鼻筋の高さ|콧대|Sống mũi|Puente de la nariz|Ponte do nariz|鼻梁
 Reset face fit|Réinitialiser le visage|顔をリセット|얼굴 초기화|Đặt lại mặt|Restablecer cara|Redefinir rosto|重置脸型
 Photo preview · 5 points|Aperçu · 5 points|写真プレビュー・5点|사진 미리보기 · 5점|Xem ảnh · 5 điểm|Vista previa · 5 puntos|Prévia · 5 pontos|照片预览 · 5点
 Use a straight-on portrait. Photo stays in this tab.|Utilisez un portrait de face. Il reste dans cet onglet.|正面の写真を使用してください。写真はこのタブ内に留まります。|정면 사진을 사용하세요. 사진은 이 탭에만 남습니다.|Dùng ảnh chụp chính diện. Ảnh chỉ ở trong thẻ này.|Usa un retrato frontal. La foto queda en esta pestaña.|Use uma foto de frente. Ela fica nesta aba.|请用正面照。照片仅保留在此标签页中。

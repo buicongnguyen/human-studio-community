@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {defaults,hex,portraitPixel} from './palette.js';
+import {palettes} from '../face-color.js';
 
 export function controls(refresh){
  const $=id=>document.getElementById(id);
@@ -26,6 +27,19 @@ export function controls(refresh){
   $('lookStatus').textContent=!look?'Fit a portrait to begin':look.enabled?'Portrait materials':'Original materials';
   $('transfer').checked=look?.enabled??true;
   $('paint').disabled=!look?.enabled;
+  // Skin and eyes offer natural colors to choose from. Other regions keep the open picker.
+  const preset=palettes[key];
+  $('swatch').hidden=!!preset;$('tones').hidden=!preset;
+  if($('tones').dataset.region!==key){
+   $('tones').dataset.region=key;
+   $('tones').replaceChildren(...Object.entries(preset||{}).map(([label,value])=>{
+    const button=document.createElement('button');
+    button.title=label;button.setAttribute('aria-label',label);button.dataset.tone=value;
+    button.style.setProperty('--tone',value);button.onclick=()=>override(value);
+    return button;
+   }));
+  }
+  for(const button of $('tones').children)button.setAttribute('aria-pressed',String(look?.overrides[key]===button.dataset.tone));
   $('swatch').value=look?.overrides[key]||look?.palette[key]||'#000000';
   $('undoColor').disabled=!look?.overrides[key];
   for(const k of sliders){

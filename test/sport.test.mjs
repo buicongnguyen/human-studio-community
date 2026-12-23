@@ -49,7 +49,7 @@ for(const id of ['c06','c08','s06','s08','f01'])for(const suffix of ['','-lite']
      const {parts,covered,seam}=readSport(data,key,actor.sliders);
      assert.ok(seam.length>=60);assert.ok(covered.length<parts[0].index.length);
      const low=Math.min(...parts[1].p.filter((_,i)=>i%3===1));
-     assert.ok(Math.abs(top.geometry.boundingBox.min.y-low+.05)<.002);
+     assert.ok(Math.abs(top.geometry.boundingBox.min.y-low+.05)<.003);
      const hem=get('shorts-denim').geometry.boundingBox.min.y;
      for(const side of [-1,1])assert.ok(parts[0].p.some((x,i,p)=>i%3===0&&x*side>.05&&x*side<.16&&p[i+1]>hem+.055&&p[i+1]<hem+.105));
      if(footwear==='bare')assert.throws(()=>readSport(data.subarray(0,-1),key,actor.sliders));

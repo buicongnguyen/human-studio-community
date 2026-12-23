@@ -42,11 +42,11 @@ function bind(material,kind,follow,locks){
 // Moving-anchor spring in metres. Anchor velocity changes provide the
 // inertial impulse. Use small substeps for slow phones and bound both
 // velocity and displacement, including discontinuities in imported clips.
-function spring(rate,damping,limit){
+function spring(limit){
  const last=new T.Vector3(),speed=new T.Vector3(),diff=new T.Vector3();
  const x=new T.Vector3(),v=new T.Vector3();
  const uniform=new T.Vector4(0,0,0,1);
- return {uniform,advance(anchor,dt,turnSpeed=0){
+ return {uniform,advance(anchor,dt,rate,damping,turnSpeed=0){
   if(!dt){
    last.copy(anchor);speed.setScalar(0);v.setScalar(0);x.setScalar(0);
    uniform.set(0,0,0,1);return x;
@@ -76,7 +76,7 @@ function create(a){
  for(let b=neck;b&&b!==a.model;b=b.parent)bonePath.unshift(b);
  const position=new T.Vector3(),rotation=new T.Quaternion(),offset=new T.Vector3();
  const chest=new T.Vector3(),tail=new T.Vector3();
- const cloth=spring(31,.66,.023),locks=spring(12,.6,.078);
+ const cloth=spring(.023),locks=spring(.078);
  const range=new T.Vector2();
  const pony=hair.name.endsWith('ponytail01');
  bind(hair.material,'locks',locks.uniform,range);
@@ -84,6 +84,36 @@ function create(a){
   bind(top.material,'cloth',cloth.uniform,range);
   if(top.name==='mesh_base-top')bind(a.model.getObjectByName('mesh_body').material,'cloth',cloth.uniform,range);
  }
+ // The shader adds the offset before the joints turn the vertex. Find how far the
+ // joints of the moving part have turned since the bind pose, to undo that first.
+ const still=[],turned=bonePath.map(()=>new T.Quaternion());
+ for(const b of bonePath)still.push((still.at(-1)?.clone()??new T.Quaternion()).multiply(a.joints.get(b.name)?.[1]??b.quaternion));
+ for(const q of still)q.invert();
+ function carriers(mesh,weigh){
+  const {position:p,skinIndex,skinWeight}=mesh.geometry.attributes,sum=bonePath.map(()=>0);
+  for(let i=0;i<p.count;i++){
+   const w=weigh(p.getX(i),p.getY(i),p.getZ(i));
+   if(w)for(let k=0;k<4;k++){
+    let b=mesh.skeleton.bones[skinIndex.getComponent(i,k)];
+    while(b&&!bonePath.includes(b))b=b.parent;
+    if(b)sum[bonePath.indexOf(b)]+=w*skinWeight.getComponent(i,k);
+   }
+  }
+  return sum.map((w,i)=>[i,w]).filter(r=>r[1]);
+ }
+ const mixed=new T.Quaternion();
+ function back(rows){
+  mixed.set(0,0,0,0);
+  const first=turned[rows[0][0]];
+  for(const [i,w] of rows){
+   const q=turned[i],s=q.dot(first)<0?-w:w;
+   mixed.set(mixed.x+s*q.x,mixed.y+s*q.y,mixed.z+s*q.z,mixed.w+s*q.w);
+  }
+  return mixed.normalize().invert();
+ }
+ const box=hair.geometry.boundingBox,unit=a.height*.01;
+ const lockTurn=carriers(hair,(x,y)=>T.MathUtils.clamp((a.eye-.05*unit-y)/(a.eye-box.min.y),0,1)**2);
+ const clothTurn=top?carriers(top,(x,y,z)=>Number(z>.06*unit&&Math.abs(x)<.13*unit&&Math.abs(y/unit-.736)<.07)):lockTurn;
  let lastTime,action,shape,turn;
  return (t,settings,heading,enabled,period)=>{
   const {move,profile}=settings;
@@ -99,24 +129,30 @@ function create(a){
   // Only the six local transforms from hips through head. Camera orbit
   // and editor zoom are not accelerations of the character.
   position.setScalar(0);rotation.identity();
-  for(const b of bonePath){
+  for(const [i,b] of bonePath.entries()){
    position.add(offset.copy(b.position).applyQuaternion(rotation));
    rotation.multiply(b.quaternion);
+   turned[i].copy(rotation).multiply(still[i]);
    if(b.name==='Spine2')chest.set(0,-.04,.13).applyQuaternion(rotation).add(position);
   }
   tail.set(0,.074,-.115).applyQuaternion(rotation).add(position);
   // Explore heading is an actual body turn, unlike the inspector's orbit.
   const turnSpeed=reset?0:-.11*Math.sin(heading-turn)/dt;
   turn=heading;
-  const c=cloth.advance(chest,reset?0:dt),l=locks.advance(tail,reset?0:dt,turnSpeed);
+  // More volume moves further and more slowly. Support holds it, and stops it sooner.
+  const size=(profile?.cupsize||0)/100,held=profile?.support ? 1 : 0;
+  const k=T.MathUtils.clamp(.86+.8*size,.12,1.5)*(held?.55:1);
+  const c=cloth.advance(chest,reset?0:dt,(31-4.5*size)*(1+.12*held),.66+.2*held);
+  const l=locks.advance(tail,reset?0:dt,12,.6,turnSpeed);
   const h=a.height*.01;
-  const k=profile?.support ? .49 : 1;
-  cloth.uniform.set(c.x*.19*k,c.y*.38*k,c.z*.12*k,1/h);
+  offset.set(c.x*.19*k,c.y*.38*k,c.z*.12*k).applyQuaternion(back(clothTurn));
+  cloth.uniform.set(offset.x,offset.y,offset.z,1/h);
   const end=hair.geometry.boundingBox.min.y;
   const start=a.eye-(pony?.032:.094)*h;
   range.set(start,1/Math.max(.12,start-end));
   const sway=pony?.83:.65;
-  locks.uniform.set(l.x*sway,l.y*.085,Math.min(.003,l.z*.2)-.1*Math.abs(l.x),1);
+  offset.set(l.x*sway,l.y*.085,Math.min(.003,l.z*.2)-.1*Math.abs(l.x)).applyQuaternion(back(lockTurn));
+  locks.uniform.set(offset.x,offset.y,offset.z,1);
  };
 }
 

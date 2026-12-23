@@ -5,6 +5,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {seatFit} from './body.js';
 import {lookup} from './catalog.js';
+import {facePainter} from './face-color.js';
+import {mergeFace} from './face-shape.js';
+import {releaseImage} from './finish.js';
 import {prepare} from './moves.js';
 import {straighten} from './vrm.js';
 import {trimNeck} from './neckline.js';
@@ -117,7 +120,8 @@ export async function character(src){
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
  let last='0,0,0,0,0',surface='Studio';
- const colors=[];
+ const colors=[],region=new Set(['skin','iris']);
+ let paint;
  for(const [mesh,material] of materials){
   const key=mesh.name.startsWith('mesh_hair-')?'hair':communityPart(mesh.name)==='shirt'?'shirt':
     /^mesh_(shorts|leggings|base-shorts|jeans)(-|$)/.test(mesh.name)?'bottom':null;
@@ -132,7 +136,7 @@ export async function character(src){
  const actor={root,model,joints,
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
  addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push([mesh,mesh.material])},
- refreshSeat(){actor.seatFit=seatFit(model)},
+ refreshSeat(){actor.seatFit=seatFit(model);actor.refreshReach?.()},
  contact(camera){
   head.getWorldQuaternion(orientation).multiply(neutral).invert();
   for(const side of ['LeftEye','RightEye']){
@@ -145,10 +149,17 @@ export async function character(src){
   }
  },
  applyStyle(style={}){
-  actor.portrait=style.portrait;
+  actor.portrait=mergeFace(style.portrait,style.face);
+  paint??=facePainter(model,kit);
+  // The skin map is finished once, after the outfit is known. Paint only from then on.
+  if(actor.finished)paint(style);
   for(const [key,color,original] of colors){
    color.copy(original);
-   if(style[key])color.set(style[key]);
+   if(style[key]){
+    // Presets for skin and eyes are painted into the map.
+    if(region.has(key))continue;
+    color.set(style[key]);
+   }
    else if(style.portrait?.[key]){
     const sampled=new T.Color(style.portrait[key]);
     if(key==='iris')sampled.multiplyScalar(1/Math.max(.04,sampled.r,sampled.g,sampled.b));
@@ -169,7 +180,7 @@ export async function character(src){
      for(const v of Object.values(material))if(v?.isTexture)textures.add(v);
    }
    for(const pool of [geometries,own,textures,skeletons])for(const item of pool)item.dispose();
-   for(const t of textures)t.image?.close?.();
+   for(const t of textures)releaseImage(t.image);
  },pose(values,t,c){
    const [smile,blink,jaw,brow,turn,tilt,wave]=values;
    if(actor.fit)actor.fit(c.profile||{});
@@ -226,6 +237,27 @@ export async function character(src){
  if(typeof src==='string')await prepare(actor,src);
  return actor;
 }
+// The top strip of the picture is navy. Its lower edge is at NAVY. Let the height
+// in the picture grow evenly along the sleeve, so that this edge crosses the
+// triangles in a straight line instead of following their corners.
+const NAVY=1-27/512;
+function cuffs(mesh){
+ const p=mesh.geometry.attributes.position,{skinIndex,skinWeight}=mesh.geometry.attributes,{bones,boneInverses}=mesh.skeleton;
+ const out=[],v=new T.Vector3();
+ for(const side of ['Left','Right']){
+   const at=name=>new T.Vector3().setFromMatrixPosition(boneInverses[bones.findIndex(b=>b.name===side+name)].clone().invert());
+   const start=at('Arm'),axis=at('ForeArm').sub(start).normalize(),along=[];
+   for(let i=0;i<p.count;i++){
+     let share=0;
+     for(let k=0;k<4;k++)if(bones[skinIndex.getComponent(i,k)].name.startsWith(side+'Arm'))share+=skinWeight.getComponent(i,k);
+     if(share>.5)along.push([i,v.fromBufferAttribute(p,i).sub(start).dot(axis)]);
+   }
+   const end=along.reduce((n,[,t])=>Math.max(n,t),0);
+   // The print on the chest reaches almost to the shoulder. Stay on the sleeve.
+   for(const [i,t] of along)if(t>end-.1&&Math.abs(p.getX(i))>.177)out[i]=T.MathUtils.clamp(NAVY+(t-end+.042)*4,.8,.995);
+ }
+ return out;
+}
 function jersey(mesh,number,sport){
  const alt=number%2===0;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
@@ -242,6 +274,7 @@ function jersey(mesh,number,sport){
  }
  const pos=mesh.geometry.attributes.position,uv=mesh.geometry.attributes.uv;
  const box=mesh.geometry.boundingBox;
+ const cuff=sport?null:cuffs(mesh);
  for(let i=0;i<pos.count;i++){
    const front=pos.getZ(i)>.01;
    const x=pos.getX(i);
@@ -253,7 +286,7 @@ function jersey(mesh,number,sport){
      uv.setXY(i,front?.25+u:.75-u,Math.abs(x)>.155?.94:v);
      continue;
    }
-   uv.setXY(i,(front?.25:.75)+T.MathUtils.clamp(front?x:-x,-.235,.235),Math.abs(x)>.177&&v<.61?.99:v);
+   uv.setXY(i,(front?.25:.75)+T.MathUtils.clamp(front?x:-x,-.235,.235),cuff[i]??v);
  }
  mesh.material.map=new T.CanvasTexture(canvas);mesh.material.map.colorSpace=T.SRGBColorSpace;
  mesh.material.color.set(0xffffff);

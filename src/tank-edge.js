@@ -38,16 +38,17 @@ function openings(part,net){
  return {hem:rows[0],rims:rows.slice(1)};
 }
 
-// Even out the neckline and the armholes along their own length. Points slide
+// Even out the neckline, the armholes and the hem along their own length. Points slide
 // over the surface, never towards the skin. The fabric beside an edge follows.
 // `tuck`: how far, in metres, each edge leans in so that it does not float.
 const NECK=.032,ARM=.024,DEPTH=5;
 export function evenEdges(part,tuck){
  const net=outline(part),{first,near,point}=net,{p}=part;
  const rows=[],ring=new Int8Array(first.length).fill(-1);
- for(const loop of openings(part,net).rims){
+ const {hem,rims}=openings(part,net),low=new Set(hem);
+ for(const loop of [hem,...rims]){
   // Only the neckline crosses the middle.
-  const spread=loop.some(v=>p[3*first[v]]>0)&&loop.some(v=>p[3*first[v]]<0)?NECK:ARM;
+  const spread=loop!==hem&&loop.some(v=>p[3*first[v]]>0)&&loop.some(v=>p[3*first[v]]<0)?NECK:ARM;
   const at=[0];
   for(let i=0;i<loop.length;i++)at.push(at[i]+dist(p,3*first[loop[i]],p,3*first[loop[(i+1)%loop.length]]));
   const length=at.pop();
@@ -77,11 +78,11 @@ export function evenEdges(part,tuck){
  const shift=new Float32Array(3*first.length);
  return (pos,normal,scale)=>{
   shift.fill(0);
-  const slide=(v,sink)=>{
+  const slide=(v,sink,lift=0)=>{
    // Average the normals of split copies, then keep the part along the surface.
    let x=0,y=0,z=0;
    for(const i of copies[v]){x+=normal[3*i];y+=normal[3*i+1];z+=normal[3*i+2]}
-   const l=Math.hypot(x,y,z)||1,k=3*v,d=(shift[k]*x+shift[k+1]*y+shift[k+2]*z)/(l*l)+sink*scale/l;
+   const l=Math.hypot(x,y,z)||1,k=3*v,out=(shift[k]*x+shift[k+1]*y+shift[k+2]*z)/(l*l),d=out-Math.max(0,out)*lift+sink*scale/l;
    shift[k]-=d*x;shift[k+1]-=d*y;shift[k+2]-=d*z;
   };
   for(const [v,row] of rows){
@@ -90,15 +91,16 @@ export function evenEdges(part,tuck){
     for(const [u,w] of row)s+=w*pos[3*first[u]+c];
     shift[3*v+c]=s;
    }
-   slide(v,0);
+   // An edge may also rise off the skin to become even.
+   slide(v,0,1);
   }
   for(let pass=0;pass<14;pass++)for(const v of inner)for(let c=0;c<3;c++){
    let s=0;
    for(const u of near[v])s+=shift[3*u+c];
    shift[3*v+c]=s/near[v].length;
   }
-  for(const v of inner)slide(v,0);
-  for(const [v] of rows)slide(v,tuck);
+  for(const v of inner)slide(v,0,1);
+  for(const [v] of rows)slide(v,low.has(v)?0:tuck,1);
   for(const v of [...rows.map(r=>r[0]),...inner])for(const i of copies[v])
    for(let c=0;c<3;c++)pos[3*i+c]+=shift[3*v+c];
  };

@@ -4,6 +4,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {drape} from './hem.js';
+import {chinDepth,formShift,neckHold,openLids} from './face-shape.js';
+import {joinNormals,keepSmooth,shadeSmooth,smoothJoins} from './seams.js';
 export const groups={
  'Build':'weight muscle proportions',
  'Neck & shoulders':'neckGirth neckLength shoulderWidth shoulderMuscle',
@@ -49,15 +52,18 @@ export function lineTop(points,scale,support,tank){
  const middle=band.reduce((n,p)=>n+p.y,0)/band.length;
  const depth=band.reduce((n,p)=>n+p.z,0)/band.length;
  const radius=T.MathUtils.clamp(.088+.32*(depth-.14),.082,.11)*(support?1.065:1);
+ // The kernel ends 63 mm above and below a point. Look only at those rows.
+ const reach=sy*Math.sqrt(5),rows=new Map(),row=y=>Math.floor(y/reach);
+ for(const p of region){const k=row(p.y);(rows.get(k)??rows.set(k,[]).get(k)).push(p)}
  for(const {i,x,y,z} of region){
    const w=fade(z,.055,.115)*(1-fade(x,.117,.166))*(1-fade(Math.abs(y-cy),.075,.153));
    if(!w)continue;
    let sum=0,n=0;
-   for(const p of region){
+   for(let k=row(y)-1;k<=row(y)+1;k++)for(const p of rows.get(k)??[]){
      const d=((x-p.x)/sx)**2+((y-p.y)/sy)**2;
      if(d>=5)continue;
-     const k=Math.exp(-d)*fade(p.z,.045,.09);
-     sum+=k*p.z;n+=k;
+     const g=Math.exp(-d)*fade(p.z,.045,.09);
+     sum+=g*p.z;n+=g;
    }
    const mean=sum/n;
    // Ease the top across the midline and leave a small fabric allowance.
@@ -173,6 +179,30 @@ export function seatFit(model){
   }
  };
 }
+// One control after the other reads each list in order, which is several times
+// faster than jumping between the lists for every coordinate.
+let sums=new Float64Array(0);
+export function blend(target,original,deltas,start,active,scale){
+ const n=target.length;
+ if(sums.length<n)sums=new Float64Array(n);
+ for(let i=0;i<n;i++)sums[i]=original[i];
+ for(const [offset,weight] of active){
+  const from=offset+start;
+  for(let i=0;i<n;i++)sums[i]+=deltas[from+i]*weight;
+ }
+ for(let i=0;i<n;i++)target[i]=sums[i]*scale;
+}
+// Box and sphere in one pass. The sphere encloses the box: nothing here is culled by it.
+export function bounds(geometry){
+ const a=geometry.attributes.position.array,box=geometry.boundingBox??=new T.Box3();
+ let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+ for(let i=0;i<a.length;i+=3){
+  const x=a[i],y=a[i+1],z=a[i+2];
+  if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;
+ }
+ box.min.set(x0,y0,z0);box.max.set(x1,y1,z1);
+ box.getBoundingSphere(geometry.boundingSphere??=new T.Sphere());
+}
 export function fitBody(actor,data,source){
  const end=data.indexOf(10),meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
  const deltas=new Int16Array(data.slice(end+1).buffer);
@@ -182,7 +212,9 @@ export function fitBody(actor,data,source){
    const attr=geometry.attributes.position;
    if(attr.array.length!==length)throw Error('Incorrect rig data');
    const start=size;size+=length;
-   return {id,start,attr,geometry,original:attr.array.slice(),normal:geometry.attributes.normal.array.slice()};
+   const original=attr.array.slice(),normal=geometry.attributes.normal.array.slice();
+   keepSmooth(geometry,original,normal);
+   return {id,start,attr,geometry,original,normal};
  });
  const bones=Array.from(actor.joints.values(),([bone])=>[bone,bone.position.clone()]);
  const rootBody=actor.model.getObjectByName('mesh_body').geometry;
@@ -222,8 +254,15 @@ export function fitBody(actor,data,source){
  if(deltas.length!==stride*2*meta.controls.length)throw Error('Incorrect shape data');
  const eyes=parts.find(p=>p.id==='eyes');
  const eyeY=eyes?.geometry.boundingBox.getCenter(new T.Vector3()).y;
+ const skull=parts.find(p=>p.id==='head'),chin=skull&&eyeY?chinDepth(skull.original,eyeY):0,shift=[0,0,0];
+ let hold;
+ // The blink of each part, to open the eyes along it.
+ for(const p of parts)if(/^(head|lashes-)/.test(p.id)){
+   const slots=actor.model.getObjectByName('mesh_'+p.id).morphTargetDictionary;
+   p.lids=['eyeBlinkLeft','eyeBlinkRight'].map(k=>p.geometry.morphAttributes.position?.[slots?.[k]]).filter(Boolean).map(attr=>({attr,rest:attr.array.slice()}));
+ }
  actor.sliders=meta.controls;
- let last='';
+ let last='',neck;
  return shape=>{
    const key=JSON.stringify([shape,actor.portrait]);
    if(key===last)return;
@@ -239,9 +278,12 @@ export function fitBody(actor,data,source){
      for(let j=0;j<active.length;j++)v+=deltas[active[j][0]+index]*active[j][1];
      return v*scale;
    };
-   for(const {id,start,attr,geometry,original,normal} of parts){
+   for(const part of parts){
+     const {id,start,attr,geometry,original,normal}=part;
+     // Clothes that another outfit has replaced are never drawn.
+     if(actor.unworn?.has(geometry))continue;
      const target=attr.array;
-     for(let i=0;i<target.length;i++)target[i]=change(original[i],start+i);
+     blend(target,original,deltas,start,active,scale);
      if(id.startsWith('tee-'))lineTop(target,scale,shape.support,false);
      if((id==='tee-fitted'||id==='body')&&denim&&parts.some(p=>p.id==='tee-fitted')){
        // Tuck this jersey inside the shorts. Work in the original bind
@@ -270,6 +312,8 @@ export function fitBody(actor,data,source){
      // Adjust the lower face and oral parts together. Pin the neck, eyes and scalp.
      const face=actor.portrait;
      const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id);
+     const form=fit&&face.form,open=form?.open||0;
+     if(form&&id==='head')hold??=neckHold(original,geometry.index.array,eyeY);
      if(fit)for(let i=0;i<target.length;i+=3){
        const down=eyeY-original[i+1];
        const front=T.MathUtils.smoothstep(original[i+2],.064,.123);
@@ -288,11 +332,31 @@ export function fitBody(actor,data,source){
        if(id==='head'||id.startsWith('brows-'))
         target[i+1]+=scale*front*(face.brows||0)*.0025*bump((down+.021)/.012,(ax-.034)/.028);
        target[i+1]-=w*down*scale*actor.portrait.length;
+       if(form&&id==='head'){
+        formShift(form,x,down,original[i+2],chin,shift);
+        for(let k=0;k<3;k++)target[i+k]+=scale*hold[i/3]*shift[k];
+       }
+     }
+     if(part.lids?.length&&(open||part.open)){
+       openLids(target,part.lids,open);
+       // The graphics copy of a blink is only made again for a new geometry.
+       if(open!==part.open)geometry.dispose();
+       part.open=open;
      }
      attr.needsUpdate=true;
-     if(fit||active.length||denim&&(id==='tee-fitted'||id==='body')||shorts&&(geometry===shorts.geometry||geometry===rootBody))geometry.computeVertexNormals();
+     if(fit||active.length||denim&&(id==='tee-fitted'||id==='body')||shorts&&(geometry===shorts.geometry||geometry===rootBody))shadeSmooth(geometry);
      else {geometry.attributes.normal.array.set(normal);geometry.attributes.normal.needsUpdate=true}
-     geometry.computeBoundingBox();geometry.computeBoundingSphere();
+     bounds(geometry);
+   }
+   // This tee ends right at the waistband, so skin and a ragged line showed
+   // between the two. Let it fall a little over the leggings.
+   const tee=parts.find(p=>p.id==='tee-fitted'),pants=parts.find(p=>p.id==='leggings-sport');
+   if(tee&&pants&&!actor.unworn?.has(tee.geometry))drape(tee.geometry,pants.geometry,scale,.7);
+   // Head and body meet in one ring around the neck.
+   const ring=[parts.find(p=>p.id==='head'),parts.find(p=>p.id==='body')];
+   if(ring.every(p=>p&&!actor.unworn?.has(p.geometry))){
+     neck??=smoothJoins(...ring.map(p=>[p.original,p.normal])).filter(j=>j.some(v=>v[0])&&j.some(v=>!v[0]));
+     joinNormals(neck,...ring.map(p=>p.geometry.attributes.normal.array));
    }
    const root=actor.model;
    for(let i=0;i<bones.length;i++){
@@ -306,11 +370,13 @@ export function fitBody(actor,data,source){
    const skeleton=root.getObjectByName('mesh_body').skeleton;
    skeleton.bones.forEach((b,i)=>skeleton.boneInverses[i].copy(tmp.multiplyMatrices(inv,b.matrixWorld)).invert());
    actor.home.copy(bones[0][0].position);
-   actor.seatFit=seatFit(root);
+   actor.seatFit=seatFit(root);actor.refreshReach?.();
    actor.height=meta.height*scale;
    actor.eye=root.getObjectByName('mesh_eyes').geometry.boundingBox.getCenter(new T.Vector3()).y;
  };
 }
+// Support belongs to the clothes. A body type neither sets nor clears it.
+export const choose=(shape,now)=>({...shape,...(now.support?{support:1}:{})});
 export function editor(redraw){
  const $=id=>document.getElementById(id),inputs=new Map(),history=[],profiles=codes.map(saved);
  let revision=0,index=0,before=false,baseline,job;
@@ -318,7 +384,7 @@ export function editor(redraw){
  bust.fill(Object.keys(bustLevels).map(letter=>[letter,letter]));
  const support=choices($('support'),key=>update({...profiles[index],support:Number(key)}));
  support.fill([['0','Natural'],['1','Sports bra fit']]);
- const picker=choices($('buildPreset'),name=>update(shapes[name]));
+ const picker=choices($('buildPreset'),name=>update(choose(shapes[name],profiles[index])));
  let shapes,allowed;
  function configure(){
    shapes=presets(codes[index]);
@@ -333,7 +399,7 @@ export function editor(redraw){
    const data=profiles[index];
    bust.value=Object.keys(bustLevels).find(k=>bustLevels[k]===(data.cupsize??0));
    support.value=data.support||0;
-   picker.value=Object.keys(shapes).find(name=>allowed.every(k=>(shapes[name][k]||0)===(data[k]||0)));
+   picker.value=Object.keys(shapes).find(name=>allowed.every(k=>k==='support'||(shapes[name][k]||0)===(data[k]||0)));
    for(const [k,input] of inputs){input.value=data[k]||0;input.nextElementSibling.textContent=input.value+'%'}
    inputs.get('height').nextElementSibling.textContent=Math.round(catalog[index].height*(1+(data.height||0)*.00075))+' cm';
    $('undoBody').disabled=!history.length;
