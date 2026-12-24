@@ -7,12 +7,24 @@ import {MathUtils} from 'three';
 
 // Each slider ends inside the range of real adult faces, so any mix stays a person.
 export const faceGroups={
- 'Face':{width:'Face width',length:'Face length',jaw:'Jaw width',round:'Jaw roundness',chin:'Chin length'},
- 'Eyes':{eyes:'Eye width',open:'Eye opening',brows:'Brow height'},
- 'Nose':{nose:'Nose width',bridge:'Nose bridge'},
- 'Mouth':{mouth:'Mouth width',lips:'Lip fullness'}
+ 'Face':{width:'Face width',length:'Face length',jaw:'Jaw width',round:'Jaw roundness',taper:'Slim lower face'},
+ 'Cheeks':{cheekbones:'Cheekbones',cheeks:'Cheek fullness'},
+ 'Chin':{chin:'Chin length',chinOut:'Chin forward',chinWide:'Chin width'},
+ 'Eyes':{eyes:'Eye width',open:'Eye opening',tilt:'Eye tilt',brows:'Brow height',arch:'Brow arch',browTurn:'Brow angle'},
+ 'Nose':{nose:'Nose width',bridge:'Nose bridge',noseOut:'Nose forward',tip:'Nose tip height',noseLong:'Nose length'},
+ 'Mouth':{mouth:'Mouth width',lips:'Lip fullness',upper:'Upper lip',lower:'Lower lip',corners:'Mouth corners',mouthUp:'Mouth height'}
+};
+// Whole shapes to start from. Every slider can go on from there.
+export const faceStarts={
+ Soft:{round:60,cheeks:55,jaw:-55,open:50,browTurn:-85,brows:20,lips:35,bridge:-25,corners:55,tip:25},
+ Oval:{length:35,width:-35,taper:60,cheekbones:30,jaw:-45,browTurn:-50,corners:30,noseLong:-15,nose:-25},
+ Heart:{taper:100,cheekbones:70,chinWide:-70,jaw:-60,tilt:45,browTurn:-35,upper:35,tip:45,nose:-35,open:35,corners:35},
+ Defined:{cheekbones:100,cheeks:-100,jaw:25,chinOut:50,bridge:60,arch:70,tilt:50,browTurn:-20,nose:-30,lips:25},
+ Round:{width:70,round:100,cheeks:100,length:-65,chin:-50,nose:20,open:35,browTurn:-70,corners:40},
+ Strong:{jaw:100,chinWide:90,chinOut:70,chin:35,brows:-35,browTurn:-20,bridge:60,cheekbones:40,length:25}
 };
 export const faceControls=Object.values(faceGroups).flatMap(g=>Object.keys(g));
+const finer=['taper','cheekbones','cheeks','chinOut','chinWide','tilt','arch','browTurn','noseOut','tip','noseLong','upper','lower','corners','mouthUp'];
 const step=MathUtils.smoothstep,clamp=MathUtils.clamp;
 
 export function readFace(face){
@@ -30,7 +42,7 @@ export function mergeFace(portrait,face){
  const v=key=>(face[key]||0)/100,out={...portrait};
  for(const key of ['width','length'])out[key]=clamp((portrait?.[key]||0)+.05*v(key),-.08,.08);
  for(const key of ['nose','mouth','eyes','lips','brows'])out[key]=clamp((portrait?.[key]||0)+v(key),-1.3,1.3);
- out.form=Object.fromEntries(['jaw','round','chin','bridge','open'].map(key=>[key,v(key)]));
+ out.form=Object.fromEntries(['jaw','round','chin','bridge','open',...finer].map(key=>[key,v(key)]));
  return out;
 }
 // Lowest point of the front of the chin, as a distance below the eyes.
@@ -74,9 +86,30 @@ export function neckHold(p,index,eyeY,reach=.025){
  return hold;
 }
 // Smooth, wide fields in meters, fading before the ring where head and neck meet.
-export function formShift(form,x,down,z,chin,out){
+const bell=(a,b)=>Math.exp(-a*a-b*b);
+export function formShift(form,x,down,z,chin,out,part='head'){
  const ax=Math.abs(x),side=Math.sign(x);
  out[0]=out[1]=out[2]=0;
+ const front=step(z,.064,.123);
+ if(form.tilt)out[1]+=form.tilt*.0026*clamp((ax-.032)/.015,-1,1)*bell(down/.013,(ax-.032)/.022)*front;
+ if(form.arch)out[1]+=form.arch*.0026*(1-2*Math.min(1,Math.abs(ax-.036)/.018))*bell((down+.021)/.011,(ax-.034)/.026)*front;
+ if(form.browTurn)out[1]+=form.browTurn*.0032*clamp((ax-.034)/.018,-1,1)*bell((down+.021)/.012,(ax-.032)/.026)*front;
+ // Teeth and tongue go up and down with the mouth.
+ if(form.mouthUp)out[1]+=form.mouthUp*.003*bell((down-.072)/.018,x/.036)*(part==='head'?front:1);
+ // Lashes and brows belong to the eyes and follow nothing below them.
+ if(part!=='head')return out;
+ if(form.taper)out[0]-=side*form.taper*.0048*(1-(1-Math.min(ax/.055,1))**2)*step(down,.045,chin-.012)*(1-step(down,chin,chin+.045))*step(z,-.01,.05);
+ if(form.cheekbones){
+  const t=form.cheekbones*bell((down-.028)/.013,(ax-.053)/.018)*step(z,.02,.07);
+  out[0]+=side*.0026*t;out[1]+=.0008*t;out[2]+=.0024*t;
+ }
+ if(form.cheeks){const t=form.cheeks*bell((down-.056)/.019,(ax-.046)/.018)*step(z,.03,.08);out[0]+=side*.0034*t;out[2]+=.0028*t}
+ if(form.chinOut)out[2]+=form.chinOut*.0045*bell((down-chin+.012)/.017,x/.026)*step(z,.07,.11);
+ if(form.chinWide)out[0]+=side*form.chinWide*.0036*(1-(1-Math.min(ax/.02,1))**2)*bell((down-chin+.008)/.018,Math.max(0,ax-.02)/.016)*step(z,.05,.1);
+ if(form.noseOut)out[2]+=form.noseOut*.0036*bell((down-.036)/.013,x/.014)*step(z,.108,.132);
+ if(form.tip)out[1]+=form.tip*.0028*bell((down-.038)/.011,x/.014)*step(z,.108,.132);
+ if(form.noseLong)out[1]-=form.noseLong*.0032*bell((down-.042)/.014,x/.021)*front;
+ if(form.corners)out[1]+=form.corners*.0026*bell((down-.072)/.009,(ax-.025)/.009)*front;
  if(form.jaw||form.round){
   const deep=step(z,-.01,.03),across=(end)=>1-(1-Math.min(ax/end,1))**2;
   out[0]+=side*form.jaw*.0045*across(.06)*step(down,.036,.07)*(1-step(down,chin-.012,chin+.045))*deep;

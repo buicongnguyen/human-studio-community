@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dressed,pose} from './actor.mjs';
 import {palettes,paintSkin,paintIris} from '../src/face-color.js';
-import {faceControls,faceGroups,mergeFace,LID} from '../src/face-shape.js';
+import {faceControls,faceGroups,faceStarts,readFace,mergeFace,LID} from '../src/face-shape.js';
 import {tuckScalp} from '../src/scalp.js';
 import {readStyle} from '../src/project.js';
 import {Vector3} from 'three';
@@ -83,8 +83,9 @@ test('face settings are checked, and join the photo within limits',()=>{
  assert.deepEqual([both.width,both.length,both.nose],[.08,-.08,1.3]);
 });
 test('every name has a translation, and both pages have the panel',()=>{
- const names=[...Object.values(palettes).flatMap(p=>Object.keys(p)),...Object.keys(faceGroups),...Object.values(faceGroups).flatMap(g=>Object.values(g))];
+ const names=[...Object.values(palettes).flatMap(p=>Object.keys(p)),...Object.keys(faceGroups),...Object.keys(faceStarts),...Object.values(faceGroups).flatMap(g=>Object.values(g))];
  assert.deepEqual(names.filter(n=>!entries.has(n)),[]);
+ for(const f of Object.values(faceStarts))assert.deepEqual(readFace(f),f);
 });
 
 const read=(a,n)=>a.model.getObjectByName(n).geometry.attributes.position.array.slice();

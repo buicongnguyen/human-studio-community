@@ -121,6 +121,29 @@ const dancer=({pale='#f4f8ff',main='#7fb6ea',deep='#3f78c4',gold='#d9b25f'}={})=
 women.ribbon={label:'Ribbon dancer',main:'Sky blue',dress:dancer(),colors:{
  cherry:{label:'Cherry blossom',dress:dancer({pale:'#fff5f8',main:'#f3a3be',deep:'#d0557f'})},
  night:{label:'Starry night',dress:dancer({pale:'#d9ddf5',main:'#5a63b8',deep:'#262a5e'})}}};
+// Fighters and heroes in the manner of games, all of them own designs. Real garments, and what flies or shines is added.
+const plain=(main,end=main)=>(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,main);g.addColorStop(1,end);c.fillStyle=g;c.fillRect(0,0,w,h)};
+const V=(k,x,y,z)=>k.hips.clone().set(x,y,z),both=f=>[-1,1].map(e=>f(e,e<0?'right':'left'));
+// Two loose ends of a belt or a band.
+const ends=(name,bone,from,way,long,wide,draw)=>both((e,side)=>({name:name+'-'+side,draw,make:k=>k.ribbon({from:from(k,e),bone,way:way(k,e),long:long*(e<0?1:.86)*k.s,wide:wide*k.s,seed:3*e+name.length,points:12})}));
+const fall=(k,e)=>V(k,e*.32,-1,.12),fly=(k,e)=>V(k,e*.35,-.8,-.9);
+const heroes={
+ karate:{label:'Karate fighter',barefoot:true,extras:[{name:'belt',color:'#1c1b20',make:k=>k.belt(k.waist,.2*k.s,.07*k.s)},{name:'knot',color:'#1c1b20',make:k=>k.ball(0,k.waist,k.beltAt(0).z+.02*k.s,.13*k.s,0,'hips')},
+  ...ends('belt','Hips',(k,e)=>k.beltAt(e*.08),fall,1.7,.09,plain('#1c1b20')),
+  {name:'headband',color:'#2456b8',make:k=>k.headband(k.brow+.14*k.s,.2*k.s,.03*k.s,.03*k.s)},...ends('band','Head',(k,e)=>k.headBack(e*.35).setY(k.brow+.12*k.s),fly,3.4,.09,plain('#2456b8','#5f8fe6'))]},
+ swordsman:{label:'Fantasy swordsman',extras:[{name:'belt',color:LEATHER,kind:'leather',make:k=>k.belt()},{name:'buckle',color:'#cfd3da',kind:'metal',make:k=>k.buckle()},
+  {name:'pauldron',color:'#aab2c0',kind:'metal',make:k=>k.pauldron()},{name:'wrap',color:'#b3262e',make:k=>k.choker(.42*k.s,.09*k.s)},
+  ...ends('scarf','Spine2',(k,e)=>k.neckBack(e),(k,e)=>V(k,e*.25,-.75,-.75),6.2,.2,plain('#b3262e','#e0584f'))]},
+ mage:{label:'Star mage',extras:[{name:'sash',color:GOLD,make:k=>k.belt(k.waist,.26*k.s,.06*k.s)},...ends('sash','Hips',(k,e)=>k.beltAt(e*.25),fall,3.4,.15,plain('#d9a531','#fff1c2')),
+  {name:'hat',color:'#3a2c70',make:k=>k.droop(k.dome(k.brow+.05*k.s,2.6*k.s,{point:.85}),k.scalp+.3*k.s,.5*k.s)},{name:'brim',color:'#3a2c70',make:k=>k.brim(k.brow+.07*k.s,.75*k.s,(th,d)=>-.12*k.s*d*d+.05*k.s*d*Math.sin(3*th))},
+  {name:'hat-band',color:GOLD,kind:'metal',make:k=>k.headband(k.brow+.16*k.s,.13*k.s,.035*k.s,.05*k.s)},
+  {name:'veil',sheer:.8,draw(c,w,h){const g=c.createLinearGradient(0,0,0,h);for(const [d,q] of [[0,'#f3ecff'],[.25,'#8f7ad6'],[.5,'#f3ecff'],[.75,'#8f7ad6'],[1,'#f3ecff']])g.addColorStop(d,q);c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<26;i++)star(c,'#fff3b8',w*(.12+.76*(i*.381966%1)),h*(i+.5)/26,w*.05)},make:k=>k.scarf()}]}
+};
+women.kungfu={label:'Kung fu fighter',extras:[{name:'sash',color:'#e0b03e',make:k=>k.belt(k.waist,.3*k.s,.05*k.s)},...ends('sash','Hips',(k,e)=>k.beltAt(1.1+e*.12),(k,e)=>V(k,.45+e*.12,-1,.05),3.6,.13,plain('#e0b03e','#fbe7a8')),
+ {name:'cuff-left',color:'#e0b03e',make:k=>k.wrist('Left',.62,.92,.03*k.s)},{name:'cuff-right',color:'#e0b03e',make:k=>k.wrist('Right',.62,.92,.03*k.s)},
+ {name:'headband',color:'#c9372c',make:k=>k.crown(.08*k.s)},...ends('band','Head',(k,e)=>k.headBack(e),fly,3,.08,plain('#c9372c','#f08a6a'))]};
+/** The keys of the costumes that only grown-ups have, with a file of garments. */
+export const grown=[...Object.keys(heroes),'kungfu'];
 // Grown-ups wear real garments (see garments.js) with these parts of the drawings above. The children of the story keep the
 // drawings, which are cut for them.
 export const garments={hero:['cape','belt'],santa:[],pirate:['belt','buckle'],chef:['apron','belt'],knight:['belt','buckle'],
@@ -129,5 +152,5 @@ const TRIM='#d9a531',FELT='#2a2226';
 const instead={kimono:[{name:'obi',color:GOLD,make:k=>k.belt(k.waist+.12*k.s,.62*k.s,.13*k.s)},{name:'cord',color:'#8a2546',make:k=>k.belt(k.waist+.12*k.s,.08*k.s,.17*k.s)}],
  pirate:[{name:'hat',color:FELT,make:k=>k.dome(k.brow+.05*k.s,.8*k.s)},{name:'brim',make:k=>k.tricorn(k.brow+.06*k.s,.75*k.s),draw(c,w,h){c.fillStyle=FELT;c.fillRect(0,0,w,h);c.fillStyle=TRIM;c.fillRect(0,h*.93,w,h*.07)}}],
  space:[{name:'ring',color:'#c3cad4',kind:'metal',make:k=>k.choker(.13*k.s,.13*k.s)}]};
-export const extrasOf=name=>[...costumes[name].extras.filter(e=>garments[name].includes(e.name)),...instead[name]||[]];
-export const costumesFor=family=>family==='female'?{...costumes,...women}:costumes;
+export const extrasOf=name=>(heroes[name]||women[name])?.extras??[...costumes[name].extras.filter(e=>garments[name].includes(e.name)),...instead[name]||[]];
+export const costumesFor=family=>({...costumes,...heroes,...family==='female'&&women});

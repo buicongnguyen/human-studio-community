@@ -290,14 +290,14 @@ export function fitBody(actor,data,source){
      target[i]*=1+w*(face.width+jaw+nose+mouth*(face.mouth||0)*.095);
      if(id==='head'||id.startsWith('lashes-')){
       target[i]+=scale*front*eyes*(x-Math.sign(x)*.033)*(face.eyes||0)*.09;
-      target[i+1]-=scale*front*mouth*(down-.071)*(face.lips||0)*.10;
+      target[i+1]-=scale*front*mouth*(down-.071)*((face.lips||0)*.10+(form?(down<.0715?form.upper:form.lower)*.15:0));
      }
      if(id==='head'||id.startsWith('brows-'))
       target[i+1]+=scale*front*(face.brows||0)*.0025*bump((down+.021)/.012,(ax-.034)/.028);
      target[i+1]-=w*down*scale*face.length;
-     if(form&&id==='head'){
-      formShift(form,x,down,original[i+2],chin,shift);
-      for(let k=0;k<3;k++)target[i+k]+=scale*hold[i/3]*shift[k];
+     if(form){
+      formShift(form,x,down,original[i+2],chin,shift,id);
+      for(let k=0;k<3;k++)target[i+k]+=scale*(id==='head'?hold[i/3]:1)*shift[k];
      }
    }
  }

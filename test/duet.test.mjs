@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {dressed,pose} from './actor.mjs';
-import {meet} from '../src/duet.js';
+import {meet,palm} from '../src/duet.js';
 import {arm,weapons} from '../src/weapons.js';
 import {pairs,partOf,weaponFor,routine} from '../src/actions.js';
 import {project} from '../src/project.js';
@@ -12,19 +12,25 @@ import {hello} from '../src/motion.js';
 // The Studio draws people larger than life.
 const life=a=>a.model.getWorldScale(new T.Vector3()).y;
 const at=(a,n)=>a.joints.get(n)[0].getWorldPosition(new T.Vector3());
-test('hands of two people meet, on bodies of different height',async()=>{
- const one=await dressed('f01.glb'),two=await dressed('m02.glb');
+const both={Handshake:['RightHand','RightHand'],HighFive:['RightHand','RightHand'],TugOfWar:['RightHand','RightHand'],SpinTogether:['RightHand','RightHand'],Protect:['LeftHand','LeftHand'],SalsaCouple:['LeftHand','RightHand']};
+for(const [a,b] of [['f01-lite.glb','m02-lite.glb'],['c08-lite.glb','c06-lite.glb']])test('palms of two people meet, face each other and do not jump: '+a+' '+b,async()=>{
+ const one=await dressed(a),two=await dressed(b),people=[one,two],spots=()=>people.flatMap(p=>['LeftHand','RightHand','LeftForeArm','RightForeArm'].map(n=>at(p,n)));
  try{
   for(const {id} of pairs){
-   let checked=0,worst=0;
-   for(let t=0;t<routine(id).once;t+=.1){
-    pose(one,'Studio',{}, {move:id,t});pose(two,'Studio',{}, {move:partOf(id,true),t});
-    meet(one,two,id,t);for(const a of [one,two])a.model.updateMatrixWorld(true);
-    for(const c of one.touch(id,t))if(c.weight>.95&&/Hand$/.test(c.a)&&/Hand$/.test(c.b)){checked++;worst=Math.max(worst,at(one,c.a).distanceTo(at(two,c.b))/life(one))}
-    for(const a of [one,two])for(const [b] of a.joints.values())assert.ok(b.quaternion.toArray().every(Number.isFinite));
+   let held=0,p1,p2;
+   for(let t=0;t<routine(id).once-.04;t+=1/30){
+    pose(one,'Studio',{},{move:id,t});pose(two,'Studio',{},{move:partOf(id,true),t});
+    meet(one,two,id,t);for(const p of people)p.model.updateMatrixWorld(true);
+    for(const p of people)for(const [b] of p.joints.values())assert.ok(b.quaternion.toArray().every(Number.isFinite));
+    const now=spots();
+    if(p2)now.forEach((v,i)=>{const d=v.clone().sub(p1[i]).sub(p1[i].clone().sub(p2[i])).length()/life(one);assert.ok(d<.6,id+' jumps at '+t.toFixed(2)+': '+(100*d).toFixed(0)+' cm')});
+    p2=p1;p1=now;
+    const pair=both[id],touch=pair&&one.touch(id,t).find(c=>c.a===pair[0]&&c.b===pair[1]);
+    if(!(touch?.weight>.99))continue;
+    const [p,q]=people.map((x,i)=>palm(x,pair[i])),gap=p.point.distanceTo(q.point)/life(one);held++;
+    assert.ok(gap<.03,id+' '+t.toFixed(2)+' palms '+(100*gap).toFixed(1)+' cm apart');assert.ok(p.out.dot(q.out)<-.95,id+' palms look away');
    }
-   // From wrist to wrist. Two hands that hold each other are about 25 cm long.
-   if(['Handshake','HighFive','SpinTogether','TugOfWar'].includes(id))assert.ok(checked&&worst<.33,id+' '+checked+' '+worst.toFixed(2));
+   assert.ok(!both[id]||held,id+' never touches');
   }
  }finally{one.dispose();two.dispose()}
 });

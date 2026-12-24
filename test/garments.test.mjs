@@ -10,7 +10,7 @@ import {readOutfit,readFigure,fitPoints,belowHat} from '../src/garments.js';
 import {readList,libraryId,fetchOutfit,LIBRARY} from '../src/library.js';
 import {readStyle} from '../src/project.js';
 import {outfits,assets} from '../src/catalog.js';
-import {costumes,costumesFor} from '../src/costumes.js';
+import {costumes,costumesFor,grown} from '../src/costumes.js';
 import {entries} from '../src/languages.js';
 
 const raw=id=>new Uint8Array(gunzipSync(readFileSync(new URL('../web/outfits/'+id+'.outfit',import.meta.url))));
@@ -20,7 +20,7 @@ const mesh=(a,part)=>a.model.children.find(o=>o.name.startsWith('mesh_'+part));
 const edited=(data,change)=>{const end=data.indexOf(10),meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));change(meta);return Uint8Array.from([...Buffer.from(JSON.stringify(meta)),...data.subarray(end)])};
 
 test('every costume has a file with credits that the page names too',()=>{
- assert.deepEqual([...outfits].sort(),Object.keys(costumes).sort());
+ assert.deepEqual([...outfits].sort(),[...Object.keys(costumes),...grown].sort());
  const page=readFileSync(new URL('../OUTFIT_CREDITS.md',import.meta.url),'utf8');
  for(const id of outfits){
   const {meta,parts,hidden}=readOutfit(raw(id),id);assert.ok(assets.includes('outfits/'+id+'.outfit'));

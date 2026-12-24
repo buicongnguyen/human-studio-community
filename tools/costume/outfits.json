@@ -103,6 +103,45 @@
     {"item": "elvs_hooded_sweat_jacket1", "slot": "top", "tint": "#e07b2e", "floor": 0.5}
    ]
   },
+  "karate": {
+   "shelf": "app",
+   "label": "Karate fighter",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_wool_pants", "slot": "bottom", "tint": "#efece4", "grow": 0.004},
+    {"item": "mindfront_kimono", "slot": "top", "skirt": true, "crop": -0.17, "tint": "#f3f0e8", "follow": 0.8}
+   ]
+  },
+  "kungfu": {
+   "shelf": "app",
+   "label": "Kung fu fighter",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#1d3b34"},
+    {"item": "toigo_wool_pants", "slot": "bottom", "tint": "#efe9da", "grow": -0.004},
+    {"item": "punkduck_middle_length_qipao", "slot": "dress", "skirt": true, "crop": -0.24, "tint": "#1f8a6b", "grow": 0.007}
+   ]
+  },
+  "swordsman": {
+   "shelf": "app",
+   "label": "Fantasy swordsman",
+   "family": "both",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_pants", "slot": "bottom", "tint": "#34323c"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "tint": "#4d3524", "roughness": 0.6},
+    {"item": "toigo_fisherman_sweater", "slot": "top", "tint": "#565b6b"},
+    {"item": "mindfront_cardigan_long_open_front", "slot": "top", "tint": "#262c46", "skirt": true, "follow": 0.95, "grow": 0.007}
+   ]
+  },
+  "mage": {
+   "shelf": "app",
+   "label": "Star mage",
+   "family": "both",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "tint": "#5b4632"},
+    {"item": "donitz_monk_robe", "slot": "dress", "skirt": true, "tint": "#4b3a86"}
+   ]
+  },
   "qipao": {
    "shelf": "library",
    "label": "Red qipao",
@@ -357,6 +396,7 @@
   "system_shoes05": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
   "elvs_hooded_sweat_jacket1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "shirts02"},
   "punkduck_middle_length_qipao": {"author": "punkduck", "license": "CC-BY", "pack": "dress03"},
+  "donitz_monk_robe": {"author": "Donitz", "license": "CC0", "pack": "suits02"},
   "mindfront_ballet_dress_the_swan": {"author": "Mindfront", "license": "CC-BY", "pack": "dress03"},
   "toigo_ballet_flats_with_flowers": {"author": "MargaretToigo", "license": "CC0", "pack": "shoes01"},
   "toigo_camisole_dress_with_full_skirt": {"author": "MargaretToigo", "license": "CC0", "pack": "dress01"},
@@ -377,7 +417,6 @@
   "system_shoes01": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
   "elvs_male_boho_top1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "shirts02"},
   "thegreatengineer_galactic_warrior_uniform": {"author": "TheGreatEngineer", "license": "CC0", "pack": "suits02"},
-  "donitz_monk_robe": {"author": "Donitz", "license": "CC0", "pack": "suits02"},
   "donitz_monk_robe_hood_down": {"author": "Donitz", "license": "CC0", "pack": "suits02"},
   "mindfront_f_ninja": {"author": "Mindfront", "license": "CC-BY", "pack": "suits03"},
   "punkduck_winter_boots": {"author": "punkduck", "license": "CC-BY", "pack": "shoes03"},

@@ -6,11 +6,11 @@ import * as T from 'three';
 // unchanged. Both the editor and Explore call this after sampling the pose.
 const actors=new WeakMap();
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-// Off, natural or extra. Without a choice, follow the system setting for less motion.
-const amounts={off:0,natural:1,extra:1.7};
+// Without a choice it is extra, or off when the system asks for less motion.
+const amounts={off:0,natural:1,extra:1.7,super:2.5};
 let chosen=null;
 try{const kept=globalThis.localStorage?.getItem('bounce');if(Object.hasOwn(amounts,kept))chosen=kept}catch{}
-export const bounce=()=>chosen??(reduced?.matches?'off':'natural');
+export const bounce=(usual='extra')=>chosen??(reduced?.matches?'off':usual);
 export function setBounce(name){
  if(!Object.hasOwn(amounts,name))return;
  chosen=name;try{localStorage.setItem('bounce',name)}catch{}
@@ -159,12 +159,12 @@ function create(a){
   // Long hair swings slowly and runs on. A bob is quick and short.
   const long=T.MathUtils.clamp(size0/h/.5,.3,1);
   // The style of a character can make its hair stiffer or freer than usual.
-  const free=(settings.swing??50)/50,l=locks.advance(tail,reset?0:dt,(17-7*long)*(1.25-.25*free),.36+.12*(1-free),turnSpeed),more=amounts[bounce()];
+  const free=(settings.swing??50)/50,l=locks.advance(tail,reset?0:dt,(17-7*long)*(1.25-.25*free),.36+.12*(1-free),turnSpeed),more=amounts[bounce(settings.bounce)];
   offset.set(c.x*.32*k*more,c.y*.62*k*more,c.z*.16*k*more).applyQuaternion(back(clothTurn));
   cloth.uniform.set(offset.x,offset.y,offset.z,1/h);
   const start=a.eye-(pony?.032*h:Math.min(.094*h,.3*size0));
   range.set(start,1/Math.max(.06,start-end));
-  const sway=(pony?.9:.75)*(pony?1:.35+.65*long)*Math.min(1.35,more)*free;
+  const sway=(pony?.9:.75)*(pony?1:.35+.65*long)*(more>2?1.75:Math.min(1.35,more))*free;
   offset.set(l.x*sway,l.y*.14*more*free,Math.min(.003,l.z*.45*more*free)-.1*Math.abs(l.x)).applyQuaternion(back(lockTurn));
   locks.uniform.set(offset.x,offset.y,offset.z,1);
  };

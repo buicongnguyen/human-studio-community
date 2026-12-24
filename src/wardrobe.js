@@ -86,7 +86,7 @@ async function human(src,style){
    try{return gown(actor,dress,{small:!!suffix})}catch(e){actor.dispose();throw e}
   }
   const actor=await human(src,look);
-  try{return await garmented(actor,lookup(src),readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),extrasOf(outfit))}catch(e){actor.dispose();throw e}
+  try{return await garmented(actor,lookup(src),readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),extrasOf(outfit),worn[outfit])}catch(e){actor.dispose();throw e}
  }
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.

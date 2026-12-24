@@ -21,6 +21,10 @@ Ribbon dancer|Danseuse aux rubans|リボンの舞姫|리본 무희|Vũ nữ dả
 Sky blue|Bleu ciel|空色|하늘색|Xanh da trời|Azul cielo|Azul-celeste|天蓝色
 Cherry blossom|Fleur de cerisier|桜色|벚꽃색|Hồng hoa anh đào|Flor de cerezo|Flor de cerejeira|樱花粉
 Starry night|Nuit étoilée|星空|별밤|Đêm sao|Noche estrellada|Noite estrelada|星夜
+Karate fighter|Karatéka|空手家|가라테 선수|Võ sĩ karate|Karateka|Carateca|空手道选手
+Kung fu fighter|Combattante de kung-fu|カンフーファイター|쿵후 파이터|Võ sĩ kung fu|Luchadora de kung fu|Lutadora de kung fu|功夫斗士
+Fantasy swordsman|Épéiste fantastique|幻想の剣士|판타지 검사|Kiếm sĩ huyền ảo|Espadachín fantástico|Espadachim de fantasia|幻想剑士
+Star mage|Mage des étoiles|星の魔道士|별의 마법사|Pháp sư ánh sao|Mago de las estrellas|Mago das estrelas|星辰法师
 Costume color|Couleur du costume|衣装の色|의상 색|Màu trang phục|Color del disfraz|Cor da fantasia|服装颜色
 Pink ears|Oreilles roses|ピンクの耳|분홍 귀|Tai hồng|Orejas rosas|Orelhas rosa|粉色耳朵
 All pink|Tout rose|全部ピンク|전부 분홍|Toàn màu hồng|Todo rosa|Tudo rosa|全粉色
@@ -186,6 +190,29 @@ Mouth|Bouche|口|입|Miệng|Boca|Boca|嘴
 Jaw roundness|Rondeur de la mâchoire|あごの丸み|턱 둥글기|Độ tròn hàm|Redondez de la mandíbula|Arredondamento da mandíbula|下颌圆度
 Chin length|Longueur du menton|あご先の長さ|턱끝 길이|Độ dài cằm|Largo del mentón|Comprimento do queixo|下巴长度
 Eye opening|Ouverture des yeux|目の開き|눈 크기|Độ mở mắt|Apertura de los ojos|Abertura dos olhos|眼睛开合
+Cheeks|Joues|頬|볼|Má|Mejillas|Bochechas|脸颊
+Chin|Menton|あご|턱|Cằm|Barbilla|Queixo|下巴
+Slim lower face|Bas du visage fin|フェイスラインを細く|갸름한 턱선|Mặt dưới thon|Parte baja fina|Parte inferior fina|瘦下半脸
+Cheekbones|Pommettes|頬骨|광대뼈|Gò má|Pómulos|Maçãs do rosto|颧骨
+Cheek fullness|Volume des joues|頬のふくらみ|볼살|Độ đầy của má|Volumen de mejillas|Volume das bochechas|脸颊饱满度
+Chin forward|Menton en avant|あごの前後|턱 앞으로|Cằm nhô ra|Barbilla adelante|Queixo para a frente|下巴前突
+Chin width|Largeur du menton|あごの幅|턱 끝 너비|Chiều rộng cằm|Ancho de la barbilla|Largura do queixo|下巴宽度
+Eye tilt|Inclinaison des yeux|目の傾き|눈꼬리 각도|Độ xếch của mắt|Inclinación de los ojos|Inclinação dos olhos|眼角倾斜
+Brow arch|Arc des sourcils|眉のアーチ|눈썹 아치|Độ cong lông mày|Arco de las cejas|Arco das sobrancelhas|眉峰
+Brow angle|Angle des sourcils|眉の角度|눈썹 각도|Độ nghiêng lông mày|Ángulo de las cejas|Ângulo das sobrancelhas|眉毛角度
+Nose forward|Nez en avant|鼻の前後|코 앞으로|Mũi nhô ra|Nariz adelante|Nariz para a frente|鼻子前突
+Nose tip height|Hauteur du bout du nez|鼻先の高さ|코끝 높이|Độ cao đầu mũi|Altura de la punta de la nariz|Altura da ponta do nariz|鼻尖高度
+Nose length|Longueur du nez|鼻の長さ|코 길이|Chiều dài mũi|Largo de la nariz|Comprimento do nariz|鼻子长度
+Upper lip|Lèvre supérieure|上唇|윗입술|Môi trên|Labio superior|Lábio superior|上唇
+Lower lip|Lèvre inférieure|下唇|아랫입술|Môi dưới|Labio inferior|Lábio inferior|下唇
+Mouth corners|Coins de la bouche|口角|입꼬리|Khóe miệng|Comisuras de la boca|Cantos da boca|嘴角
+Mouth height|Hauteur de la bouche|口の高さ|입 높이|Vị trí cao thấp của miệng|Altura de la boca|Altura da boca|嘴巴高度
+Defined|Marqué|くっきり|또렷함|Sắc nét|Definido|Definido|立体
+Heart|Cœur|ハート形|하트형|Trái tim|Corazón|Coração|心形
+Oval|Ovale|卵形|달걀형|Trái xoan|Ovalado|Oval|鹅蛋形
+Soft|Doux|やわらか|부드러움|Mềm mại|Suave|Suave|柔和
+Round|Rond|丸い|둥근형|Tròn|Redondo|Redondo|圆润
+Start from a face shape|Partir d’une forme de visage|顔の形から始める|얼굴형에서 시작|Bắt đầu từ một dáng mặt|Empezar con una forma de rostro|Começar com um formato de rosto|从一种脸型开始
 Nose bridge|Arête du nez|鼻筋の高さ|콧대|Sống mũi|Puente de la nariz|Ponte do nariz|鼻梁
 Reset face fit|Réinitialiser le visage|顔をリセット|얼굴 초기화|Đặt lại mặt|Restablecer cara|Redefinir rosto|重置脸型
 Photo preview · 5 points|Aperçu · 5 points|写真プレビュー・5点|사진 미리보기 · 5점|Xem ảnh · 5 điểm|Vista previa · 5 puntos|Prévia · 5 pontos|照片预览 · 5点
@@ -496,6 +523,7 @@ Sword duel|Duel à l’épée|剣の決闘|검 결투|Đấu kiếm|Duelo de esp
 Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
 Off|Non|オフ|끔|Tắt|No|Não|关
 Extra|Plus fort|強め|강하게|Mạnh hơn|Más|Mais|加强
+Super|Très fort|最強|아주 강하게|Siêu mạnh|Súper|Super|超强
 Fighting|Combat|格闘|격투|Chiến đấu|Combate|Luta|格斗
 Guard|Garde|構え|가드 자세|Thủ thế|Guardia|Guarda|格斗架势
 Jab|Jab|ジャブ|잽|Đấm thẳng tay trước|Jab|Jab|刺拳

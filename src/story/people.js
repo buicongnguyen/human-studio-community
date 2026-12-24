@@ -159,6 +159,6 @@ export async function parent(id,costume=''){
   if(point)look(actor,point,amount);
  };
  actor.dispose=()=>c.dispose();
- actor.hair=(time,running)=>secondaryMotion(c,time,{...settings,move:'Talk'},0,running?1e6:0);
+ actor.hair=(time,running)=>secondaryMotion(c,time,{...settings,move:'Talk',bounce:'natural'},0,running?1e6:0);
  return finish(actor);
 }

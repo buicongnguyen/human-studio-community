@@ -5,7 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {photoPreview} from './portrait.js';
 import {palettes} from './face-color.js';
-import {faceGroups} from './face-shape.js';
+import {faceGroups,faceStarts} from './face-shape.js';
 import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
 import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,partOf,weaponFor,routine} from './actions.js';
@@ -374,7 +374,7 @@ const actions=[poses,dances,fights,flips,swords,duets];
 const still=[['Still','A-pose'],['TPose','T-pose']];
 poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
 const spring=choices($('bounce'),name=>{setBounce(name);draw()});
-spring.fill([['off','Off'],['natural','Natural'],['extra','Extra']]);spring.value=bounce();
+spring.fill([['off','Off'],['natural','Natural'],['extra','Extra'],['super','Super']]);spring.value=bounce();
 for(const a of danceList)dances.add(a.id,a.label);
 for(const a of fightList)fights.add(a.id,a.label);
 for(const a of flipList)flips.add(a.id,a.label);
@@ -747,12 +747,29 @@ for(const [group,controls] of Object.entries(faceGroups)){
  facePanels.set(group,panel);faceParts.add(group,group);$('faceSliders').append(panel);
 }
 faceParts.value='Face';
+// The way back, for this visit. A drag counts as one step.
+const faceHistory=new Map();let faceFrom=null;
+const stepsOf=()=>{if(!faceHistory.has(which))faceHistory.set(which,{undo:[],redo:[]});return faceHistory.get(which)};
+function keepFace(face,to='undo'){
+ const steps=stepsOf()[to];
+ const was=faceFrom||looks[which-3]?.face||{};faceFrom=null;
+ if(JSON.stringify(was)!==JSON.stringify(face)){steps.push(was);if(steps.length>60)steps.shift()}
+ const {face:_,...rest}=looks[which-3];
+ return setStyle(Object.keys(face).length?{...rest,face}:rest);
+}
+const faceButtons=()=>{for(const k of ['undo','redo'])$(k+'Face').disabled=!stepsOf()[k].length||faceSliders.get('jaw').disabled;if(starts.value&&JSON.stringify(looks[which-3]?.face)!==JSON.stringify(faceStarts[starts.value]))starts.value=null};
+const newFace=face=>{stepsOf().redo=[];return keepFace(face)};
+const faceStep=(from,to)=>{const face=stepsOf()[from].pop();if(face)keepFace(face,to)};
+$('undoFace').onclick=()=>faceStep('undo','redo');$('redoFace').onclick=()=>faceStep('redo','undo');
+const starts=choices($('faceStarts'),name=>newFace({...faceStarts[name]}));
+for(const name of Object.keys(faceStarts))starts.add(name,name);
 // Both the sliders and the circles on the face end here.
 function shapeFace(save){
+ if(!faceFrom)faceFrom=looks[which-3]?.face||{};
  const face=Object.fromEntries([...faceSliders].map(([k,i])=>[k,+i.value]).filter(([,v])=>v));
  const {face:_,...rest}=looks[which-3],style=Object.keys(face).length?{...rest,face}:rest;
  cancelAnimationFrame(faceFrame);
- if(save)return setStyle(style);
+ if(save)return newFace(face);
  looks[which-3]=style;
  faceFrame=requestAnimationFrame(()=>{syncStyle();draw()});
 }
@@ -770,7 +787,7 @@ $('dots').onclick=()=>{
  if(views.value==='Head')show('Head');else draw();
  if(faceDots.on)message('Drag a circle to shape the face.');
 };
-$('clearFace').onclick=()=>{const {face,...style}=looks[which-3];setStyle(style)};
+$('clearFace').onclick=()=>newFace({});
 function syncStyle(){
  const colors=looks[which-3];
  if(!colors||files.has(which))return;
@@ -793,6 +810,7 @@ function syncStyle(){
   // A color from an older version or a changed file may have no name.
   $('name-'+key).textContent=colors[key]?Object.keys(palette).find(n=>palette[n]===colors[key])||'':'Original';
  }
+ faceButtons();
  for(const [key,input] of faceSliders){input.value=colors.face?.[key]||0;input.nextElementSibling.textContent=input.value+'%'}
  $('clearFace').hidden=!colors.face;
  $('portraitReset').hidden=!colors.portrait&&!colors.fit;
@@ -814,7 +832,7 @@ for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[whi
 function lookControls(on){
  for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button,#faceLook button,#faceLook input'))
   el.disabled=!on||worn()&&(!!el.closest('#outfit,#costume,#variant,#library,#ideas,#myOutfits,#designer')||['color-shirt','color-bottom'].includes(el.id))||inCostume(looks[which-3])&&['color-shirt','color-bottom'].includes(el.id);
- outfits.sync();
+ outfits.sync();faceButtons();
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
 async function changeLook(style,chosen=false){

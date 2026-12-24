@@ -26,7 +26,7 @@
 <td width="50%" valign="top">
 <a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/face.webp" alt="A new face" width="100%"></a>
 <h3>A new face</h3>
-<p>Drag the circles on the face, or pick skin, eye, lip and cheek colors.</p>
+<p>Drag the circles on the face, start from one of six shapes, or use 27 sliders. Pick skin, eye, lip and cheek colors.</p>
 <p><a href="https://buicongnguyen.github.io/human-studio-community/">Open the editor →</a></p>
 </td>
 <td width="50%" valign="top">
@@ -70,7 +70,7 @@
 
 <a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/costumes.webp" alt="Ten costumes for everyone" width="100%"></a>
 
-**Design your own:** set sleeves, length and fit, choose patterns and colors, and save your outfits. Or wear a costume: superhero, Santa, pirate, chef, knight, astronaut, wolf, angel, kimono and hoodie. They are real garments with folds and seams, made by members of the MakeHuman community ([credits](OUTFIT_CREDITS.md)). They fit all eight characters, follow the body sliders, and are included in GLB and VRM files. Capes and tails swing with the movement on screen. Choose one under **Character → Costume**.
+**Design your own:** set sleeves, length and fit, choose patterns and colors, and save your outfits. Or wear a costume: superhero, Santa, pirate, chef, knight, astronaut, wolf, angel, kimono and hoodie, or a game hero with flying ribbons: karate fighter, kung fu fighter, fantasy swordsman and star mage. They are real garments with folds and seams, made by members of the MakeHuman community ([credits](OUTFIT_CREDITS.md)). They fit all eight characters, follow the body sliders, and are included in GLB and VRM files. Capes and tails swing with the movement on screen. Choose one under **Character → Costume**.
 
 **More outfits:** the [outfit library](https://buicongnguyen.github.io/human-studio-outfits/) has 24 more, from a red qipao to a navy suit, a Viking and a wizard. The editor downloads one when you pick it.
 

@@ -90,13 +90,13 @@ export function belowHat(hat,hair){
 }
 
 /** `outfit` comes from `readOutfit`, `extras` are things the tailor adds: a cape, wings, a belt. */
-export async function garmented(actor,kit,outfit,extras=[]){
+export async function garmented(actor,kit,outfit,extras=[],{barefoot=false}={}){
  const {model,sliders:controls}=actor,small=!!kit.suffix,find=n=>model.children.find(o=>o.name.startsWith('mesh_'+n));
  const {base,skins,deltas,stride}=readFigure(await unpack(kit.id+'.figure'),kit.id,controls);
  const old=find('body'),head=find('head'),hair=find('hair-'),anchor=head.geometry.attributes,skin=skins[small?1:0],{skeleton,bindMatrix}=old;
  if(skin.seam.some(([,j])=>!(j<anchor.position.count)))throw Error('Wrong head');
  const maps=await Promise.all(outfit.parts.map(async(p,i)=>{const {map,normal}=outfit.images[i];return {map:map?await texture(map,small?512:1024,true):null,normalMap:normal&&!small?await texture(normal,1024):null}}));
- const shoes=outfit.parts.some(p=>p.slot==='shoes');
+ const shoes=barefoot||outfit.parts.some(p=>p.slot==='shoes');
  for(const o of [...model.children])if(/^mesh_(body$|tee-|leggings-|base-shorts|shorts-|jeans-)/.test(o.name)||shoes&&/^mesh_sneakers-/.test(o.name)){o.removeFromParent();(actor.unworn??=new Set()).add(o.geometry)}
  const make=(name,{index,owner,uv,bone,weight},material)=>{
   const g=new T.BufferGeometry();

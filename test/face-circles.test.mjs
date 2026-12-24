@@ -13,8 +13,10 @@ import {faceControls} from '../src/face-shape.js';
 import {entries} from '../src/languages.js';
 const by=id=>circles.find(c=>c.id===id);
 
-test('every face slider has one circle',()=>{
- assert.deepEqual(circles.flatMap(controlsOf).sort(),[...faceControls].sort());
+test('every circle moves sliders that exist, and no slider has two circles',()=>{
+ const used=circles.flatMap(controlsOf);assert.equal(new Set(used).size,used.length);
+ assert.deepEqual(used.filter(k=>!faceControls.includes(k)),[]);
+ for(const k of ['width','length','jaw','round','chin','eyes','open','brows','nose','bridge','mouth','lips'])assert.ok(used.includes(k),k);
 });
 test('a drag moves the face the way the finger goes',()=>{
  assert.deepEqual(dragged(by('jaw'),{},45,0),{jaw:50});

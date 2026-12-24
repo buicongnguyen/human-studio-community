@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {dressed,pose} from './actor.mjs';
-import {secondaryMotion,setBounce} from '../src/secondary-motion.js';
+import {secondaryMotion,setBounce,bounce} from '../src/secondary-motion.js';
 import {dances,fights} from '../src/actions.js';
 import {catalog} from '../src/catalog.js';
 
@@ -70,6 +70,7 @@ function frame(a,t,move,profile={},heading=0){
  secondaryMotion(a,t,{move,profile},heading);
 }
 test('secondary motion is preview-only, keyed per material, reversible and bounded',async()=>{
+ setBounce('natural');
  for(const id of ['f01','c06','s06','c08','s08'])for(const suffix of ['','-lite']){
   const style={outfit:'tank',haircut:suffix?'long01':'ponytail01'};
   const a=await dressed(id+suffix+'.glb',style);
@@ -118,6 +119,7 @@ test('secondary motion is preview-only, keyed per material, reversible and bound
 });
 
 test('supported outfit dampens the same pose, consistent across 20 to 60 Hz',async()=>{
+ setBounce('natural');
  const a=await dressed('f01.glb',{outfit:'tank',haircut:'ponytail01'});
  try{
   frame(a,0,'Dance');
@@ -170,7 +172,7 @@ test('short hair and hard panels remain static; system preference clears existin
  }
 });
 
-test('bounce can be off, natural or extra',async()=>{
+test('bounce can be off, natural, extra or super',async()=>{
  const a=await dressed('f01.glb',{outfit:'tank',haircut:'ponytail01'});
  try{
   frame(a,0,'Dance');
@@ -180,9 +182,10 @@ test('bounce can be off, natural or extra',async()=>{
    for(let i=0;i<=60;i++){frame(a,i/30,'Dance');mc=Math.max(mc,norm(c));mh=Math.max(mh,norm(l))}
    return [mc,mh];
   };
-  const [c0,h0]=peak('off'),[c1,h1]=peak('natural'),[c2,h2]=peak('extra');
+  const [c0,h0]=peak('off'),[c1,h1]=peak('natural'),[c2,h2]=peak('extra'),[c3,h3]=peak('super');
   assert.equal(c0+h0,0);
   assert.ok(c1>.001&&c2>c1*1.4&&c2<.02);
   assert.ok(h1>.01&&h2>h1*1.1&&h2<.12);
+  assert.ok(c3>c2*1.2&&c3<.03&&h3>h2&&h3<.16,[c3,h3].join());
  }finally{setBounce('natural');a.dispose()}
 });

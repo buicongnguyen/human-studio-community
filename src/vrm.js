@@ -4,12 +4,15 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
+import {springExtension} from './springs.js';
 import {joinNormals,smoothJoins} from './seams.js';
 
 // Turn both arms level with the palms down. The model itself may be turned in the view.
 export function straighten(model){
  model.updateMatrixWorld(true);
  const facing=model.getWorldQuaternion(new T.Quaternion());
+ // Ribbons on an arm keep hanging down when the arm is raised.
+ const hanging=[];model.traverse(b=>{if(b.hangs)hanging.push([b,b.getWorldQuaternion(new T.Quaternion())])});
  for(const [side,x] of [['Left',1],['Right',-1]]){
   for(const [from,to] of [['Arm','ForeArm'],['ForeArm','Hand'],['Hand','HandMiddle1']]){
    const bone=model.getObjectByName(side+from);
@@ -21,6 +24,8 @@ export function straighten(model){
    model.updateMatrixWorld(true);
   }
  }
+ for(const [b,q] of hanging)b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));
+ if(hanging.length)model.updateMatrixWorld(true);
 }
 // Bake the arm pose into a disposable export rig, not into the editor.
 export function tPose(model){
@@ -91,7 +96,7 @@ export function metadata(j,name){
   otherLicenseUrl:'https://buicongnguyen.github.io/human-studio-community/EXPORT_LICENSE.md'},
   humanoid:{humanBones},expressions:{preset}};
 }
-export function vrmBlob(bytes,name){
+export function vrmBlob(bytes,name,springs){
  const header=bytes.slice(0,20);
  const view=new DataView(header),end=20+view.getUint32(12,true);
  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
@@ -105,6 +110,7 @@ export function vrmBlob(bytes,name){
  }
  (json.extensionsUsed??=[]).push('VRMC_vrm');
  (json.extensions??={}).VRMC_vrm=metadata(json,name);
+ if(springs){json.extensionsUsed.push('VRMC_springBone');json.extensions.VRMC_springBone=springExtension(json,springs)}
  const payload=new TextEncoder().encode(JSON.stringify(json));
  const padded=new Uint8Array(Math.ceil(payload.length/4)*4).fill(32);
  padded.set(payload);

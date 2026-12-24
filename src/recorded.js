@@ -169,9 +169,17 @@ export function recorded(actor,pack){
   helpers();
  };
  // Where the hands of two people meet: how strongly, and how far apart, in hip heights.
+ // The way into a touch and out of it takes a moment: longer than the recording says, and smooth.
+ const eased=clip=>(clip.touch||[]).map(t=>{
+  if(t.w)return t;
+  const n=t.v.length/4,at=i=>clip.open?T.MathUtils.clamp(i,0,n-1):T.MathUtils.euclideanModulo(i,n-1),five=[-2,-1,0,1,2];
+  const wide=Array.from({length:n},(_,i)=>Math.max(...five.map(d=>t.v[4*at(i+d)+3])));
+  const soft=l=>l.map((_,i)=>five.reduce((a,d)=>a+l[at(i+d)],0)/5);
+  t.w=soft(wide);return t;
+ });
  play.touch=(name,time)=>{
   const clip=pack.clips[name],f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),k=f-i;
-  return (clip.touch||[]).map(({a,b,v})=>{const at=n=>v[4*i+n]*(1-k)+v[4*i+4+n]*k;return {a,b,way:new T.Vector3(at(0),at(1),at(2)),weight:at(3)}}).filter(t=>t.weight>.001);
+  return eased(clip).map(({a,b,v,w})=>{const at=n=>v[4*i+n]*(1-k)+v[4*i+4+n]*k;return {a,b,way:new T.Vector3(at(0),at(1),at(2)),weight:w[i]*(1-k)+w[i+1]*k}}).filter(t=>t.weight>.001);
  };
  // The hand of a clip, as turns of the finger joints on the hand. Guard has a fist.
  play.fist=(side,name='Guard')=>{

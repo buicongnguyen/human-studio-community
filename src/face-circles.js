@@ -16,10 +16,11 @@ export const circles=[
  {id:'brow',x:.034,y:.021,up:'brows'},
  {id:'eye',x:.047,y:-.001,out:'eyes',up:'open'},
  {id:'bridge',x:0,y:-.012,front:'bridge'},
- {id:'nose',x:.017,y:-.041,out:'nose'},
+ {id:'nose',x:.017,y:-.041,out:'nose',up:'tip'},
  {id:'cheek',x:.062,y:-.032,out:'width',side:.8},
- {id:'mouth',x:.026,y:-.072,out:'mouth'},
+ {id:'mouth',x:.026,y:-.072,out:'mouth',up:'corners'},
  {id:'lip',x:0,y:-.082,down:'lips'},
+ {id:'full',x:.046,y:-.055,out:'cheeks',side:.6},
  {id:'jaw',x:.05,y:-.082,low:true,out:'jaw',down:'length',side:.8},
  {id:'chin',x:.015,y:-.102,low:true,out:'round',down:'chin'}
 ];

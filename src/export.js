@@ -12,6 +12,7 @@ import {dressed} from './wardrobe.js';
 import {tPose,straighten,vrmBlob} from './vrm.js';
 import {sample} from './motion.js';
 import {bakeSkinTint} from './finish.js';
+import {springRig} from './springs.js';
 
 export function download(blob,name){
  const a=document.createElement('a');
@@ -72,12 +73,13 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
   if(actor.clay)model.userData.body='White Clay surface made from the MakeHuman base mesh (CC0)';
   // Hidden parts were needed for the fit and the motion. A file holds only what can be seen.
   actor.strip?.();
+  const springs=vrm?springRig(actor):null;
   // VRM always starts in a T-pose. A moving file only turns its joints: baking the surface
   // in a T-pose would pull the shoulders in by up to 2 cm once the arms come down.
   if(vrm||rest==='TPose'&&!animated)tPose(model);
   else if(rest==='TPose')straighten(model);
   const bytes=await new GLTFExporter().parseAsync(model,{binary:true,animations,trs:true});
-  if(vrm)return vrmBlob(bytes,"Human Studio "+src.split(".")[0]);
+  if(vrm)return vrmBlob(bytes,"Human Studio "+src.split(".")[0],springs);
   return new Blob([bytes],{type:'model/gltf-binary'});
  }finally{actor.dispose()}
 }

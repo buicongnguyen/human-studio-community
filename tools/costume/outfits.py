@@ -193,7 +193,15 @@ def load(piece):
         same = owner[tri]
         m['offsets'] = m['offsets'] + vertex_normals(p, same) * grow
         p = mh.fit(m, base)
-    return {'piece': piece, 'm': m, 'mat': mat, 'folder': folder, 'tri': tri, 'owner': owner, 'uv': m['uv'][uvs], 'p': p}
+    if 'crop' in piece:
+        # A shorter garment: it ends on one line, this far from the hips.
+        line = HIP + piece['crop']
+        tri = tri[(p[owner[tri]][:, :, 1] > line).any(1)]
+        lift = np.maximum(0, line - p[:, 1])
+        m['offsets'] = m['offsets'] + lift[:, None] * [0, 1, 0]
+        p = mh.fit(m, base)
+    low = p[owner[np.unique(tri)]][:, 1].min()
+    return {'piece': piece, 'low': low, 'm': m, 'mat': mat, 'folder': folder, 'tri': tri, 'owner': owner, 'uv': m['uv'][uvs], 'p': p}
 
 
 def texture(g, names):
@@ -224,7 +232,7 @@ def outfit(name, entry):
                 # Trouser legs go into a boot, also where they are wider than its shaft.
                 hidden |= g['p'][:, 1] < np.percentile(above['p'][:, 1], 99) - .03
             own, other = g['piece'], above['piece']
-            hem = above['p'][:, 1].min()
+            hem = above['low']
             if own['slot'] == 'shoes' and other['slot'] in ('bottom', 'dress') and not other.get('skirt'):
                 # The shaft of a boot stays inside the trouser leg.
                 hidden |= g['p'][:, 1] > max(hem + .04, FLOOR + .12)
@@ -261,7 +269,7 @@ def outfit(name, entry):
         if piece['slot'] in ('hat', 'mask'):
             cover[:] = False
         if piece.get('skirt'):
-            hem = g['p'][:, 1].min()
+            hem = g['low']
             cover &= SKIN[:, 1] > hem + .05
             if piece['slot'] != 'top' and hem < KNEE - .1:
                 # Nothing of the legs is seen in a long skirt that is closed all around.
@@ -290,7 +298,7 @@ def outfit(name, entry):
         else:
             w = cloth_weights(body, g['p'][points], at[whole])[0]
             if piece.get('skirt'):
-                w = skirt_weights(g['p'][points], w, g['p'][:, 1].min(), piece.get('follow', .72))
+                w = skirt_weights(g['p'][points], w, g['low'], piece.get('follow', .72))
         bone, weight = four(w)
         part = {'name': piece['item'], 'slot': piece['slot'], 'points': len(points), 'vertices': len(owner), 'indices': int(tri.size),
                 'scale': [list(m['scales'][a]) if a in m['scales'] else [0, 0, 0] for a in 'xyz'], 'roughness': piece.get('roughness', .85), 'metalness': piece.get('metalness', 0)}

@@ -158,6 +158,12 @@ function kitOf(actor,parts){
   beltAt(th){const r=around(kit.waist)[(Math.round(th/(2*Math.PI)*N)+N)%N]+.07*s;return new T.Vector3(Math.sin(th)*r,kit.waist,cz+Math.cos(th)*r)},
   waistBack:()=>kit.beltAt(Math.PI),
   headBack(e){const y=scalp-.45*s,r=headAt(y,.03*s),th=Math.PI-e*.5;return new T.Vector3(Math.sin(th)*r[Math.round(th/(2*Math.PI)*N)],y,skull.o.z+Math.cos(th)*r[Math.round(th/(2*Math.PI)*N)])},
+  neckBack(e){const f=kit.throat();return f.o.clone().addScaledVector(f.a,.25*f.long).add(new T.Vector3(e*.12*s,0,-.52*s))},
+  // Three plates of armour on the left shoulder.
+  pauldron(){const elbow=joint('LeftForeArm'),o=joint('LeftArm'),a=elbow.clone().sub(o).normalize(),v=Z.clone().addScaledVector(a,-a.z).normalize(),u=new T.Vector3().crossVectors(a,v),own=(g,i)=>m.armOf(g,i)>.2;
+   const size=Math.max(.42*s,...soften(outline([parts.top],{o,a,u,v},.35*s,own)))+.05*s,list=[];
+   for(const [k,[from,to,r0,r1]] of [[-.42,.3,.02,1.06],[.1,.55,.92,1.0],[.36,.82,.86,.94]].entries())list.push(tube({o,a,u,v},Array.from({length:8},(_,j)=>{const d=j/7,r=size*(k?r0+(r1-r0)*d:Math.max(.02,r1*Math.sin(Math.PI/2*d**.62)));return [(from+(to-from)*d)*s,r+(j===7?.02*s:0)]})));
+   return {...join(list),rule:'left arm'}},
   obstacles(){
    const n=22,low=kit.wide?kit.wide.p[3*(kit.wide.rows-1)*kit.wide.w+1]:m.hem,high=m.top-.1*s,rings=[],far=[...clothes,parts.hair].filter(Boolean);
    for(let j=0;j<=n;j++){
@@ -292,7 +298,7 @@ function kitOf(actor,parts){
 function weigh(part,kit,parts){
  const n=part.p.length/3,bone=new Uint16Array(4*n),weight=new Float32Array(4*n),{index}=kit;
  if(part.ribbon){part.ribbon.path.forEach(({bones},i)=>{for(let c=0;c<3;c++)bones.slice(0,4).forEach(([name,share],k)=>{bone[4*(3*i+c)+k]=index.get(name);weight[4*(3*i+c)+k]=share})});return [bone,weight]}
- const rigid={head:'Head',chest:'Spine2',hips:'Hips',throat:'Neck'}[part.rule];
+ const rigid={head:'Head',chest:'Spine2',hips:'Hips',throat:'Neck','left arm':'LeftArm'}[part.rule];
  const source=(part.rule==='skin'?parts.body:parts.top).geometry.attributes,low=part.rule==='skin'?null:parts.bottom?.geometry.attributes;
  for(let i=0;i<n;i++){
   const x=part.p[3*i],y=part.p[3*i+1],z=part.p[3*i+2];
@@ -475,6 +481,8 @@ export function tailor(actor,design,parts,{small=false,draft=false}={}){
   p.needsUpdate=true;shade(row);
  }
  return {meshes,textures,kit:()=>kit,
+  /** For a file: the ribbons and the way each one takes. */
+  ribbons:()=>extras.filter(r=>r.part.ribbon).map(({mesh,part})=>({mesh,ribbon:part.ribbon,name:mesh.name.slice(13)})),
   refit(){
    // Measure the complete clothes, also what is not drawn.
    const drawn=[parts.top,parts.bottom].map((o,i)=>{const now=o?.geometry.index;o?.geometry.setIndex(whole[i]);return now});

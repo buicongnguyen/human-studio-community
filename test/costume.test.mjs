@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import './canvas.mjs';
 import {dressed,pose,page} from './actor.mjs';
-import {costumes,costumesFor,extrasOf} from '../src/costumes.js';
+import {costumes,costumesFor,extrasOf,grown} from '../src/costumes.js';
 import {readStyle} from '../src/project.js';
 import {entries} from '../src/languages.js';
 import {secondaryMotion} from '../src/secondary-motion.js';
@@ -53,6 +53,18 @@ test('a cape stays behind the back, hangs still in a pause and swings with a run
  assert.ok(most-least>.01,'swing '+(most-least));
  const still=p.array.slice();secondaryMotion(a,89/30,settings,0,0);assert.deepEqual(p.array,still);
  a.dispose();
+});
+test('game heroes are for grown-ups, and every part of them can be built',async()=>{
+ for(const id of grown){assert.ok(!(id in costumes));assert.ok(entries.has(costumesFor('female')[id].label));assert.equal(id in costumesFor('male'),id!=='kungfu')}
+ for(const who of ['c06-lite.glb','m02-lite.glb'])for(const outfit of grown){
+  if(!(outfit in costumesFor(family(who))))continue;
+  const a=await dressed(who,{outfit});
+  try{
+   pose(a,'Studio',{},{move:'Run',t:.4});a.model.updateMatrixWorld(true);
+   assert.equal(a.costume.ribbons().length>1,true,outfit);
+   a.model.traverse(o=>{if(o.isMesh&&o.visible)for(const v of o.geometry.attributes.position.array)if(!Number.isFinite(v))assert.fail(outfit+' '+o.name)});
+  }finally{a.dispose()}
+ }
 });
 test('saved looks and links accept only known costumes',()=>{
  for(const name of names)assert.deepEqual(readStyle({outfit:name},'m02'),{outfit:name});
