@@ -24,5 +24,8 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 Adapted in the same way. These recordings may be used in products; the recordings themselves may not be resold, even converted.
 Walk and Run on screen are computed, not recorded: adapted from Gait Motion Lab by na-bey, MIT License, see GAIT-LICENSE.txt.
 https://github.com/na-bey/gait-motion-lab
+Hand shapes and finger moves (relaxed hand, point, stop, come here, peace, OK, thumbs up, take it easy, count down, air quotes): adapted from Handcraft by Kevin Ngo, MIT License, see HANDCRAFT-LICENSE.txt.
+https://github.com/kevintngo/handcraft
+Other hand shapes, all arm moves of the hand signs, and the moves for two called Hug, Long hug, Kiss on the cheek, Kiss on the forehead, Kiss, Hold hands, Slow dance, Twirl, Photo together, Heart together, Fist bump and Bow to each other are made by Human Studio. They are computed, not recorded.
 In all recordings, pictures with lost foot markers were replaced and the ankles kept inside a human range.
 No Mixamo clips included.
