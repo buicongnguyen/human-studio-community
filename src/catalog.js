@@ -4,8 +4,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 export const wardrobe={
- female:{haircut:{long01:'Long hair',ponytail01:'Ponytail'},outfit:{c:'Tee & leggings',s:'Jersey & shorts',tank:'Tank top & shorts'}},
- male:{haircut:{short01:'Short crop',short04:'Slicked back'},outfit:{casual:'Tee & straight jeans',sport:'Jersey & sport shorts'}}
+ female:{haircut:{long01:'Long hair',ponytail01:'Ponytail','waves-long':'Long waves','curls-long':'Long curls','curls-bob':'Curly bob',bob01:'Bob',bob02:'Sleek bob',braid01:'Braid','curls-short':'Short curls',afro01:'Afro'},outfit:{c:'Tee & leggings',s:'Jersey & shorts',tank:'Tank top & shorts'}},
+ male:{haircut:{short01:'Short crop',short04:'Slicked back',short02:'Textured crop',short03:'Side part','curls-short':'Short curls','curls-bob':'Curly bob',afro01:'Afro'},outfit:{casual:'Tee & straight jeans',sport:'Jersey & sport shorts'}}
 };
 // `skin` is the middle cheek color of the bundled skin map. A portrait is matched against it.
 export const catalog=[
@@ -18,6 +18,8 @@ export const catalog=[
  {id:'m03',skin:0xeeb898,route:'m03',height:181,label:'M03 · Blond',family:'male',pair:'men-blond',partner:'m01',alt:'m03alt',kit:'casual',hair:'short01',color:0x29595b,number:3,hairTint:0xffce8c},
  {id:'f01',skin:0xe4bba0,route:'f01',height:168,label:'F01 · Blonde',family:'female',pair:'women-blonde',partner:'c06',alt:'f01alt',kit:'c',hair:'long01',color:0x655a9c,hairTint:0xffd58c}
 ];
+// These come in a file of their own, for everybody.
+export const hairs=['waves-long','curls-long','curls-bob','curls-short','bob01','bob02','braid01','afro01','short02','short03'];
 export const codes=catalog.map(c=>c.id);
 const kits=[...catalog,{...row('f01'),id:'f01alt',motion:'f01',kit:'s',hair:'ponytail01',jersey:21},...catalog.filter(c=>c.family==='male').map(c=>({...c,id:c.alt,motion:c.id,
  kit:c.kit==='sport'?'casual':'sport',jersey:c.kit==='sport'?0:(c.number||1),color:0x8b473a}))];
@@ -34,8 +36,9 @@ export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,in
 assets.push('actions.moves');
 for(const c of catalog)assets.push(c.id+'.costume',c.id+'-lite.costume');
 for(const c of catalog)assets.push(c.id+'.figure');
-export const outfits=['hero','santa','pirate','chef','knight','space','wolf','angel','kimono','hoodie','karate','kungfu','swordsman','mage'];
+export const outfits=['hero','santa','pirate','chef','knight','space','wolf','angel','kimono','hoodie','karate','flame','brawler','commando','kungfu','swordsman','mage'];
 assets.push(...outfits.map(id=>'outfits/'+id+'.outfit'));
+assets.push(...hairs.map(id=>'hair/'+id+'.hair'));
 for(const c of catalog)if(c.family==='female')assets.push(c.id+'.sport',c.id+'-lite.sport');
 export const storyFiles=['k04f','k04f-costume','k04m','k07f','k07m','k11f','k11m'].map(id=>'kids/'+id+'.glb');
 export const lookup=src=>files.get(src);

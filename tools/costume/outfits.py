@@ -121,7 +121,53 @@ def blossom(im):
     return big
 
 
-def picture(path, piece, size, colour=True, uv=None):
+def heights(uv, tri, y, side):
+    """How high each pixel of a picture sits on the body."""
+    out = np.full((side, side), np.nan, np.float32)
+    xy = np.stack([uv[:, 0] % 1 * side, (1 - uv[:, 1] % 1) * side], 1)
+    for t in tri:
+        a, b, c = xy[t]
+        lo, hi = np.floor(np.min(xy[t], 0)).astype(int) - 2, np.ceil(np.max(xy[t], 0)).astype(int) + 3
+        area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(area) < 1e-6 or (hi - lo).max() > side / 2:
+            continue
+        lo, hi = np.maximum(lo, 0), np.minimum(hi, side)
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0]) + .5, np.arange(lo[1], hi[1]) + .5)
+        u = ((gx - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (gy - a[1])) / area
+        v = ((b[0] - a[0]) * (gy - a[1]) - (gx - a[0]) * (b[1] - a[1])) / area
+        inside = (u > -.1) & (v > -.1) & (u + v < 1.1)
+        part = out[lo[1]:hi[1], lo[0]:hi[0]]
+        part[inside] = (y[t[0]] + u * (y[t[1]] - y[t[0]]) + v * (y[t[2]] - y[t[0]]))[inside]
+    return out
+
+
+def clouds(side, cells, seed):
+    rng = np.random.default_rng(seed)
+    return np.asarray(Image.fromarray(rng.uniform(0, 255, (cells, cells)).astype(np.uint8)).resize((side, side), Image.BICUBIC), np.float32) / 255
+
+
+def printed(im, piece, uv, tri, y):
+    kind = piece['print']
+    a = np.asarray(im, np.float32)
+    side = a.shape[0]
+    fold = np.clip(a.mean(2, keepdims=True) / max(linear(piece['tint']).mean(), 1), .5, 1.2)
+    if kind == 'camo':
+        n = .6 * clouds(side, 26, 3) + .4 * clouds(side, 60, 5)
+        out = np.where((n > .56)[..., None], linear('#2c3123'), np.where((n < .42)[..., None], linear('#7d7a5c'), linear('#4f5339')))
+        return Image.fromarray(np.clip(out * fold, 0, 255).astype(np.uint8))
+    # Flames that rise from the ankle to above the knee.
+    high = heights(uv, tri, y, side)
+    x = np.arange(side)[None] / side
+    wave = np.abs(np.sin(x * 2 * np.pi * 15 + 1.4 * np.sin(np.nan_to_num(high) * 26))) * .75 + .25 * np.abs(np.sin(x * 2 * np.pi * 37 + 2))
+    f = (np.nan_to_num(high, nan=9) - FLOOR) / (KNEE - FLOOR) - .25 - .95 * wave
+    ramp = [(-.62, '#ffd766'), (-.3, '#f58a1f'), (0, '#c8201c')]
+    out = a.copy()
+    for edge, colour in reversed(ramp):
+        out = np.where((f < edge)[..., None], linear(colour) * np.clip(fold, .6, 1.25), out)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+def picture(path, piece, size, colour=True, uv=None, place=None):
     im = Image.open(path)
     alpha = im.getchannel('A') if im.mode in ('RGBA', 'LA') or 'transparency' in im.info and (im := im.convert('RGBA')) else None
     if alpha is not None and (np.asarray(alpha) < 250).mean() < .002:
@@ -147,6 +193,10 @@ def picture(path, piece, size, colour=True, uv=None):
         im = Image.fromarray(a.astype(np.uint8))
     if colour and piece.get('print') == 'blossom':
         im = blossom(im)
+    if colour and piece.get('print') in ('flames', 'camo'):
+        im = im.resize((1024, 1024), Image.LANCZOS)
+        alpha = alpha and alpha.resize(im.size)
+        im = printed(im, piece, *place)
     if alpha is not None and colour:
         im.putalpha(alpha)
     side = min(size, max(im.size))
@@ -305,7 +355,7 @@ def outfit(name, entry):
         for key, names, size in (('map', ('diffuseTexture', 'diffusetexture'), piece.get('size', 1024)), ('normal', ('normalmapTexture', 'normalmaptexture'), 1024)):
             file = texture(g, names)
             if file and not (key == 'normal' and piece.get('flat')):
-                data, alpha = picture(file, piece, size, key == 'map', g['uv'][used])
+                data, alpha = picture(file, piece, size, key == 'map', g['uv'][used], (g['uv'], g['tri'], g['p'][g['owner']][:, 1]))
                 part[key] = len(data)
                 images.append(data)
                 if alpha:

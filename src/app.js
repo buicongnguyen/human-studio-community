@@ -3,12 +3,16 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {glasses,frames} from './glasses.js';
+import {hairTones} from './outfit-ui.js';
+import {children} from './story/list.js';
 import {photoPreview} from './portrait.js';
 import {palettes} from './face-color.js';
 import {faceGroups,faceStarts} from './face-shape.js';
 import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
-import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,partOf,weaponFor,routine} from './actions.js';
+import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,partOf,weaponFor,routine,strikes} from './actions.js';
+import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
 import {arm,weapons} from './weapons.js';
 import {meet} from './duet.js';
 import {choices} from './choices.js';
@@ -80,7 +84,7 @@ new MutationObserver(()=>{
  $('status').classList.toggle('show',!!text);clearTimeout(hide);
  if(!text.endsWith('…'))hide=setTimeout(()=>$('status').classList.remove('show'),Math.max(4500,text.length*90));
 }).observe($('status'),{childList:true});
-const follow=new T.Vector3();
+const follow=new T.Vector3(),airSize=new T.Vector3();
 function draw(){
  if($('shot').classList.contains('preview'))return;
  const pair=pairs[which];
@@ -103,6 +107,14 @@ function draw(){
    if(j>=3)arm(c,weaponFor(settings.move,settings.weapon));
  });
  if(together&&pair.every(i=>characters[i]?.touch))meet(...pair.map(i=>characters[i]),settings.move,seconds);
+ if(!vocal&&strikes(settings.move)&&strikesOn()){
+  const people=together?pair.map(i=>characters[i]):characters.filter((c,j)=>j>=3&&c.root.visible);
+  if(people.every(c=>c?.joints)){
+   for(const c of people)strike(c,{time:seconds,move:settings.move,period:running?length:0,foe:together?people.find(o=>o!==c):null,scene,camera:cam,size:c.model.getWorldScale(airSize).y});
+   if(together){react(people[1],people[0]);react(people[0],people[1])}
+  }
+  characters.forEach(c=>{if(c&&!people.includes(c))calm(c)});
+ }else characters.forEach(c=>c&&calm(c));
  characters.forEach((c,j)=>{
    if(!c.root.visible)return;
    if(j>=3)settings.profile=bodyEditor.get(j-3);
@@ -319,6 +331,12 @@ for(const [i,c] of catalog.entries()){
  const face=document.createElement('i');face.style.setProperty('--n',i);
  cast.add(i+3,c.label,face);
 }
+// Children stay dressed and have no body settings, so they open in the family story.
+for(const [i,[id,label]] of children.entries()){
+ const a=document.createElement('a'),face=document.createElement('i'),text=document.createElement('span');
+ face.style.setProperty('--n',i);text.textContent=label;a.href='story.html?child='+id;a.append(face,text);$('kidCards').append(a);
+}
+$('kidsOpen').onclick=()=>{const open=$('kids').hidden;$('kids').hidden=!open;$('kidsOpen').setAttribute('aria-expanded',open)};
 const approved={"14ca17eca0676db117269254d224d4c87375488a7d43e8a6b1d8de5754542c79":3,"cadd8cd1fe4852fc6f2770dc7747e9d80c982a2cfa2ed69508ac91f464a8fd4d":3,"e36c5c59e9080e6fc6fa824ff71e0b39504c2f66fd824912cc3765c85e7d32d1":4,"12dae537882c92e5b9f03a410a1a45e8ecaf49998e4f860dc9e98ebf253a5ef9":4};
 const files=new Map();
 function markEditions(){
@@ -381,6 +399,7 @@ for(const a of danceList)dances.add(a.id,a.label);
 for(const a of fightList)fights.add(a.id,a.label);
 for(const a of flipList)flips.add(a.id,a.label);
 for(const a of swordList)swords.add(a.id,a.label);
+const air=choices($('strikes'),name=>{setStrikes(name==='on');draw()});air.fill([['on','On'],['off','Off']]);air.value=strikesOn()?'on':'off';
 for(const a of duetList)duets.add(a.id,a.label);
 const weapon=choices($('weapon'),kind=>{setWeapon(kind);draw()});
 weapon.fill([['none','None'],['knife','Knife'],['sword','Sword'],['spear','Spear']]);weapon.value='none';
@@ -722,9 +741,13 @@ let outfitFrame;
 const outfits=outfitPanel({look:()=>looks[which-3],wear:style=>changeLook(style),message,
  keep(style){cancelAnimationFrame(outfitFrame);if(characters[which])characters[which].draft=false;setStyle(style)},
  live(style){looks[which-3]=style;characters[which].draft=true;cancelAnimationFrame(outfitFrame);outfitFrame=requestAnimationFrame(()=>{syncStyle();draw()})}});
+const glassKinds=choices($('glasses'),v=>{const {glasses:_,...style}=looks[which-3];setStyle(v==='none'?style:{...style,glasses:v})});
+glassKinds.fill([['none','None'],...Object.entries(glasses)]);
+const frameTones=choices($('frame'),v=>setStyle({...looks[which-3],frame:v}));
+for(const [name,value] of Object.entries(frames)){const b=frameTones.add(value,name);b.title=name;b.style.setProperty('--tone',value)}
 // Presets for the face. "Original" removes the setting.
-const tones={};
-for(const [key,palette] of Object.entries(palettes)){
+const tones={},named={...palettes,hair:hairTones};
+for(const [key,palette] of Object.entries(named)){
  const group=tones[key]=choices($('tone-'+key),value=>{
   const style={...looks[which-3]};
   if(value)style[key]=value;else delete style[key];
@@ -736,9 +759,10 @@ for(const [key,palette] of Object.entries(palettes)){
  }
 }
 const faceSliders=new Map(),facePanels=new Map();let faceFrame;
-const faceParts=choices($('faceParts'),name=>{for(const [key,panel] of facePanels)panel.hidden=key!==name});
+const faceParts=choices($('faceParts'),name=>facePanels.get(name).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 for(const [group,controls] of Object.entries(faceGroups)){
- const panel=document.createElement('div');panel.hidden=facePanels.size>0;
+ // All of them are on the page. The buttons above only go to a part.
+ const panel=document.createElement('div'),title=document.createElement('h3');title.textContent=group;panel.append(title);
  for(const [key,name] of Object.entries(controls)){
   const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
   input.type='range';input.min=-100;input.max=100;input.id='face-'+key;
@@ -780,7 +804,7 @@ faceDots=faceCircles({shot:$('shot'),canvas,scene,cam,redraw:draw,
  values:()=>Object.fromEntries([...faceSliders].map(([k,i])=>[k,+i.value])),
  enabled:()=>shaping()&&!running&&!song.active&&!recording&&!faceSliders.get('jaw').disabled&&!document.body.classList.contains('focus'),
  change(face,save){for(const [k,v] of Object.entries(face)){const input=faceSliders.get(k);input.value=v;input.nextElementSibling.textContent=v+'%'}shapeFace(save)},
- open(group){message('');faceParts.value=group;for(const [key,panel] of facePanels)panel.hidden=key!==group}});
+ open(group){message('');faceParts.value=group;facePanels.get(group)?.scrollIntoView({block:'nearest'})}});
 try{if(localStorage.getItem('face-circles')==='off')faceDots.on=false}catch{}
 $('dots').setAttribute('aria-pressed',faceDots.on);
 $('dots').onclick=()=>{
@@ -807,7 +831,8 @@ function syncStyle(){
   $('color-'+key).value=colors[key]||'#ffffff';
   $('color-'+key).parentElement.classList.toggle('plain',!colors[key]);
  }
- for(const [key,palette] of Object.entries(palettes)){
+ glassKinds.value=colors.glasses||'none';$('frameRow').hidden=!colors.glasses;frameTones.value=colors.frame||'';
+ for(const [key,palette] of Object.entries(named)){
   tones[key].value=colors[key]||'';
   // A color from an older version or a changed file may have no name.
   $('name-'+key).textContent=colors[key]?Object.keys(palette).find(n=>palette[n]===colors[key])||'':'Original';

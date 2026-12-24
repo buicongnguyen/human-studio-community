@@ -45,7 +45,7 @@ export async function prepare(actor,src){
  // Explore goes from one move to the next without a cut: fade from the last picture of the old one.
  const seen=new Map(),spot=new T.Vector3(),away=new T.Vector3();let fade=0,moving;
  actor.touch=(name,time)=>perform.touch(routine(name).id,time);
- actor.fist=side=>perform.fist(side);
+ actor.fist=(side,kind)=>perform.fist(side,kind);
  // Call this after an arm was moved by hand.
  actor.settle=helpers;
  // Between an easy hand and a fist: a little curled for a walk, half closed for a run.

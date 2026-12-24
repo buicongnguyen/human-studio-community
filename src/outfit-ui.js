@@ -5,6 +5,7 @@ import {choices} from './choices.js';
 import {ideas,lengths,bottoms,patterns,places,cloth,readDesign} from './design.js';
 import {streaks} from './streaks.js';
 const $=id=>document.getElementById(id),MOST=12;
+export const hairTones={Black:'#231d1e','Dark brown':'#4a3226',Brown:'#6f4a33',Chestnut:'#8a4b2e',Auburn:'#a34a2a',Ginger:'#d9742f','Honey blonde':'#dda75a','Golden blonde':'#f2ca74','Ash blonde':'#cfb894','Strawberry blonde':'#efab7c','Pale blonde':'#fbe3ac',Platinum:'#fff2d8',Silver:'#d6d9df',Pink:'#f09cc0',Blue:'#5d93e6'};
 const hairColors={Blonde:'#e0b36a',Honey:'#b9783a',Copper:'#a8502c',Red:'#a02a2c',Pink:'#e58ab0',Purple:'#7d55b8',Blue:'#4a7fd0',Teal:'#2f9c95',Silver:'#cfd2d8',Brown:'#5a3a26'};
 export function readOutfits(text){
  try{

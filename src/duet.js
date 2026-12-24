@@ -58,7 +58,7 @@ function hold(one,two,a,b,kind,weight){
  if(weight<1)for(const [k,[actor,hand]] of sides.entries()){
   const now=palm(actor,hand);reach(actor,hand.slice(0,-4),now.wrist.add(start[k].lerp(now.point,weight)).sub(now.point));
  }
- if(kind==='clasp')for(const [actor,hand] of sides)for(const [b,fist] of actor.fist(hand.slice(0,-4)))b.quaternion.slerp(fist,(/Thumb/.test(b.name)?.35:.5)*weight);
+ if(kind==='clasp')for(const [actor,hand] of sides)for(const [b,fist] of actor.fist(hand.slice(0,-4),'grip'))b.quaternion.slerp(fist,(/Thumb/.test(b.name)?.35:.5)*weight);
 }
 export function meet(one,two,move,time){
  const list=one.touch(move,time);

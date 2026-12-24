@@ -103,6 +103,38 @@
     {"item": "elvs_hooded_sweat_jacket1", "slot": "top", "tint": "#e07b2e", "floor": 0.5}
    ]
   },
+  "flame": {
+   "shelf": "app",
+   "label": "Flame fighter",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_wool_pants", "slot": "bottom", "tint": "#1b1a20", "grow": 0.004, "print": "flames"},
+    {"item": "mindfront_kimono", "slot": "top", "skirt": true, "crop": -0.17, "tint": "#23222a", "follow": 0.8},
+    {"item": "culturalibre_hero-heroine_gloves_2", "slot": "gloves", "triangles": 4000, "tint": "#b3262e", "roughness": 0.6, "grow": 0.006}
+   ]
+  },
+  "brawler": {
+   "shelf": "app",
+   "label": "Street brawler",
+   "family": "both",
+   "pieces": [
+    {"item": "cortu_cargo_pants", "slot": "bottom", "tint": "#2c2e36"},
+    {"item": "toigo_ankle_boots_male", "slot": "shoes", "tint": "#2a2320", "roughness": 0.55},
+    {"item": "elvs_hooded_sweat_jacket1", "slot": "top", "tint": "#8f1f26", "floor": 0.5},
+    {"item": "culturalibre_hero-heroine_gloves_2", "slot": "gloves", "triangles": 4000, "tint": "#26242a", "roughness": 0.5, "grow": 0.006}
+   ]
+  },
+  "commando": {
+   "shelf": "app",
+   "label": "Arena commando",
+   "family": "both",
+   "pieces": [
+    {"item": "cortu_cargo_pants", "slot": "bottom", "tint": "#7d8062", "print": "camo"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "tint": "#26231f", "roughness": 0.55},
+    {"item": "toigo_fisherman_sweater", "slot": "top", "tint": "#3a4034"},
+    {"item": "culturalibre_hero-heroine_gloves_2", "slot": "gloves", "triangles": 4000, "tint": "#22231f", "roughness": 0.55, "grow": 0.006}
+   ]
+  },
   "karate": {
    "shelf": "app",
    "label": "Karate fighter",

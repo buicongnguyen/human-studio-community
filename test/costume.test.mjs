@@ -61,7 +61,8 @@ test('game heroes are for grown-ups, and every part of them can be built',async(
   const a=await dressed(who,{outfit});
   try{
    pose(a,'Studio',{},{move:'Run',t:.4});a.model.updateMatrixWorld(true);
-   assert.equal(a.costume.ribbons().length>1,true,outfit);
+   // The commando wears nothing that flies.
+   assert.equal(a.costume.ribbons().length>1,outfit!=='commando',outfit);
    a.model.traverse(o=>{if(o.isMesh&&o.visible)for(const v of o.geometry.attributes.position.array)if(!Number.isFinite(v))assert.fail(outfit+' '+o.name)});
   }finally{a.dispose()}
  }

@@ -16,8 +16,10 @@ import {costumes} from '../costumes.js';
 import {tailor} from '../tailor.js';
 import {FACE} from '../mouth.js';
 import {clamp} from './script.js';
+import {children as list} from './list.js';
+import {clearEyes} from '../hair.js';
 
-export const children=[['k04f','Girl, 4'],['k04m','Boy, 4'],['k07f','Girl, 7'],['k07m','Boy, 7'],['k11f','Girl, 11'],['k11m','Boy, 11']].map(([id,label])=>({id,label,girl:id.endsWith('f')}));
+export const children=list.map(([id,label])=>({id,label,girl:id.endsWith('f')}));
 export const parents=[{id:'c06',label:'Mother'},{id:'m01',label:'Father'}];
 let file;
 const recording=()=>file??=unpack('story.moves').then(readPack).catch(e=>{file=null;throw e});
@@ -71,6 +73,9 @@ export async function child(id,costume=''){
   if(o.name.startsWith('mesh_hair-'))hairMaterial(o.material);
   if(o.morphTargetDictionary)faces.push(FACE.filter(n=>o.morphTargetDictionary[n]!=null).map(n=>[n,o.morphTargetInfluences,o.morphTargetDictionary[n]]));
  });
+ // A fringe that is made for grown-ups hangs lower on a small face.
+ {const hair=find(/^mesh_hair-/),e=find(/^mesh_eyes$/)?.geometry;
+  if(hair&&e){e.computeBoundingBox();const at=e.boundingBox.getCenter(new T.Vector3()).setZ(e.boundingBox.max.z),a=hair.geometry.attributes.position;clearEyes(a.array,at,(e.boundingBox.max.x-e.boundingBox.min.x)/.088);a.needsUpdate=true}}
  let worn;
  if(costume){
   worn=tailor({model},costumes[costume],{top:find(/^mesh_(tee|sweater)-/),bottom:find(/^mesh_jeans-/),shoes:find(/^mesh_(sneakers|shoes)-/),head:find(/^mesh_head$/),body:find(/^mesh_body$/),hair:find(/^mesh_hair-/)},{small:true});

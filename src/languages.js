@@ -527,7 +527,9 @@ Salsa for two|Salsa à deux|二人のサルサ|둘이 추는 살사|Salsa đôi|
 Sparring|Entraînement au combat|組手|대련|Đấu tập|Combate de práctica|Luta de treino|对练
 Boxing match|Match de boxe|ボクシングの試合|복싱 경기|Trận quyền Anh|Combate de boxeo|Luta de boxe|拳击赛
 Sword duel|Duel à l’épée|剣の決闘|검 결투|Đấu kiếm|Duelo de espadas|Duelo de espadas|剑术对决
+Strike effects|Effets de frappe|打撃エフェクト|타격 효과|Hiệu ứng ra đòn|Efectos de golpe|Efeitos de golpe|打击特效
 Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
+On|Oui|オン|켬|Bật|Sí|Sim|开
 Off|Non|オフ|끔|Tắt|No|Não|关
 Extra|Plus fort|強め|강하게|Mạnh hơn|Más|Mais|加强
 Super|Très fort|最強|아주 강하게|Siêu mạnh|Súper|Super|超强
@@ -557,7 +559,58 @@ Songs|Chansons|曲|노래|Bài hát|Canciones|Músicas|歌曲
 Pick a dance, then a song, to dance and sing together.|Choisissez une danse, puis une chanson, pour danser et chanter.|ダンスを選んでから曲を選ぶと、踊りながら歌います。|댄스를 고른 뒤 노래를 고르면 춤추며 노래합니다.|Chọn điệu nhảy rồi chọn bài hát để vừa nhảy vừa hát.|Elige un baile y luego una canción para bailar y cantar.|Escolha uma dança e depois uma música para dançar e cantar.|先选舞蹈，再选歌曲，即可边唱边跳。
 ♪ Short melody|♪ Courte mélodie|♪ 短いメロディー|♪ 짧은 멜로디|♪ Giai điệu ngắn|♪ Melodía corta|♪ Melodia curta|♪ 短旋律
 Your song file|Votre chanson|自分の曲|내 노래 파일|Bài hát của bạn|Tu canción|Sua música|您的歌曲
-Your song stays on this device. Add its .mouth.json file for exact lip timing.|Votre chanson reste sur cet appareil. Ajoutez son fichier .mouth.json pour des lèvres bien synchronisées.|曲はこの端末から送信されません。.mouth.jsonも選ぶと口の動きが正確になります。|노래는 이 기기에만 남습니다. .mouth.json 파일을 함께 고르면 입 모양이 정확해집니다.|Bài hát chỉ ở trên thiết bị này. Thêm tệp .mouth.json để khớp môi chính xác.|Tu canción se queda en este dispositivo. Añade su archivo .mouth.json para sincronizar bien los labios.|Sua música fica neste dispositivo. Adicione o arquivo .mouth.json para sincronizar bem os lábios.|歌曲只保留在此设备上。同时选择 .mouth.json 文件可精确对口型。
+Glasses|Lunettes|メガネ|안경|Kính|Gafas|Óculos|眼镜
+Frame color|Couleur de la monture|フレームの色|안경테 색|Màu gọng kính|Color de la montura|Cor da armação|镜框颜色
+Square|Carrées|スクエア|사각|Vuông|Cuadradas|Quadrados|方框
+Cat eye|Œil de chat|キャットアイ|캣아이|Mắt mèo|Ojo de gato|Gatinho|猫眼
+Pilot sunglasses|Lunettes d’aviateur|パイロットサングラス|파일럿 선글라스|Kính phi công|Gafas de aviador|Óculos aviador|飞行员墨镜
+Dark sunglasses|Lunettes de soleil|サングラス|선글라스|Kính râm|Gafas de sol|Óculos escuros|墨镜
+Sport|Sport|スポーツ|스포츠|Thể thao|Deportivas|Esportivos|运动款
+Gold|Or|ゴールド|금색|Vàng|Dorado|Dourado|金色
+Hair color|Couleur des cheveux|髪の色|머리 색|Màu tóc|Color del pelo|Cor do cabelo|发色
+Chestnut|Châtain|栗色|밤색|Nâu hạt dẻ|Castaño|Castanho-claro|栗色
+Auburn|Auburn|赤褐色|적갈색|Nâu đỏ|Caoba|Acaju|红褐色
+Ginger|Roux|オレンジ系の赤毛|주황빛 머리|Cam đỏ|Pelirrojo|Ruivo|姜红色
+Honey blonde|Blond miel|ハニーブロンド|허니 블론드|Vàng mật ong|Rubio miel|Loiro mel|蜜金色
+Golden blonde|Blond doré|ゴールデンブロンド|골든 블론드|Vàng ánh kim|Rubio dorado|Loiro dourado|金发色
+Ash blonde|Blond cendré|アッシュブロンド|애쉬 블론드|Vàng khói|Rubio ceniza|Loiro acinzentado|灰金色
+Strawberry blonde|Blond vénitien|ストロベリーブロンド|스트로베리 블론드|Vàng dâu|Rubio fresa|Loiro morango|草莓金
+Pale blonde|Blond pâle|ペールブロンド|밝은 금발|Vàng nhạt|Rubio claro|Loiro claro|浅金色
+Platinum|Platine|プラチナ|백금색|Bạch kim|Platino|Platinado|铂金色
+Long waves|Longues ondulations|ロングウェーブ|긴 웨이브|Tóc dài gợn sóng|Ondas largas|Ondas longas|长波浪
+Long curls|Longues boucles|ロングカール|긴 곱슬머리|Tóc xoăn dài|Rizos largos|Cachos longos|长卷发
+Curly bob|Carré bouclé|カーリーボブ|곱슬 단발|Tóc bob xoăn|Bob rizado|Chanel cacheado|卷发波波头
+Short curls|Boucles courtes|ショートカール|짧은 곱슬머리|Tóc xoăn ngắn|Rizos cortos|Cachos curtos|短卷发
+Bob|Carré|ボブ|단발|Tóc bob|Bob|Chanel|波波头
+Sleek bob|Carré lisse|ストレートボブ|매끈한 단발|Tóc bob thẳng|Bob liso|Chanel liso|直发波波头
+Braid|Tresse|三つ編み|땋은 머리|Tóc tết|Trenza|Trança|辫子
+Afro|Afro|アフロ|아프로|Tóc afro|Afro|Afro|爆炸头
+Textured crop|Court texturé|無造作ショート|텍스처 숏컷|Tóc ngắn tự nhiên|Corto texturizado|Curto texturizado|层次短发
+Side part|Raie sur le côté|七三分け|옆가르마|Tóc rẽ ngôi|Raya al lado|Risca lateral|侧分
+Flame fighter|Combattant des flammes|炎のファイター|불꽃 파이터|Võ sĩ lửa|Luchador de fuego|Lutador das chamas|烈焰斗士
+Street brawler|Bagarreur de rue|ストリートブローラー|거리의 싸움꾼|Võ sĩ đường phố|Luchador callejero|Brigão de rua|街头拳手
+Arena commando|Commando d’arène|アリーナコマンドー|아레나 코만도|Biệt kích đấu trường|Comando de la arena|Comando da arena|竞技场突击队员
+Children|Enfants|子ども|어린이|Trẻ em|Niños|Crianças|儿童
+Children live in the Family story. Choose one to open it there.|Les enfants sont dans l’Histoire en famille. Choisissez-en un pour l’y ouvrir.|子どもは「家族のお話」にいます。選ぶとそこで開きます。|어린이는 가족 이야기에 있습니다. 고르면 그곳에서 열립니다.|Trẻ em ở trong Chuyện gia đình. Chọn một bé để mở ở đó.|Los niños están en la Historia en familia. Elige uno para abrirlo allí.|As crianças ficam na História em família. Escolha uma para abrir lá.|儿童在“家庭故事”中。选择一位即可在那里打开。
+Girl, 4|Fille, 4 ans|女の子 4歳|여자아이 4세|Bé gái 4 tuổi|Niña, 4 años|Menina, 4 anos|女孩 4岁
+Boy, 4|Garçon, 4 ans|男の子 4歳|남자아이 4세|Bé trai 4 tuổi|Niño, 4 años|Menino, 4 anos|男孩 4岁
+Girl, 7|Fille, 7 ans|女の子 7歳|여자아이 7세|Bé gái 7 tuổi|Niña, 7 años|Menina, 7 anos|女孩 7岁
+Boy, 7|Garçon, 7 ans|男の子 7歳|남자아이 7세|Bé trai 7 tuổi|Niño, 7 años|Menino, 7 anos|男孩 7岁
+Girl, 11|Fille, 11 ans|女の子 11歳|여자아이 11세|Bé gái 11 tuổi|Niña, 11 años|Menina, 11 anos|女孩 11岁
+Boy, 11|Garçon, 11 ans|男の子 11歳|남자아이 11세|Bé trai 11 tuổi|Niño, 11 años|Menino, 11 anos|男孩 11岁
+Done|Terminé|完了|완료|Xong|Listo|Concluído|完成
+Lyrics|Paroles|歌詞|가사|Lời bài hát|Letra|Letra|歌词
+Save lyrics|Enregistrer les paroles|歌詞を保存|가사 저장|Lưu lời|Guardar letra|Salvar letra|保存歌词
+Paste the lyrics|Collez les paroles|歌詞を貼り付け|가사 붙여넣기|Dán lời bài hát|Pega la letra|Cole a letra|粘贴歌词
+Use these words|Utiliser ces paroles|この歌詞を使う|이 가사 사용|Dùng lời này|Usar esta letra|Usar esta letra|使用这些歌词
+Tap when this line starts|Touchez quand cette ligne commence|この行が始まったらタップ|이 줄이 시작될 때 누르기|Chạm khi câu này bắt đầu|Toca cuando empiece esta línea|Toque quando esta linha começar|此行开始时点按
+One line back|Ligne précédente|1行戻る|한 줄 뒤로|Lùi một câu|Una línea atrás|Voltar uma linha|返回一行
+Tap the button at the start of each line.|Touchez le bouton au début de chaque ligne.|各行の始まりでボタンをタップします。|각 줄이 시작될 때 버튼을 누르세요.|Chạm nút khi mỗi câu bắt đầu.|Toca el botón al empezar cada línea.|Toque no botão no início de cada linha.|每行开始时点按按钮。
+The lips follow your words.|Les lèvres suivent vos paroles.|唇が歌詞に合わせて動きます。|입술이 가사를 따라 움직입니다.|Môi chuyển động theo lời của bạn.|Los labios siguen tu letra.|Os lábios seguem sua letra.|嘴唇跟随您的歌词。
+Your words have their times. Save them to use them again.|Vos paroles sont calées. Enregistrez-les pour les réutiliser.|歌詞のタイミングが決まりました。保存すると次も使えます。|가사 시간이 정해졌습니다. 저장하면 다시 쓸 수 있습니다.|Lời đã khớp thời gian. Hãy lưu để dùng lại.|Tu letra ya tiene sus tiempos. Guárdala para usarla otra vez.|Sua letra já tem os tempos. Salve para usar de novo.|歌词已有时间。保存后可再次使用。
+Paste the lyrics of the song first.|Collez d’abord les paroles.|先に歌詞を貼り付けてください。|먼저 가사를 붙여넣으세요.|Hãy dán lời bài hát trước.|Pega primero la letra.|Cole a letra primeiro.|请先粘贴歌词。
+The lyrics file could not be read. Lips follow the sound instead.|Fichier de paroles illisible. Les lèvres suivent le son.|歌詞ファイルを読めません。唇は音に合わせて動きます。|가사 파일을 읽을 수 없습니다. 입술이 소리를 따릅니다.|Không đọc được tệp lời. Môi sẽ theo âm thanh.|No se pudo leer la letra. Los labios siguen el sonido.|Não foi possível ler a letra. Os lábios seguem o som.|无法读取歌词文件。嘴唇将跟随声音。
+Your song stays on this device. Choose its lyrics too (.lyrics.json, .lrc or .txt), or add the words while it plays.|Votre chanson reste sur cet appareil. Choisissez aussi ses paroles (.lyrics.json, .lrc ou .txt), ou ajoutez-les pendant la lecture.|曲はこの端末から送信されません。歌詞(.lyrics.json、.lrc、.txt)も選ぶか、再生中に追加できます。|노래는 이 기기에만 남습니다. 가사(.lyrics.json, .lrc, .txt)도 함께 고르거나 재생 중에 추가하세요.|Bài hát chỉ ở trên thiết bị này. Chọn cả lời (.lyrics.json, .lrc hoặc .txt), hoặc thêm lời khi đang phát.|Tu canción se queda en este dispositivo. Elige también su letra (.lyrics.json, .lrc o .txt) o añádela mientras suena.|Sua música fica neste dispositivo. Escolha também a letra (.lyrics.json, .lrc ou .txt) ou adicione-a enquanto toca.|歌曲只保留在此设备上。可同时选择歌词（.lyrics.json、.lrc 或 .txt），或在播放时添加。
 Your motion file|Votre animation|自分のモーション|내 동작 파일|Tệp chuyển động của bạn|Tu animación|Sua animação|您的动作文件
 Open GLB or FBX motion|Ouvrir une animation GLB ou FBX|GLB・FBXのモーションを開く|GLB 또는 FBX 동작 열기|Mở chuyển động GLB hoặc FBX|Abrir animación GLB o FBX|Abrir animação GLB ou FBX|打开 GLB 或 FBX 动作
 Motion credits ↗|Crédits des animations ↗|モーションのクレジット ↗|동작 출처 ↗|Nguồn chuyển động ↗|Créditos de animación ↗|Créditos das animações ↗|动作来源 ↗

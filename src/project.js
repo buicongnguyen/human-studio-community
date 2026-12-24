@@ -3,6 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {glasses,frames} from './glasses.js';
 import {routine} from './actions.js';
 import {weapons} from './weapons.js';
 import {wardrobe,row,bodies} from './catalog.js';
@@ -37,6 +38,8 @@ export function readStyle(style,id){
   if(key==='footwear'&&color==='bare'&&row(id)?.family==='female'&&style.outfit==='tank'){
    result.footwear=color;continue;
   }
+  if(key==='glasses'&&typeof color==='string'&&Object.hasOwn(glasses,color)){result.glasses=color;continue}
+  if(key==='frame'&&Object.values(frames).includes(color)){result.frame=color;continue}
   // The design of an outfit stays when another one is worn.
   if(key==='design'){result.design=readDesign(color);continue}
   if(key==='outfit'&&libraryId(color)){result.outfit=color;continue}

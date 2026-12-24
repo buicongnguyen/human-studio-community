@@ -7,6 +7,7 @@
 // it holds how far each joint turns away from its rest pose, seen in the frame of the body.
 import * as T from 'three';
 import {skinHelpers} from './skin-helpers.js';
+import {closedHand} from './fist.js';
 const END={Arm:'ForeArm',ForeArm:'Hand',Hand:'HandMiddle1',UpLeg:'Leg',Leg:'Foot',Foot:'ToeBase'};
 const SIDES=['Left','Right'];
 const FEET=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'];
@@ -86,11 +87,15 @@ export function recorded(actor,pack){
   const at=j=>open?T.MathUtils.clamp(j,0,n):((j%n)+n)%n,k2=k*k,k3=k2*k;
   return [[at(i-1),(-k+2*k2-k3)/2],[at(i),(2-5*k2+3*k3)/2],[at(i+1),(k+4*k2-3*k3)/2],[at(i+2),(k3-k2)/2]];
  };
+ // Moves with fists close the hand the way this person's fingers bend.
+ const closed=new Map(),hand=(side,kind)=>{const k=side+kind;if(!closed.has(k))closed.set(k,closedHand(joints,side,kind));return closed.get(k)};
+ const fists=clip=>clip.fist??=Math.abs(clip.fingers.LeftHandMiddle2?.w??1)<.7;
  const mix=(list,row,size,n)=>row.reduce((sum,[j,w])=>sum+list[size*j+n]*w,0);
  // Turn all joints and set the hips. Nothing is written to the skeleton yet, except the hips.
  const turn=(clip,row)=>{
   const {home}=actor,own=matched(clip);
   for(const [n,o] of order.entries()){
+   if(o.hand&&fists(clip)&&(b.copy(hand(o.hand.slice(0,-4),'fist').get(o.bone)??o.rest))){o.now.copy(world.get(o.bone.parent)).multiply(b);continue}
    if(o.hand&&clip.fingers[o.bone.name]){o.now.copy(palms[o.hand]).multiply(clip.fingers[o.bone.name]).multiply(own[n]);continue}
    if(o.row<0){o.now.copy(world.get(o.bone.parent)||id).multiply(o.rest);continue}
    const base=clip.start+o.row*(clip.frames+1)*4;b.fromArray(pack.turns,base+row[1][0]*4);o.now.set(0,0,0,0);
@@ -181,8 +186,9 @@ export function recorded(actor,pack){
   const clip=pack.clips[name],f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),k=f-i;
   return eased(clip).map(({a,b,v,w})=>{const at=n=>v[4*i+n]*(1-k)+v[4*i+4+n]*k;return {a,b,way:new T.Vector3(at(0),at(1),at(2)),weight:w[i]*(1-k)+w[i+1]*k}}).filter(t=>t.weight>.001);
  };
- // The hand of a clip, as turns of the finger joints on the hand. Guard has a fist.
- play.fist=(side,name='Guard')=>{
+ // A closed hand, as turns of the finger joints: a fist, or a grip with room for a stick. Or the hand of a clip.
+ play.fist=(side,name='fist')=>{
+  if(!pack.clips[name])return hand(side,name);
   const clip=pack.clips[name],own=matched(clip),out=new Map(),seen=new Map();
   for(const [n,o] of order.entries()){
    if(o.bone.name===side+'Hand')seen.set(o.bone,own[n]);
@@ -195,6 +201,6 @@ export function recorded(actor,pack){
   return out;
  };
  // Another body shape moves the joints: measure rest directions and steps again.
- play.refresh=()=>{rests.clear();locks.clear()};
+ play.refresh=()=>{rests.clear();locks.clear();closed.clear()};
  return play;
 }

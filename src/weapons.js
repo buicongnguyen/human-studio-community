@@ -27,13 +27,17 @@ export function create(kind){
 const held=new WeakMap(),A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),turn=new T.Quaternion();
 // Where a closed hand holds a stick: its middle and its direction, seen from the hand.
 function hold(actor,side){
- const fist=actor.fist(side),hand=actor.joints.get(side+'Hand')[0],spot=name=>{
+ const fist=actor.fist(side,'grip'),hand=actor.joints.get(side+'Hand')[0],spot=name=>{
   const chain=[];for(let b=actor.joints.get(side+'Hand'+name)[0];b!==hand;b=b.parent)chain.push(b);
   const out=new T.Vector3();for(const b of chain)out.applyQuaternion(fist.get(b)??b.quaternion).add(b.position);
   return out;
  };
  const mean=f=>spot(f+1).add(spot(f+2)).add(spot(f+3)).divideScalar(3);
- return {fist,hand,middle:mean('Middle'),axis:mean('Index').sub(mean('Pinky')).normalize()};
+ // The hollow of the hand: as far from the palm as from the first part of the finger.
+ const knuckle=spot('Middle1'),finger=spot('Middle2').sub(knuckle),room=.57*finger.length();
+ const palm=knuckle.clone().negate().normalize(),half=palm.angleTo(finger)/2;
+ const middle=knuckle.addScaledVector(palm.add(finger.normalize()).normalize(),room/Math.sin(half));
+ return {fist,hand,middle,axis:mean('Index').sub(mean('Pinky')).normalize()};
 }
 // Call after every pose, because the pose opens the fingers again.
 export function arm(actor,kind='none'){

@@ -60,7 +60,7 @@ export function tuckScalp(p,index,hair,hairIndex,center,{gap=.0015,deep=.016}={}
  return out;
 }
 // Long hair lies further from the head and has thin slits between its strands.
-const LONG={gap:.006,deep:.022};
+const LONG={gap:.009,deep:.03};
 export function settleHair(actor,kit){
  if(!kit||kit.family==='male'&&!kit.suffix||!actor.moveParts)return;
  const get=name=>actor.model.children.find(m=>m.name.startsWith(name))?.geometry;

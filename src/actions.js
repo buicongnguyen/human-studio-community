@@ -42,6 +42,8 @@ export function weaponFor(id,chosen='none'){
  if(act?.kind==='pair'&&!staged.has(name))return 'none';
  return chosen==='none'&&(act?.kind==='sword'||name==='SwordDuel')?'sword':chosen;
 }
+/** Moves with punches, kicks or cuts. */
+export const strikes=id=>{const act=routine(id);return !!act&&(act.kind==='fight'||act.kind==='sword'||staged.has(act.id.replace('~2','')))};
 export const partOf=(id,second)=>second&&routine(id)?.kind==='pair'&&!id.endsWith('~2')?id+'~2':id;
 const all=new Map([...dances,...fights,...flips,...swords,...pairs,...pairs.map(a=>({...a,id:a.id+'~2'}))].map(a=>[a.id,a]));
 // Projects saved before December 2026 name dances that were computed, not recorded.

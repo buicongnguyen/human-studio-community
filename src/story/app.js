@@ -14,6 +14,8 @@ const STORY={parent:'c06',child:'k04f',dress:['',''],lines:[
  {who:'child',text:'A really big star, for Grandma!',feel:'surprised'},{who:'parent',text:'She will love it. Let us start together.',feel:'calm'}]};
 let story=structuredClone(STORY);
 try{const kept=localStorage.getItem('hs-story');if(kept)story=readStory(JSON.parse(kept),STORY)}catch{}
+// The character list opens the story with one of the children.
+{const child=new URLSearchParams(location.search).get('child');if(children.some(c=>c.id===child))story.child=child}
 const keep=()=>{try{localStorage.setItem('hs-story',JSON.stringify({...story,lines:story.lines.map(({who,text,feel})=>({who,text,feel}))}))}catch{}};
 const say=text=>{$('status').textContent=text};
 

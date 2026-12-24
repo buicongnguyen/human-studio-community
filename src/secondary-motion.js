@@ -55,7 +55,7 @@ function spring(limit){
  const last=new T.Vector3(),speed=new T.Vector3(),diff=new T.Vector3();
  const x=new T.Vector3(),v=new T.Vector3();
  const uniform=new T.Vector4(0,0,0,1);
- return {uniform,advance(anchor,dt,rate,damping,turnSpeed=0){
+ return {uniform,push(way,speed){v.addScaledVector(way,speed)},advance(anchor,dt,rate,damping,turnSpeed=0){
   if(!dt){
    last.copy(anchor);speed.setScalar(0);v.setScalar(0);x.setScalar(0);
    uniform.set(0,0,0,1);return x;
@@ -75,10 +75,13 @@ function spring(limit){
   return x;
  }};
 }
+const springs=new WeakMap();
+/** A gust of wind against the hair. */
+export function blow(actor,way,speed){springs.get(actor)?.push(way,speed)}
 // Explore walks, runs and stops without a break, and always supplies a step phase.
 const stride=new Set(['Walk','Run','Idle']);
 function create(a){
- const hair=a.model.children.find(o=>/^mesh_hair-(long01|ponytail01)$/.test(o.name));
+ const hair=a.model.children.find(o=>/^mesh_hair-(long01|ponytail01|waves-long|curls-long|curls-bob|bob01|bob02|braid01)$/.test(o.name));
  if(!hair)return;
  const top=a.model.children.find(o=>o.visible&&/^mesh_(tee-|base-top)/.test(o.name));
  const neck=a.joints.get('Head')[0],bonePath=[];
@@ -86,6 +89,7 @@ function create(a){
  const position=new T.Vector3(),rotation=new T.Quaternion(),offset=new T.Vector3();
  const chest=new T.Vector3(),tail=new T.Vector3();
  const cloth=spring(.030),locks=spring(.115);
+ springs.set(a,locks);
  const range=new T.Vector2();
  const pony=hair.name.endsWith('ponytail01');
  bind(hair.material,'locks',locks.uniform,range);

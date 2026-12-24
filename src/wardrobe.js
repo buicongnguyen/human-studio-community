@@ -3,7 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {lookup,wardrobe} from './catalog.js';
+import {lookup,wardrobe,hairs} from './catalog.js';
+import {combed} from './hair.js';
 import * as T from 'three';
 import {character} from './rig.js';
 import {bodyOf} from './bodies.js';
@@ -20,6 +21,7 @@ import {shadeSmooth} from './seams.js';
 import {finishLook,releaseImage} from './finish.js';
 import {settleHair} from './scalp.js';
 import {hairPainter} from './streaks.js';
+import {wearGlasses} from './glasses.js';
 import {wearFit} from './fit/wear.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
@@ -46,7 +48,7 @@ const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
  // A fitted face brings its own hair. The other bodies look at the head as it is in the file.
  const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},human):human(src,style));
- try{finishLook(actor);if(style.fit)wearFit(actor,style.fit);else if(other)settleHair(actor,lookup(src));actor.finished=true;colorHair(actor);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+ try{finishLook(actor);if(style.fit)wearFit(actor,style.fit);else if(other)settleHair(actor,lookup(src));actor.finished=true;colorHair(actor);wearGlasses(actor);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 // A second colour in the hair, and how freely it swings. The wig may come from another character.
 function colorHair(actor){
@@ -54,7 +56,7 @@ function colorHair(actor){
  let painter;
  actor.applyStyle=look=>{
   applyStyle(look);actor.swing=look?.swing??50;
-  if(!hair||!look?.streak&&!painter)return;
+  if(!hair||!look?.streak&&!look?.hair&&!painter)return;
   if(painter===undefined)painter=hairPainter(hair);
   if(painter)hair.material.color.copy(painter.paint(look.streak,look.streakColor||'#e0b36a',hair.material.color));
  };
@@ -95,6 +97,10 @@ async function human(src,style){
 }
 // A character with its hair and one of the built-in kits.
 async function plain(src,style){
+ if(hairs.includes(style.haircut)){
+  const {haircut,...look}=style,actor=await plain(src,look);
+  try{await combed(actor,lookup(src),haircut);actor.applyStyle(style);return actor}catch(e){actor.dispose();throw e}
+ }
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.

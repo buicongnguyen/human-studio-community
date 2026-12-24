@@ -34,17 +34,21 @@ export function hairPainter(mesh){
   }
   return out;
  })();
+ // How light the picture is where hair is drawn. A dark one swallows a light colour.
+ let sum=0,n=0;for(let i=0;i<uv.count;i+=3){const j=4*(Math.min(h-1,Math.floor((uv.getY(i)%1+1)%1*h))*w+Math.min(w-1,Math.floor((uv.getX(i)%1+1)%1*w)));if(data[j+3]>127){sum+=.3*data[j]+.6*data[j+1]+.1*data[j+2];n++}}
+ const mean=n?sum/n/255:1;
  let own,last;
  return {
   /** `tint` is the colour of the hair. Gives the colour the material needs now. */
   paint(kind,color,tint){
-   if(!kind){last=null;if(own){material.map=plain;own.dispose();own=null;material.needsUpdate=true}return tint}
+   const lift=mean<.45&&.3*tint.r+.6*tint.g+.1*tint.b>.2;
+   if(!kind&&!lift){last=null;if(own){material.map=plain;own.dispose();own=null;material.needsUpdate=true}return tint}
    const second=new T.Color(color),c=new T.Color(),peak=Math.max(tint.r,tint.g,tint.b,second.r,second.g,second.b);
-   const key=[kind,color,tint.r,tint.g,tint.b].join();
+   const key=[kind,lift,color,tint.r,tint.g,tint.b].join();
    if(key===last)return c.setRGB(peak,peak,peak);
-   last=key;const weight=field(kind);
+   last=key;const weight=kind?field(kind):new Uint8Array(w*h);if(!kind)second.copy(tint);
    // Both colours in one picture. The material carries the brightness, so that dark hair keeps fine steps.
-   const table=[...'rgb'].map(k=>[tint,second].map((q,n)=>Uint8ClampedArray.from({length:256},(_,v)=>{c.setRGB(n?(v/255)**.62:v/255,0,0,T.SRGBColorSpace);c.r*=q[k]/peak;return Math.round(255*c.convertLinearToSRGB().r)})));
+   const table=[...'rgb'].map(k=>[tint,second].map((q,n)=>Uint8ClampedArray.from({length:256},(_,v)=>{c.setRGB(n?(v/255)**.62:lift?Math.min(1,.76*(v/255/mean)**.65):v/255,0,0,T.SRGBColorSpace);c.r*=q[k]/peak;return Math.round(255*c.convertLinearToSRGB().r)})));
    const out=new Uint8ClampedArray(data.length);
    for(let i=0,j=0;i<out.length;i+=4,j++){const f=weight[j]/255;for(let k=0;k<3;k++){const v=data[i+k],a=table[k][0][v];out[i+k]=a+(table[k][1][v]-a)*f}out[i+3]=data[i+3]}
    own?.dispose();own=plain.clone();own.isDataTexture=true;own.source=new T.TextureSource({data:out,width:w,height:h});own.needsUpdate=true;

@@ -27,7 +27,7 @@ test('welcome vocals start on the first tap, share the lyric clock and leave the
   currentTime:0,play(){starts.push([this.src,this.currentTime]);return Promise.resolve()},
   pause(){},hasAttribute(){return !!this.src},removeAttribute(){delete this.src},load(){this.currentTime=0}
  };
- const elements={music,play:{parentElement:{}},songBar:{hidden:true},lyrics:{},songEnd:{},village:{},songDemo:{},songPick:{},songFile:{}};
+ const elements={music,play:{parentElement:{}},songBar:{hidden:true},lyrics:{},songEnd:{},village:{},songDemo:{},songPick:{},songFile:{},...Object.fromEntries(['songWords','songKeep','songWordsBox','songText','songUse','songTapBox','songTapText','songTap','songBack','songDone'].map(id=>[id,{}]))};
  const noop=()=>{};
  const song=singer(id=>elements[id],noop,noop,noop,noop);
  assert.deepEqual(starts,[]);

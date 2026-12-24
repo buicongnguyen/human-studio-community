@@ -1,9 +1,9 @@
 /* Human Studio Community · © 2026 Bui Cong Nguyen · SolluxLabs.com
  * SPDX-License-Identifier: MPL-2.0 */
 // Offline only. Writes library.json and CREDITS.md of the outfit library from its files, and OUTFIT_CREDITS.md for the
-// ten costumes that come with the editor.
+// costumes and the MakeHuman hairstyles that come with the editor.
 //   node tools/costume/library.mjs <library folder>
-import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {readOutfit} from '../../src/garments.js';
@@ -11,6 +11,9 @@ import {readList} from '../../src/library.js';
 const root=process.argv[2]+'/',{outfits}=JSON.parse(readFileSync(new URL('outfits.json',import.meta.url))),rows=[],shelves={library:new Map(),app:new Map()};
 const collect=(map,meta)=>{for(const c of meta.credits)(map.get(c.name)??map.set(c.name,{...c,in:[]}).get(c.name)).in.push(meta.label)};
 for(const [id,o] of Object.entries(outfits))if(o.shelf==='app')collect(shelves.app,readOutfit(gunzipSync(readFileSync(new URL('../../web/outfits/'+id+'.outfit',import.meta.url))),id).meta);
+// Our own curls need no line here: ASSET_LICENSE.md names them.
+const hair=new URL('../../web/hair/',import.meta.url);
+for(const f of readdirSync(hair).filter(f=>f.endsWith('.hair'))){const {meta}=readOutfit(gunzipSync(readFileSync(new URL(f,hair))),f.slice(0,-5),new Set(['hair']));if(meta.credits.some(c=>c.pack!=='own'))collect(shelves.app,{credits:meta.credits,label:'Hairstyle'})}
 for(const [id,o] of Object.entries(outfits))if(o.shelf==='library'){
  const file=readFileSync(root+id+'.outfit'),{meta}=readOutfit(gunzipSync(file),id);
  if(!existsSync(root+id+'.webp'))console.log('No picture yet:',id);

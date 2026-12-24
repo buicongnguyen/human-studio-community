@@ -61,7 +61,8 @@ test('it stays on every outfit, haircut and body, and on the lite character',asy
  for(const [src,more] of [['c06.glb',{outfit:'s'}],['c06.glb',{outfit:'tank'}],['c06.glb',{haircut:'ponytail01'}],['c06.glb',{bodyMode:'android'}],['c06.glb',{bodyMode:'white-clay'}],['c06-lite.glb',{}],['c06-lite.glb',{outfit:'tank',haircut:'ponytail01'}]]){
   const a=await dressed(src,{...withFit({},fit),...more});pose(a);
   const p=place(a,'head'),moved=apart(place(a,'head'),place(src==='c06.glb'?plain:lite,'head')),name=src+' '+JSON.stringify(more);
-  assert.ok(moved>2&&moved<10.5,name+' '+moved);
+  // The skin under long hair lies up to 3 mm deeper than under a ponytail.
+  assert.ok(moved>2&&moved<12,name+' '+moved);
   assert.ok([...p].every(Number.isFinite)&&[...place(a,'hair-')].every(Number.isFinite));
   a.dispose();
  }

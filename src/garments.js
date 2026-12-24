@@ -37,7 +37,7 @@ export function readFigure(data,id,controls){
 }
 const MOST=70000,SLOTS=new Set(['top','bottom','dress','shoes','hat','mask','gloves']);
 /** One outfit. It may come from another site, so nothing in it is taken on trust. */
-export function readOutfit(data,id){
+export function readOutfit(data,id,slots=SLOTS){
  const {meta,fail,take,done}=reader(data,'outfit'),text=v=>typeof v==='string'&&v.length<200;
  if(meta.id!==id||!Array.isArray(meta.parts)||!meta.parts.length||meta.parts.length>12)fail();
  if(!text(meta.label)||!Array.isArray(meta.credits)||meta.credits.some(c=>![c.name,c.author,c.license].every(text)))fail();
@@ -45,7 +45,7 @@ export function readOutfit(data,id){
  if([hidden,pressed].some(a=>a.some(v=>v>=SKIN)))fail();
  const parts=meta.parts.map(p=>{
   const {points:m,vertices:n,indices}=p;
-  if(!text(p.name)||!/^[\w.-]+$/.test(p.name)||!SLOTS.has(p.slot)||!(m>2)||!(n>=m)||n>65535||!(indices>0)||indices%3||indices>3*MOST)fail();
+  if(!text(p.name)||!/^[\w.-]+$/.test(p.name)||!slots.has(p.slot)||!(m>2)||!(n>=m)||n>65535||!(indices>0)||indices%3||indices>3*MOST)fail();
   if(p.scale?.length!==3||p.scale.some(([a,b,size])=>!(a>=0&&a<POINTS&&b>=0&&b<POINTS&&size>=0&&size<9)))fail();
   if(p.color!=null&&!/^#[0-9a-f]{6}$/i.test(p.color))fail();
   const g={...p,on:take(Uint16Array,3*m),share:take(Float32Array,3*m),offset:take(Float32Array,3*m),bone:take(Uint8Array,4*m),weight:take(Uint16Array,4*m),owner:take(Uint16Array,n),uv:take(Float32Array,2*n),index:take(Uint16Array,indices)};
@@ -63,7 +63,7 @@ export function fitPoints({on,share,offset,scale},base,out=new Float32Array(on.l
  return out;
 }
 // Normals on the points of the surface itself, so a seam of the picture never shows in the light.
-function shade(points,owner,index,out,sums){
+export function shade(points,owner,index,out,sums){
  sums.fill(0);
  for(let t=0;t<index.length;t+=3){
   const a=3*owner[index[t]],b=3*owner[index[t+1]],c=3*owner[index[t+2]];
@@ -73,7 +73,7 @@ function shade(points,owner,index,out,sums){
  }
  for(let i=0;i<owner.length;i++){const j=3*owner[i],l=Math.hypot(sums[j],sums[j+1],sums[j+2])||1;out[3*i]=sums[j]/l;out[3*i+1]=sums[j+1]/l;out[3*i+2]=sums[j+2]/l}
 }
-async function texture(bytes,side,color){
+export async function texture(bytes,side,color){
  const options={colorSpaceConversion:'none',premultiplyAlpha:'none'};
  let image=await createImageBitmap(new Blob([bytes],{type:'image/webp'}),options);
  if(image.width>side){const next=await createImageBitmap(image,{...options,resizeWidth:side,resizeHeight:side,resizeQuality:'high'});image.close();image=next}

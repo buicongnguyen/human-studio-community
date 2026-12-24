@@ -3,6 +3,7 @@
 // The mouth for speech and song. Text becomes sounds, sounds become shapes, and neighbours mix: each sound pulls
 // the mouth towards its shape, strongest in its own time and a little before and after. Lips that must meet
 // (m, b, p) or touch the teeth (f, v) always do. How loud it is only opens the jaw; it never picks the shape.
+import {hanzi} from './hanzi.js';
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 export const shapes={
  P:{mouthPress:.55},
@@ -60,9 +61,6 @@ const korean=c=>{const n=c.codePointAt(0)-0xac00;if(n<0||n>=11172)return '';cons
 const KANA={'あいうえお':['',''],'かきくけこがぎぐげご':'K','さしすせそざじずぜぞ':'S','たちつてとだぢづでど':'T','なにぬねの':'T','はひふへほ':'','ばびぶべぼぱぴぷぺぽ':'P','まみむめも':'P','らりるれろ':'T'},kana=new Map();
 for(const [row,c] of Object.entries(KANA))[...row].forEach((k,i)=>kana.set(k,(k==='ふ'?'F':'しじち'.includes(k)?'C':typeof c==='string'?c:'')+'AIUEO'[i%5]));
 for(const [k,v] of Object.entries({や:'IA',ゆ:'IU',よ:'IO',わ:'UA',を:'O',ん:'T',っ:'T',ゃ:'A',ゅ:'U',ょ:'O',ぁ:'A',ぃ:'I',ぅ:'U',ぇ:'E',ぉ:'O'}))kana.set(k,v);
-// Common Chinese characters by their final. Without a dictionary the others get an ordinary open sound.
-const HAN={PA:'吧爸把怕妈吗马八',PAU:'包抱跑猫毛宝',PEI:'美妹没被北杯',PU:'不步部',PIT:'明名朋',PAT:'半办慢盼',PET:'们门本',PAI:'百白买卖',FA:'发法花话画',FAT:'饭房放方',FU:'福父服',UO:'我多国过说做所果错',UEI:'为位会回谁水睡喂对岁',UAT:'完玩晚万忘',IO:'有友又就酒',U:'五出书树住路哭组主',I:'你一以衣气起喜西吃是师时十四事子字知地弟',E:'的了这个和哥喝饿乐色',IA:'呀家下加样想像阳',IAU:'要小笑叫鸟',IE:'爷谢姐写也',AI:'爱来开在孩太海',AU:'好老早到高',AT:'安看三天饼烤',EI:'给谁飞非'},han=new Map(Object.entries(HAN).flatMap(([s,l])=>[...l].map(c=>[c,s])));
-const loose=['TA','KE','SIT','TAT','CO','TAU','KUO','CI'];
 /** The language of a line, from its letters. For Latin letters without marks the page decides. */
 export function tongue(text,hint='en'){
  if(/[가-힣]/.test(text))return 'ko';if(/[ぁ-ヿ]/.test(text))return 'ja';if(/[一-鿿]/.test(text))return hint==='ja'?'ja':'zh';
@@ -80,7 +78,7 @@ export function sounds(word,lang='en'){
    const k=c>='ァ'&&c<='ヶ'?String.fromCodePoint(c.codePointAt(0)-96):c;
    if(c==='ー'){out+=out.at(-1)??'';continue}
    if('ゃゅょぁぃぅぇぉ'.includes(k)&&/[IUE]$/.test(out))out=out.slice(0,-1);
-   out+=korean(c)||kana.get(k)||han.get(c)||(/[一-鿿]/.test(c)?loose[c.codePointAt(0)%loose.length]:'');
+   out+=korean(c)||kana.get(k)||(/[一-鿿]/.test(c)?hanzi(c):'');
   }
   return out;
  }

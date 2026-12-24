@@ -62,6 +62,12 @@ aside{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1
 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cards button{flex-direction:column;gap:0;padding:0 0 6px;overflow:hidden;font-size:12px;line-height:1.2;justify-content:start}
 .cards i{width:100%;aspect-ratio:9/10;margin-bottom:5px;background:url(cast.webp?v=1) calc(var(--n)*100%/7) 0/800% 100% #59637a}
+/* Children: links that look like the cards above. */
+#kidCards{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#kidCards a{display:flex;flex-direction:column;align-items:center;min-height:44px;padding-bottom:6px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--input);color:inherit;font-size:12px;line-height:1.2;text-align:center;text-decoration:none}
+#kidCards a:hover{border-color:var(--accent)}
+#kidCards i{background:url(kids.webp?v=1) calc(var(--n)*100%/5) 0/600% 100% #59637a}
+#kidsOpen b:after{content:" ▾"}#kidsOpen[aria-expanded=true] b:after{content:" ▴"}
 .cards button[aria-pressed=true]{box-shadow:0 0 0 1px var(--accent)}
 .cards [aria-busy=true] i{animation:wait 1s ease-in-out infinite alternate}
 #bodyMode [aria-busy=true] span{animation:wait 1s ease-in-out infinite alternate}
@@ -79,6 +85,7 @@ aside{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1
 .row,.links{flex-wrap:wrap;margin:8px 0;gap:6px}
 .row>*{flex:1 1 84px;min-width:0;padding:4px 6px;line-height:1.2}
 #faceParts,#faceSliders{margin-top:10px}
+#faceSliders h3{margin:18px 0 6px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;scroll-margin-top:8px}
 #regions label,#anatomy label,#faceSliders label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:13px;margin:8px 0}
 #regions input,#partSliders input,#faceSliders input,#lengths input,#hairSwing input,#gazeRow input{grid-column:1/-1}
 #regions output,#partSliders output,#faceSliders output,#lengths output,#hairSwing output{color:var(--accent);grid-column:2;grid-row:1}
@@ -175,6 +182,13 @@ summary{cursor:pointer;padding:8px 0;font-size:13px}
 main:not([data-step=Face]) #ticks{display:none}
 #clock{flex:none;white-space:nowrap}
 #songBar{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+/* Words of an own song. The boxes stand above the bar. */
+.bar{position:relative}
+#songWordsBox,#songTapBox{position:absolute;z-index:4;inset:auto 8px 100%;margin-bottom:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 8px 30px #0005}
+#songWordsBox textarea{display:block;width:100%;margin:6px 0 8px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:inherit;font-family:inherit;font-size:16px;line-height:1.4;resize:vertical}
+#songWordsBox button,#songTapBox button{min-height:44px}
+#songTapText{margin:0 0 10px;font-size:18px;font-weight:600;min-height:1.4em;text-align:center}
+#songTapBox .row{display:flex;flex-wrap:wrap;gap:6px}#songTapBox .row button{flex:1 1 90px}#songTapBox #songTap{flex:1 0 100%;min-height:56px}
 #music{min-width:0;flex:1;height:42px}
 #record{flex:none}
 #record:before{content:"";width:11px;height:11px;border-radius:50%;background:#ff5b62;flex:none}

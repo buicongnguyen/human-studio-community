@@ -6,6 +6,7 @@
 import timing from '../web/good-morning-little-village.mouth.json' with {type:'json'};
 import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
 import {sung,shapeAt,mix,listener} from './mouth.js';
+import {readLyrics,tapped,worded,lyricsFile} from './lyrics.js';
 
 // The first caption leads the vocal by 640 ms. Ignore the short breath
 // before the instrumental intro, but allow a small lead-in to the first word.
@@ -13,14 +14,14 @@ const firstWord=lyrics.lines[0].words[0];
 const firstVocal=timing.open.findIndex((v,i)=>i/timing.fps>=firstWord.t&&i/timing.fps<firstWord.e&&v>timing.scale*.1);
 const welcomeStart=Math.max(0,(firstVocal<0?firstWord.t:firstVocal/timing.fps)-.2);
 
-export function caption(t){
- const line=lyrics.lines.find(l=>l.t<=t&&t<l.e);
+export function caption(t,lines=lyrics.lines){
+ const line=lines.find(l=>l.t<=t&&t<l.e);
  return {line,word:line?.words.findIndex(w=>w.t<=t&&t<w.e)??-1};
 }
 function karaoke(box){
  let previous,highlight=-1;
- return t=>{
-  const {line,word}=caption(t);
+ return (t,lines)=>{
+  const {line,word}=caption(t,lines);
   if(line!==previous){
    previous=line;highlight=-1;box.hidden=!line;
    box.replaceChildren(...(line?.words||[]).map(({w})=>{
@@ -83,19 +84,22 @@ function melody(){
 }
 export function singer($,draw,stop,message,restore){
  const audio=$('music'),showLyrics=karaoke($('lyrics'));
- let output,ctx,meter,delay,bins,hear,heardAt=0,track,demo=false,active=false,frame,url,serial=0;
+ // `own` holds the words of somebody's own song, `tap` the taps while they get their times.
+ let own=null,tap=null,title='',output,ctx,meter,delay,bins,hear,heardAt=0,track,demo=false,active=false,frame,url,serial=0;
  function sample(){
   const t=audio.currentTime;
-  if(track===timing)showLyrics(t);
+  if(track===timing)showLyrics(t);else if(own?.lines)showLyrics(t,own.lines);
   let mouth;
   if(demo)mouth=score(t);
   else if(track)mouth=curve(track,t);
   else{
    meter.getFloatFrequencyData(bins);
    const now=ctx.currentTime,{mouth:shape,level}=hear(bins,ctx.sampleRate/meter.fftSize,Math.min(.1,Math.max(0,now-heardAt)));heardAt=now;
+   // Known words give the shapes, and the sound only opens the jaw.
+   if(own?.lines)return {t,open:level,round:0,mouth:shapeAt(own.said,t,.35+.55*level),words:own.words};
    return {t,open:level,round:0,mouth:shape,words:[]};
   }
-  return {t,...mouth,mouth:track===timing?village(t):plain(mouth),words:track===timing?words:[]};
+  return {t,...mouth,mouth:track===timing?village(t):own?.lines?shapeAt(own.said,t,Math.max(mouth.open,.85*curve(track,t+.06).open)):plain(mouth),words:track===timing?words:own?.words??[]};
  }
  function paint(){
   cancelAnimationFrame(frame);
@@ -103,22 +107,45 @@ export function singer($,draw,stop,message,restore){
   draw();
   if(!audio.paused)frame=requestAnimationFrame(paint);
  }
+ function wear(lyrics){
+  const voice=track&&track!==timing?t=>curve(track,t).open:null,lines=worded(lyrics,voice),list=lines.flatMap(l=>l.words);
+  own={lyrics,lines,words:list,said:sung(list,lyrics.language,voice)};if(!title)return;
+  message('The lips follow your words.');
+ }
+ // One tap at the start of each line.
+ function next(){
+  const rows=tap.lyrics.lines,at=rows[tap.times.length];
+  $('songTap').hidden=!at;$('songTapText').textContent=at?at.text:'';
+  if(!at)finish();
+ }
+ function finish(){
+  const {lyrics,times}=tap;tap=null;$('songTapBox').hidden=true;
+  if(times.length){wear(tapped(lyrics,times));$('songKeep').hidden=false;message('Your words have their times. Save them to use them again.')}
+ }
+ function words_(source){
+  const lyrics=readLyrics(source,document.documentElement.lang?.slice(0,2)||'en');
+  if(lyrics.timed){tap=null;$('songTapBox').hidden=true;wear(lyrics);paint();return}
+  own=null;showLyrics(-1);tap={lyrics,times:[]};$('songTapBox').hidden=false;$('songKeep').hidden=true;audio.currentTime=0;audio.play().catch(()=>{});next();
+  message('Tap the button at the start of each line.');
+ }
  function close(){
-  ++serial;
+  ++serial;own=tap=null;title='';for(const id of ['songTapBox','songKeep','songWordsBox'])$(id).hidden=true;$('songWords').hidden=true;
   active=false;audio.pause();cancelAnimationFrame(frame);
   $('songBar').hidden=true;$('play').parentElement.hidden=false;
   showLyrics(-1);
   if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null}
   restore();
  }
- function start(file,timingFile,village=false,fromVocals=false){
+ function start(file,timingFile,village=false,fromVocals=false,wordsFile=null){
   stop();close();
   demo=!file&&!village;track=village?validateTrack(timing):null;hear=listener();
   const id=serial;
   if(timingFile&&timingFile.size<3000000)timingFile.text().then(s=>{
    if(id!==serial)return;
-   track=validateTrack(JSON.parse(s));message('Exact lip timing is on.');
+   track=validateTrack(JSON.parse(s));if(own)wear(own.lyrics);message('Exact lip timing is on.');
   }).catch(()=>{if(id===serial)message('The lip timing file is not valid. Lips follow the sound instead.')});
+  if(file){title=file.name.replace(/\.[^.]+$/,'');$('songWords').hidden=false}
+  if(wordsFile&&wordsFile.size<300000)wordsFile.text().then(s=>{if(id===serial)words_(s)}).catch(()=>{if(id===serial)message('The lyrics file could not be read. Lips follow the sound instead.')});
   try{
    if(!ctx){
     ctx=new AudioContext();
@@ -143,7 +170,7 @@ export function singer($,draw,stop,message,restore){
   }catch{close();message('Could not play this audio. Try MP3 or WAV.')}
  }
  audio.onplay=()=>{ctx?.resume();paint()};
- audio.onended=()=>{if(active&&audio.ended&&track===timing)close()};
+ audio.onended=()=>{if(tap){finish();return}if(active&&audio.ended&&track===timing)close()};
  audio.onpause=audio.onseeked=paint;
  audio.onerror=()=>{if(active){close();message('Could not play this audio. Try MP3 or WAV.')}};
  $('songEnd').onclick=close;
@@ -154,8 +181,19 @@ export function singer($,draw,stop,message,restore){
   const files=[...e.target.files];e.target.value='';
   const file=files.find(f=>/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name));
   if(!file)return message('Could not play this audio. Try MP3 or WAV.');
-  const name=file.name.replace(/\.[^.]+$/,'.mouth.json');
-  start(file,files.find(f=>f.name===name));
+  const name=file.name.replace(/\.[^.]+$/,''),text=files.filter(f=>f!==file&&!f.name.endsWith('.mouth.json'));
+  // Times come before plain words.
+  const lines=['.lyrics.json','.lrc','.txt','.md'].map(e=>text.find(f=>f.name.toLowerCase().endsWith(e))).find(Boolean);
+  start(file,files.find(f=>f.name===name+'.mouth.json'),false,false,lines);
+ };
+ $('songWords').onclick=()=>{const box=$('songWordsBox');box.hidden=!box.hidden;if(!box.hidden)$('songText').focus()};
+ $('songUse').onclick=()=>{try{words_($('songText').value);$('songWordsBox').hidden=true}catch{message('Paste the lyrics of the song first.')}};
+ $('songTap').onclick=()=>{if(!tap)return;const t=Math.max((tap.times.at(-1)??-1)+.1,audio.currentTime-.12);tap.times.push(+Math.max(0,t).toFixed(2));next()};
+ $('songBack').onclick=()=>{if(!tap)return;tap.times.pop();audio.currentTime=Math.max(0,(tap.times.at(-1)??0)-1);audio.play().catch(()=>{});next()};
+ $('songDone').onclick=()=>tap&&finish();
+ $('songKeep').onclick=()=>{
+  if(!own)return;const a=document.createElement('a'),link=URL.createObjectURL(new Blob([lyricsFile(own.lyrics,title)],{type:'application/json'}));
+  a.href=link;a.download=title+'.lyrics.json';a.click();setTimeout(()=>URL.revokeObjectURL(link),6e4);
  };
  return {playWelcome:()=>start(null,null,true,true),recordAudio(){
   if(!output){output=ctx.createMediaStreamDestination();delay.connect(output)}
