@@ -8,6 +8,7 @@ import {studioMaterial} from './studio-light.js';
 import {shadeSmooth} from './seams.js';
 import {bounds} from './body.js';
 import {weave} from './design.js';
+import {band,bodyOf,flying} from './ribbons.js';
 
 const N=40,ramp=T.MathUtils.smoothstep,clamp=T.MathUtils.clamp;
 const ARM=/^(Left|Right)(Arm|ForeArm|Hand|Finger|Wrist)/;
@@ -132,7 +133,42 @@ function kitOf(actor,parts){
   party(y1,flare,rows=14){
    const g=kit.skirt(kit.waist,y1,flare,rows),tight=g.p.slice(),w=N+1;
    for(let j=0;j<rows;j++){const y=g.p[3*j*w+1],r=kit.lap(y);for(let i=0;i<=N;i++){const a=3*(j*w+i),x=g.p[a],z=g.p[a+2]-cz,k=Math.min(1,r[i%N]/Math.hypot(x,z));tight[a]=x*k;tight[a+2]=cz+z*k}}
+   kit.wide={p:g.p,rows,w};
    return {...g,tight};
+  },
+  // A ribbon from a point on the back or the side of the belt, on the head or on a wrist. It falls and drifts away.
+  ribbon({from,bone,way,long,wide=.1*s,side=X,points=15,hold=[30,1.5],seed=0,twist=.5,curl=.12*s}){
+   const dir=way.clone().normalize(),out=new T.Vector3().crossVectors(dir,side).normalize();
+   return band(Array.from({length:points},(_,i)=>{const d=i/(points-1);return {at:from.clone().addScaledVector(dir,long*d).addScaledVector(out,curl*Math.sin(7*d+seed)*d),bones:[[bone,1]],pin:!i,hold:hold[0]+(hold[1]-hold[0])*Math.min(1,d*3.5)}}),{wide,side,seed,twist});
+  },
+  // The long scarf of the heavenly dancers of Japan, the hagoromo: over both forearms and high behind the back.
+  scarf({wide=.24*s,high=.35*s,deep=1.7*s,tail=5*s}={}){
+   const path=[],pin=side=>{const {frame,long}=arm(side,0);return frame.o.clone().addScaledVector(frame.a,.3*long).addScaledVector(Z,-.12*s).addScaledVector(X,side==='Left'?.3*s:-.3*s)},L=pin('Left'),R=pin('Right'),A=22,B=13,top=joint('Neck').y+high;
+   const end=(o,x,d)=>o.clone().add(new T.Vector3(x*(.42*d+.05*Math.sin(6*d)),-.8*d,-.45*d-.06*Math.sin(5*d)).multiplyScalar(tail));
+   for(let i=B;i>0;i--)path.push({at:end(L,1,i/B),bones:[['LeftForeArm',1]],hold:1.2});
+   for(let i=0;i<=A;i++){
+    const u=i/A,c=Math.sin(Math.PI*u),at=L.clone().lerp(R,u);at.z-=deep*c**.7;at.y+=(top-at.y)*c**.9;
+    const l=1-ramp(u,0,.3),r=ramp(u,.7,1);
+    path.push({at,bones:[['Spine2',1-l-r],['LeftForeArm',l],['RightForeArm',r]].filter(([,k])=>k>0).sort((x,y)=>y[1]-x[1]),pin:i===0||i===A,hold:7});
+   }
+   for(let i=1;i<=B;i++)path.push({at:end(R,-1,i/B),bones:[['RightForeArm',1]],hold:1.2});
+   const g=band(path,{wide,side:Y,seed:1,twist:.55});g.ribbon.lead=B+A/2;return g;
+  },
+  // Places where a ribbon begins: the back of the belt, any side of it, and the back of the head.
+  beltAt(th){const r=around(kit.waist)[(Math.round(th/(2*Math.PI)*N)+N)%N]+.07*s;return new T.Vector3(Math.sin(th)*r,kit.waist,cz+Math.cos(th)*r)},
+  waistBack:()=>kit.beltAt(Math.PI),
+  headBack(e){const y=scalp-.45*s,r=headAt(y,.03*s),th=Math.PI-e*.5;return new T.Vector3(Math.sin(th)*r[Math.round(th/(2*Math.PI)*N)],y,skull.o.z+Math.cos(th)*r[Math.round(th/(2*Math.PI)*N)])},
+  obstacles(){
+   const n=22,low=kit.wide?kit.wide.p[3*(kit.wide.rows-1)*kit.wide.w+1]:m.hem,high=m.top-.1*s,rings=[],far=[...clothes,parts.hair].filter(Boolean);
+   for(let j=0;j<=n;j++){
+    const y=low+(high-low)*j/n;let r=y>m.hem-.5*s?soften(outline(far,torso,y,trunk),2):new Float32Array(N);
+    if(kit.wide&&y<=kit.waist){const {p,rows,w}=kit.wide,f=clamp((p[1]-y)/(p[1]-p[3*(rows-1)*w+1]),0,1)*(rows-1),k=Math.min(rows-2,Math.floor(f)),own=(q,i)=>Math.hypot(p[3*(q*w+i)],p[3*(q*w+i)+2]-cz);r=r.map((x,i)=>Math.max(x,own(k,i)+(own(k+1,i)-own(k,i))*(f-k)))}
+    rings.push(r);
+   }
+   const bar=(bone,from,to,r)=>({bone,from,to,r,a:new T.Vector3(),b:new T.Vector3()}),bars=[],head=joint('Head');
+   for(const S of ['Left','Right'])bars.push(bar(S+'Arm',joint(S+'Arm'),joint(S+'ForeArm'),.34*s),bar(S+'ForeArm',joint(S+'ForeArm'),joint(S+'Hand'),.26*s),bar(S+'Leg',joint(S+'Leg'),joint(S+'Foot'),.42*s),bar(S+'UpLeg',joint(S+'UpLeg').lerp(joint(S+'Leg'),.5),joint(S+'Leg'),.5*s));
+   const mid=(scalp+head.y)/2;bars.push(bar('Head',new T.Vector3(0,mid,skull.o.z),new T.Vector3(0,mid+.1*s,skull.o.z),(scalp-head.y)*.56));
+   return {cz,bars,rings:{rows:rings,low,step:(high-low)/n,parts:[{bone:'Hips',y0:low,y1:kit.waist},{bone:'Spine2',y0:kit.waist,y1:high}]}};
   },
   partyFur(y1,flare,size){
    const g=kit.party(y1,flare),w=13*(N+1),ring=p=>Float32Array.from({length:N},(_,i)=>Math.hypot(p[3*(w+i)],p[3*(w+i)+2]-cz));
@@ -255,6 +291,7 @@ function kitOf(actor,parts){
 // Which joints carry a point, from the rule of its part.
 function weigh(part,kit,parts){
  const n=part.p.length/3,bone=new Uint16Array(4*n),weight=new Float32Array(4*n),{index}=kit;
+ if(part.ribbon){part.ribbon.path.forEach(({bones},i)=>{for(let c=0;c<3;c++)bones.slice(0,4).forEach(([name,share],k)=>{bone[4*(3*i+c)+k]=index.get(name);weight[4*(3*i+c)+k]=share})});return [bone,weight]}
  const rigid={head:'Head',chest:'Spine2',hips:'Hips',throat:'Neck'}[part.rule];
  const source=(part.rule==='skin'?parts.body:parts.top).geometry.attributes,low=part.rule==='skin'?null:parts.bottom?.geometry.attributes;
  for(let i=0;i<n;i++){
@@ -361,12 +398,13 @@ export function tailor(actor,design,parts,{small=false,draft=false}={}){
   Object.assign(mesh.material,{map});mesh.material.color.set(0xffffff);if(plan.metal)Object.assign(mesh.material,{metalness:plan.metal,roughness:.5});mesh.material.needsUpdate=true;
  }
  if(parts.shoes&&design.shoes){parts.shoes.material.color.set(design.shoes);parts.shoes.material.map=null;parts.shoes.material.needsUpdate=true}
- const extras=design.extras.map(({make,color,kind='cloth',draw,cloth,size:wide,name})=>{
+ const extras=design.extras.map(({make,color,kind='cloth',draw,cloth,size:wide,name,sheer})=>{
   const part=make(kit),geo=new T.BufferGeometry(),[bone,weight]=weigh(part,kit,parts);
   geo.setIndex(part.index);geo.setAttribute('position',new T.Float32BufferAttribute(part.p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2));
   geo.setAttribute('skinIndex',new T.BufferAttribute(bone,4));geo.setAttribute('skinWeight',new T.BufferAttribute(weight,4));
   geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(part.p.length),3));
   const material=studioMaterial(new T.MeshStandardMaterial({side:T.DoubleSide,color:draw||cloth?'#ffffff':color,...LOOK[kind]}));
+  if(sheer)Object.assign(material,{transparent:true,opacity:sheer,depthWrite:false});
   if(kind==='glow')material.emissive.set(color);
   if(cloth){
    const plan=cloth(),free=dye(plan),cell=CELL*kit.s,long=plan.long/cell,half=part.p.length/6,mid=Math.floor(half/(N+1))*(N+1);
@@ -396,6 +434,21 @@ export function tailor(actor,design,parts,{small=false,draft=false}={}){
   for(let t=0;t<ix.length;t+=3){const hidden=[0,1,2].every(k=>{const y=p.getY(ix[t+k]);return y>from&&y<to&&Math.abs(kit.armOf(g.attributes,ix[t+k]))<.35});if(!hidden)keep.push(ix[t],ix[t+1],ix[t+2])}
   g.setIndex(new T.BufferAttribute(new ix.constructor(keep),1));
  }
+ // All ribbons share one body to go around.
+ let body;
+ const free=()=>{body=null;for(const row of extras)row.fly=null};
+ const blow=(dt)=>{
+  const rows=extras.filter(r=>r.part.ribbon);if(!rows.length)return;
+  if(!body){body=bodyOf({index:kit.index,skeleton},kit.obstacles());for(const row of rows){for(const q of row.part.ribbon.path)for(const [n] of q.bones)body.names.add(n);row.fly=flying(row.part.ribbon,{index:kit.index,skeleton},body)}}
+  const hips=skeleton.bones[kit.index.get('Hips')],size=hips.getWorldScale(place).x;body.read(size);
+  // The quicker the arms, the hips and the chest, the more air.
+  let speed=0;if(dt>0&&wind.last)for(const [n,at] of wind.last){place.setFromMatrixPosition(skeleton.bones[kit.index.get(n)].matrixWorld).divideScalar(size);speed=Math.max(speed,Math.min(3,place.distanceTo(at)/dt)*(n.endsWith('ForeArm')?.4:1))}
+  wind.last=['Hips','Spine2','LeftForeArm','RightForeArm'].map(n=>[n,new T.Vector3().setFromMatrixPosition(skeleton.bones[kit.index.get(n)].matrixWorld).divideScalar(size)]);
+  wind.air=dt>0?wind.air+(clamp(speed*1.7,0,1.5)-wind.air)*Math.min(1,dt*2.5):0;
+  hips.getWorldQuaternion(world).multiply(bindTurn('Hips'));g.set(0,0,-1).applyQuaternion(world);g.y=0;g.normalize();
+  for(const row of rows){row.fly.move(dt,wind.air,g,row.mesh.geometry.attributes.position.array);row.mesh.geometry.attributes.position.needsUpdate=true;row.moved=true;shade(row)}
+ };
+ const wind={air:0,last:null};
  function shade({mesh}){shadeSmooth(mesh.geometry);closeSeam(mesh.geometry);bounds(mesh.geometry)}
  const turn=new T.Quaternion(),world=new T.Quaternion(),g=new T.Vector3(),place=new T.Vector3(),still=new Map();let fresh=true;
  // The turn of a joint against its bind pose, without the place and the size of the figure.
@@ -425,13 +478,14 @@ export function tailor(actor,design,parts,{small=false,draft=false}={}){
   refit(){
    // Measure the complete clothes, also what is not drawn.
    const drawn=[parts.top,parts.bottom].map((o,i)=>{const now=o?.geometry.index;o?.geometry.setIndex(whole[i]);return now});
-   kit=kitOf(actor,parts);still.clear();fresh=true;
+   kit=kitOf(actor,parts);still.clear();fresh=true;free();
    for(const row of extras){row.l=row.r=0;row.part=row.make(kit);row.rest.set(row.part.p);row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;shade(row)}
    [parts.top,parts.bottom].forEach((o,i)=>o?.geometry.setIndex(drawn[i]));
   },
   /** Capes and tails hang down and swing. `dt` 0 puts them where they come to rest. */
   flow(dt){
    for(const row of extras)if(row.part.tight)settle(row);
+   blow(dt);
    for(const row of extras)if(row.swing){
     const {hinge}=row.part,w=row.swing,bone=skeleton.bones[kit.index.get(hinge.bone)];
     bone.updateWorldMatrix(true,false);bone.getWorldQuaternion(world);
@@ -473,6 +527,7 @@ export function tailor(actor,design,parts,{small=false,draft=false}={}){
    fresh=false;this.flow(moving&&dt>0&&dt<=.2?dt:0);
   },
   rest(){for(const row of extras)if(row.part.tight&&(row.l||row.r)){row.l=row.r=0;row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;shade(row)}
+   for(const row of extras)if(row.moved){row.moved=false;row.fly?.forget();row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;shade(row)}
    for(const row of extras)if(row.swing){row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;row.swing.sx=9;shade(row)}},
   dispose(){for(const t of textures)t.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}}
  };

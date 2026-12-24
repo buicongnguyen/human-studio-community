@@ -100,6 +100,27 @@ const women={
   ears:{label:'Pink ears',dress:bunny({trim:PINK,ears:rabbit})},
   pink:{label:'All pink',dress:bunny({main:PINK,seam:'#c95f86',under:'#e27a9f',ears:rabbit,light:blush})}}}
 };
+// A dancer with flying ribbons, after the heavenly maidens (tennyo) of Japanese pictures. An own design.
+const dancer=({pale='#f4f8ff',main='#7fb6ea',deep='#3f78c4',gold='#d9b25f'}={})=>{
+ const fade=(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,deep);g.addColorStop(.35,main);g.addColorStop(1,pale);c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle=gold;for(const x of [0,w*.96])c.fillRect(x,0,w*.04,h)};
+ const long=(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);for(const [d,k] of [[0,pale],[.25,main],[.5,pale],[.75,main],[1,pale]])g.addColorStop(d,k);c.fillStyle=g;c.fillRect(0,0,w,h)};
+ const petals=(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,pale);g.addColorStop(.55,pale);g.addColorStop(1,main);c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<10;i++){const x=(i+.25)*w/10;c.fillStyle='rgba(60,80,130,.10)';c.fillRect(x,0,w*.018,h)}c.fillStyle=gold;c.fillRect(0,h*.955,w,h*.018)};
+ const v=(k,x,y,z)=>k.hips.clone().set(x,y,z),behind=k=>k.waistBack();
+ return {edge:.4,under:pale,shoes:pale,
+  top:{base:pale,sleeve:[[-1,pale]],front(c,h){shape(c,main,[-.62,0],[0,1.15],[.62,0]);line(c,gold,.045,[-.62,0],[0,1.15],[.62,0]);for(const x of [-.5,.5])sheen(c,x,.6,.25,h)},back(c,h){for(const x of [-.4,.4])sheen(c,x,0,.25,h)}},
+  extras:[{name:'skirt',make:k=>k.party(skirtEnd(k),.4),draw:petals},{name:'belt',color:deep,make:k=>k.belt(k.waist,.34*k.s)},{name:'cord',color:gold,kind:'metal',make:k=>k.belt(k.waist,.06*k.s,.075*k.s)},
+   {name:'back-bow',color:deep,make:k=>k.loops(behind(k),{a:v(k,0,0,-1)},.55*k.s,'hips',.22)},
+   ...[-1,1].map(e=>({name:'sash-'+(e<0?'right':'left'),draw:fade,make:k=>k.ribbon({from:behind(k).add(v(k,e*.08*k.s,-.06*k.s,-.05*k.s)),bone:'Hips',way:v(k,e*.3,-1,-.42),long:5.6*k.s,wide:.17*k.s,seed:e+2,points:17})})),
+   ...[-1,1].map(e=>({name:'side-'+(e<0?'right':'left'),draw:fade,make:k=>k.ribbon({from:k.beltAt(e*1.15),bone:'Hips',way:v(k,e*.55,-1,-.1),side:v(k,0,0,1),long:3.6*k.s,wide:.09*k.s,seed:3*e+5})})),
+   {name:'scarf',draw:long,sheer:.82,make:k=>k.scarf()},
+   {name:'cuff-left',color:deep,make:k=>k.wrist('Left',.7,.92,.03*k.s)},{name:'cuff-right',color:deep,make:k=>k.wrist('Right',.7,.92,.03*k.s)},
+   {name:'rim',color:gold,kind:'metal',make:k=>k.choker(.09*k.s)},
+   {name:'band',color:deep,make:k=>k.crown(.07*k.s)},{name:'bow',color:deep,make:k=>k.bow(.36*k.s)},
+   ...[-1,1].map(e=>({name:'hair-'+(e<0?'right':'left'),draw:fade,make:k=>k.ribbon({from:k.headBack(e),bone:'Head',way:v(k,e*.45,-1,-.6),long:2.9*k.s,wide:.07*k.s,seed:e+7,points:12})}))]};
+};
+women.ribbon={label:'Ribbon dancer',main:'Sky blue',dress:dancer(),colors:{
+ cherry:{label:'Cherry blossom',dress:dancer({pale:'#fff5f8',main:'#f3a3be',deep:'#d0557f'})},
+ night:{label:'Starry night',dress:dancer({pale:'#d9ddf5',main:'#5a63b8',deep:'#262a5e'})}}};
 // Grown-ups wear real garments (see garments.js) with these parts of the drawings above. The children of the story keep the
 // drawings, which are cut for them.
 export const garments={hero:['cape','belt'],santa:[],pirate:['belt','buckle'],chef:['apron','belt'],knight:['belt','buckle'],

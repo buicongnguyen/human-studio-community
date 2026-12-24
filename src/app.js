@@ -779,7 +779,7 @@ function syncStyle(){
  const mine=costumesFor(catalog[which-3].family);costumeButtons.each((button,key)=>{button.hidden=!Object.hasOwn(mine,key)});
  costumeButtons.value=inCostume(colors)?colors.outfit:null;
  const tints=mine[colors.outfit]?.colors;$('variantRow').hidden=!tints||!!colors.bodyMode;
- if(tints){variants.fill([['main','Black'],...Object.entries(tints).map(([k,c])=>[k,c.label])]);variants.value=colors.variant||'main'}
+ if(tints){variants.fill([['main',mine[colors.outfit].main||'Black'],...Object.entries(tints).map(([k,c])=>[k,c.label])]);variants.value=colors.variant||'main'}
  library.sync();
  if(inCostume(colors))clothes.outfit.value=null;
  outfits.sync();

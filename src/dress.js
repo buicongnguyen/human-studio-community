@@ -12,7 +12,9 @@ export function gown(actor,design,{small=false}={}){
  const {bones,boneInverses}=body.skeleton,joint=n=>new T.Vector3().setFromMatrixPosition(boneInverses[bones.findIndex(b=>b.name===n)].clone().invert());
  const arm=joint('LeftArm'),s=arm.x,arms=bones.map(b=>{for(let p=b;p;p=p.parent)if(/^(Left|Right)(Arm|ForeArm|Hand)/.test(p.name))return 1;return 0});
  // The upper edge runs from one arm to the other, a little higher in front of the chest than behind.
- const edge=(x,z)=>arm.y-design.edge*s+.1*s*T.MathUtils.smoothstep(z,0,.5*s)*(1-.45*Math.exp(-((x/(.16*s))**2)));
+ const edge=(x,z)=>arm.y-design.edge*s+.1*s*T.MathUtils.smoothstep(z,0,.5*s)*(1-.45*Math.exp(-((x/(.16*s))**2)))
+  // On the back it covers the place where the straps of the tank top begin: there is no skin below them.
+  +.11*s*T.MathUtils.smoothstep(-z,.05*s,.4*s);
  const heights=g=>{const p=g.attributes.position;return Array.from({length:p.count},(_,i)=>edge(p.getX(i),p.getZ(i))-p.getY(i))};
  const cut=cutGarment(full,[heights(full)]);top.geometry=cut.geo;
  // Skin well below the edge is covered on all sides. The arms stay.

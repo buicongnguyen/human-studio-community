@@ -17,6 +17,10 @@ Alignment grid|Grille d’alignement|グリッド|격자|Lưới căn chỉnh|Cu
 Save viewport PNG|Enregistrer la vue en PNG|ビューをPNGで保存|화면을 PNG로 저장|Lưu ảnh PNG|Guardar vista en PNG|Salvar vista em PNG|保存视图为 PNG
 Timeline|Chronologie|タイムライン|타임라인|Dòng thời gian|Línea de tiempo|Linha do tempo|时间轴
 More outfits|Plus de tenues|もっと衣装を見る|의상 더 보기|Thêm trang phục|Más conjuntos|Mais looks|更多服装
+Ribbon dancer|Danseuse aux rubans|リボンの舞姫|리본 무희|Vũ nữ dải lụa|Bailarina de cintas|Dançarina das fitas|飘带舞者
+Sky blue|Bleu ciel|空色|하늘색|Xanh da trời|Azul cielo|Azul-celeste|天蓝色
+Cherry blossom|Fleur de cerisier|桜色|벚꽃색|Hồng hoa anh đào|Flor de cerezo|Flor de cerejeira|樱花粉
+Starry night|Nuit étoilée|星空|별밤|Đêm sao|Noche estrellada|Noite estrelada|星夜
 Costume color|Couleur du costume|衣装の色|의상 색|Màu trang phục|Color del disfraz|Cor da fantasia|服装颜色
 Pink ears|Oreilles roses|ピンクの耳|분홍 귀|Tai hồng|Orejas rosas|Orelhas rosa|粉色耳朵
 All pink|Tout rose|全部ピンク|전부 분홍|Toàn màu hồng|Todo rosa|Tudo rosa|全粉色
