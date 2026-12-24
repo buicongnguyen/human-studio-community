@@ -16,6 +16,95 @@ View|Vue|ビュー|보기|Góc nhìn|Vista|Vista|视角
 Alignment grid|Grille d’alignement|グリッド|격자|Lưới căn chỉnh|Cuadrícula|Grade de alinhamento|对齐网格
 Save viewport PNG|Enregistrer la vue en PNG|ビューをPNGで保存|화면을 PNG로 저장|Lưu ảnh PNG|Guardar vista en PNG|Salvar vista em PNG|保存视图为 PNG
 Timeline|Chronologie|タイムライン|타임라인|Dòng thời gian|Línea de tiempo|Linha do tempo|时间轴
+More outfits|Plus de tenues|もっと衣装を見る|의상 더 보기|Thêm trang phục|Más conjuntos|Mais looks|更多服装
+Costume color|Couleur du costume|衣装の色|의상 색|Màu trang phục|Color del disfraz|Cor da fantasia|服装颜色
+Pink ears|Oreilles roses|ピンクの耳|분홍 귀|Tai hồng|Orejas rosas|Orelhas rosa|粉色耳朵
+All pink|Tout rose|全部ピンク|전부 분홍|Toàn màu hồng|Todo rosa|Tudo rosa|全粉色
+Loading more outfits…|Chargement des tenues…|衣装を読み込み中…|의상 불러오는 중…|Đang tải thêm trang phục…|Cargando más conjuntos…|Carregando mais looks…|正在加载更多服装…
+Getting the outfit…|Téléchargement de la tenue…|衣装をダウンロード中…|의상 내려받는 중…|Đang tải trang phục…|Descargando el conjunto…|Baixando o look…|正在下载服装…
+Try again|Réessayer|もう一度|다시 시도|Thử lại|Reintentar|Tentar de novo|重试
+More outfits could not load.|Impossible de charger les tenues.|衣装を読み込めませんでした。|의상을 불러오지 못했습니다.|Không tải được thêm trang phục.|No se pudieron cargar los conjuntos.|Não foi possível carregar os looks.|无法加载更多服装。
+Who made these outfits ↗|Qui a créé ces tenues ↗|衣装の作者 ↗|의상을 만든 사람들 ↗|Ai đã làm các trang phục này ↗|Quién hizo estos conjuntos ↗|Quem fez estes looks ↗|服装作者 ↗
+The outfit could not load. Open the page again to try once more.|La tenue n’a pas pu être chargée. Rouvrez la page pour réessayer.|衣装を読み込めませんでした。ページを開き直してもう一度お試しください。|의상을 불러오지 못했습니다. 페이지를 다시 열어 시도하세요.|Không tải được trang phục. Hãy mở lại trang để thử lần nữa.|No se pudo cargar el conjunto. Vuelve a abrir la página para intentarlo.|Não foi possível carregar o look. Abra a página de novo para tentar.|服装无法加载。请重新打开页面再试。
+Red qipao|Qipao rouge|赤いチーパオ|빨간 치파오|Sườn xám đỏ|Qipao rojo|Qipao vermelho|红色旗袍
+Ballet dress|Tutu de ballet|バレエ衣装|발레복|Váy múa ba lê|Vestido de ballet|Vestido de balé|芭蕾舞裙
+Sixties dress|Robe années 60|60年代ワンピース|60년대 원피스|Váy thập niên 60|Vestido de los sesenta|Vestido anos 60|六十年代连衣裙
+White lace dress|Robe en dentelle blanche|白いレースのドレス|흰 레이스 원피스|Váy ren trắng|Vestido de encaje blanco|Vestido de renda branca|白色蕾丝连衣裙
+Tennis dress|Robe de tennis|テニスウェア|테니스 원피스|Váy tennis|Vestido de tenis|Vestido de tênis|网球裙
+Long skirt and sweater|Jupe longue et pull|ロングスカートとセーター|긴 치마와 스웨터|Chân váy dài và áo len|Falda larga y suéter|Saia longa e suéter|长裙配毛衣
+Pink suit|Tailleur rose|ピンクのスーツ|분홍 정장|Bộ vest hồng|Traje rosa|Terno rosa|粉色套装
+Goddess dress|Robe de déesse|女神のドレス|여신 드레스|Váy nữ thần|Vestido de diosa|Vestido de deusa|女神长裙
+Dungarees|Salopette|オーバーオール|멜빵바지|Quần yếm|Peto|Macacão jardineira|背带裤
+Office wear|Tenue de bureau|オフィスウェア|출근복|Đồ công sở|Ropa de oficina|Roupa de escritório|办公装
+Navy suit|Costume marine|紺のスーツ|남색 정장|Bộ vest xanh navy|Traje azul marino|Terno azul-marinho|藏青西装
+Dinner jacket|Veste de smoking|タキシード|턱시도|Áo dạ tiệc|Esmoquin|Smoking|晚礼服
+Mechanic|Mécanicien|整備士|정비사|Thợ máy|Mecánico|Mecânico|机械师
+Racing driver|Pilote de course|レーサー|레이서|Tay đua|Piloto de carreras|Piloto de corrida|赛车手
+Embroidered tunic|Tunique brodée|刺繍チュニック|자수 튜닉|Áo thêu|Túnica bordada|Túnica bordada|刺绣上衣
+Galactic warrior|Guerrier galactique|銀河の戦士|은하 전사|Chiến binh thiên hà|Guerrero galáctico|Guerreiro galáctico|银河战士
+Monk|Moine|修道士|수도사|Tu sĩ|Monje|Monge|修士
+Wizard|Magicien|魔法使い|마법사|Pháp sư|Mago|Mago|巫师
+Viking|Viking|バイキング|바이킹|Viking|Vikingo|Viking|维京人
+Ninja|Ninja|忍者|닌자|Ninja|Ninja|Ninja|忍者
+Winter knitwear|Tricot d’hiver|冬のニット|겨울 니트|Đồ len mùa đông|Punto de invierno|Tricô de inverno|冬季针织
+Explorer|Explorateur|探検家|탐험가|Nhà thám hiểm|Explorador|Explorador|探险家
+Highlights|Mèches|ハイライト|하이라이트|Tóc highlight|Mechas|Mechas|挑染
+Colored tips|Pointes colorées|毛先カラー|끝머리 염색|Nhuộm đuôi tóc|Puntas de color|Pontas coloridas|发尾染色
+Highlight color|Couleur des mèches|ハイライトの色|하이라이트 색|Màu highlight|Color de las mechas|Cor das mechas|挑染颜色
+Hair swing|Balancement des cheveux|髪の揺れ|머리카락 흔들림|Độ đung đưa của tóc|Balanceo del pelo|Balanço do cabelo|头发摆动
+Design your own|Créez votre tenue|自分でデザイン|직접 디자인|Tự thiết kế|Diseña tu ropa|Crie sua roupa|自己设计
+My outfits|Mes tenues|マイコーデ|내 의상|Trang phục của tôi|Mis conjuntos|Meus looks|我的服装
+Summer dress|Robe d’été|サマードレス|여름 원피스|Váy mùa hè|Vestido de verano|Vestido de verão|夏日连衣裙
+Sailor|Marin|マリン|마린룩|Thủy thủ|Marinero|Marinheiro|水手风
+School|École|スクール|스쿨룩|Học đường|Escolar|Escolar|校园
+Street|Streetwear|ストリート|스트리트|Đường phố|Urbano|Urbano|街头
+Cozy|Douillet|ほっこり|포근한|Ấm áp|Acogedor|Aconchegante|舒适
+Picnic|Pique-nique|ピクニック|피크닉|Dã ngoại|Pícnic|Piquenique|野餐
+Garden|Jardin|ガーデン|정원|Khu vườn|Jardín|Jardim|花园
+Office|Bureau|オフィス|오피스|Công sở|Oficina|Escritório|办公室
+Sleeves|Manches|袖|소매|Tay áo|Mangas|Mangas|袖子
+Top length|Longueur du haut|トップスの丈|상의 길이|Độ dài áo|Largo de la parte superior|Comprimento da parte de cima|上装长度
+Loose fit|Ampleur|ゆったり感|넉넉함|Độ rộng|Holgura|Folga|宽松度
+Trouser or skirt length|Longueur du bas|ボトムスの丈|하의 길이|Độ dài quần hoặc váy|Largo de pantalón o falda|Comprimento da calça ou saia|裤裙长度
+Lower part|Bas|ボトムス|하의 종류|Phần dưới|Parte de abajo|Parte de baixo|下装类型
+Trousers|Pantalon|パンツ|바지|Quần|Pantalón|Calça|裤子
+Skirt|Jupe|スカート|치마|Chân váy|Falda|Saia|裙子
+Pattern|Motif|柄|무늬|Họa tiết|Estampado|Estampa|图案
+Pattern on|Motif sur|柄の場所|무늬 위치|Họa tiết trên|Estampado en|Estampa em|图案位置
+Pattern color|Couleur du motif|柄の色|무늬 색|Màu họa tiết|Color del estampado|Cor da estampa|图案颜色
+Both|Les deux|両方|둘 다|Cả hai|Ambos|Ambos|两者
+Plain|Uni|無地|무지|Trơn|Liso|Liso|纯色
+Stripes|Rayures|ボーダー|가로줄|Kẻ ngang|Rayas|Listras|横条纹
+Pinstripes|Fines rayures|ピンストライプ|세로줄|Kẻ dọc mảnh|Raya diplomática|Risca de giz|细竖纹
+Checks|Vichy|チェック|체크|Ca rô|Cuadros|Xadrez|格子
+Plaid|Écossais|タータン|타탄|Kẻ caro lớn|Escocés|Tartan|苏格兰格
+Dots|Pois|水玉|물방울|Chấm bi|Lunares|Bolinhas|波点
+Stars|Étoiles|星|별|Ngôi sao|Estrellas|Estrelas|星星
+Hearts|Cœurs|ハート|하트|Trái tim|Corazones|Corações|爱心
+Flowers|Fleurs|花柄|꽃|Hoa|Flores|Flores|花朵
+Top color|Couleur du haut|トップスの色|상의 색|Màu áo|Color de la parte superior|Cor da parte de cima|上装颜色
+Trouser or skirt color|Couleur du bas|ボトムスの色|하의 색|Màu quần hoặc váy|Color de pantalón o falda|Cor da calça ou saia|裤裙颜色
+Shoe color|Couleur des chaussures|靴の色|신발 색|Màu giày|Color de los zapatos|Cor dos sapatos|鞋子颜色
+Save my outfit|Enregistrer ma tenue|コーデを保存|내 의상 저장|Lưu trang phục|Guardar mi conjunto|Salvar meu look|保存我的服装
+Remove|Supprimer|削除|삭제|Xóa|Quitar|Remover|删除
+This outfit is saved already.|Cette tenue est déjà enregistrée.|このコーデは保存済みです。|이미 저장된 의상입니다.|Trang phục này đã được lưu.|Este conjunto ya está guardado.|Este look já está salvo.|这套服装已保存。
+You have 12 outfits. Remove one first.|Vous avez 12 tenues. Supprimez-en une d’abord.|コーデは12個までです。先に1つ削除してください。|의상이 12개입니다. 먼저 하나를 삭제하세요.|Bạn đã có 12 trang phục. Hãy xóa một bộ trước.|Tienes 12 conjuntos. Quita uno primero.|Você tem 12 looks. Remova um primeiro.|已有 12 套服装，请先删除一套。
+Outfit saved. Every character can wear it.|Tenue enregistrée. Tous les personnages peuvent la porter.|保存しました。どのキャラクターも着られます。|의상을 저장했습니다. 모든 캐릭터가 입을 수 있습니다.|Đã lưu trang phục. Nhân vật nào cũng mặc được.|Conjunto guardado. Cualquier personaje puede llevarlo.|Look salvo. Qualquer personagem pode usar.|服装已保存，所有角色都能穿。
+Outfit removed from the list.|Tenue retirée de la liste.|一覧から削除しました。|목록에서 의상을 삭제했습니다.|Đã xóa trang phục khỏi danh sách.|Conjunto quitado de la lista.|Look removido da lista.|已从列表中移除服装。
+White|Blanc|白|흰색|Trắng|Blanco|Branco|白色
+Black|Noir|黒|검정|Đen|Negro|Preto|黑色
+Gray|Gris|グレー|회색|Xám|Gris|Cinza|灰色
+Navy|Bleu marine|ネイビー|남색|Xanh hải quân|Azul marino|Azul-marinho|藏青
+Sky|Bleu ciel|空色|하늘색|Xanh da trời|Azul cielo|Azul-céu|天蓝
+Teal|Bleu canard|ティール|청록|Xanh mòng két|Verde azulado|Verde-azulado|蓝绿
+Yellow|Jaune|黄|노랑|Vàng|Amarillo|Amarelo|黄色
+Orange|Orange|オレンジ|주황|Cam|Naranja|Laranja|橙色
+Purple|Violet|紫|보라|Tím|Morado|Roxo|紫色
+Sand|Sable|サンド|모래색|Màu cát|Arena|Areia|沙色
+Blonde|Blond|ブロンド|금발|Vàng óng|Rubio|Loiro|金色
+Honey|Miel|ハニー|허니|Mật ong|Miel|Mel|蜜糖色
+Copper|Cuivré|カッパー|구릿빛|Đồng|Cobrizo|Acobreado|铜色
+Silver|Argent|シルバー|은색|Bạc|Plateado|Prateado|银色
 Costume|Costume|コスチューム|코스튬|Hóa trang|Disfraz|Fantasia|服装造型
 Superhero|Super-héros|スーパーヒーロー|슈퍼히어로|Siêu anh hùng|Superhéroe|Super-herói|超级英雄
 Santa|Père Noël|サンタ|산타|Ông già Noel|Papá Noel|Papai Noel|圣诞老人
@@ -191,6 +280,10 @@ Clay|Argile|粘土|점토|Đất sét|Arcilla|Argila|黏土
 Wire|Filaire|ワイヤー|와이어|Khung dây|Malla|Aramado|线框
 Backdrop|Fond|背景|배경|Phông nền|Fondo|Fundo|背景
 Slate|Ardoise|石板色|청회색|Xám đá|Pizarra|Ardósia|石板灰
+Bunny|Lapin|バニー|토끼|Thỏ|Conejita|Coelhinha|兔子
+Milk white|Blanc laiteux|ミルクホワイト|우윳빛|Trắng sữa|Blanco leche|Branco leite|牛奶白
+Rosy white|Blanc rosé|ピンクホワイト|핑크빛 화이트|Trắng hồng|Blanco rosado|Branco rosado|粉白
+Ivory|Ivoire|アイボリー|아이보리|Trắng ngà|Marfil|Marfim|象牙白
 Porcelain|Porcelaine|磁器色|도자기색|Trắng sứ|Porcelana|Porcelana|瓷白
 Warm grey|Gris chaud|暖灰色|따뜻한 회색|Xám ấm|Gris cálido|Cinza quente|暖灰色
 Motion library|Mouvements|動作一覧|동작 목록|Thư viện động tác|Movimientos|Movimentos|动作库

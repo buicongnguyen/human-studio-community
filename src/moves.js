@@ -10,6 +10,7 @@ import {lookup} from './catalog.js';
 import * as T from 'three';
 import {unpack,fitBody} from './body.js';
 import {clearance} from './clearance.js';
+import {gait} from './gait.js';
 // One recording serves everybody, so load it once. Try again after a failure.
 let pack;
 const recording=()=>pack??=unpack(packFile).then(readPack).catch(e=>{pack=null;throw e});
@@ -39,11 +40,21 @@ export async function prepare(actor,src){
    actions[id]=mixer.clipAction(new T.AnimationClip(id,-1,list));
  }
  const perform=recorded(actor,moves),helpers=skinHelpers(actor),clear=clearance(actor);
+ const steps=gait(actor,/^m/.test(src)),stepping={Walk:false,Run:true};
+ actor.steps=steps;
+ // Explore goes from one move to the next without a cut: fade from the last picture of the old one.
+ const seen=new Map(),spot=new T.Vector3(),away=new T.Vector3();let fade=0,moving;
  actor.touch=(name,time)=>perform.touch(routine(name).id,time);
  actor.fist=side=>perform.fist(side);
  // Call this after an arm was moved by hand.
  actor.settle=helpers;
- actor.refreshReach=()=>{clear?.refresh();perform.refresh()};
+ // Between an easy hand and a fist: a little curled for a walk, half closed for a run.
+ let grips;
+ const curl=fast=>{
+  grips??=['Left','Right'].flatMap(side=>{const fist=perform.fist(side);return Array.from(perform.fist(side,'Salsa'),([b,q])=>[b,q,fist.get(b)])});
+  for(const [b,easy,fist] of grips)b.quaternion.slerpQuaternions(easy,fist,fast?.55:.2);
+ };
+ actor.refreshReach=()=>{clear?.refresh();perform.refresh();steps.refresh();grips=null};
  // Use the model frame for gestures. Bone-local axes differ between arms;
  // applying mirrored angles to them can drive one wrist through the shirt.
  const parent=new T.Quaternion(),world=new T.Quaternion(),turn=new T.Quaternion();
@@ -60,7 +71,7 @@ export async function prepare(actor,src){
    mixer.stopAllAction();
    for(const [b,q] of actor.joints.values())b.quaternion.copy(q);
    hips.position.copy(actor.home);
-   active=null;
+   active=null;moving=null;
  }
  actor.stopMotion=reset;
  actor.playMotion=(name,time,dt,phase)=>{
@@ -82,6 +93,7 @@ export async function prepare(actor,src){
      active=action;
    }
    if(dt){
+     if(moving&&moving!==name&&(name in stepping||moving in stepping)){fade=1;for(const [b,q] of seen)q.from.copy(q.now);away.copy(spot)}
      if(phase!=null)action.time=phase*action.getClip().duration-dt;
      mixer.update(dt);
    }else{
@@ -94,6 +106,12 @@ export async function prepare(actor,src){
    }
    for(const [b,copy] of copies)if(!b.name.endsWith('Eye'))b.quaternion.copy(copy.quaternion);
    hips.position.copy(target.getObjectByName('Hips').position).sub(origin).multiplyScalar(actor.home.y/origin.y).add(actor.home);
+   if(name in stepping){
+     const fast=stepping[name];curl(fast);
+     steps(fast,dt?phase??time/steps.cycle(fast).seconds:time/4*Math.max(1,Math.round(4/steps.cycle(fast).seconds)));
+     clear?.apply();soften(name,dt);
+     return;
+   }
    const cycle=time*Math.PI*2;
    const rotate=(bone,x,y,z)=>actor.joints.get(bone)[0].rotateX(x).rotateY(y).rotateZ(z);
    if(name==='Wave')actor.model.getWorldQuaternion(world);
@@ -105,7 +123,21 @@ export async function prepare(actor,src){
    if(name==='Sing')rotate('Head',.05*Math.sin(cycle),.09*Math.cos(cycle*.5),0);
    // Imported moves keep their own arms, and do not know our extra joints.
    if(name==='Custom')helpers();else clear?.apply();
+   soften(name,dt);
  };
+ function soften(name,dt){
+   moving=dt?name:null;
+   if(!dt){fade=0;return}
+   fade=Math.max(0,fade-dt/.24);
+   const k=1-T.MathUtils.smoothstep(fade,0,1);
+   for(const [b] of actor.joints.values()){
+     let q=seen.get(b);if(!q)seen.set(b,q={now:new T.Quaternion(),from:new T.Quaternion()});
+     if(fade)b.quaternion.slerpQuaternions(q.from,b.quaternion.clone(),k);
+     q.now.copy(b.quaternion);
+   }
+   if(fade)hips.position.lerpVectors(away,hips.position.clone(),k);
+   spot.copy(hips.position);
+ }
  // Hold the sitting pose for a moment to fit clothes to it. Returns the way back.
  actor.seatedPose=()=>{
    const kept=Array.from(actor.joints.values(),([b])=>[b,b.quaternion.clone()]);

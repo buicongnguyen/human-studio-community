@@ -106,12 +106,57 @@ function clean(c){
  }
  for(const [n] of c.turns)if(/Hand./.test(n))c.turns.set(n,c.turns.get(n.replace(/Hand.*/,'Hand')).map(q=>q.clone()));
 }
+// A foot seen from its own leg: how far it turns in or out, points down, and tips to the side. In fast flips the
+// markers of a foot get lost, and the recording then shows it back to front. Those pictures are left out: between
+// two good ones the foot goes straight from one to the other, and in long gaps it is level under an upright leg and
+// hangs loose otherwise. What is left stays inside what an ankle can do.
+const soft=(v,lo,hi,room=12)=>v>hi-room?hi-room*Math.exp(-(v-hi+room)/room):v<lo+room?lo+room*Math.exp((v-lo-room)/room):v;
+export const ANKLE={turn:[-38,38],point:[-34,56],tip:[-22,22]};
+function feet(c){
+ const D=180/Math.PI,X=new V(1,0,0),Y=new V(0,1,0),Z=new V(0,0,1),n=c.lift.length,q=new Q();
+ const made=(turn,point,tip)=>new Q().setFromAxisAngle(Y,turn/D).multiply(q.setFromAxisAngle(X,point/D)).multiply(q.setFromAxisAngle(Z,tip/D));
+ const seen=d=>{
+  const f=Z.clone().applyQuaternion(d),turn=Math.atan2(f.x,f.z)*D,point=Math.asin(T.MathUtils.clamp(-f.y,-1,1))*D,rest=made(turn,point,0).invert().multiply(d);
+  let tip=2*Math.atan2(rest.z,rest.w)*D;if(tip>180)tip-=360;if(tip<-180)tip+=360;
+  return [turn,point,tip];
+ };
+ for(const s of ['Left','Right']){
+  const down=new Q().setFromUnitVectors(new V(0,-1,0),new V(...c.next[s+'Leg']).normalize()),foot=c.turns.get(s+'Foot'),toe=c.turns.get(s+'ToeBase');
+  const shin=c.turns.get(s+'Leg').map(t=>t.clone().multiply(down)),d=foot.map((t,i)=>shin[i].clone().invert().multiply(t));
+  const odd=d.map(t=>{const [turn,point,tip]=seen(t);return Math.abs(turn)>55||point>70||point<-52||Math.abs(tip)>50}),bad=odd.map((_,i)=>odd.slice(Math.max(0,i-2),i+3).some(Boolean));
+  // A few good pictures between bad ones are luck.
+  for(let i=0;i<n;){let e=i;while(e<n&&bad[e]===bad[i])e++;if(!bad[i]&&e-i<5&&(i||e<n))bad.fill(true,i,e);i=e}
+  if(bad.filter(Boolean).length>n*.7)bad.fill(true);
+  const guess=i=>{
+   const up=Y.clone().applyQuaternion(shin[i]),f=Z.clone().applyQuaternion(shin[i]).setY(0).normalize(),level=shin[i].clone().invert().multiply(new Q().setFromAxisAngle(Y,Math.atan2(f.x,f.z)));
+   return made(0,18,0).slerp(level,T.MathUtils.smoothstep(up.y,.55,.85));
+  };
+  for(let i=0;i<n;){
+   if(!bad[i]){i++;continue}
+   let e=i;while(e<n&&bad[e])e++;
+   const a=i?d[i-1].clone():null,b=e<n?d[e].clone():null;
+   for(let k=i;k<e;k++){
+    const g=guess(k),t=a&&b?a.clone().slerp(b,T.MathUtils.smoothstep(k,i-1,e)):(a||b||g).clone();
+    d[k].copy(t.slerp(g,T.MathUtils.smoothstep(Math.min(a?k-i+1:99,b?e-k:99),1,8)));
+   }
+   i=e;
+  }
+  d.forEach((t,i)=>{
+   const [turn,point,tip]=seen(t),bend=foot[i].clone().invert().multiply(toe[i]),next=shin[i].clone().multiply(made(soft(turn,...ANKLE.turn),soft(point,...ANKLE.point),soft(tip,...ANKLE.tip)));
+   if(bad[i])bend.identity();
+   const far=angle(bend,new Q())*D;
+   foot[i]=next;toe[i]=next.clone().multiply(new Q().slerp(bend.w<0?bend.set(-bend.x,-bend.y,-bend.z,-bend.w):bend,far>1?soft(far,-99,38)/far:1));
+  });
+ }
+ return c;
+}
 // Bridge a short stretch, in seconds of the take.
 function mend(c,[a,b]){
  a=Math.round(a*FPS);b=Math.round(b*FPS);
  mapTurns(c,l=>l.map((q,i)=>i>a&&i<b?l[a].clone().slerp(l[b],T.MathUtils.smoothstep(i,a,b)):q));
 }
-export function build(recipe,read){
+export function build(recipe,source){
+ const read=(...a)=>feet(source(...a));
  const out={};
  for(const [id,r] of Object.entries(recipe.moves)){
   const raw=read(r.file,r.fps),n=raw.lift.length-1;
@@ -144,7 +189,8 @@ function stay(c){
 const spin=(c,q)=>{mapTurns(c,l=>l.map(p=>p.premultiply(q)));c.move.forEach(v=>v.applyQuaternion(q));c.spots?.forEach(l=>l.forEach(v=>v?.applyQuaternion(q)))};
 const yaw=a=>new Q().setFromAxisAngle(new V(0,1,0),a);
 // Two people. `a` and `b` are either one take recorded together, or two takes put opposite each other.
-export function buildPairs(recipe,read){
+export function buildPairs(recipe,source){
+ const read=(...a)=>feet(source(...a));
  const out={};
  for(const [id,r] of Object.entries(recipe.pairs||{})){
   const two=r.stage?staged(r,read):together(r,read);

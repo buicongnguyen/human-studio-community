@@ -63,13 +63,23 @@ The main editor has six steps: **Character**, **Body**, **Face**, **Motion**, **
 - Face colors and shape are saved with the character and in project files, and appear in Explore, GLB and VRM. **Reset wardrobe** leaves them alone. Under White Clay and Android they apply to the head only.
 - When you match a face to a photo, the skin tone is compared with the character’s own skin first, so a photo of the same tone leaves the color as it was.
 
+## Design your own outfit
+
+- **Character → Design your own** starts from one of eight ideas. Choose trousers or a skirt, a pattern of nine with two colors, and where it goes. Four sliders set the sleeves, the top length, the looseness and the trouser or skirt length.
+- The shortest sleeve and the shortest trouser are short, not missing. With a skirt the top is tucked in.
+- **Save my outfit** keeps up to twelve outfits in this browser. Every character can wear them. Project files, GLB and VRM contain the worn one.
+- **Highlights** adds strands or colored tips to the hair. **Hair swing** sets how freely it moves; 50 is normal.
+- Milk white, Rosy white and Ivory are the lightest skin tones. They also smooth spots and small shadows of the skin.
+
 ## Costumes
 
-- **Character → Costume** has ten designs for all eight characters: Superhero, Santa, Pirate, Chef, Knight, Astronaut, Wolf, Angel, Kimono and Hoodie. Choose the worn one again to take it off.
-- A costume follows the body sliders and every motion. Capes and tails swing on screen; a saved file holds the skeleton motion only. GLB, moving GLB and VRM contain the costume with its own textures.
+- **Character → Costume** has ten designs for all eight characters: Superhero, Santa, Pirate, Chef, Knight, Astronaut, Wolf, Angel, Kimono and Hoodie. Choose the worn one again to take it off. For women, Santa is a velvet dress with a bow, and there is an eleventh design, Bunny: a black playsuit with ears, collar and cuffs. Family Story always uses the warm Santa coat and has no Bunny.
+- Grown-ups wear real garments with folds, seams and their own textures; the children of Family Story wear drawn ones. **Bunny** has a **Costume color** row: Black, Pink ears or All pink.
+- **More outfits** lists the [outfit library](https://buicongnguyen.github.io/human-studio-outfits/), a site of its own. An outfit is downloaded when you pick it, 0.3 to 2.1 MB, and then stays in this browser. A link such as `?outfit=qipao#a06` opens the editor with one on. If a saved outfit cannot load, the character opens in other clothes and says so.
+- A costume follows the body sliders and every motion. Capes and tails swing on screen; a saved file holds the skeleton motion only, so the skirt of the Santa dress lies down on a seated lap on screen but not in a saved file. GLB, moving GLB and VRM contain the costume with its own textures.
 - The choice is saved with the character and in project files, and appears in Explore. Top and bottom colors are switched off meanwhile. White Clay and Android wear no costume.
 - In a fast run, feet can show through the front of the long kimono.
-- To add a design, write one entry in `src/costumes.js`: colors for sleeves and trousers, a drawing for the front and the back, and a list of extra parts from `src/tailor.js`.
+- To add an outfit, write one entry in `tools/costume/outfits.json`: its garments from the inside to the outside, with their author, license and source. `tools/costume/outfits.py` makes the file, and refuses a garment unless its page and the file itself both name CC0 or CC-BY. It needs the MakeHuman base mesh and the garments, which are not in this repository. `tools/costume/library.mjs` writes the list and the credits.
 
 ## Family Story
 
@@ -126,7 +136,7 @@ Open Body on any public human. New profiles start with Balanced. On A06 and A08,
 
 The .body files are gzip streams: JSON header and newline, then signed little-endian 16-bit deltas (0.05 mm units). Each control has two blocks in negative/positive order. Each block holds all part positions in GLB order then the 112 joint translations. This approximation is not a full nonlinear re-fit or cloth simulation. Large combined edits can clip. The reference meshes and GLBs stay unchanged.
 
-The .moves files contain gzip JSON skeletal tracks fitted to each rig. See [motion credits and terms](../web/motion-credits.txt) for the Ohio State Open Motion Project (CC BY 3.0) and Quaternius (CC0). The dances and fighting moves share one file, actions.moves (Carnegie Mellon University and Ohio State recordings), which fits every character. Singing gestures and wave are procedural additions, not recordings of those actions. Studio fits cycles to its four-second expression timeline. Explore uses travel distance for walk/run, blends actions and adjusts root height against the level park. Select Sit on bench to move to the nearest seat. Explore is silent.
+The .moves files contain gzip JSON skeletal tracks fitted to each rig. See [motion credits and terms](../web/motion-credits.txt) for the Ohio State Open Motion Project (CC BY 3.0) and Quaternius (CC0). The dances and fighting moves share one file, actions.moves (Carnegie Mellon University and Ohio State recordings), which fits every character. Singing gestures and wave are procedural additions, not recordings of those actions. Studio fits cycles to its four-second expression timeline. Walk and Run are computed for each body in `src/gait.js` (adapted from [Gait Motion Lab](https://github.com/na-bey/gait-motion-lab), [MIT](../web/GAIT-LICENSE.txt)): the soles stay on the floor and standing feet do not slide. Explore uses travel distance for walk/run, blends actions and adjusts root height against the level park. Select Sit on bench to move to the nearest seat. Explore is silent.
 
 Local motion preview accepts the first compatible skeletal rotation clip in a self-contained FBX or GLB up to 60 MB. Use trusted files with Mixamo or Studio bone names. Clips that start in a T-pose are matched to the A-pose arms first. This is a rotation-only retarget, not a general importer. The file is not saved or sent to Explore.
 
@@ -136,7 +146,7 @@ Local motion preview accepts the first compatible skeletal rotation clip in a se
 
 The two Studio editions are new fictional presets, independently parameterized with CC0 MakeHuman library assets. The white Stadium kit uses original runtime canvas lettering. Neither the research meshes, fitted face and iris maps nor any private motion clips are bundled. The R14 reel remains a separate promotional render. Community models remain selectable and unchanged.
 
-Use WASD or arrows and Shift, or drag the left stick and toggle Run. Drag the scene to look around. Reset returns to the crossing approach. Choose a new walker without losing your location. Explore loads public presets only, not local files. The park uses retargeted walking and running animations.
+Use WASD or arrows and Shift, or drag the left stick and toggle Run. Drag the scene to look around. Reset returns to the crossing approach. Choose a new walker without losing your location. Explore loads public presets only, not local files. The park uses the same computed walk and run as the Studio.
 
 ## Dances and fighting moves
 

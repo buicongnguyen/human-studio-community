@@ -1,0 +1,386 @@
+{
+ "outfits": {
+  "hero": {
+   "shelf": "app",
+   "label": "Superhero",
+   "family": "both",
+   "pieces": [
+    {"item": "culturalibre_hero_suit_1", "slot": "dress", "tint": "#1f8f86", "roughness": 0.5},
+    {"item": "culturalibre_hero_boots_1", "slot": "shoes", "tint": "#f0a63a", "roughness": 0.45, "grow": 0.006},
+    {"item": "culturalibre_hero-heroine_gloves_2", "slot": "gloves", "tint": "#f0a63a", "roughness": 0.45, "grow": 0.005},
+    {"item": "culturalibre_hero_mask_3", "slot": "mask", "tint": "#5b3a9c", "roughness": 0.5}
+   ]
+  },
+  "santa": {
+   "shelf": "app",
+   "label": "Santa",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_wool_pants", "slot": "bottom", "tint": "#a81c26"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "tint": "#2a2422", "roughness": 0.6},
+    {"item": "toigo_fisherman_sweater", "slot": "top", "tint": "#efece4"},
+    {"item": "punkduck_winter_coat", "slot": "dress", "tint": "#b3202a", "white": [ 222, 236 ], "skirt": true},
+    {"item": "elvs_santa_hat", "slot": "hat"}
+   ]
+  },
+  "pirate": {
+   "shelf": "app",
+   "label": "Pirate",
+   "family": "both",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_pants", "slot": "bottom", "tint": "#3a2a22"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "tint": "#4a3222", "roughness": 0.55},
+    {"item": "elvs_male_shirt_untucked_bd1", "slot": "top", "tint": "#efe9dc"},
+    {"item": "mindfront_cardigan_long_open_front", "slot": "top", "tint": "#8f2430", "skirt": true, "follow": 0.95, "grow": 0.006}
+   ]
+  },
+  "chef": {
+   "shelf": "app",
+   "label": "Chef",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "roughness": 0.6},
+    {"item": "toigo_wool_pants", "slot": "bottom", "tint": "#3b3d46"},
+    {"item": "elvs_male_shirt_untucked_bd1", "slot": "top", "tint": "#f3f1ea"},
+    {"item": "elvs_unisex_chef_hat_1", "slot": "hat"}
+   ]
+  },
+  "knight": {
+   "shelf": "app",
+   "label": "Knight",
+   "family": "both",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_pants", "slot": "bottom", "tint": "#5b5550"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "roughness": 0.7},
+    {"item": "rehmanpolanski_viking_tunic", "slot": "top", "level": 1.9, "roughness": 0.6},
+    {"item": "culturalibre_warrior_helmet_02", "slot": "hat", "keep": [ 20, 22, 23, 25, 26, 27 ], "tint": "#aeb6c2", "metalness": 0.75, "roughness": 0.35}
+   ]
+  },
+  "space": {
+   "shelf": "app",
+   "label": "Astronaut",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_ankle_boots_male", "slot": "shoes", "tint": "#4a4a4c"},
+    {"item": "elvs_male_coveralls_1", "slot": "dress", "tint": "#e8792c", "floor": 0.55, "triangles": 14000}
+   ]
+  },
+  "wolf": {
+   "shelf": "app",
+   "label": "Wolf",
+   "family": "both",
+   "pieces": [
+    {"item": "punkduck_male_classic_jeans", "slot": "bottom", "tint": "#59647a"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes", "tint": "#4a5160"},
+    {"item": "mindfront_knitted_sweater_02", "slot": "top", "tint": "#8b95a8"}
+   ]
+  },
+  "angel": {
+   "shelf": "app",
+   "label": "Angel",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#e8dcb4"},
+    {"item": "elvs_goddess_dress6", "slot": "dress", "skirt": true, "triangles": 14000}
+   ]
+  },
+  "kimono": {
+   "shelf": "app",
+   "label": "Kimono",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#7c2b45"},
+    {"item": "mindfront_kimono", "slot": "dress", "skirt": true, "follow": 0.9, "print": "blossom", "tint": "#ad2f5b"}
+   ]
+  },
+  "hoodie": {
+   "shelf": "app",
+   "label": "Hoodie",
+   "family": "both",
+   "pieces": [
+    {"item": "system_shoes05", "slot": "shoes"},
+    {"item": "punkduck_male_classic_jeans", "slot": "bottom"},
+    {"item": "elvs_hooded_sweat_jacket1", "slot": "top", "tint": "#e07b2e", "floor": 0.5}
+   ]
+  },
+  "qipao": {
+   "shelf": "library",
+   "label": "Red qipao",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "roughness": 0.6},
+    {"item": "punkduck_middle_length_qipao", "slot": "dress", "skirt": true}
+   ]
+  },
+  "ballet": {
+   "shelf": "library",
+   "label": "Ballet dress",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#f1d9d2"},
+    {"item": "mindfront_ballet_dress_the_swan", "slot": "dress", "skirt": true}
+   ]
+  },
+  "summer": {
+   "shelf": "library",
+   "label": "Summer dress",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats_with_flowers", "slot": "shoes"},
+    {"item": "toigo_camisole_dress_with_full_skirt", "slot": "dress", "skirt": true}
+   ]
+  },
+  "sixties": {
+   "shelf": "library",
+   "label": "Sixties dress",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#efece6"},
+    {"item": "elvs_simple_60s_dress", "slot": "dress", "skirt": true}
+   ]
+  },
+  "lace": {
+   "shelf": "library",
+   "label": "White lace dress",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats_with_bows", "slot": "shoes"},
+    {"item": "mindfront_f_dress_03", "slot": "dress", "skirt": true, "triangles": 14000}
+   ]
+  },
+  "tennis": {
+   "shelf": "library",
+   "label": "Tennis dress",
+   "family": "female",
+   "pieces": [
+    {"item": "system_shoes05", "slot": "shoes"},
+    {"item": "punkduck_tennis_dress", "slot": "dress", "skirt": true}
+   ]
+  },
+  "skirt": {
+   "shelf": "library",
+   "label": "Long skirt and sweater",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#5a3a2a"},
+    {"item": "toigo_long_full_skirt", "slot": "bottom", "skirt": true},
+    {"item": "toigo_fisherman_sweater", "slot": "top"}
+   ]
+  },
+  "pink-suit": {
+   "shelf": "library",
+   "label": "Pink suit",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "roughness": 0.6},
+    {"item": "toigo_female_suit_2", "slot": "dress", "tint": "#d9809f", "white": [ 225, 245 ]}
+   ]
+  },
+  "goddess": {
+   "shelf": "library",
+   "label": "Goddess dress",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "tint": "#c9a24a"},
+    {"item": "elvs_goddess_dress6", "slot": "dress", "skirt": true, "triangles": 14000, "tint": "#4f8f9c", "white": [ 300, 301 ]}
+   ]
+  },
+  "dungarees": {
+   "shelf": "library",
+   "label": "Dungarees",
+   "family": "both",
+   "pieces": [
+    {"item": "system_shoes06", "slot": "shoes"},
+    {"item": "system_male_worksuit01", "slot": "dress"}
+   ]
+  },
+  "office": {
+   "shelf": "library",
+   "label": "Office wear",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ballet_flats", "slot": "shoes", "roughness": 0.6},
+    {"item": "system_female_elegantsuit01", "slot": "dress", "skirt": true}
+   ]
+  },
+  "navy-suit": {
+   "shelf": "library",
+   "label": "Navy suit",
+   "family": "male",
+   "pieces": [
+    {"item": "mindfront_shoes_monk_strap_male", "slot": "shoes", "roughness": 0.45},
+    {"item": "toigo_male_suit_3", "slot": "dress"}
+   ]
+  },
+  "dinner": {
+   "shelf": "library",
+   "label": "Dinner jacket",
+   "family": "male",
+   "pieces": [
+    {"item": "mindfront_shoes_monk_strap_male", "slot": "shoes", "roughness": 0.45},
+    {"item": "toigo_suit_with_dinner_jacket", "slot": "dress"}
+   ]
+  },
+  "mechanic": {
+   "shelf": "library",
+   "label": "Mechanic",
+   "family": "male",
+   "pieces": [
+    {"item": "toigo_ankle_boots_male", "slot": "shoes"},
+    {"item": "elvs_male_coveralls_1", "slot": "dress", "triangles": 14000}
+   ]
+  },
+  "racing-man": {
+   "shelf": "library",
+   "label": "Racing driver",
+   "family": "male",
+   "pieces": [
+    {"item": "toigo_ankle_boots_male", "slot": "shoes"},
+    {"item": "elvs_racing_fire_suit_male1", "slot": "dress", "triangles": 14000}
+   ]
+  },
+  "racing-woman": {
+   "shelf": "library",
+   "label": "Racing driver",
+   "family": "female",
+   "pieces": [
+    {"item": "toigo_ankle_boots_male", "slot": "shoes"},
+    {"item": "elvs_racing_fire_suit_female1", "slot": "dress", "triangles": 14000}
+   ]
+  },
+  "tunic": {
+   "shelf": "library",
+   "label": "Embroidered tunic",
+   "family": "male",
+   "pieces": [
+    {"item": "system_shoes01", "slot": "shoes"},
+    {"item": "punkduck_male_classic_jeans", "slot": "bottom"},
+    {"item": "elvs_male_boho_top1", "slot": "top"}
+   ]
+  },
+  "galactic": {
+   "shelf": "library",
+   "label": "Galactic warrior",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_ankle_boots_male", "slot": "shoes", "tint": "#5a2a2c"},
+    {"item": "thegreatengineer_galactic_warrior_uniform", "slot": "dress", "triangles": 16000, "roughness": 0.6}
+   ]
+  },
+  "monk": {
+   "shelf": "library",
+   "label": "Monk",
+   "family": "both",
+   "hair": "none",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes"},
+    {"item": "donitz_monk_robe", "slot": "dress", "skirt": true},
+    {"item": "donitz_monk_robe_hood_down", "slot": "hat"}
+   ]
+  },
+  "wizard": {
+   "shelf": "library",
+   "label": "Wizard",
+   "family": "both",
+   "hair": "none",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes"},
+    {"item": "donitz_monk_robe", "slot": "dress", "skirt": true, "tint": "#33448f"},
+    {"item": "donitz_monk_robe_hood_down", "slot": "hat", "tint": "#33448f"}
+   ]
+  },
+  "viking": {
+   "shelf": "library",
+   "label": "Viking",
+   "family": "both",
+   "pieces": [
+    {"item": "rehmanpolanski_viking_pants", "slot": "bottom"},
+    {"item": "rehmanpolanski_viking_boots", "slot": "shoes"},
+    {"item": "rehmanpolanski_viking_tunic", "slot": "top", "level": 1.35},
+    {"item": "culturalibre_warrior_helmet_02", "slot": "hat", "tint": "#8d8577", "metalness": 0.6, "roughness": 0.45}
+   ]
+  },
+  "ninja": {
+   "shelf": "library",
+   "label": "Ninja",
+   "family": "both",
+   "hair": "none",
+   "pieces": [
+    {"item": "mindfront_f_ninja", "slot": "dress", "level": 1.3, "grow": 0.006},
+    {"item": "toigo_ankle_boots_male", "slot": "shoes", "tint": "#1d1d21", "grow": 0.006}
+   ]
+  },
+  "winter": {
+   "shelf": "library",
+   "label": "Winter knitwear",
+   "family": "both",
+   "pieces": [
+    {"item": "punkduck_male_classic_jeans", "slot": "bottom"},
+    {"item": "punkduck_winter_boots", "slot": "shoes"},
+    {"item": "mindfront_knitted_sweater_02", "slot": "top"}
+   ]
+  },
+  "explorer": {
+   "shelf": "library",
+   "label": "Explorer",
+   "family": "both",
+   "pieces": [
+    {"item": "toigo_ankle_boots_male", "slot": "shoes"},
+    {"item": "cortu_cargo_pants", "slot": "bottom", "tint": "#8a7a56"},
+    {"item": "elvs_male_shirt_untucked_bd1", "slot": "top", "tint": "#b8a982"}
+   ]
+  }
+ },
+ "sources": {
+  "culturalibre_hero_suit_1": {"author": "culturalibre", "license": "CC0", "pack": "suits02"},
+  "culturalibre_hero_boots_1": {"author": "culturalibre", "license": "CC0", "pack": "shoes01"},
+  "culturalibre_hero-heroine_gloves_2": {"author": "culturalibre", "license": "CC0", "pack": "gloves01"},
+  "culturalibre_hero_mask_3": {"author": "culturalibre", "license": "CC0", "pack": "masks01"},
+  "toigo_wool_pants": {"author": "MargaretToigo", "license": "CC0", "pack": "pants01"},
+  "rehmanpolanski_viking_boots": {"author": "RehmanPolanski", "license": "CC0", "pack": "suits02"},
+  "toigo_fisherman_sweater": {"author": "MargaretToigo", "license": "CC0", "pack": "shirts01"},
+  "punkduck_winter_coat": {"author": "punkduck", "license": "CC-BY", "pack": "dress03"},
+  "elvs_santa_hat": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "hats03"},
+  "rehmanpolanski_viking_pants": {"author": "RehmanPolanski", "license": "CC0", "pack": "suits02"},
+  "elvs_male_shirt_untucked_bd1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "shirts02"},
+  "mindfront_cardigan_long_open_front": {"author": "Mindfront", "license": "CC-BY", "pack": "shirts02"},
+  "toigo_ballet_flats": {"author": "MargaretToigo", "license": "CC0", "pack": "shoes01"},
+  "elvs_unisex_chef_hat_1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "hats03"},
+  "rehmanpolanski_viking_tunic": {"author": "RehmanPolanski", "license": "CC0", "pack": "suits02"},
+  "culturalibre_warrior_helmet_02": {"author": "culturalibre", "license": "CC-BY", "pack": "hats04"},
+  "toigo_ankle_boots_male": {"author": "MargaretToigo", "license": "CC0", "pack": "shoes01"},
+  "elvs_male_coveralls_1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "suits03"},
+  "punkduck_male_classic_jeans": {"author": "punkduck", "license": "CC-BY", "pack": "pants02"},
+  "mindfront_knitted_sweater_02": {"author": "Mindfront", "license": "CC-BY", "pack": "shirts02"},
+  "elvs_goddess_dress6": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "dress02"},
+  "mindfront_kimono": {"author": "Mindfront", "license": "CC0", "pack": "dress01"},
+  "system_shoes05": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
+  "elvs_hooded_sweat_jacket1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "shirts02"},
+  "punkduck_middle_length_qipao": {"author": "punkduck", "license": "CC-BY", "pack": "dress03"},
+  "mindfront_ballet_dress_the_swan": {"author": "Mindfront", "license": "CC-BY", "pack": "dress03"},
+  "toigo_ballet_flats_with_flowers": {"author": "MargaretToigo", "license": "CC0", "pack": "shoes01"},
+  "toigo_camisole_dress_with_full_skirt": {"author": "MargaretToigo", "license": "CC0", "pack": "dress01"},
+  "elvs_simple_60s_dress": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "dress02"},
+  "toigo_ballet_flats_with_bows": {"author": "MargaretToigo", "license": "CC0", "pack": "shoes01"},
+  "mindfront_f_dress_03": {"author": "Mindfront", "license": "CC-BY", "pack": "dress03"},
+  "punkduck_tennis_dress": {"author": "punkduck", "license": "CC-BY", "pack": "suits03"},
+  "toigo_long_full_skirt": {"author": "MargaretToigo", "license": "CC0", "pack": "skirts01"},
+  "toigo_female_suit_2": {"author": "MargaretToigo", "license": "CC0", "pack": "suits01"},
+  "system_shoes06": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
+  "system_male_worksuit01": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
+  "system_female_elegantsuit01": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
+  "mindfront_shoes_monk_strap_male": {"author": "Mindfront", "license": "CC-BY", "pack": "shoes02"},
+  "toigo_male_suit_3": {"author": "MargaretToigo", "license": "CC0", "pack": "suits01"},
+  "toigo_suit_with_dinner_jacket": {"author": "MargaretToigo", "license": "CC0", "pack": "suits01"},
+  "elvs_racing_fire_suit_male1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "suits03"},
+  "elvs_racing_fire_suit_female1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "suits03"},
+  "system_shoes01": {"author": "MakeHuman team", "license": "CC0", "pack": "makehuman_system_assets"},
+  "elvs_male_boho_top1": {"author": "Elvaerwyn", "license": "CC-BY", "pack": "shirts02"},
+  "thegreatengineer_galactic_warrior_uniform": {"author": "TheGreatEngineer", "license": "CC0", "pack": "suits02"},
+  "donitz_monk_robe": {"author": "Donitz", "license": "CC0", "pack": "suits02"},
+  "donitz_monk_robe_hood_down": {"author": "Donitz", "license": "CC0", "pack": "suits02"},
+  "mindfront_f_ninja": {"author": "Mindfront", "license": "CC-BY", "pack": "suits03"},
+  "punkduck_winter_boots": {"author": "punkduck", "license": "CC-BY", "pack": "shoes03"},
+  "cortu_cargo_pants": {"author": "Cortu", "license": "CC0", "pack": "pants01"}
+ }
+}

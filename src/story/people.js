@@ -143,7 +143,7 @@ function upright(actor){
 
 /** A parent is a character of the Studio, shown in metres. */
 export async function parent(id,costume=''){
- const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches,c=await dressed(id+(lite?'-lite':'')+'.glb',{face:{brows:45,open:18},...costume&&{outfit:costume}}),root=new T.Group();
+ const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches,c=await dressed(id+(lite?'-lite':'')+'.glb',{face:{brows:45,open:18},...costume&&{outfit:costume,coat:true}}),root=new T.Group();
  // The Studio draws people 2.4 times as large, and their floor lies lower.
  c.root.position.y=.86*2.4-.25;root.add(c.root);root.scale.setScalar(1/2.4);
  const actor={root:new T.Group(),model:c.model,joints:c.joints,studio:c};actor.root.add(root);

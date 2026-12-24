@@ -7,6 +7,7 @@ import * as T from 'three';
 import {studioMaterial} from './studio-light.js';
 import {shadeSmooth} from './seams.js';
 import {bounds} from './body.js';
+import {weave} from './design.js';
 
 const N=40,ramp=T.MathUtils.smoothstep,clamp=T.MathUtils.clamp;
 const ARM=/^(Left|Right)(Arm|ForeArm|Hand|Finger|Wrist)/;
@@ -113,15 +114,29 @@ function kitOf(actor,parts){
   belt:(y=kit.waist,high=.24*s,thick=.05*s)=>({...loop(torso,y,around(y,.012*s),high,thick),rule:'near'}),
   buckle(y=kit.waist,w=.16*s,h=.17*s){const r=around(y)[0]+.075*s,z=cz+r,b=.045*s,box=(x0,x1,y0,y1)=>({p:[x0,y0,z,x1,y0,z,x1,y1,z,x0,y1,z],uv:[0,0,1,0,1,1,0,1],index:[0,1,2,0,2,3]});
    return {...join([box(-w,w,y+h-b,y+h),box(-w,w,y-h,y-h+b),box(-w,-w+b,y-h+b,y+h-b),box(w-b,w,y-h+b,y+h-b)]),rule:'near'}},
-  skirt(y0,y1,flare,rows=9){
+  // Half the width of the trunk at any height. Above the arms it stays as wide as the chest.
+  widths(){const n=24,low=m.hem,high=m.top-.75*s,row=Array.from({length:n+1},(_,i)=>{const r=around(low+(high-low)*i/n);return Math.max(r[N/4],r[3*N/4])*1.02});return y=>{const f=clamp((y-low)/(high-low),0,1)*n,i=Math.min(n-1,Math.floor(f));return row[i]+(row[i+1]-row[i])*(f-i)}},
+  // `close`: the upper edge lies on the cloth itself, for a longer top.
+  skirt(y0,y1,flare,rows=9,close=false){
    const list=[];let last=null;
    for(let j=0;j<rows;j++){
-    const d=j/(rows-1),y=T.MathUtils.lerp(y0,y1,d),own=around(y,.055*s),first=list[0]?.[1];
+    const d=j/(rows-1),y=T.MathUtils.lerp(y0,y1,d),own=around(y,close?s*.012+Math.min(.043*s,.03*(y0-y)):.055*s),first=list[0]?.[1];
     let r=soften(own,3);if(first)r=r.map((x,i)=>Math.max(x,first[i]+flare*(y0-y),last[i]));
     // Soft folds towards the lower edge.
     list.push([y,r]);last=r;
    }
    return {...tube(torso,list.map(([y,r],j)=>[y,r.map((x,i)=>x+.035*s*(j/(rows-1))**1.5*Math.sin(i/N*2*Math.PI*10))])),rule:'skirt',y0,y1};
+  },
+  // The same skirt lying close on the hips and the thighs. It goes there while a leg is raised, see `flow`.
+  lap(y){const r=outline([...clothes,parts.body],torso,y,trunk),hip=kit.hug??=around(kit.hips.y);return soften(r,3).map((x,i)=>Math.max(x+.05*s,.93*hip[i]))},
+  party(y1,flare,rows=14){
+   const g=kit.skirt(kit.waist,y1,flare,rows),tight=g.p.slice(),w=N+1;
+   for(let j=0;j<rows;j++){const y=g.p[3*j*w+1],r=kit.lap(y);for(let i=0;i<=N;i++){const a=3*(j*w+i),x=g.p[a],z=g.p[a+2]-cz,k=Math.min(1,r[i%N]/Math.hypot(x,z));tight[a]=x*k;tight[a+2]=cz+z*k}}
+   return {...g,tight};
+  },
+  partyFur(y1,flare,size){
+   const g=kit.party(y1,flare),w=13*(N+1),ring=p=>Float32Array.from({length:N},(_,i)=>Math.hypot(p[3*(w+i)],p[3*(w+i)+2]-cz));
+   return {...roll(torso,y1,ring(g.p),size),tight:roll(torso,y1,ring(g.tight),size*.8).p,rule:'skirt',y0:kit.waist,y1};
   },
   hemFur:(y,flare,y0,size=.12*s)=>{const g=kit.skirt(y0,y,flare),r=new Float32Array(N),w=(N+1)*8;for(let i=0;i<N;i++)r[i]=Math.hypot(g.p[3*(w+i)],g.p[3*(w+i)+2]-cz);return {...roll(torso,y,r,size),rule:'skirt',y0,y1:y}},
   cuff:(side,size=.13*s)=>{const {frame,end,ringAt}=sleeve(side),h=end-size*.6;return {...roll(frame,h,ringAt(h),size),rule:'near'}},
@@ -131,10 +146,44 @@ function kitOf(actor,parts){
    const cu=down.dot(frame.u),cv=down.dot(frame.v),rows=[];
    for(let j=0;j<8;j++){const d=j/7,h=T.MathUtils.lerp(from,end-.02*s,d),r=ringAt(h);rows.push([h,r.map((x,i)=>{const th=i/N*2*Math.PI,c=Math.max(0,Math.sin(th)*cu+Math.cos(th)*cv);return x+.03*s+drop*d*c**3+.08*s*d})])}
    return {...tube(frame,rows),rule:'near'}},
+  // A band on the bare wrist, a little wider towards the elbow.
+  wrist(side,from=.52,to=.9,extra=.03*s){const {frame,long,sign}=arm(side,0),own=(g,i)=>m.armOf(g,i)*sign>.6,rows=[],thick=.03*s;
+   for(let j=0;j<6;j++){const d=j/5,r=soften(outline([parts.body],frame,T.MathUtils.lerp(from,to,d)*long,own));rows.push([T.MathUtils.lerp(from,to,d)*long,r.map(x=>x+extra+.035*s*(1-d)**2)])}
+   return {...tube(frame,[[rows[0][0],rows[0][1].map(x=>x-thick)],...rows,[rows[5][0],rows[5][1].map(x=>x-thick)]]),rule:'skin'}},
+  // Fur along the upper edge of a dress without straps.
+  rim:(size=.13*s)=>kit.collar(size,cz,q=>q[1]>kit.waist+.3*s),
+  // A band over the crown from ear to ear, leaning back at the ears, and a bow on top of it.
+  crown(high=.12*s,thick=.045*s){const f=kit.over(),r=soften(outline(crown,f,0),2).map(x=>x+.012*s),g=loop(f,0,r,high,thick),index=[];
+   for(let t=0;t<g.index.length;t+=6){const th=(t/6%N+.5)/N*2*Math.PI;if(Math.cos(th)>-.12)index.push(...g.index.slice(t,t+6))}
+   return {...g,index,rule:'head'}},
+  over(){const a=new T.Vector3(0,-.16,1).normalize();return {o:new T.Vector3(0,eye,skull.o.z+.12*s),a,u:X,v:new T.Vector3().crossVectors(a,X).normalize()}},
+  bow(size=.42*s){const f=kit.over(),r=soften(outline(crown,f,0),2)[0]+.09*s;return kit.loops(f.o.clone().addScaledVector(f.v,r).addScaledVector(f.a,.05*s),f,size,'head')},
+  // Two loops and a knot. The loops spread along X, and `f.a` points to the viewer.
+  loops(o,f,size,rule,lift=.16){const list=[ball(o.clone().addScaledVector(f.a,.12*size),.226*size)];
+   for(const side of [-1,1]){
+    const a=new T.Vector3(side,lift,0).normalize(),u=f.a,v=new T.Vector3().crossVectors(a,u).multiplyScalar(-side).normalize();
+    list.push(tube({o,a,u,v},Array.from({length:9},(_,j)=>{const d=j/8,wide=size*(.13+.44*Math.min(1,d*1.25)**.8),deep=size*(.1+.2*Math.sin(Math.PI*Math.min(1,d*.95)));
+     return [size*d*1.02,Float32Array.from({length:N},(_,i)=>{const th=i/N*2*Math.PI,q=1/Math.hypot(Math.sin(th)/deep,Math.cos(th)/wide);return (q*(1-.1*(1-d)*Math.cos(6*th))+1e-4)*(j===8?.12:1)})]})));
+   }
+   return {...join(list),rule}},
+  // A stiff collar on the bare neck, and a bow tie in front of it.
+  throat(){const a=joint('Neck'),b=joint('Head').sub(a),long=b.length(),dir=b.divideScalar(long),v=Z.clone().addScaledVector(dir,-dir.z).normalize();return {o:a,a:dir,u:X,v,long}},
+  choker(high,thick=.03*s){const f=kit.throat(),h=.42*f.long,ring=y=>soften(outline([parts.body,parts.head],f,y,trunk),2),r=[-.5,0,.5].map(k=>ring(h+k*high)),own=r[1].map((x,i)=>Math.max(x,r[0][i]*.94,r[2][i])+.02*s);
+   return {...tube(f,[[h-high/2,own],[h-high/2,own.map(x=>x+thick*1.5)],[h+high/2,own.map(x=>x+thick)],[h+high/2,own]]),rule:'throat'}},
+  tie(size=.27*s){const f=kit.throat(),h=.36*f.long,r=soften(outline([parts.body,parts.head],f,h,trunk),2)[0]+.1*s;return kit.loops(f.o.clone().addScaledVector(f.a,h).addScaledVector(f.v,r),{a:f.v},size,'throat',0)},
+  // Tall ears on the band, open to the front and bent back a little.
+  bunny(long=1.5*s){const f=kit.over(),r=outline(crown,f,0),list=[];
+   for(const side of [-1,1]){
+    const th=side*.42,o=f.o.clone().addScaledVector(f.v,r[(Math.round(th/(2*Math.PI)*N)+N)%N]*Math.cos(th)-.03*s).addScaledVector(X,Math.sin(th)*r[0]),a=new T.Vector3(side*.2,1,-.06).normalize(),v=Z.clone().addScaledVector(a,-a.z).normalize(),u=new T.Vector3().crossVectors(a,v);
+    const g=tube({o,a,u,v},Array.from({length:14},(_,j)=>{const d=j/13,w=s*(.07+.2*Math.sin(Math.PI*d**.8)**.8)*(j===13?.1:1);return [d*long,Float32Array.from({length:N},(_,i)=>{const q=i/N*2*Math.PI,c=Math.cos(q);return w*(.22+.78*Math.abs(Math.sin(q))**1.6)*(c>0?.8:1)+1e-4})]}));
+    for(let i=0;i<g.p.length;i+=3){const d=clamp((g.p[i+1]-o.y)/long,0,1);g.p[i+2]-=.16*long*d*d;g.p[i]+=side*.07*long*d*d}
+    list.push(g);
+   }
+   return {...join(list),rule:'head'}},
   // Around the neck opening of the sweater itself.
-  collar(size=.16*s){
-   const o=new T.Vector3(0,0,joint('Neck').z),r=new Float32Array(N),y=new Float32Array(N),seen=new Float32Array(N);
-   for(const [px,py,pz] of opening(parts.top.geometry,q=>Math.abs(q[0])<.8*s&&q[1]>joint('Neck').y-.9*s)){
+  collar(size=.16*s,middle=joint('Neck').z,keep=q=>Math.abs(q[0])<.8*s&&q[1]>joint('Neck').y-.9*s){
+   const o=new T.Vector3(0,0,middle),r=new Float32Array(N),y=new Float32Array(N),seen=new Float32Array(N);
+   for(const [px,py,pz] of opening(parts.top.geometry,keep)){
     const k=Math.round(Math.atan2(px,pz-o.z)/(2*Math.PI)*N+N)%N;r[k]+=Math.hypot(px,pz-o.z);y[k]+=py;seen[k]++;
    }
    for(let k=0;k<N;k++)if(seen[k]){r[k]/=seen[k];y[k]/=seen[k]}
@@ -186,6 +235,9 @@ function kitOf(actor,parts){
   headFur:(y,size=.13*s)=>({...roll(skull,y,headAt(y,.0),size),rule:'head'}),
   brim(y,wide,curl){const r=headAt(y,.03*s),rows=[];for(let j=0;j<5;j++){const d=j/4;rows.push([y,r.map((x,i)=>x+wide*d)])}
    const g=tube(skull,rows);for(let j=0;j<5;j++)for(let i=0;i<=N;i++)g.p[3*(j*(N+1)+i)+1]+=curl(i/N*2*Math.PI,j/4);return {...g,rule:'head'}},
+  // Three corners, with the sides between them folded up against the crown.
+  tricorn(y,wide){const r=headAt(y,.03*s),rows=[],fold=i=>(.5-.5*Math.cos(3*i/N*2*Math.PI))**.8;for(let j=0;j<7;j++){const d=j/6;rows.push([y,r.map((x,i)=>x+wide*d*(1-.72*fold(i)))])}
+   const g=tube(skull,rows);for(let j=0;j<7;j++)for(let i=0;i<=N;i++){const d=j/6;g.p[3*(j*(N+1)+i)+1]+=s*(.2*d*d+.72*d*fold(i))}return {...g,rule:'head'}},
   puff(y,high){const r=headAt(y,.03*s),rows=[];for(let j=0;j<=10;j++){const d=j/10,b=1+.42*Math.sin(Math.PI*Math.min(1,d*1.05))**.8;rows.push([y+high*d,j===10?1e-4:r.map((x,i)=>x*b*(d>.75?Math.sqrt(Math.max(.02,1-((d-.75)/.25)**2)):1)*(1+.045*Math.sin(i/N*2*Math.PI*8)*d))])}
    return {...tube(skull,rows),rule:'head'}},
   // Bend the upper part of a pointed cap over to one side.
@@ -203,8 +255,8 @@ function kitOf(actor,parts){
 // Which joints carry a point, from the rule of its part.
 function weigh(part,kit,parts){
  const n=part.p.length/3,bone=new Uint16Array(4*n),weight=new Float32Array(4*n),{index}=kit;
- const rigid={head:'Head',chest:'Spine2',hips:'Hips'}[part.rule];
- const source=parts.top.geometry.attributes,low=parts.bottom?.geometry.attributes;
+ const rigid={head:'Head',chest:'Spine2',hips:'Hips',throat:'Neck'}[part.rule];
+ const source=(part.rule==='skin'?parts.body:parts.top).geometry.attributes,low=part.rule==='skin'?null:parts.bottom?.geometry.attributes;
  for(let i=0;i<n;i++){
   const x=part.p[3*i],y=part.p[3*i+1],z=part.p[3*i+2];
   if(rigid){bone[4*i]=index.get(rigid);weight[4*i]=1;continue}
@@ -213,8 +265,9 @@ function weigh(part,kit,parts){
   const own=new Map(),put=(b,w)=>{if(w>0)own.set(b,(own.get(b)||0)+w)};
   if(part.rule==='skirt'){
    // From the belt down the hips take over, and then each thigh takes its side.
-   const d=clamp((part.y0-y)/(part.y0-Math.min(part.y1,kit.hips.y-.9*kit.s)),0,1),front=ramp(z,kit.hips.z-.2*kit.s,kit.hips.z+.35*kit.s),thigh=(.72+.26*front)*ramp(d,.22-.12*front,.95-.4*front),left=ramp(x,-.55*kit.s,.55*kit.s),knee=kit.joint('LeftLeg').y,shin=.8*ramp(knee-y,-.12*kit.s,.7*kit.s);
-   const waist=1-ramp(d,0,.3);
+   const d=clamp((part.y0-y)/(part.y0-Math.min(part.y1,kit.hips.y-.9*kit.s)),0,1),front=ramp(z,kit.hips.z-.2*kit.s,kit.hips.z+.35*kit.s),thigh=(.72+.26*front)*ramp(d,.22-.12*front,.95-.4*front),wide=.55*(part.wide||1)*kit.s,left=ramp(x,-wide,wide),knee=kit.joint('LeftLeg').y,shin=.8*ramp(knee-y,-.12*kit.s,.7*kit.s);
+   // A longer top moves with the top as far as that goes.
+   const waist=part.close?1-ramp(kit.hem-y,-.15*kit.s,.35*kit.s):1-ramp(d,0,.3);
    for(let k=0;k<4;k++)put(from.skinIndex.getComponent(at,k),from.skinWeight.getComponent(at,k)*waist);
    put(index.get('Hips'),(1-waist)*(1-thigh));
    for(const [name,w] of [['Left',left],['Right',1-left]]){put(index.get(name+'UpLeg'),(1-waist)*thigh*w*(1-shin));put(index.get(name+'Leg'),(1-waist)*thigh*w*shin)}
@@ -226,23 +279,32 @@ function weigh(part,kit,parts){
 }
 
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+// A pattern in two colours as a function of the place on the cloth, counted in cells.
+function dye({pattern,main,second}){
+ const [a,b]=[main,second].map(c=>{const n=new T.Color(c).getHex();return [n>>16,n>>8&255,n&255]}),at=weave[pattern];
+ return (u,v)=>{const f=at(u,v);return [0,1,2].map(k=>a[k]+(b[k]-a[k])*f)};
+}
+const CELL=.42; // Size of one cell in shoulder widths.
+const AROUND={arm:4,leg:6}; // Whole numbers, so that a pattern closes behind the limb.
+// Around the trunk a pattern runs from the middle to both sides, in front and behind. It meets at the side seams.
+const across=(x,wide)=>wide*Math.asin(clamp(x/wide,-1,1));
 // Paint a garment. Every pixel of its picture looks up its place on the body, so a drawing made for the
 // front or the back of a person keeps its form, whatever the picture layout of the garment is.
 function paint(mesh,kit,design,size){
- const g=mesh.geometry,{position,uv,normal}=g.attributes,ix=g.index.array,legs=!design.front,PX=size>1024?300:150;
+ const g=mesh.geometry,{position,uv,normal}=g.attributes,ix=g.index.array,legs=!!design.legs||design.leg,PX=size>1024?300:150;
  const out=canvasOf(size,size),ctx=out.getContext('2d'),image=ctx.createImageData(size,size),data=image.data;
- const sheets=legs?[]:[design.front,design.back||design.front].map(draw=>{
+ const free=design.pattern&&dye(design),sheets=legs||free?[]:[design.front,design.back||design.front].map(draw=>{
   const c=canvasOf(3*PX,Math.ceil(kit.length*PX)+4),x=c.getContext('2d',{willReadFrequently:true});
   x.fillStyle=design.base;x.fillRect(0,0,c.width,c.height);x.scale(PX,PX);x.translate(1.5,0);x.lineCap=x.lineJoin='round';draw(x,kit.length);
   return x.getImageData(0,0,c.width,c.height);
  });
  const tone=c=>{const n=new T.Color(c).getHex();return [n>>16,n>>8&255,n&255]};
- const bands=(legs?design.legs:design.sleeve).map(([t,c])=>[t,tone(c)]),pick=t=>{let c=bands[0][1];for(const [from,k] of bands)if(t>=from)c=k;return c};
- const low=kit.joint('LeftFoot').y,arm=['Left','Right'].map(n=>{const a=kit.joint(n+'Arm'),b=kit.joint(n+'Hand').sub(a);return [a,b.divideScalar(b.lengthSq())]}),P=new T.Vector3();
+ const bands=free?[]:(legs?design.legs:design.sleeve).map(([t,c])=>[t,tone(c)]),pick=t=>{let c=bands[0][1];for(const [from,k] of bands)if(t>=from)c=k;return c};
+ const low=kit.joint('LeftFoot').y,hip=kit.joint('LeftUpLeg').x,arm=['Left','Right'].map(n=>{const a=kit.joint(n+'Arm'),b=kit.joint(n+'Hand').sub(a);const long=b.length();return [a,b.divideScalar(long*long),long]}),limbs=free&&!legs?['Left','Right'].map(n=>{const e=kit.joint(n+'ForeArm');return [[kit.joint(n+'Arm'),e],[e,kit.joint(n+'Hand')]].map(([a,b])=>{const d=b.clone().sub(a),long=d.length();d.divideScalar(long);const v=new T.Vector3(0,0,1).addScaledVector(d,-d.z).normalize();return {a,d,long,v,u:new T.Vector3().crossVectors(d,v)}})}):null,wide=free&&!legs?kit.widths():null,P=new T.Vector3();
  const vert=Array.from({length:position.count},(_,i)=>{
   const x=position.getX(i),y=position.getY(i),z=position.getZ(i),side=legs?0:kit.armOf(g.attributes,i);
   const [a,b]=arm[side<0?1:0];
-  return [x,y,normal.getZ(i),legs?(kit.hips.y-y)/(kit.hips.y-low):P.set(x,y,z).sub(a).dot(b),Math.abs(side)];
+  return [x,y,normal.getZ(i),legs?(kit.hips.y-y)/(kit.hips.y-low):P.set(x,y,z).sub(a).dot(b),Math.abs(side),z];
  });
  for(let t=0;t<ix.length;t+=3){
   const [a,b,c]=[ix[t],ix[t+1],ix[t+2]],ax=uv.getX(a)*size,ay=uv.getY(a)*size,bx=uv.getX(b)*size,by=uv.getY(b)*size,cx=uv.getX(c)*size,cy=uv.getY(c)*size;
@@ -258,7 +320,18 @@ function paint(mesh,kit,design,size){
    if(data[at+3]===255&&!inside)continue;
    const v=k=>w0*vert[a][k]+w1*vert[b][k]+w2*vert[c][k];
    let color;
-   if(legs||v(4)>.5)color=pick(v(3));
+   if(free){
+    const X=v(0),Y=v(1),Z=v(5),cell=CELL*kit.s;let u,down,end;
+    if(legs){u=Math.atan2(X-Math.sign(X)*hip,Z-kit.hips.z)/(2*Math.PI)*AROUND.leg;down=(kit.hips.y-Y)/cell;end=(v(3)-design.end)*(kit.hips.y-low)}
+    else if(v(4)>.5){// Along the upper arm, and after the elbow along the forearm.
+     const [up,fore]=limbs[X<0?1:0];let q=up,on=P.set(X,Y,Z).sub(up.a).dot(up.d),far=0;
+     if(on>up.long){q=fore;far=up.long;on=Math.max(0,P.set(X,Y,Z).sub(fore.a).dot(fore.d))}
+     u=Math.atan2(P.dot(q.u),P.dot(q.v))/(2*Math.PI)*AROUND.arm;down=(far+on)/cell;end=(v(3)-design.sleeve)*arm[0][2]}
+    else{u=across(X,wide(Y))/cell;down=(kit.waist-Y)/cell;end=design.hem-Y}
+    color=free(u,down);
+    // A seam along the cut.
+    if(end>-.011*kit.s/.16&&end<9)color=color.map(c=>c*(end>-.0085*kit.s/.16?.9:.66));
+   }else if(legs||v(4)>.5)color=pick(v(3));
    else{const s=sheets[back],px=clamp(Math.round((v(0)/kit.s*(back?-1:1)+1.5)*PX),0,s.width-1),py=clamp(Math.round((kit.top-v(1))/kit.s*PX),0,s.height-1),k=4*(py*s.width+px);color=[s.data[k],s.data[k+1],s.data[k+2]]}
    // A fine weave, so that large plain areas do not look like plastic.
    const weave=.965+.05*noise(at)+.012*((x+y)%4<2?1:-1);
@@ -279,30 +352,46 @@ const LOOK={cloth:{roughness:.84},fur:{roughness:1},leather:{roughness:.55},meta
 
 /** Dress an actor. `parts` are its meshes: top, bottom, shoes, head, hair and body. The clothes must have
  * their own materials. Gives the new meshes, `refit()` for a changed body, and `flow()` for each frame. */
-export function tailor(actor,design,parts,{small=false}={}){
+export function tailor(actor,design,parts,{small=false,draft=false}={}){
  let kit=kitOf(actor,parts);
  const whole=[parts.top,parts.bottom].map(o=>o?.geometry.index);
- const {skeleton,bindMatrix}=parts.top,textures=[],meshes=[],size=small?1024:2048;
- for(const [mesh,plan] of [[parts.top,design.top],[parts.bottom,design.legs&&{legs:design.legs}]])if(mesh&&plan){
-  const map=paint(mesh,kit,plan,plan.front?size:Math.min(size,1024));textures.push(map);
+ const {skeleton,bindMatrix}=parts.top,textures=[],meshes=[],size=draft?512:small?1024:2048;
+ for(const [mesh,plan] of [[parts.top,design.top],[parts.bottom,design.legs&&(design.legs.pattern?design.legs:{legs:design.legs})]])if(mesh&&plan){
+  const map=paint(mesh,kit,plan,plan.front||plan.pattern&&!plan.leg?size:Math.min(size,1024));textures.push(map);
   Object.assign(mesh.material,{map});mesh.material.color.set(0xffffff);if(plan.metal)Object.assign(mesh.material,{metalness:plan.metal,roughness:.5});mesh.material.needsUpdate=true;
  }
  if(parts.shoes&&design.shoes){parts.shoes.material.color.set(design.shoes);parts.shoes.material.map=null;parts.shoes.material.needsUpdate=true}
- const extras=design.extras.map(({make,color,kind='cloth',draw,name})=>{
+ const extras=design.extras.map(({make,color,kind='cloth',draw,cloth,size:wide,name})=>{
   const part=make(kit),geo=new T.BufferGeometry(),[bone,weight]=weigh(part,kit,parts);
   geo.setIndex(part.index);geo.setAttribute('position',new T.Float32BufferAttribute(part.p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2));
   geo.setAttribute('skinIndex',new T.BufferAttribute(bone,4));geo.setAttribute('skinWeight',new T.BufferAttribute(weight,4));
   geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(part.p.length),3));
-  const material=studioMaterial(new T.MeshStandardMaterial({side:T.DoubleSide,color:draw?'#ffffff':color,...LOOK[kind]}));
+  const material=studioMaterial(new T.MeshStandardMaterial({side:T.DoubleSide,color:draw||cloth?'#ffffff':color,...LOOK[kind]}));
   if(kind==='glow')material.emissive.set(color);
+  if(cloth){
+   const plan=cloth(),free=dye(plan),cell=CELL*kit.s,long=plan.long/cell,half=part.p.length/6,mid=Math.floor(half/(N+1))*(N+1);
+   let r=0;for(let i=0;i<N;i++)r+=Math.hypot(part.p[3*(mid+i)],part.p[3*(mid+i)+2]-kit.hips.z)/N;
+   const cells=2*Math.round(Math.PI*r/cell),u=x=>plan.wide?across(plan.wide*Math.sin(2*Math.PI*x),plan.wide)/cell:x*cells;
+   material.color.set('#ffffff');
+   material.map=sheet((x,w,h)=>{
+    const image=x.createImageData(w,h),out=image.data;
+    for(let j=0,at=0;j<h;j++)for(let i=0;i<w;i++,at+=4){
+     // The same fine weave and the same seam as on the garments.
+     const c=free(u(i/w),plan.from/cell+(j+.5)/h*long),end=(1-j/h)*plan.long,k=(.965+.05*noise(at)+.012*((i+j)%4<2?1:-1))*(end<.0085*kit.s/.16?.9:end<.011*kit.s/.16?.66:1);
+     out[at]=c[0]*k;out[at+1]=c[1]*k;out[at+2]=c[2]*k;out[at+3]=255;
+    }
+    x.putImageData(image,0,0);
+   },...wide.map(n=>draft?n/2:n));
+   material.map.wrapS=T.RepeatWrapping;textures.push(material.map);
+  }
   if(draw){material.map=sheet(draw);textures.push(material.map)}
   const mesh=new T.SkinnedMesh(geo,material);mesh.name='mesh_costume-'+name;mesh.frustumCulled=false;mesh.bind(skeleton,bindMatrix);
   const row={mesh,make,part,rest:Float32Array.from(part.p),swing:part.hinge&&{x:0,z:0,vx:0,vz:0}};
   shade(row);meshes.push(mesh);return row;
  });
  // What a skirt covers is not drawn: legs would come through it in a stride.
- const cover=extras.find(e=>e.part.rule==='skirt'&&e.part.index.length>N*18*3)?.part;
- if(cover)for(const [mesh,from,to] of [[parts.top,-9,cover.y0-.1*kit.s],[parts.bottom,cover.y1<kit.joint('LeftLeg').y-.5*kit.s?cover.y1-.15*kit.s:cover.y1+.2*kit.s,9]])if(mesh){
+ const cover=extras.find(e=>e.part.rule==='skirt'&&!e.part.tight&&e.part.index.length>N*18*3)?.part;
+ if(cover)for(const [mesh,from,to] of [[parts.top,-9,cover.y0-.1*kit.s],[design.cut?null:parts.bottom,cover.y1<kit.joint('LeftLeg').y-.5*kit.s?cover.y1-.15*kit.s:cover.y1+.2*kit.s,9]])if(mesh){
   const g=mesh.geometry,p=g.attributes.position,ix=g.index.array,keep=[];
   for(let t=0;t<ix.length;t+=3){const hidden=[0,1,2].every(k=>{const y=p.getY(ix[t+k]);return y>from&&y<to&&Math.abs(kit.armOf(g.attributes,ix[t+k]))<.35});if(!hidden)keep.push(ix[t],ix[t+1],ix[t+2])}
   g.setIndex(new T.BufferAttribute(new ix.constructor(keep),1));
@@ -311,16 +400,38 @@ export function tailor(actor,design,parts,{small=false}={}){
  const turn=new T.Quaternion(),world=new T.Quaternion(),g=new T.Vector3(),place=new T.Vector3(),still=new Map();let fresh=true;
  // The turn of a joint against its bind pose, without the place and the size of the figure.
  const bindTurn=name=>{if(!still.has(name))still.set(name,new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(skeleton.boneInverses[kit.index.get(name)])));return still.get(name)};
+ // Cloth falls on a raised thigh. Without this the front of a wide skirt would stand up like a bell.
+ const raised=side=>{
+  const [hips,thigh]=['Hips',side+'UpLeg'].map(n=>{const b=skeleton.bones[kit.index.get(n)];b.updateWorldMatrix(true,false);return b.getWorldQuaternion(new T.Quaternion()).multiply(bindTurn(n))});
+  g.set(0,-1,0).applyQuaternion(hips.invert().multiply(thigh));
+  return ramp(Math.atan2(g.z,-g.y),.12,.95);
+ };
+ function settle(row){
+  const l=raised('Left'),r=raised('Right');
+  if(Math.abs(l-(row.l??0))+Math.abs(r-(row.r??0))<.002)return;
+  row.l=l;row.r=r;
+  const p=row.mesh.geometry.attributes.position,a=p.array,b=row.rest,c=row.part.tight,w=.35*kit.s,most=Math.max(l,r);
+  for(let i=0;i<a.length;i+=3){
+   const side=ramp(b[i],-w,w),front=ramp(b[i+2]-kit.hips.z,-.5*kit.s,.2*kit.s),t=Math.max(r+(l-r)*side,.75*most)*front;
+   for(let k=i;k<i+3;k++)a[k]=b[k]+t*(c[k]-b[k]);
+   // In a lap the cloth lies across both legs, and its edge hangs down between them like a curtain.
+   // Down is behind, as long as the leg is straight.
+   const both=Math.min(l,r)*front*(1-ramp(Math.abs(b[i]),.3*kit.s,.75*kit.s)),long=row.part.y0-row.part.y1,d=(row.part.y0-b[i+1])/long;
+   a[i+2]-=both*(1.25*kit.s*ramp(d,.62,1)+.12*kit.s*ramp(d,.3,.6));
+  }
+  p.needsUpdate=true;shade(row);
+ }
  return {meshes,textures,kit:()=>kit,
   refit(){
    // Measure the complete clothes, also what is not drawn.
    const drawn=[parts.top,parts.bottom].map((o,i)=>{const now=o?.geometry.index;o?.geometry.setIndex(whole[i]);return now});
    kit=kitOf(actor,parts);still.clear();fresh=true;
-   for(const row of extras){row.part=row.make(kit);row.rest.set(row.part.p);row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;shade(row)}
+   for(const row of extras){row.l=row.r=0;row.part=row.make(kit);row.rest.set(row.part.p);row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;shade(row)}
    [parts.top,parts.bottom].forEach((o,i)=>o?.geometry.setIndex(drawn[i]));
   },
   /** Capes and tails hang down and swing. `dt` 0 puts them where they come to rest. */
   flow(dt){
+   for(const row of extras)if(row.part.tight)settle(row);
    for(const row of extras)if(row.swing){
     const {hinge}=row.part,w=row.swing,bone=skeleton.bones[kit.index.get(hinge.bone)];
     bone.updateWorldMatrix(true,false);bone.getWorldQuaternion(world);
@@ -361,7 +472,8 @@ export function tailor(actor,design,parts,{small=false}={}){
    if(moving&&dt===0&&!fresh)return;
    fresh=false;this.flow(moving&&dt>0&&dt<=.2?dt:0);
   },
-  rest(){for(const row of extras)if(row.swing){row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;row.swing.sx=9;shade(row)}},
+  rest(){for(const row of extras)if(row.part.tight&&(row.l||row.r)){row.l=row.r=0;row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;shade(row)}
+   for(const row of extras)if(row.swing){row.mesh.geometry.attributes.position.array.set(row.rest);row.mesh.geometry.attributes.position.needsUpdate=true;row.swing.sx=9;shade(row)}},
   dispose(){for(const t of textures)t.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}}
  };
 }

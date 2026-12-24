@@ -195,7 +195,7 @@ export function finishLook(actor){
  const body=actor.model.getObjectByName('mesh_body');
  if(hair)finishMap(hair.material);
  const exposed=actor.model.children.some(m=>/^mesh_(?:shorts-denim|base-shorts)$/.test(m.name));
- if(!actor.clay&&!actor.android&&exposed){
+ if(!actor.clay&&!actor.android&&(exposed||actor.costume&&actor.designed)){
    finishMap(body.material,body.geometry);
  }
 }

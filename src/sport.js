@@ -167,6 +167,8 @@ export async function tank(actor,kit,style){
    const [skin,shirt,pants]=surfaces;
    actor.seatFit=lapFit(actor,shirt,[[skin,false],[pants,true]]);
  };
+ // All skin that the shoes leave free, also under the top.
+ actor.wholeSkin=bare?parts[0].index:covered;
  actor.applyStyle(style);actor.fit({});
  return actor;
 }

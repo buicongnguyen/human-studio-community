@@ -118,31 +118,13 @@ function grounding(a){
    a.model.updateWorldMatrix(true,true);inv.copy(a.model.matrixWorld).invert();
  }
  read();
- const up=new T.Vector3(0,1,0);
- const contacts=feet.map(()=>({anchor:null}));
  const soles=feet.map(f=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y);
  return motion=>{
-   if(routine(motion))return; // Recorded moves stand on the floor already, and may jump.
-   read();let gap=1;
-   let support=-1;
-   feet.forEach((f,i)=>{
-     v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv);
-     const depth=v.y-soles[i];
-     if(depth<gap){gap=depth;support=i}
-     contacts[i].point??=new T.Vector3();
-     contacts[i].point.copy(v);
-   });
-   // Pin the supporting foot horizontally only while it stays near the floor.
-   const hip=a.joints.get('Hips')[0];
-   for(let i=0;i<contacts.length;i++){
-     const c=contacts[i];
-     if(i!==support||gap>.035||!['Walk','Run'].includes(motion)){c.anchor=null;continue}
-     const p=v.copy(c.point).applyAxisAngle(up,heading).add(pos);
-     if(!c.anchor)c.anchor=p.clone();
-     v.subVectors(c.anchor,p);v.y=0;v.clampLength(0,.045).applyAxisAngle(up,-heading);
-     hip.position.add(v);
-   }
-   if(motion!=='SitIdle')a.joints.get('Hips')[0].position.y-=T.MathUtils.clamp(gap,-.12,motion==='Run'||motion==='Skip'?.012:.1);
+   // Walk, run and the recorded moves stand on the floor already, and may jump.
+   if(motion==='Walk'||motion==='Run'||routine(motion))return;
+   read();
+   const gap=Math.min(...feet.map((f,i)=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y-soles[i]));
+   if(motion!=='SitIdle')a.joints.get('Hips')[0].position.y-=T.MathUtils.clamp(gap,-.12,motion==='Skip'?.012:.1);
  };
 }
 const start=location.hash.slice(1);
@@ -161,7 +143,8 @@ function frame(now){
  idleFrame=now;
  const x=sx+pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),f=sz+pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown');
  const fast=run.getAttribute('aria-pressed')==='true'||pressed('ShiftLeft','ShiftRight');
- const d=Math.hypot(x,f),speed=d>.11?(fast?3.05:1.32)*dt/Math.max(d,1):0;
+ const pace=actor.steps.cycle(!!fast);
+ const d=Math.hypot(x,f),speed=d>.11?pace.metres/pace.seconds*dt/Math.max(d,1):0;
  if(speed&&activity.value!=='Idle'){
    if(seated)pos.x-=Math.sign(pos.x)*.9;
    seated=false;
@@ -170,7 +153,7 @@ function frame(now){
  const co=Math.cos(yaw),si=Math.sin(yaw);
  const moved=speed?advance(pos,(co*x-si*f)*speed,(-si*x-co*f)*speed,blocks):0;
  if(speed)heading+=Math.atan2(Math.sin(yaw+Math.atan2(x,-f)-heading),Math.cos(yaw+Math.atan2(x,-f)-heading))*Math.min(1,dt*14);
- phase=(phase+moved/((fast?2.16:1.57)*actor.home.y/.93))%1;
+ phase=(phase+moved/pace.metres)%1; // One cycle covers its own length, so that no foot slides.
  blend+=((moved>.00001?1:0)-blend)*Math.min(1,dt*14);
  pose.move=moved>.00001?(fast?'Run':'Walk'):activity.value;
  pose.phase=moved>.00001?phase:null;pose.dt=dt;

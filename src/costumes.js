@@ -12,6 +12,12 @@ const buttons=(c,color,x,from,to,n,r=.055)=>{for(let i=0;i<n;i++)dot(c,color,x,f
 
 const GOLD='#d9a531',LEATHER='#4a2f20',WHITE='#f3f1ea';
 const fur={color:'#f6f4ee',kind:'fur'};
+// Velvet: deep red, with a soft light along the folds.
+const VELVET='#a81420';
+const glow=(c,x,y,r,h)=>{const g=c.createLinearGradient(x-r,0,x+r,0);g.addColorStop(0,'rgba(226,64,74,0)');g.addColorStop(.5,'rgba(226,64,74,.42)');g.addColorStop(1,'rgba(226,64,74,0)');c.fillStyle=g;c.fillRect(x-r,y,2*r,h)};
+const velvet=(c,w,h)=>{c.fillStyle=VELVET;c.fillRect(0,0,w,h);for(let i=0;i<10;i++){const x=(i+.25)*w/10;glow(c,x,0,w*.03,h);c.fillStyle='rgba(70,4,14,.32)';c.fillRect(x+w*.042,0,w*.014,h)}};
+// A little above the knee.
+const skirtEnd=k=>{const hip=k.joint('LeftUpLeg').y;return hip-.64*(hip-k.joint('LeftLeg').y)};
 export const costumes={
  hero:{label:'Superhero',legs:[[-1,'#17766f'],[.6,'#f0a63a']],shoes:'#f0a63a',
   top:{base:'#17766f',sleeve:[[-1,'#17766f'],[.72,'#f0a63a']],
@@ -24,7 +30,14 @@ export const costumes={
    {name:'belt',color:'#221d1d',kind:'leather',make:k=>k.belt()},{name:'buckle',color:GOLD,kind:'metal',make:k=>k.buckle()},
    {name:'collar',...fur,make:k=>k.collar(.13*k.s)},{name:'cuff-left',...fur,make:k=>k.cuff('Left')},{name:'cuff-right',...fur,make:k=>k.cuff('Right')},
    {name:'hat',color:'#b3202a',make:k=>k.droop(k.dome(k.brow+.05*k.s,2.1*k.s,{point:.8}),k.scalp-.1*k.s,.85*k.s)},{name:'hat-fur',...fur,make:k=>k.headFur(k.brow+.05*k.s,.15*k.s)},
-   {name:'pompom',...fur,make:k=>{const top=k.brow+2.15*k.s;return k.ball(.85*k.s,top-.527*k.s,k.skull.o.z-.21*k.s,.2*k.s,.14)}}]},
+   {name:'pompom',...fur,make:k=>{const top=k.brow+2.15*k.s;return k.ball(.85*k.s,top-.527*k.s,k.skull.o.z-.21*k.s,.2*k.s,.14)}}],
+  // Women wear a velvet dress. `edge` is how far below the shoulder it begins, in shoulder widths.
+  dress:{edge:.42,under:'#7d141e',shoes:'#221d1d',
+   top:{base:VELVET,sleeve:[[-1,VELVET]],front(c,h){for(const x of [-.62,.62]){glow(c,x*.75,0,.34,h);line(c,'#7a0d18',.022,[x,0],[x*.8,h])}glow(c,0,0,.2,h)},back(c,h){for(const x of [-.5,.5])glow(c,x,0,.3,h);line(c,'#7a0d18',.022,[0,0],[0,h])}},
+   extras:[{name:'skirt',make:k=>k.party(skirtEnd(k),.36),draw:velvet},{name:'hem',...fur,make:k=>k.partyFur(skirtEnd(k),.36,.18*k.s)},
+    {name:'rim',...fur,make:k=>k.rim(.13*k.s)},{name:'belt',color:'#1d1a1b',kind:'leather',make:k=>k.belt(k.waist,.27*k.s)},{name:'buckle',color:'#d5d7da',kind:'metal',make:k=>k.buckle(k.waist,.15*k.s,.16*k.s)},
+    {name:'cuff-left',draw:velvet,make:k=>k.wrist('Left')},{name:'cuff-right',draw:velvet,make:k=>k.wrist('Right')},
+    {name:'band',color:VELVET,make:k=>k.crown()},{name:'bow',color:VELVET,make:k=>k.bow()}]}},
  pirate:{label:'Pirate',legs:[[-1,'#ded3b8'],[.52,'#33241c']],shoes:'#33241c',
   top:{base:'#8f2430',sleeve:[[-1,'#8f2430'],[.76,GOLD],[.79,'#25304f']],
    front(c,h){shape(c,WHITE,[-.36,0],[.36,0],[.24,h],[-.24,h]);line(c,GOLD,.07,[-.42,0],[-.28,h]);line(c,GOLD,.07,[.42,0],[.28,h]);buttons(c,GOLD,-.52,.75,2.3,5);buttons(c,GOLD,.52,.75,2.3,5);line(c,'#c9c2b2',.03,[0,.4],[0,h]);line(c,LEATHER,.17,[-.9,.25],[.85,2.5])},
@@ -69,3 +82,31 @@ export const costumes={
   top:{base:'#e07b2e',sleeve:[[-1,'#e07b2e'],[.86,'#bd6222']],front(c,h){shape(c,'#cb6c26',[-.5,h-1.35],[.5,h-1.35],[.74,h-.72],[.74,h-.35],[-.74,h-.35],[-.74,h-.72]);line(c,'#b45d20',.03,[-.5,h-1.35],[-.74,h-.72]);line(c,'#b45d20',.03,[.5,h-1.35],[.74,h-.72]);line(c,'#fbf4ea',.05,[-.17,.42],[-.2,1.15]);line(c,'#fbf4ea',.05,[.17,.42],[.2,1.05]);box(c,'#bd6222',-1.5,h-.2,3,.3)},back(c,h){box(c,'#bd6222',-1.5,h-.2,3,.3)}},
   extras:[{name:'hood',color:'#e07b2e',make:k=>k.collar(.2*k.s)}]}
 };
+// Only for the women of the Studio. The family story knows the list above and nothing else.
+const INK='#1b191d',SATIN='#f4f3f1';
+const sheen=(c,x,y,r,h)=>{const g=c.createLinearGradient(x-r,0,x+r,0);g.addColorStop(0,'rgba(120,114,130,0)');g.addColorStop(.5,'rgba(120,114,130,.34)');g.addColorStop(1,'rgba(120,114,130,0)');c.fillStyle=g;c.fillRect(x-r,y,2*r,h)};
+const lace=(ground='#201d22',thread='#4d4852')=>(c,w,h)=>{c.fillStyle=ground;c.fillRect(0,0,w,h);for(let j=0;j<9;j++)for(let i=0;i<12;i++){const x=(i+(j%2)/2)*w/12,y=(j+.5)*h/9;c.strokeStyle=thread;c.lineWidth=2;for(let k=0;k<5;k++){c.beginPath();c.arc(x+9*Math.sin(k*1.257),y-9*Math.cos(k*1.257),6,0,7);c.stroke()}}};
+// Rabbit ears: white fur outside and pink inside. The middle of the picture is the back of the ear.
+const rabbit=(c,w,h)=>{c.fillStyle='#fbf3f2';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f9c3d2');g.addColorStop(1,'#f08fb0');c.fillStyle=g;for(const x of [0,w]){c.beginPath();c.ellipse(x,h*.47,w*.17,h*.4,0,0,7);c.fill()}};
+const PINK='#ee86ab';
+const bunny=({main=INK,seam='#0c0b0e',under='#1d1b20',trim=main,ears=lace(),light=sheen})=>({edge:.42,under,shoes:main,
+  top:{base:main,sleeve:[[-1,main]],front(c,h){for(const x of [-.45,.45]){light(c,x,0,.3,h);line(c,seam,.024,[x*1.35,0],[x*1.1,h])}},back(c,h){for(const x of [-.5,.5])light(c,x,0,.3,h);line(c,seam,.024,[0,0],[0,h])}},
+  extras:[{name:'collar',color:SATIN,make:k=>k.choker(.3*k.s)},{name:'tie',color:trim,make:k=>k.tie()},
+   {name:'cuff-left',color:SATIN,make:k=>k.wrist('Left',.74,.97,.05*k.s)},{name:'cuff-right',color:SATIN,make:k=>k.wrist('Right',.74,.97,.05*k.s)},
+   {name:'band',color:trim,make:k=>k.crown(.09*k.s)},{name:'ears',draw:ears,make:k=>k.bunny()}]});
+const blush=(c,x,y,r,h)=>{const g=c.createLinearGradient(x-r,0,x+r,0);g.addColorStop(0,'rgba(255,214,226,0)');g.addColorStop(.5,'rgba(255,214,226,.5)');g.addColorStop(1,'rgba(255,214,226,0)');c.fillStyle=g;c.fillRect(x-r,y,2*r,h)};
+const women={
+ bunny:{label:'Bunny',dress:bunny({}),colors:{
+  ears:{label:'Pink ears',dress:bunny({trim:PINK,ears:rabbit})},
+  pink:{label:'All pink',dress:bunny({main:PINK,seam:'#c95f86',under:'#e27a9f',ears:rabbit,light:blush})}}}
+};
+// Grown-ups wear real garments (see garments.js) with these parts of the drawings above. The children of the story keep the
+// drawings, which are cut for them.
+export const garments={hero:['cape','belt'],santa:[],pirate:['belt','buckle'],chef:['apron','belt'],knight:['belt','buckle'],
+ space:['pack'],wolf:['collar','cuff-left','cuff-right','ears','tail'],angel:['wings','halo'],kimono:[],hoodie:[]};
+const TRIM='#d9a531',FELT='#2a2226';
+const instead={kimono:[{name:'obi',color:GOLD,make:k=>k.belt(k.waist+.12*k.s,.62*k.s,.13*k.s)},{name:'cord',color:'#8a2546',make:k=>k.belt(k.waist+.12*k.s,.08*k.s,.17*k.s)}],
+ pirate:[{name:'hat',color:FELT,make:k=>k.dome(k.brow+.05*k.s,.8*k.s)},{name:'brim',make:k=>k.tricorn(k.brow+.06*k.s,.75*k.s),draw(c,w,h){c.fillStyle=FELT;c.fillRect(0,0,w,h);c.fillStyle=TRIM;c.fillRect(0,h*.93,w,h*.07)}}],
+ space:[{name:'ring',color:'#c3cad4',kind:'metal',make:k=>k.choker(.13*k.s,.13*k.s)}]};
+export const extrasOf=name=>[...costumes[name].extras.filter(e=>garments[name].includes(e.name)),...instead[name]||[]];
+export const costumesFor=family=>family==='female'?{...costumes,...women}:costumes;

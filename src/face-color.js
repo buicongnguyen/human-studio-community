@@ -4,15 +4,17 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {TextureSource} from 'three';
-import {releaseImage} from './finish.js';
+import {releaseImage,legMask} from './finish.js';
 
 // Ready-made natural colors. One tap each, instead of an open color picker.
 export const palettes={
- skin:{Porcelain:'#f4d6c8',Fair:'#f0c9ae',Light:'#e6b594','Light olive':'#dab389',Medium:'#d39a6c',Tan:'#bb8457',Deep:'#946042',Rich:'#6d4630',Deepest:'#4a3126'},
+ skin:{'Milk white':'#f6ddd2','Rosy white':'#f5d6ce',Ivory:'#f3d9c4',Porcelain:'#f4d6c8',Fair:'#f0c9ae',Light:'#e6b594','Light olive':'#dab389',Medium:'#d39a6c',Tan:'#bb8457',Deep:'#946042',Rich:'#6d4630',Deepest:'#4a3126'},
  iris:{'Dark brown':'#4a2412',Brown:'#66391c','Light brown':'#8a5a34',Amber:'#a8752e',Hazel:'#7d6a3a',Green:'#5b7a4c',Grey:'#7d8790',Blue:'#4a719c','Light blue':'#7a9fbf'},
  lips:{Rose:'#c4767a',Coral:'#dd7462',Red:'#b3262f',Berry:'#8a2f4a'},
  blush:{Pink:'#e8909c',Peach:'#ec9d78',Rose:'#cf7276'}
 };
+// The lightest tones are smooth as well: spots, pores and small shadows fade. 1 leaves nothing of them.
+const calm={'#f6ddd2':.7,'#f5d6ce':.7,'#f3d9c4':.7};
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const luma=(r,g,b)=>.3*r+.6*g+.1*b;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -34,9 +36,17 @@ export function paintSkin(data,w,{skin,lips,blush},base,{lips:full=1,stubble=fal
    // Stubble and the line between the lips stay dark.
    return q<=1?q**(power+(1-power)*ramp((.75-q)/.4)):1+room*(1-Math.exp((1-q)/room));
   });
+  // Small steps around the tone of the cheek become smaller. Lips, nails and the line of a fold are far from it.
+  const smooth=calm[skin]||0;
+  const h=data.length/4/w;
+  if(smooth)for(let v=0;v<256;v++){const d=level[v]-1;level[v]=1+d*(1-smooth*(1-ramp((Math.abs(v/from-1)-.12)/.3)))}
   for(let i=0;i<data.length;i+=4){
-   const l=luma(data[i],data[i+1],data[i+2]),f=level[Math.round(l)],q=l/from;
-   for(let k=0;k<3;k++)data[i+k]=to[k]*f+keep*(data[i+k]-base[k]*q);
+   let l=luma(data[i],data[i+1],data[i+2]),hue=keep;const q=l/from,p=i/4,leg=smooth?legMask(p%w/w,Math.floor(p/w)/h):0;
+   // Knees are red and dark in the map. On light smooth legs they would be spots.
+   if(leg&&l<from)l+=.6*leg*(from-l);
+   const f=level[Math.round(l)];
+   if(smooth){const far=Math.hypot(data[i]-base[0]*q,data[i+1]-base[1]*q,data[i+2]-base[2]*q);hue*=1-smooth*(1-ramp((far-8)/22));if(far>8)hue*=1-.85*leg}
+   for(let k=0;k<3;k++)data[i+k]=to[k]*f+hue*(data[i+k]-base[k]*q);
   }
  }
  // Lips of a dark map are close to gray. On much lighter skin they need some red.

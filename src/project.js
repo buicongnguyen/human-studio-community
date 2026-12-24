@@ -6,7 +6,10 @@
 import {routine} from './actions.js';
 import {weapons} from './weapons.js';
 import {wardrobe,row,bodies} from './catalog.js';
-import {costumes} from './costumes.js';
+import {costumesFor} from './costumes.js';
+import {libraryId} from './library.js';
+import {readDesign} from './design.js';
+import {streaks} from './streaks.js';
 import {codes,readBuild} from './body.js';
 import {validate} from './motion.js';
 import {readPortrait} from './face-measure.js';
@@ -34,10 +37,17 @@ export function readStyle(style,id){
   if(key==='footwear'&&color==='bare'&&row(id)?.family==='female'&&style.outfit==='tank'){
    result.footwear=color;continue;
   }
-  if(key==='outfit'&&typeof color==='string'&&Object.hasOwn(costumes,color)){result.outfit=color;continue}
+  // The design of an outfit stays when another one is worn.
+  if(key==='design'){result.design=readDesign(color);continue}
+  if(key==='outfit'&&libraryId(color)){result.outfit=color;continue}
+  if(key==='variant'&&typeof color==='string'&&Object.hasOwn(costumesFor(row(id)?.family)[style.outfit]?.colors||{},color)){result.variant=color;continue}
+  if(key==='outfit'&&color==='mine'&&style.design){result.outfit=color;continue}
+  if(key==='streak'&&typeof color==='string'&&Object.hasOwn(streaks,color)){result.streak=color;continue}
+  if(key==='swing'&&Number.isFinite(color)&&color>=0&&color<=100){result.swing=Math.round(color);continue}
+  if(key==='outfit'&&typeof color==='string'&&Object.hasOwn(costumesFor(row(id)?.family),color)){result.outfit=color;continue}
   if(['haircut','outfit'].includes(key)&&typeof color==='string'&&
     Object.hasOwn(wardrobe[row(id)?.family||'female'][key],color)){result[key]=color;continue}
-  if(!['hair','shirt','bottom','skin','iris','lips','blush'].includes(key)||typeof color!=='string'||!/^#[a-f0-9]{6}$/i.test(color))
+  if(!['hair','streakColor','shirt','bottom','skin','iris','lips','blush'].includes(key)||typeof color!=='string'||!/^#[a-f0-9]{6}$/i.test(color))
    throw Error('Invalid tint');
   result[key]=color;
  }

@@ -144,6 +144,7 @@ export async function character(src){
  recolor(material){for(const [,color,original] of colors)if(color===material.color)original.copy(color)},
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
  addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push([mesh,mesh.material])},
+ removeSurface(mesh){for(const list of [surfaces,added]){const i=list.findIndex(([m])=>m===mesh);if(i>=0)list.splice(i,1)}},
  refreshSeat(){actor.seatFit=seatFit(model);actor.refreshReach?.()},
  contact(camera){
   head.getWorldQuaternion(orientation).multiply(neutral).invert();

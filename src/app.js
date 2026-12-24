@@ -14,7 +14,9 @@ import {meet} from './duet.js';
 import {choices} from './choices.js';
 import {changes} from './change.js';
 import {catalog,pairFor,wardrobe,bodies} from './catalog.js';
-import {costumes} from './costumes.js';
+import {costumesFor} from './costumes.js';
+import {libraryId,libraryPanel} from './library.js';
+import {outfitPanel} from './outfit-ui.js';
 import {singer} from './song.js';
 import {secondaryMotion,bounce,setBounce} from './secondary-motion.js';
 import {dressed} from './wardrobe.js';
@@ -397,7 +399,7 @@ async function select(i,pair=false){
  stop();
  try{
   const list=pair?pairs[i]:[i];
-  let plain=false;
+  let plain=false,lost=false;
   cast.value=i;
   for(const id of list){
    if(characters[id])continue;
@@ -409,10 +411,15 @@ async function select(i,pair=false){
     const src=await bundledModel(id),look=looks[id-3];
     try{c=await dressed(src,look)}
     catch(err){
-     if(bodyOf(src,look)==='human'||!change.latest(nonce))throw err;
+     if(!change.latest(nonce))throw err;
+     // An outfit from the library may be out of reach. The person opens in other clothes, and the choice stays saved.
+     if(libraryId(look.outfit)){console.error(err);const {outfit,...rest}=look;c=await dressed(src,rest);if(change.latest(nonce)){looks[id-3]=rest;visiting.add(id);lost=true}}
+     else{
+     if(bodyOf(src,look)==='human')throw err;
      // The person still opens. The saved choice stays for the next visit.
      console.error(err);c=await dressed(src,withMode(look,'human'));
      if(change.latest(nonce)){plain=look.bodyMode;looks[id-3]=withMode(look,'human');visiting.add(id)}
+     }
     }
    }
    if(!change.latest(nonce)){c.dispose();return}
@@ -444,7 +451,7 @@ async function select(i,pair=false){
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
-  message(plain?NO_BODY[plain]:pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
+  message(plain?NO_BODY[plain]:lost?'The outfit could not load. Open the page again to try once more.':pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
   size();show(views.value??'0');return true;
  }catch(err){
   if(!change.latest(nonce))return;
@@ -692,17 +699,27 @@ for(const key of ['haircut','outfit','footwear'])clothes[key]=choices($(key),v=>
  // The look the character comes with needs no saved setting.
  if(v===own(key))delete style[key];else style[key]=v;
  if(style.outfit!=='tank')delete style.footwear;
+ if(key==='outfit')delete style.variant;
  changeLook(style);
 });
 clothes.footwear.fill([['shoes','Sneakers'],['bare','Barefoot']]);
 // A costume takes the place of the outfit. A click on the worn one takes it off.
-const inCostume=style=>Object.hasOwn(costumes,style?.outfit||'');
+const inCostume=style=>style?.outfit==='mine'||!!libraryId(style?.outfit)||Object.hasOwn(costumesFor('female'),style?.outfit||'');
 const costumeButtons=choices($('costume'),v=>{
- const {footwear,outfit,...style}=looks[which-3];
+ const {footwear,outfit,variant,...style}=looks[which-3];
  changeLook(outfit===v?style:{...style,outfit:v});
 });
-costumeButtons.fill(Object.entries(costumes).map(([k,c])=>[k,c.label]));
+// Some costumes come in more than one color.
+const variants=choices($('variant'),v=>{const {variant,...style}=looks[which-3];changeLook(v==='main'?style:{...style,variant:v})});
+const library=libraryPanel({box:$('library'),note:$('libraryNote'),family:()=>catalog[which-3]?.family,worn:()=>looks[which-3]?.outfit,
+ wear(outfit){const {footwear,outfit:_,variant,...style}=looks[which-3];message('Getting the outfit…');return changeLook(outfit?{...style,outfit}:style)}});
+costumeButtons.fill(Object.entries(costumesFor('female')).map(([k,c])=>[k,c.label]));
 const own=key=>key==='footwear'?'shoes':catalog[which-3][key==='haircut'?'hair':'kit'];
+// While a slider moves, show a quick version. Save when it is let go.
+let outfitFrame;
+const outfits=outfitPanel({look:()=>looks[which-3],wear:style=>changeLook(style),message,
+ keep(style){cancelAnimationFrame(outfitFrame);if(characters[which])characters[which].draft=false;setStyle(style)},
+ live(style){looks[which-3]=style;characters[which].draft=true;cancelAnimationFrame(outfitFrame);outfitFrame=requestAnimationFrame(()=>{syncStyle();draw()})}});
 // Presets for the face. "Original" removes the setting.
 const tones={};
 for(const [key,palette] of Object.entries(palettes)){
@@ -759,7 +776,13 @@ function syncStyle(){
  if(!colors||files.has(which))return;
  $('footwearRow').hidden=colors.outfit!=='tank'||!!colors.bodyMode;
  for(const key in clothes)clothes[key].value=colors[key]||own(key);
- costumeButtons.value=inCostume(colors)?colors.outfit:null;if(inCostume(colors))clothes.outfit.value=null;
+ const mine=costumesFor(catalog[which-3].family);costumeButtons.each((button,key)=>{button.hidden=!Object.hasOwn(mine,key)});
+ costumeButtons.value=inCostume(colors)?colors.outfit:null;
+ const tints=mine[colors.outfit]?.colors;$('variantRow').hidden=!tints||!!colors.bodyMode;
+ if(tints){variants.fill([['main','Black'],...Object.entries(tints).map(([k,c])=>[k,c.label])]);variants.value=colors.variant||'main'}
+ library.sync();
+ if(inCostume(colors))clothes.outfit.value=null;
+ outfits.sync();
  for(const key of ['shirt','bottom'])$('color-'+key).disabled=inCostume(colors)||!!worn();
  for(const key of channelsStyle){
   $('color-'+key).value=colors[key]||'#ffffff';
@@ -790,14 +813,15 @@ function setStyle(colors){
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
 function lookControls(on){
  for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button,#faceLook button,#faceLook input'))
-  el.disabled=!on||worn()&&(!!el.closest('#outfit,#costume')||['color-shirt','color-bottom'].includes(el.id))||inCostume(looks[which-3])&&['color-shirt','color-bottom'].includes(el.id);
+  el.disabled=!on||worn()&&(!!el.closest('#outfit,#costume,#variant,#library,#ideas,#myOutfits,#designer')||['color-shirt','color-bottom'].includes(el.id))||inCostume(looks[which-3])&&['color-shirt','color-bottom'].includes(el.id);
+ outfits.sync();
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
 async function changeLook(style,chosen=false){
  faceDots.release();
  const id=which,prior=characters[id],current=looks[id-3];
  if(id<3||files.has(id)||!prior)return false;
- const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear&&
+ const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear&&current.variant===style.variant&&
   (current.fit===style.fit||JSON.stringify(current.fit)===JSON.stringify(style.fit));
  const before=change.now; // A character or look that is still loading is cancelled here.
  const request=change.begin({kind:'look',mode:swap&&same?style.bodyMode||'human':undefined});
@@ -898,7 +922,12 @@ if(returned){
  showPanel('Face');
  const url=new URL(location.href);url.searchParams.delete('from');history.replaceState(null,'',url);
 }
-select(first,both).then(done=>{if(done&&returned){show('Head');message('Your photo face is on A06. Now change anything you like.')}});
+// A link from the outfit library puts one of its outfits on.
+const wanted=new URLSearchParams(location.search).get('outfit'),order=!both&&wanted&&libraryId('library:'+wanted)?'library:'+wanted:null;
+if(wanted!=null){const url=new URL(location.href);url.searchParams.delete('outfit');history.replaceState(null,'',url)}
+select(first,both).then(done=>{
+ if(done&&order){const {footwear,outfit,variant,...style}=looks[first-3];message('Getting the outfit…');changeLook(withMode({...style,outfit:order},'human'),true)}
+ if(done&&returned){show('Head');message('Your photo face is on A06. Now change anything you like.')}});
 // Another tab changed a look, for example Face Fit. Take it over, or the next change here would undo it.
 addEventListener('storage',e=>{
  const i=codes.findIndex(id=>e.key==='look-'+id);if(i<0)return;

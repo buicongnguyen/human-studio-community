@@ -37,7 +37,7 @@ test('short motions repeat over the four-second timeline and long ones over a so
  const at=(move,time,bone)=>{actor.playMotion(move,time);return actor.joints.get(bone)[0].quaternion.toArray()};
  const far=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])));
  for(const move of ['Walk','Run','Skip']){
-  const span=4/Math.round(4/Math.max(...clips[move].map(c=>c[2].at(-1))));
+  const long=move==='Skip'?Math.max(...clips[move].map(c=>c[2].at(-1))):actor.steps.cycle(move==='Run').seconds,span=4/Math.round(4/long);
   for(const f of [.15,.4,.65])assert.ok(far(at(move,f*span,'LeftUpLeg'),at(move,(f+1)*span,'LeftUpLeg'))<1e-4,move+' second cycle matches the first');
   assert.ok(far(at(move,4-.7*span,'LeftUpLeg'),at(move,4-.2*span,'LeftUpLeg'))>.02,move+' still moves at the end');
  }

@@ -173,9 +173,9 @@ export function recorded(actor,pack){
   const clip=pack.clips[name],f=T.MathUtils.euclideanModulo(time/clip.seconds,1)*clip.frames,i=Math.min(clip.frames-1,Math.floor(f)),k=f-i;
   return (clip.touch||[]).map(({a,b,v})=>{const at=n=>v[4*i+n]*(1-k)+v[4*i+4+n]*k;return {a,b,way:new T.Vector3(at(0),at(1),at(2)),weight:at(3)}}).filter(t=>t.weight>.001);
  };
- // A closed hand, as turns of the finger joints on the hand.
- play.fist=side=>{
-  const clip=pack.clips.Guard,own=matched(clip),out=new Map(),seen=new Map();
+ // The hand of a clip, as turns of the finger joints on the hand. Guard has a fist.
+ play.fist=(side,name='Guard')=>{
+  const clip=pack.clips[name],own=matched(clip),out=new Map(),seen=new Map();
   for(const [n,o] of order.entries()){
    if(o.bone.name===side+'Hand')seen.set(o.bone,own[n]);
    if(o.hand!==side+'Hand')continue;

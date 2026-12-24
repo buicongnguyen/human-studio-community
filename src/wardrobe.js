@@ -3,7 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {lookup} from './catalog.js';
+import {lookup,wardrobe} from './catalog.js';
 import * as T from 'three';
 import {character} from './rig.js';
 import {bodyOf} from './bodies.js';
@@ -11,10 +11,15 @@ import {android} from './android.js';
 import {clay} from './clay.js';
 import {tank} from './sport.js';
 import {costumed} from './costume.js';
-import {costumes} from './costumes.js';
+import {gown} from './dress.js';
+import {costumesFor,extrasOf} from './costumes.js';
+import {garmented,readOutfit} from './garments.js';
+import {unpack} from './body.js';
+import {fetchOutfit,libraryId} from './library.js';
 import {shadeSmooth} from './seams.js';
 import {finishLook,releaseImage} from './finish.js';
 import {settleHair} from './scalp.js';
+import {hairPainter} from './streaks.js';
 import {wearFit} from './fit/wear.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
@@ -40,7 +45,19 @@ export function unload(hidden,visible){
 const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
  const actor=await (others[bodyOf(src,style)]?.(src,style,human)??human(src,style));
- try{finishLook(actor);settleHair(actor,lookup(src));if(style.fit)wearFit(actor,style.fit);actor.finished=true;actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+ try{finishLook(actor);settleHair(actor,lookup(src));if(style.fit)wearFit(actor,style.fit);actor.finished=true;colorHair(actor);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+}
+// A second colour in the hair, and how freely it swings. The wig may come from another character.
+function colorHair(actor){
+ const {applyStyle,dispose}=actor,hair=actor.model.children.find(o=>o.name.startsWith('mesh_hair-'));
+ let painter;
+ actor.applyStyle=look=>{
+  applyStyle(look);actor.swing=look?.swing??50;
+  if(!hair||!look?.streak&&!painter)return;
+  if(painter===undefined)painter=hairPainter(hair);
+  if(painter)hair.material.color.copy(painter.paint(look.streak,look.streakColor||'#e0b36a',hair.material.color));
+ };
+ actor.dispose=()=>{painter?.paint();dispose()};
 }
 async function human(src,style){
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
@@ -49,10 +66,27 @@ async function human(src,style){
   const actor=await human(src,look);
   try{return await tank(actor,lookup(src),style)}catch(e){actor.dispose();throw e}
  }
- if(Object.hasOwn(costumes,style.outfit||'')){
-  const {outfit,footwear,shirt,bottom,...look}=style;
+ if(style.outfit==='mine'&&style.design){
+  // Start from the clothes with the most skin: a cut sleeve or a short skirt shows it.
+  const {footwear,shirt,bottom,design,...look}=style;
+  const actor=await human(src,{...look,outfit:Object.keys(wardrobe[family].outfit)[1]});
+  try{return await costumed(actor,lookup(src),null,design)}catch(e){actor.dispose();throw e}
+ }
+ const worn=costumesFor(family),more=libraryId(style.outfit);
+ if(more){
+  const {outfit,footwear,shirt,bottom,...look}=style,ready=fetchOutfit(more,family);ready.catch(()=>{});
   const actor=await human(src,look);
-  try{return await costumed(actor,lookup(src),outfit)}catch(e){actor.dispose();throw e}
+  try{return await garmented(actor,lookup(src),await ready)}catch(e){actor.dispose();throw e}
+ }
+ if(Object.hasOwn(worn,style.outfit||'')){
+  const {outfit,footwear,shirt,bottom,coat,variant,...look}=style,{colors}=worn[outfit],dress=colors?.[variant]?.dress??worn[outfit].dress;
+  // Some costumes are a dress for women. A family story asks for the warm coat.
+  if(dress&&family==='female'&&!coat){
+   const actor=await human(src,{...look,outfit:'tank'});
+   try{return gown(actor,dress,{small:!!suffix})}catch(e){actor.dispose();throw e}
+  }
+  const actor=await human(src,look);
+  try{return await garmented(actor,lookup(src),readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),extrasOf(outfit))}catch(e){actor.dispose();throw e}
  }
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.

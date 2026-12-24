@@ -67,6 +67,7 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
    if(!res.ok)throw Error('Missing motion credits');
    model.userData.credits=await res.text();
   }
+  if(actor.wearing)model.userData.outfit=actor.wearing.credits.map(c=>c.name+' by '+c.author+', '+c.license+', MakeHuman community, fitted and recolored').join('\n');
   if(actor.android)model.userData.body='Android shell adapted from Body-chan and Body-kun by vinchau, https://blendswap.com/blend/23521 (CC0)';
   if(actor.clay)model.userData.body='White Clay surface made from the MakeHuman base mesh (CC0)';
   // Hidden parts were needed for the fit and the motion. A file holds only what can be seen.

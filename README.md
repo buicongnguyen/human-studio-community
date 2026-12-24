@@ -70,7 +70,9 @@
 
 <a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/costumes.webp" alt="Ten costumes for everyone" width="100%"></a>
 
-Superhero, Santa, pirate, chef, knight, astronaut, wolf, angel, kimono and hoodie. They fit all eight characters, follow the body sliders, and are included in GLB and VRM files. Capes and tails swing with the movement on screen. Choose one under **Character → Costume**.
+**Design your own:** set sleeves, length and fit, choose patterns and colors, and save your outfits. Or wear a costume: superhero, Santa, pirate, chef, knight, astronaut, wolf, angel, kimono and hoodie. They are real garments with folds and seams, made by members of the MakeHuman community ([credits](OUTFIT_CREDITS.md)). They fit all eight characters, follow the body sliders, and are included in GLB and VRM files. Capes and tails swing with the movement on screen. Choose one under **Character → Costume**.
+
+**More outfits:** the [outfit library](https://buicongnguyen.github.io/human-studio-outfits/) has 24 more, from a red qipao to a navy suit, a Viking and a wizard. The editor downloads one when you pick it.
 
 **Family Story:** choose a mother or a father and a child of 4, 7 or 11 years, write their four lines and choose clothes or costumes. The children’s sizes follow a published survey of 4,027 children. Lines can use the voice of your device, your own recording or a sound file. Browsers do not let a page record the voice of the device, so a saved video contains only your own recordings and sound files.
 
