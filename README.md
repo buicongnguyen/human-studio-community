@@ -18,7 +18,7 @@
 <td width="50%" valign="top">
 <a href="https://buicongnguyen.github.io/human-studio-community/#club"><img src="docs/images/fights.webp" alt="Fights, flips and weapons" width="100%"></a>
 <h3>Fights, flips and weapons</h3>
-<p>25 fighting moves, 4 flips, 3 sword moves and 12 moves for two people, recorded from real people. Add a knife, a sword or a spear.</p>
+<p>25 fighting moves, 4 flips, 3 sword moves and 12 moves for two people, recorded from real people. Add a knife, a sword or a spear. 15 hand signs, and 12 gentle moves for two adults: hugs, kisses, a slow dance. Choose any partner.</p>
 <p><a href="https://buicongnguyen.github.io/human-studio-community/#club">Open Motion →</a></p>
 </td>
 </tr>

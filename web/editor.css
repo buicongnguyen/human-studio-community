@@ -63,6 +63,7 @@ aside{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1
 .cards button{flex-direction:column;gap:0;padding:0 0 6px;overflow:hidden;font-size:12px;line-height:1.2;justify-content:start}
 .cards i{width:100%;aspect-ratio:9/10;margin-bottom:5px;background:url(cast.webp?v=1) calc(var(--n)*100%/7) 0/800% 100% #59637a}
 /* Children: links that look like the cards above. */
+#partner{margin-bottom:12px}
 #kidCards{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #kidCards a{display:flex;flex-direction:column;align-items:center;min-height:44px;padding-bottom:6px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--input);color:inherit;font-size:12px;line-height:1.2;text-align:center;text-decoration:none}
 #kidCards a:hover{border-color:var(--accent)}

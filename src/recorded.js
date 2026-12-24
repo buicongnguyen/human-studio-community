@@ -20,7 +20,7 @@ export function readPack(bytes){
  let from=0,start=0;
  for(const clip of Object.values(head.clips)){
   const n=clip.frames+1;
-  clip.start=start;clip.seconds=clip.frames/head.fps;
+  clip.turns=turns;clip.start=start;clip.seconds=clip.frames/head.fps;
   for(let j=0;j<head.joints.length;j++,start+=4*n)for(let k=0;k<4;k++)for(let i=0,sum=0;i<n;i++,from++){
    sum+=(data[from]|data[from+half]<<8)<<16>>16;
    turns[start+4*i+k]=sum;
@@ -98,9 +98,9 @@ export function recorded(actor,pack){
    if(o.hand&&fists(clip)&&(b.copy(hand(o.hand.slice(0,-4),'fist').get(o.bone)??o.rest))){o.now.copy(world.get(o.bone.parent)).multiply(b);continue}
    if(o.hand&&clip.fingers[o.bone.name]){o.now.copy(palms[o.hand]).multiply(clip.fingers[o.bone.name]).multiply(own[n]);continue}
    if(o.row<0){o.now.copy(world.get(o.bone.parent)||id).multiply(o.rest);continue}
-   const base=clip.start+o.row*(clip.frames+1)*4;b.fromArray(pack.turns,base+row[1][0]*4);o.now.set(0,0,0,0);
+   const base=clip.start+o.row*(clip.frames+1)*4;b.fromArray(clip.turns,base+row[1][0]*4);o.now.set(0,0,0,0);
    for(const [j,w] of row){
-    q.fromArray(pack.turns,base+j*4);const s=q.dot(b)<0?-w:w;
+    q.fromArray(clip.turns,base+j*4);const s=q.dot(b)<0?-w:w;
     o.now.x+=q.x*s;o.now.y+=q.y*s;o.now.z+=q.z*s;o.now.w+=q.w*s;
    }
    o.now.normalize();
@@ -200,6 +200,7 @@ export function recorded(actor,pack){
   }
   return out;
  };
+ play.closed=name=>fists(pack.clips[name]);
  // Another body shape moves the joints: measure rest directions and steps again.
  play.refresh=()=>{rests.clear();locks.clear();closed.clear()};
  return play;

@@ -15,6 +15,8 @@ export function room(){
  const wall=mat(0xe9dfd0);
  put(new T.PlaneGeometry(9,3.2),wall,0,1.6,-2.1,{cast:false});
  put(new T.PlaneGeometry(9,3.2),wall,-3.2,1.6,0,{cast:false,ry:Math.PI/2});put(new T.PlaneGeometry(9,3.2),wall,3.2,1.6,0,{cast:false,ry:-Math.PI/2});
+ // Behind the film camera. From outside it cannot be seen.
+ put(new T.PlaneGeometry(9,3.2),wall,0,1.6,4.5,{cast:false,ry:Math.PI});
  put(new T.BoxGeometry(9,.11,.03),mat(0xfaf6ee),0,.055,-2.08,{cast:false});
  // A window with hills and a bright sky.
  const view=paint(512,512,(c,w,h)=>{const s=c.createLinearGradient(0,0,0,h);s.addColorStop(0,'#8ecbf0');s.addColorStop(.7,'#e4f4fb');c.fillStyle=s;c.fillRect(0,0,w,h);c.fillStyle='#fff';for(const [x,y,r] of [[120,120,34],[160,110,44],[205,125,32],[360,190,26],[392,182,34]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}for(const [y,a,col] of [[350,30,'#a9cf9a'],[400,-26,'#83b878'],[450,18,'#649f62']]){c.fillStyle=col;c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=16)c.lineTo(x,y+a*Math.sin(x/90+y));c.lineTo(w,h);c.fill()}});

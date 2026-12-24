@@ -4,6 +4,7 @@
 import * as T from 'three';
 import {children,parents,child,parent} from './people.js';
 import {costumes} from '../costumes.js';
+import {freeView} from './view.js';
 import {room} from './room.js';
 import {FEEL,between,smooth,timeline,moment,soundsOf,mouthOf,glances,loudness,readStory} from './script.js';
 import {living,blinkAt,accentAt} from '../mouth.js';
@@ -65,6 +66,7 @@ function actors(time){
  return m;
 }
 function camera(shot,cut){
+ if(shot==='own'){shown=shot;view.place();return}
  const p=eye.parent,c=eye.child,wide=cam.aspect>1.2,mid=(p.y+c.y)/2;
  if(shot==='parent'||shot==='child'){
   const a=eye[shot],b=eye[shot==='parent'?'child':'parent'],side=shot==='parent'?1:-1,far=wide?1.55:1.85;
@@ -77,8 +79,10 @@ function camera(shot,cut){
  if(cut||shot!==shown){now.at.copy(goal.at);now.to.copy(goal.to);shown=shot}
  // A slow push towards the people keeps a still shot alive.
  const push=1-.035*smooth((t%6)/6)*Number(playing);
- cam.position.copy(now.to).add(goal.at.clone().sub(goal.to).multiplyScalar(push));now.to.lerp(goal.to,.08);cam.lookAt(now.to);
+ cam.position.copy(now.to).add(goal.at.clone().sub(goal.to).multiplyScalar(push));now.to.lerp(goal.to,.08);cam.lookAt(now.to);view.from(now.to);
 }
+// The first drag takes the camera from where it is. Another choice in the menu gives it back to the film.
+const view=freeView(cam,canvas,()=>{$('shot').value='own'},()=>{if(!playing)draw()});
 function draw(){
  if(!people.parent||!people.child)return;
  const m=actors(t);actors.first??=(actors(t),1);camera($('shot').value==='auto'?m.shot:$('shot').value,!playing);

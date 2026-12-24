@@ -8,29 +8,31 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {dances,fights,flips,swords,pairs,partOf,routine,packFile} from '../src/actions.js';
+import {dances,fights,flips,swords,signs,pairs,couples,partOf,routine,packFile,coupleFile} from '../src/actions.js';
 import {readPack,recorded} from '../src/recorded.js';
 import {codes} from '../src/catalog.js';
 import {project} from '../src/project.js';
 import {hello} from '../src/motion.js';
 const web=name=>readFileSync(new URL('../web/'+name,import.meta.url)),solo=[...dances,...fights,...flips,...swords],all=[...solo,...pairs];
-const pack=readPack(gunzipSync(web(packFile)));
+const [recordings,close]=[packFile,coupleFile].map(f=>readPack(gunzipSync(web(f)))),pack={...recordings,clips:{...recordings.clips,...close.clips}};
 
 test('every name has a recording of the stated length, a source and all translations',()=>{
  const {moves:recipe,pairs:two}=JSON.parse(readFileSync(new URL('../tools/moves/recipe.json',import.meta.url))),credits=web('motion-credits.txt').toString();
  const rows=readFileSync(new URL('../src/languages.js',import.meta.url),'utf8').split('\n').map(l=>l.split('|'));
  assert.deepEqual(Object.keys(pack.clips).sort(),[...all.map(a=>a.id),...pairs.map(a=>a.id+'~2')].sort());
- for(const a of all){
+ assert.deepEqual(Object.keys(close.clips).sort(),couples.flatMap(a=>[a.id,a.id+'~2']).sort());
+ for(const a of [...all,...signs]){
+  assert.equal(rows.find(r=>r[0]===a.label)?.filter(Boolean).length,8,a.label);if(signs.includes(a))continue;
   assert.equal(pack.clips[a.id].seconds,a.once,a.id);assert.ok(a.seconds>=4);
+  if(couples.includes(a)){assert.ok(credits.split('\n').find(l=>/computed, not recorded/.test(l)&&/moves for two/.test(l)).includes(a.label),a.label);continue}
   const name=f=>f.replace(/^.*\/|\.bvh$/g,''),r=two[a.id];
   const from=!r?name(recipe[a.id].file):r.stage?[...new Set(['a','b'].flatMap(k=>[r[k],...r[k].acts||[]].map(t=>name(t.file))))].sort().join(', '):name(r.a)+' and '+name(r.b);
   assert.ok(credits.includes(from+' ('+a.label+')'),a.id);
-  assert.equal(rows.find(r=>r[0]===a.label)?.filter(Boolean).length,8,a.label);
  }
 });
 test('projects keep their move, and old dances become new ones',()=>{
  const open=move=>project({format:'hs-project/1',id:codes[0],move,time:0,keys:hello,style:{},shape:{},gaze:0}).move;
- for(const a of all)assert.equal(open(a.id),a.id);
+ for(const a of [...all,...signs])assert.equal(open(a.id),a.id);
  for(const id of ['Dance','ClubHarbourSalsa','ClubNightMarket','ClubNeonLocks','ClubSidewalkShuffle','ClubSwingExchange','ClubDiscoRelay','ClubPartyRewind','ClubCarnivalLights','ClubTopRockRally','ClubGingaCircle','ClubMidnightCrossover','ClubFestivalFinale'])
   assert.ok(dances.includes(routine(id))&&open(id)===routine(id).id,id);
  for(const id of ['constructor','__proto__','Nothing'])assert.equal(routine(id),undefined);

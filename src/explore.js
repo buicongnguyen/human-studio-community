@@ -124,7 +124,7 @@ function grounding(a){
  const soles=feet.map(f=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y);
  return motion=>{
    // Walk, run and the recorded moves stand on the floor already, and may jump.
-   if(motion==='Walk'||motion==='Run'||routine(motion))return;
+   if(motion==='Walk'||motion==='Run'||routine(motion)&&routine(motion).kind!=='sign')return;
    read();
    const gap=Math.min(...feet.map((f,i)=>v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(inv).y-soles[i]));
    if(motion!=='SitIdle')a.joints.get('Hips')[0].position.y-=T.MathUtils.clamp(gap,-.12,motion==='Skip'?.012:.1);

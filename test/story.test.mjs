@@ -80,3 +80,12 @@ test('a kept story takes only known people and clothes',()=>{
  assert.deepEqual(s.readStory(null,first),first);
  assert.deepEqual(s.readStory({parent:'../x',child:'c06',dress:['toString','pirate'],lines:[{text:'x'.repeat(500),feel:'constructor',who:'parent'}]},first),{...first,dress:['','pirate'],lines:[{who:'child',text:'x'.repeat(160),feel:'calm'}]});
 });
+test('the camera of the viewer stays in the room and keeps its direction',async()=>{
+ const {inside,ROOM}=await import('../src/story/view.js'),to={x:0,y:1.2,z:0};
+ for(const at of [{x:6,y:1.5,z:1},{x:-1,y:1.4,z:-5},{x:.5,y:-2,z:2},{x:1,y:9,z:1}]){
+  const v={...at};inside(v,to);
+  for(const a of ['x','y','z'])assert.ok(v[a]>=ROOM[a][0]-1e-9&&v[a]<=ROOM[a][1]+1e-9,a);
+  const k=(v.x-to.x)/(at.x-to.x);assert.ok(k>0&&k<1);assert.ok(Math.abs((v.z-to.z)-(at.z-to.z)*k)<1e-9);
+ }
+ assert.deepEqual(inside({x:1,y:1.4,z:3},to),{x:1,y:1.4,z:3});
+});

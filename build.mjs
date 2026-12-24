@@ -11,7 +11,7 @@ const banner={js:'/*! Human Studio Community · Original code © 2026 Bui Cong N
 await mkdir('site/outfits',{recursive:true});await mkdir('site/hair',{recursive:true});
 for(const doc of ["LICENSE","ASSET_LICENSE.md","MUSIC_LICENSE.md","EXPORT_LICENSE.md","THIRD_PARTY_NOTICES.md","OUTFIT_CREDITS.md"])await copyFile(doc,'site/'+doc);
 for(const name of ["good-morning-little-village.m4a","good-morning-little-village.mouth.json","good-morning-little-village.lyrics.json",...assets,"motion-credits.txt","rig.html","explore.html",'reel.html','index.html','playground.html','style.css','support.html',
- 'takes.webp','cast.webp','kids.webp','shell.js','showcase.css','editor.css','showcase.js','cover.webp','a06-card.jpg','motion.mp4','GNM-LICENSE.txt','GAIT-LICENSE.txt',
+ 'takes.webp','cast.webp','kids.webp','shell.js','showcase.css','editor.css','showcase.js','cover.webp','a06-card.jpg','motion.mp4','GNM-LICENSE.txt','GAIT-LICENSE.txt','HANDCRAFT-LICENSE.txt',
  'turn-0.webp','turn-1.webp','turn-2.webp','turn-3.webp'])await copyFile('web/'+name,'site/'+name);
 await build({banner,entryPoints:['src/app.js'],outfile:'site/app.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 await copyFile('node_modules/three/LICENSE','site/THREE-LICENSE.txt');

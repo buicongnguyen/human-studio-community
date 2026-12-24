@@ -527,6 +527,36 @@ Salsa for two|Salsa à deux|二人のサルサ|둘이 추는 살사|Salsa đôi|
 Sparring|Entraînement au combat|組手|대련|Đấu tập|Combate de práctica|Luta de treino|对练
 Boxing match|Match de boxe|ボクシングの試合|복싱 경기|Trận quyền Anh|Combate de boxeo|Luta de boxe|拳击赛
 Sword duel|Duel à l’épée|剣の決闘|검 결투|Đấu kiếm|Duelo de espadas|Duelo de espadas|剑术对决
+Hand signs|Signes de la main|ハンドサイン|손동작|Cử chỉ tay|Gestos con las manos|Gestos com as mãos|手势
+Thumbs up|Pouce levé|いいね|엄지척|Giơ ngón cái|Pulgar arriba|Polegar para cima|点赞
+Peace sign|Signe de la paix|ピース|브이|Chữ V|Paz|Paz e amor|比耶
+OK sign|Signe OK|OKサイン|오케이|Dấu OK|Señal de OK|Sinal de OK|OK手势
+Finger heart|Cœur avec les doigts|指ハート|손가락 하트|Tim ngón tay|Corazón con los dedos|Coração com os dedos|手指比心
+Heart with both hands|Cœur avec les mains|両手でハート|양손 하트|Trái tim|Corazón|Coração|双手比心
+Clap|Applaudir|拍手|박수|Vỗ tay|Aplaudir|Aplaudir|鼓掌
+Thank you|Merci|ありがとう|감사|Cảm ơn|Gracias|Obrigado|谢谢
+Point|Montrer du doigt|指さす|가리키기|Chỉ tay|Señalar|Apontar|指
+Stop|Stop|ストップ|멈춰|Dừng lại|Alto|Pare|停
+Come here|Viens ici|おいで|이리 와|Lại đây|Ven aquí|Venha cá|过来
+Take it easy|Du calme|落ち着いて|진정해|Bình tĩnh|Calma|Calma|冷静
+Count down|Compte à rebours|カウントダウン|카운트다운|Đếm ngược|Cuenta atrás|Contagem regressiva|倒数
+Air quotes|Guillemets|引用のしぐさ|따옴표|Ngoặc kép|Comillas|Aspas|引号手势
+Call me|Appelle-moi|電話してね|전화해|Gọi cho tôi|Llámame|Me liga|打电话给我
+Rock on|Rock|ロック|록|Rock|Rock|Rock|摇滚
+Partner|Partenaire|相手|파트너|Bạn diễn|Pareja|Par|搭档
+Choose a partner, then a move.|Choisissez un partenaire, puis un mouvement.|相手を選んでから、動きを選びます。|파트너를 고른 다음 동작을 고르세요.|Chọn bạn diễn, rồi chọn động tác.|Elige una pareja y luego un movimiento.|Escolha um par e depois um movimento.|先选搭档，再选动作。
+Hug|Étreinte|ハグ|포옹|Ôm|Abrazo|Abraço|拥抱
+Long hug|Longue étreinte|長いハグ|긴 포옹|Ôm lâu|Abrazo largo|Abraço longo|长久拥抱
+Kiss on the cheek|Baiser sur la joue|頬にキス|볼 뽀뽀|Hôn má|Beso en la mejilla|Beijo na bochecha|亲脸颊
+Kiss on the forehead|Baiser sur le front|おでこにキス|이마 키스|Hôn trán|Beso en la frente|Beijo na testa|亲额头
+Kiss|Baiser|キス|키스|Hôn|Beso|Beijo|亲吻
+Hold hands|Se tenir les mains|手をつなぐ|손잡기|Nắm tay|Tomarse de las manos|Dar as mãos|牵手
+Slow dance|Slow|スローダンス|슬로 댄스|Khiêu vũ chậm|Baile lento|Dança lenta|慢舞
+Twirl|Tourner sous le bras|くるりと回る|빙글 돌기|Xoay vòng|Giro bajo el brazo|Giro sob o braço|牵手转圈
+Photo together|Photo à deux|一緒に写真|함께 사진|Chụp ảnh chung|Foto juntos|Foto juntos|合影
+Heart together|Cœur à deux|二人でハート|함께 하트|Cùng làm trái tim|Corazón juntos|Coração juntos|一起比心
+Fist bump|Poing contre poing|グータッチ|주먹 인사|Cụng tay|Choque de puños|Soquinho|碰拳
+Bow to each other|Se saluer en s’inclinant|お辞儀し合う|서로 인사|Cúi chào nhau|Saludarse con una reverencia|Curvar-se um ao outro|互相鞠躬
 Strike effects|Effets de frappe|打撃エフェクト|타격 효과|Hiệu ứng ra đòn|Efectos de golpe|Efeitos de golpe|打击特效
 Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
 On|Oui|オン|켬|Bật|Sí|Sim|开

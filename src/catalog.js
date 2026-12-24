@@ -33,7 +33,7 @@ for(const kit of kits)for(const suffix of ['','-lite']){
   ...(bodies[kit.id]?{clay:key+'.clay',android:key+'.android'}:{})});
 }
 export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,info.moves,info.clay,info.android]).flat().filter(Boolean))];
-assets.push('actions.moves');
+assets.push('actions.moves','couples.moves','signs.hands');
 for(const c of catalog)assets.push(c.id+'.costume',c.id+'-lite.costume');
 for(const c of catalog)assets.push(c.id+'.figure');
 assets.push('under.skin');

@@ -4,7 +4,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 // Recorded moves by name. tools/moves/make.mjs wrote web/actions.moves. Sources: web/motion-credits.txt.
-export const packFile='actions.moves';
+import {signList,signSeconds} from './sign-list.js';
+export const packFile='actions.moves',coupleFile='couples.moves';
 // id, label, frames of one pass at 30 per second
 const list=(kind,rows)=>rows.map(([id,label,frames])=>{const once=frames/30;return {
  // Short moves repeat, so that the four-second face timeline never has to run faster.
@@ -25,6 +26,8 @@ export const fights=list('fight',[
 export const flips=list('flip',[
  ['Backflip','Backflip',72],['CartwheelFlip','Cartwheel and backflip',63],['KickFlip','Kick flip',84],['JumpTwist','Jump twist',96]
 ]);
+// A sign with the hands, from src/signs.js. These are made while they play.
+export const signs=list('sign',signList.map(([id,label])=>['Sign'+id,label,30*signSeconds]));
 // These take a weapon into the hand.
 export const swords=list('sword',[
  ['SwordGuard','Guard and cut',120],['SwordAttack','Attack',237],['SwordLunge','Lunge',88]
@@ -35,24 +38,31 @@ export const pairs=list('pair',[
  ['Comfort','Comfort',120],['Protect','Protect',117],['TugOfWar','Pull by the hand',138],['SpinTogether','Spin together',120],
  ['SalsaCouple','Salsa for two',263],['Sparring','Sparring',270],['BoxingMatch','Boxing match',180],['SwordDuel','Sword duel',240]
 ]);
+// Two grown-ups close to each other. Nobody recorded these: tools/moves/couples.mjs made them, src/embrace.js brings them together.
+export const couples=list('pair',[
+ ['Hug','Hug',180],['LongHug','Long hug',240],['CheekKiss','Kiss on the cheek',150],['ForeheadKiss','Kiss on the forehead',180],['Kiss','Kiss',210],
+ ['HoldHands','Hold hands',180],['SlowDance','Slow dance',240],['Twirl','Twirl',180],['PhotoTogether','Photo together',180],['HeartTogether','Heart together',150],
+ ['FistBump','Fist bump',120],['Bow','Bow to each other',120]
+]);
+pairs.push(...couples);
 // Hands that hold another person are empty. Sword moves are never done with an empty hand.
 const staged=new Set(['Sparring','BoxingMatch','SwordDuel']);
 export function weaponFor(id,chosen='none'){
  const act=routine(id),name=act?.id.replace('~2','');
- if(act?.kind==='pair'&&!staged.has(name))return 'none';
+ if(act?.kind==='sign'||act?.kind==='pair'&&!staged.has(name))return 'none';
  return chosen==='none'&&(act?.kind==='sword'||name==='SwordDuel')?'sword':chosen;
 }
 /** Moves with punches, kicks or cuts. */
 export const strikes=id=>{const act=routine(id);return !!act&&(act.kind==='fight'||act.kind==='sword'||staged.has(act.id.replace('~2','')))};
 export const partOf=(id,second)=>second&&routine(id)?.kind==='pair'&&!id.endsWith('~2')?id+'~2':id;
-const all=new Map([...dances,...fights,...flips,...swords,...pairs,...pairs.map(a=>({...a,id:a.id+'~2'}))].map(a=>[a.id,a]));
+const all=new Map([...dances,...fights,...flips,...swords,...signs,...pairs,...pairs.map(a=>({...a,id:a.id+'~2'}))].map(a=>[a.id,a]));
 // Projects saved before December 2026 name dances that were computed, not recorded.
 const old={Dance:'Salsa',ClubHarbourSalsa:'Salsa',ClubNightMarket:'IndianDance',ClubNeonLocks:'ModernDance',ClubSidewalkShuffle:'Charleston',
  ClubSwingExchange:'LindyHop',ClubDiscoRelay:'LindyHop',ClubPartyRewind:'Charleston',ClubCarnivalLights:'IndianStage',
  ClubTopRockRally:'Charleston',ClubGingaCircle:'ModernDance',ClubMidnightCrossover:'Salsa',ClubFestivalFinale:'IndianStage'};
 export const routine=id=>all.get(Object.hasOwn(old,id)?old[id]:id);
 export function addRoutines(menu){
- for(const [label,moves] of [['Dances',dances],['Fighting',fights],['Flips and jumps',flips]]){
+ for(const [label,moves] of [['Dances',dances],['Hand signs',signs],['Fighting',fights],['Flips and jumps',flips]]){
   const group=document.createElement('optgroup');group.label=label;
   for(const a of moves)group.append(new Option(a.label,a.id));
   menu.append(group);

@@ -11,7 +11,7 @@ import {palettes} from './face-color.js';
 import {faceGroups,faceStarts} from './face-shape.js';
 import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
-import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,partOf,weaponFor,routine,strikes} from './actions.js';
+import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,signs as signList,partOf,weaponFor,routine,strikes} from './actions.js';
 import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
 import {arm,weapons} from './weapons.js';
 import {lined} from './lining.js';
@@ -38,6 +38,7 @@ import {character} from './rig.js';
 import * as T from 'three';
 
 import {living,accentAt,blinkAt} from './mouth.js';
+import {isEmbrace,mood,roles} from './embrace.js';
 import {expressions,expression,channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
@@ -55,6 +56,8 @@ for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0
 const labels=catalog.map(c=>c.label);
 const pairs=Object.fromEntries(labels.map((_,i)=>[i+3,pairFor(i+3)]));
 const characters=[];
+// In a hug the taller one has another part than the smaller one. The height slider counts, too.
+const tall=i=>catalog[i-3].height*(1+(bodyEditor.get(i-3)?.height||0)*.00075),cast2=(i,move)=>roles(pairs[i],move,tall);
 let inspection=null,comparing=false,redo=[],which=3, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
 const realistic={mode:'Studio',rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
@@ -88,7 +91,7 @@ new MutationObserver(()=>{
 const follow=new T.Vector3(),airSize=new T.Vector3();
 function draw(){
  if($('shot').classList.contains('preview'))return;
- const pair=pairs[which];
+ const pair=cast2(which,realistic.move);
  $('take').textContent=comparing?pair.map(i=>labels[i-3].split(' ')[0]).join('  /  '):labels[which-3];
  const vocal=song?.active?song.sample():null;
  const round=vocal?Math.min(vocal.open,vocal.round):0;
@@ -104,7 +107,8 @@ function draw(){
    c.root.position.set(comparing&&!together?(pair.indexOf(j)-.5)*(inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
-   c.pose(pose,seconds,j>=3?{...settings,move:partOf(settings.move,pair.indexOf(j)===1)}:settings);
+   const second=pair.indexOf(j)===1,close=together&&!vocal&&isEmbrace(settings.move)?mood(settings.move,seconds,second,pose):null;
+   c.pose(close?.values??pose,seconds,j>=3?{...settings,...(close&&{pucker:close.pucker}),move:partOf(settings.move,second)}:settings);
    if(j>=3)arm(c,weaponFor(settings.move,settings.weapon));
  });
  if(together&&pair.every(i=>characters[i]?.touch))meet(...pair.map(i=>characters[i]),settings.move,seconds);
@@ -369,7 +373,7 @@ $('models').onchange=async e=>{
    if(files.get(id)!==file&&characters[id]){
      characters[id].dispose();scene.remove(characters[id].root);delete characters[id];
    }
-   files.set(id,file);
+   files.set(id,file);pairs[id]=pairFor(id);
   }
   markEditions();
   if(ready.size)await select(ready.has(3)?3:4,ready.size===2);
@@ -390,8 +394,8 @@ function preview(){
 }
 
 const change=changes(()=>syncTools()),WAIT='Wait until the character is ready.';
-const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),duets=choices($('duets'),perform);
-const actions=[poses,dances,fights,flips,swords,duets];
+const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),duets=choices($('duets'),perform),signs=choices($('signs'),perform);
+const actions=[poses,dances,signs,fights,flips,swords,duets];
 const still=[['Still','A-pose'],['TPose','T-pose']];
 poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
 const spring=choices($('bounce'),name=>{setBounce(name);draw()});
@@ -402,6 +406,14 @@ for(const a of flipList)flips.add(a.id,a.label);
 for(const a of swordList)swords.add(a.id,a.label);
 const air=choices($('strikes'),name=>{setStrikes(name==='on');draw()});air.fill([['on','On'],['off','Off']]);air.value=strikesOn()?'on':'off';
 for(const a of duetList)duets.add(a.id,a.label);
+for(const a of signList)signs.add(a.id,a.label);
+// The second person of the moves for two. Everybody can be with everybody.
+const partner=choices($('partner'),id=>{pairs[which]=[which,+id];select(which,true)});
+for(const [i,c] of catalog.entries()){const face=document.createElement('i');face.style.setProperty('--n',i);partner.add(i+3,c.label,face)}
+function with2(i){
+ partner.value=pairs[i].find(id=>id!==i);
+ partner.each((button,key)=>{button.hidden=+key===i;button.disabled=files.has(i)||files.has(+key)});
+}
 const weapon=choices($('weapon'),kind=>{setWeapon(kind);draw()});
 weapon.fill([['none','None'],['knife','Knife'],['sword','Sword'],['spear','Spear']]);weapon.value='none';
 function setWeapon(kind){realistic.weapon=weapon.value=weapons.includes(kind)?kind:'none'}
@@ -429,6 +441,7 @@ async function select(i,pair=false){
  stop();
  try{
   const list=pair?pairs[i]:[i];
+  with2(i);
   let plain=false,lost=false;
   cast.value=i;
   for(const id of list){
@@ -512,6 +525,7 @@ async function perform(next){
   if(realistic.move!==next)return;
  }
  setMove(next);seek(0);
+ if(kind==='pair'&&comparing)message('Two people together.');
  if(!standing(next))$('play').click();
 }
 function contact(on){
@@ -674,7 +688,7 @@ async function saveRig(animated,vrm=false,pack=false){
  }
  if(animated&&!keep())return;
  const id=which;
- const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=partOf(realistic.move,pairs[id].indexOf(id)===1),weapon=realistic.weapon,gaze=realistic.contact?0:realistic.gaze;
+ const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=partOf(realistic.move,cast2(id,realistic.move).indexOf(id)===1),weapon=realistic.weapon,gaze=realistic.contact?0:realistic.gaze;
  const track=structuredClone(keys),start=rest.value;
  exporting=true;syncTools();
  message('Preparing your file…');

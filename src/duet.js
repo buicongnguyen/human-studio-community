@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: MPL-2.0 */
 import * as T from 'three';
 import {reach} from './arms.js';
+import {isEmbrace,embrace} from './embrace.js';
 // Two people recorded together. Our characters have other arms than the recorded people, so
 // their hands would miss each other. The recording says when hands meet. How they meet is solved
 // here, on the hands that we have: palm on palm, turned to each other, with the fingers closed.
@@ -23,7 +24,7 @@ export function palm(actor,hand){
  if(hand.startsWith('Left'))out.negate();
  return {point:wrist.clone().addScaledVector(long,.72).addScaledVector(out,.17*size),out,fingers:long.normalize(),wrist,size};
 }
-function rotate(actor,hand,by,weight){
+export function rotate(actor,hand,by,weight){
  const b=bone(actor,hand);b.parent.getWorldQuaternion(inverse);
  turn.slerpQuaternions(none,by,weight);
  b.quaternion.premultiply(all.copy(inverse).invert().multiply(turn).multiply(inverse));b.updateWorldMatrix(false,true);
@@ -36,7 +37,7 @@ function rest(one,two,a,b,weight){
  const now=palm(two,b),size=.07*one.home.y*one.model.getWorldScale(V()).y;
  reach(two,b.slice(0,-4),now.wrist.addScaledVector(centre.addScaledVector(way,size).sub(now.point),weight));
 }
-function hold(one,two,a,b,kind,weight){
+export function hold(one,two,a,b,kind,weight){
  const sides=[[one,a],[two,b]],[p,q]=sides.map(s=>palm(...s));
  // The two palms look at each other along one line, half way between what both hands do already.
  const line=p.out.clone().sub(q.out);
@@ -61,6 +62,7 @@ function hold(one,two,a,b,kind,weight){
  if(kind==='clasp')for(const [actor,hand] of sides)for(const [b,fist] of actor.fist(hand.slice(0,-4),'grip'))b.quaternion.slerp(fist,(/Thumb/.test(b.name)?.35:.5)*weight);
 }
 export function meet(one,two,move,time){
+ if(isEmbrace(move))return embrace(one,two,move,time);
  const list=one.touch(move,time);
  for(const c of [one,two]){
   const hips=bone(c,'Hips'),k=closer[move]||1;
