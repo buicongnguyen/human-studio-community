@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
-import {drape} from './hem.js';
+import {drape,follow} from './hem.js';
 import {chinDepth,formShift,mergeFace,neckHold,openLids} from './face-shape.js';
 import {joinNormals,keepSmooth,shadeSmooth,smoothJoins} from './seams.js';
 export const groups={
@@ -228,6 +228,8 @@ export function fitBody(actor,data,source){
      a[i+2]+=.004*w;
    }
  }
+ const legs=parts.find(p=>p.id==='leggings-sport');
+ if(legs?.geometry.attributes.skinWeight)follow(parts.find(p=>p.id==='body').geometry,legs.geometry);
  const shorts=parts.find(p=>p.id==='base-shorts');
  const denim=parts.find(p=>p.id==='shorts-denim');
  const waist=denim?.geometry.boundingBox.max.y;

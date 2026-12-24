@@ -63,6 +63,23 @@ The main editor has six steps: **Character**, **Body**, **Face**, **Motion**, **
 - Face colors and shape are saved with the character and in project files, and appear in Explore, GLB and VRM. **Reset wardrobe** leaves them alone. Under White Clay and Android they apply to the head only.
 - When you match a face to a photo, the skin tone is compared with the character’s own skin first, so a photo of the same tone leaves the color as it was.
 
+## Costumes
+
+- **Character → Costume** has ten designs for all eight characters: Superhero, Santa, Pirate, Chef, Knight, Astronaut, Wolf, Angel, Kimono and Hoodie. Choose the worn one again to take it off.
+- A costume follows the body sliders and every motion. Capes and tails swing on screen; a saved file holds the skeleton motion only. GLB, moving GLB and VRM contain the costume with its own textures.
+- The choice is saved with the character and in project files, and appears in Explore. Top and bottom colors are switched off meanwhile. White Clay and Android wear no costume.
+- In a fast run, feet can show through the front of the long kimono.
+- To add a design, write one entry in `src/costumes.js`: colors for sleeves and trousers, a drawing for the front and the back, and a list of extra parts from `src/tailor.js`.
+
+## Family Story
+
+[Family Story](https://buicongnguyen.github.io/human-studio-community/story.html) is a separate page with a room, one parent (mother A06 or father M01) and one child of 4, 7 or 11 years, girl or boy.
+
+- Write four lines; the child and the parent take turns. Choose a feeling for each line. The mouth, the gestures and the camera follow the speaker.
+- Each line can use the voice of your device, a recording from the microphone or a sound file. Browsers do not let a page record the voice of the device, so **Save video** contains recordings and sound files, not the device voice. The sound stays in the browser.
+- The story is kept in this browser. Recordings and sound files are not kept after a reload.
+- The children are always dressed and have no body controls. Their sizes come from published surveys, see [ASSET_LICENSE.md](../ASSET_LICENSE.md).
+
 ## Portrait fitting
 
 **[Face Fit · Photo to 3D](https://buicongnguyen.github.io/human-studio-community/fit.html)**: Character or Face → Face from a photo opens a separate A06 workspace. **Use in Studio** puts the fitted face, hair and colors on A06 in the editor, where clothes, body, colors, motion, Explore, projects and exports work on it. Face from a photo opens it again for changes. The fit is saved on this device as measurements, colors and faint skin detail, without the photo. A project file holds the same data. Reset face fit removes it. Choose a front-facing JPEG, PNG or WebP of one person (up to 12 MB, 24 MP), then **Fit face & hair**. Start with open eyes, closed lips and even lighting. Use Contours to inspect measurements, or choose Same hair to isolate geometry. Face shape controls deformation from the A06 base. Extra crown adds 0–6 mm to the upper hair surface (default 2 mm). Open **Appearance** to adjust Color, Detail and Makeup. Select a region, then edit the swatch or choose **Pick from photo** and tap the original. Reset one region with **Reset color**, or **Restore automatic** for the whole palette. Uncheck **Use portrait materials** to compare with the earlier tint on the same fitted shape. Camera and expression buttons affect preview only; GLB (A-pose or T-pose) and VRM export the fitted, styled A06 at rest, not changes in the main editor.
@@ -123,7 +140,7 @@ Use WASD or arrows and Shift, or drag the left stick and toggle Run. Drag the sc
 
 ## Dances and fighting moves
 
-[Try a dance](https://buicongnguyen.github.io/human-studio-community/#club) → Play. Under Motion → Dances choose one of six recorded dances, then optionally start a song; the dance continues at its own tempo, not matched to the beat. Under Fighting there are 18 martial arts moves. All were recorded from real people, then trimmed, smoothed and looped. While they play, a foot that carries weight is held on its spot, whatever the body shape. Short moves repeat, so that the expression timeline keeps at least four seconds. `node tools/moves/make.mjs` rebuilds the file from the recordings, which are not in this repository; the recipe is in tools/moves/recipe.json.
+[Try a dance](https://buicongnguyen.github.io/human-studio-community/#club) → Play. Under Motion → Dances choose one of six recorded dances, then optionally start a song; the dance continues at its own tempo, not matched to the beat. Under Fighting there are 25 martial arts moves, followed by four flips and jumps, three sword moves and twelve moves for two people. All were recorded from real people, then trimmed, smoothed and looped. While they play, a foot that carries weight is held on its spot, whatever the body shape. Short moves repeat, so that the expression timeline keeps at least four seconds. `node tools/moves/make.mjs` rebuilds the file from the recordings, which are not in this repository; the recipe is in tools/moves/recipe.json.
 
 ## Try the expression editor
 

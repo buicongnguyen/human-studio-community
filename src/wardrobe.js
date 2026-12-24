@@ -10,6 +10,8 @@ import {bodyOf} from './bodies.js';
 import {android} from './android.js';
 import {clay} from './clay.js';
 import {tank} from './sport.js';
+import {costumed} from './costume.js';
+import {costumes} from './costumes.js';
 import {shadeSmooth} from './seams.js';
 import {finishLook,releaseImage} from './finish.js';
 import {settleHair} from './scalp.js';
@@ -46,6 +48,11 @@ async function human(src,style){
   const {outfit,footwear,...look}=style;
   const actor=await human(src,look);
   try{return await tank(actor,lookup(src),style)}catch(e){actor.dispose();throw e}
+ }
+ if(Object.hasOwn(costumes,style.outfit||'')){
+  const {outfit,footwear,shirt,bottom,...look}=style;
+  const actor=await human(src,look);
+  try{return await costumed(actor,lookup(src),outfit)}catch(e){actor.dispose();throw e}
  }
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.

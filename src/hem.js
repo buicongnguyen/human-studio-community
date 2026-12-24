@@ -38,3 +38,25 @@ export function drape(top,shorts,scale,loose=1){
  }
  a.needsUpdate=true;shadeSmooth(top);bounds(top);
 }
+// The skin at a waistband follows the hips and thighs like the cloth on it, or
+// a strong step pushes one through the other. Both are in bind pose here.
+export function follow(skin,cloth){
+ const {position:p,skinIndex:b,skinWeight:w}=skin.attributes,q=cloth.attributes.position,{skinIndex:cb,skinWeight:cw}=cloth.attributes;
+ if(!cloth.boundingBox)cloth.computeBoundingBox();
+ const top=cloth.boundingBox.max.y,low=top-.2,high=top+.045,near=[];
+ for(let i=0;i<q.count;i++)if(q.getY(i)>low-.03)near.push(i);
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(y<low||y>high||Math.abs(x)>.21)continue;
+  // The band is not level, so measure from the cloth and not from its top.
+  const best=near.map(j=>[(q.getX(j)-x)**2+(q.getY(j)-y)**2+(q.getZ(j)-z)**2,j]).sort((a,b)=>a[0]-b[0]).slice(0,4);
+  const share=(1-T.MathUtils.smoothstep(Math.sqrt(best[0][0]),.012,.06))*T.MathUtils.smoothstep(y,low,low+.05);
+  if(!share)continue;
+  const sum=new Map(),add=(bone,v)=>v&&sum.set(bone,(sum.get(bone)||0)+v);
+  let all=0;for(const n of best)all+=n[2]=1/(n[0]+1e-6);
+  for(let k=0;k<4;k++){add(b.getComponent(i,k),w.getComponent(i,k)*(1-share));for(const [,j,part] of best)add(cb.getComponent(j,k),cw.getComponent(j,k)*share*part/all)}
+  const list=[...sum].sort((a,b)=>b[1]-a[1]).slice(0,4),total=list.reduce((s,v)=>s+v[1],0);
+  for(let k=0;k<4;k++){b.setComponent(i,k,list[k]?.[0]??0);w.setComponent(i,k,(list[k]?.[1]??0)/total)}
+ }
+ b.needsUpdate=w.needsUpdate=true;
+}

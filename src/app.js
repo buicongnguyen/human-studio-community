@@ -14,6 +14,7 @@ import {meet} from './duet.js';
 import {choices} from './choices.js';
 import {changes} from './change.js';
 import {catalog,pairFor,wardrobe,bodies} from './catalog.js';
+import {costumes} from './costumes.js';
 import {singer} from './song.js';
 import {secondaryMotion,bounce,setBounce} from './secondary-motion.js';
 import {dressed} from './wardrobe.js';
@@ -694,6 +695,13 @@ for(const key of ['haircut','outfit','footwear'])clothes[key]=choices($(key),v=>
  changeLook(style);
 });
 clothes.footwear.fill([['shoes','Sneakers'],['bare','Barefoot']]);
+// A costume takes the place of the outfit. A click on the worn one takes it off.
+const inCostume=style=>Object.hasOwn(costumes,style?.outfit||'');
+const costumeButtons=choices($('costume'),v=>{
+ const {footwear,outfit,...style}=looks[which-3];
+ changeLook(outfit===v?style:{...style,outfit:v});
+});
+costumeButtons.fill(Object.entries(costumes).map(([k,c])=>[k,c.label]));
 const own=key=>key==='footwear'?'shoes':catalog[which-3][key==='haircut'?'hair':'kit'];
 // Presets for the face. "Original" removes the setting.
 const tones={};
@@ -751,6 +759,8 @@ function syncStyle(){
  if(!colors||files.has(which))return;
  $('footwearRow').hidden=colors.outfit!=='tank'||!!colors.bodyMode;
  for(const key in clothes)clothes[key].value=colors[key]||own(key);
+ costumeButtons.value=inCostume(colors)?colors.outfit:null;if(inCostume(colors))clothes.outfit.value=null;
+ for(const key of ['shirt','bottom'])$('color-'+key).disabled=inCostume(colors)||!!worn();
  for(const key of channelsStyle){
   $('color-'+key).value=colors[key]||'#ffffff';
   $('color-'+key).parentElement.classList.toggle('plain',!colors[key]);
@@ -780,7 +790,7 @@ function setStyle(colors){
 for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[which-3],[key]:e.target.value});
 function lookControls(on){
  for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button,#faceLook button,#faceLook input'))
-  el.disabled=!on||worn()&&(!!el.closest('#outfit')||['color-shirt','color-bottom'].includes(el.id));
+  el.disabled=!on||worn()&&(!!el.closest('#outfit,#costume')||['color-shirt','color-bottom'].includes(el.id))||inCostume(looks[which-3])&&['color-shirt','color-bottom'].includes(el.id);
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
 async function changeLook(style,chosen=false){

@@ -3,7 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {assets} from './src/catalog.js';
+import {assets,storyFiles} from './src/catalog.js';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const routes={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css','/support.html':'text/html','/THREE-LICENSE.txt':'text/plain','/hello.json':'application/json','/listen.json':'application/json'};
@@ -32,6 +32,8 @@ for(const variant of ['internal','nosimd_internal']){
  routes['/vision_wasm_'+variant+'.js']='text/javascript';
  routes['/vision_wasm_'+variant+'.wasm']='application/wasm';
 }
+Object.assign(routes,{'/story.html':'text/html','/story.css':'text/css','/story.js':'text/javascript','/story.moves':'application/octet-stream'});
+for(const file of storyFiles)routes['/'+file]='model/gltf-binary';
 const port=Number(process.env.PORT||4173);
 createServer(async(req,res)=>{
  const url=req.url.split('?')[0],path=url==='/'?'/index.html':url;

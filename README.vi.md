@@ -1,12 +1,82 @@
-# Human Studio Community
+<h1 align="center">Human Studio Community</h1>
+<p align="center"><b>Mặc đồ, tạo chuyển động và quay phim nhân vật 3D ngay trong trình duyệt.</b><br>Không cần cài đặt hay tạo tài khoản. Dùng được trên máy tính và điện thoại. Lưu thành GLB có khung xương, avatar VRM hoặc video.</p>
+<p align="center"><a href="https://buicongnguyen.github.io/human-studio-community/"><b>Mở trình chỉnh sửa</b></a> · <a href="https://buicongnguyen.github.io/human-studio-community/story.html">Chuyện gia đình</a> · <a href="https://buicongnguyen.github.io/human-studio-community/fit.html">Face Fit</a> · <a href="https://buicongnguyen.github.io/human-studio-community/rig.html">Auto Rig Lite</a> · <a href="https://buicongnguyen.github.io/human-studio-community/explore.html">Khám phá công viên</a></p>
+<p align="center"><a href="README.md">English</a> · <b>Tiếng Việt</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-[English](README.md) · **Tiếng Việt** · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
+<p align="center"><a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/hero.webp" alt="Ba đoạn từ trình chỉnh sửa: hai phụ nữ nhảy cùng nhau, siêu anh hùng chạy với áo choàng, hai người đàn ông đấu tập" width="100%"></a></p>
 
-Tùy chỉnh nhân vật 3D có sẵn khung xương và tạo chuyển động ngay trên trình duyệt máy tính hoặc điện thoại. Bạn có thể bắt đầu với một nhân vật mẫu, tạo khuôn mặt từ ảnh chân dung hoặc gắn khung xương cho tệp GLB của mình. Đây là **ba công cụ riêng**, mỗi công cụ có cách xuất tệp khác nhau.
+## Bạn có thể làm gì
 
-[Mở trình chỉnh sửa](https://buicongnguyen.github.io/human-studio-community/) · [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) · [Auto Rig Lite](https://buicongnguyen.github.io/human-studio-community/rig.html) · [Khám phá công viên](https://buicongnguyen.github.io/human-studio-community/explore.html)
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/story.html"><img src="docs/images/story.webp" alt="Phim ngắn về gia đình" width="100%"></a>
+<h3>Phim ngắn về gia đình</h3>
+<p>Viết lời thoại cho cha mẹ và con. Hai nhân vật nói chuyện, cử động tay, nhìn nhau, và bạn lưu lại thành video.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/story.html">Thử Chuyện gia đình →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/#club"><img src="docs/images/fights.webp" alt="Đánh võ, nhào lộn và vũ khí" width="100%"></a>
+<h3>Đánh võ, nhào lộn và vũ khí</h3>
+<p>25 động tác võ, 4 động tác nhào lộn, 3 động tác kiếm và 12 động tác hai người, ghi từ người thật. Có thể thêm dao, kiếm hoặc giáo.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/#club">Mở Động tác →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/face.webp" alt="Khuôn mặt mới" width="100%"></a>
+<h3>Khuôn mặt mới</h3>
+<p>Kéo các vòng tròn trên khuôn mặt, hoặc chọn màu da, mắt, môi và má.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/">Mở trình chỉnh sửa →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/fit.html"><img src="docs/face-fit/pair-07.webp" alt="Khuôn mặt từ ảnh" width="100%"></a>
+<h3>Khuôn mặt từ ảnh</h3>
+<p>Dùng ảnh chân dung, video ngắn hoặc máy ảnh. Hình của bạn ở lại trong trình duyệt. Trái: bản cơ bản. Phải: Face Fit.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/fit.html">Thử Face Fit →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/?body=android#a06"><img src="docs/images/bodies.webp" alt="Người thật, tượng đất sét hoặc người máy" width="100%"></a>
+<h3>Người thật, tượng đất sét hoặc người máy</h3>
+<p>Ba kiểu cơ thể trên cùng bộ xương 112 khớp, dành cho A06 và M01.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/?body=android#a06">Xem người máy →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/rig.html"><img src="docs/images/rig.webp" alt="Khung xương cho mô hình của bạn" width="100%"></a>
+<h3>Khung xương cho mô hình của bạn</h3>
+<p>Auto Rig Lite thêm 21 xương thân vào tệp GLB tĩnh. Đang thử nghiệm.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/rig.html">Thử Auto Rig Lite →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/explore.html"><img src="docs/images/park.webp" alt="Dạo công viên" width="100%"></a>
+<h3>Dạo công viên</h3>
+<p>Đưa nhân vật đi dạo bằng bàn phím hoặc cần điều khiển cảm ứng.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/explore.html">Khám phá công viên →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/phone.webp" alt="Tất cả trên điện thoại" width="100%"></a>
+<h3>Tất cả trên điện thoại</h3>
+<p>Cùng các công cụ đó, nút lớn và không phải cuộn ngang.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/">Mở trên điện thoại →</a></p>
+</td>
+</tr>
+</table>
+
+### Mười bộ hóa trang cho mọi nhân vật
+
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/costumes.webp" alt="Mười bộ hóa trang cho mọi nhân vật" width="100%"></a>
+
+Siêu anh hùng, ông già Noel, cướp biển, đầu bếp, hiệp sĩ, phi hành gia, sói, thiên thần, kimono và áo hoodie. Cả tám nhân vật đều mặc được, trang phục thay đổi theo các thanh chỉnh cơ thể và có trong tệp GLB, VRM. Áo choàng và đuôi đung đưa theo chuyển động trên màn hình. Chọn trong **Nhân vật → Hóa trang**.
+
+**Chuyện gia đình:** chọn mẹ hoặc cha và một bé 4, 7 hoặc 11 tuổi, viết bốn câu thoại rồi chọn quần áo hoặc đồ hóa trang. Kích thước của các bé dựa trên một khảo sát đã công bố với 4.027 trẻ em. Lời thoại có thể dùng giọng đọc của máy, giọng bạn tự thu hoặc tệp âm thanh. Trình duyệt không cho phép trang web ghi lại giọng đọc của máy, nên video đã lưu chỉ có giọng tự thu và tệp âm thanh của bạn. Trang này hiện chỉ có giao diện tiếng Anh.
 
 ## Thử với nhân vật có sẵn
+
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/editor.webp" alt="Trình chỉnh sửa đang mở bước Động tác, A08 nhảy Lindy hop" width="100%"></a>
 
 Chọn **Phát bài hát** ở màn hình đầu tiên để xem A06 hát *Good Morning, Little Village*. Kéo để xoay góc nhìn, chụm hai ngón tay hoặc lăn chuột để thu phóng. Để chuyển sang tiếng Việt, chọn biểu tượng quả địa cầu bên cạnh nút đổi giao diện sáng/tối.
 
@@ -25,7 +95,7 @@ Bạn cũng có thể chọn [Đất sét trắng](https://buicongnguyen.github.
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) mở một trang riêng dùng nhân vật nền A06. Chọn ảnh một người nhìn thẳng, đủ sáng và không bị bóng đổ mạnh (JPEG, PNG hoặc WebP, tối đa 12 MB và 24 megapixel). Nhấn **Fit face & hair**, sau đó chỉnh màu và chi tiết trong **Appearance**.
 
-Công cụ điều chỉnh hình dạng khuôn mặt trên mô hình có sẵn, đồng thời ước lượng kiểu tóc và màu sắc. Chiều sâu và các phần bị che khuất là kết quả suy đoán từ một ảnh, không phải dữ liệu quét 3D. Hãy xuất nhân vật ở tư thế nghỉ ngay trong Face Fit. Kết quả không tự chuyển sang trình chỉnh sửa chính.
+Công cụ điều chỉnh hình dạng khuôn mặt trên mô hình có sẵn, đồng thời ước lượng kiểu tóc và màu sắc. Chiều sâu và các phần bị che khuất là kết quả suy đoán từ một ảnh, không phải dữ liệu quét 3D. Bạn cũng có thể dán ảnh, thả tệp, dán liên kết tới ảnh, chọn **Video** ngắn hoặc dùng **Camera**. Nhấn **Use in Studio** để đưa khuôn mặt lên A06 trong trình chỉnh sửa, hoặc xuất nhân vật ở tư thế nghỉ ngay tại trang này.
 
 Lần đầu sử dụng, trình duyệt tải các mô hình nhận diện từ Google. Ảnh được xử lý trong thẻ trình duyệt hiện tại. Chỉ dùng ảnh bạn có quyền sử dụng. Tệp xuất không chứa ảnh gốc nhưng có thể giữ lại những đặc điểm của người trong ảnh.
 
@@ -68,6 +138,7 @@ Trong trình chỉnh sửa, hãy thoát chế độ so sánh, chọn **một nh�
 |---|---|---|
 | Chỉnh sửa tiếp | Lưu dự án | Tệp thiết lập `.studio.json`, không phải mô hình. **Chép liên kết** chỉ chia sẻ giao diện ban đầu, không kèm các thay đổi. |
 | Mở trong phần mềm 3D | Nhân vật đứng yên / chuyển động · GLB | Mô hình có xương, tùy chọn kèm một điệu nhảy hoặc bốn giây chuyển động có sẵn và các khung khóa biểu cảm. Không kèm âm thanh hay chuyển động nhập từ ngoài. |
+| Dùng trong game | Võ sĩ cho game · GLB | Một nhân vật có xương với 25 động tác võ, mỗi động tác là một clip có tên riêng. |
 | Dùng làm avatar | Avatar · VRM | VRM 1.0 ở tư thế chữ T, 54 khớp được ánh xạ theo chuẩn humanoid và chín biểu cảm cài sẵn. |
 | Ghi lại màn trình diễn | Quay video | Tối đa 90 giây kèm bài hát đang phát. Định dạng WebM hoặc MP4 tùy trình duyệt. |
 

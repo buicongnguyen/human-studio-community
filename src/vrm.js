@@ -30,7 +30,7 @@ export function tPose(model){
   if(!mesh.isSkinnedMesh)return;
   rigs.add(mesh.skeleton);
   const g=mesh.geometry,p=g.attributes.position,v=new T.Vector3();
-  const soft=!mesh.shade&&/^mesh_(tee-|base-top|body|android-)/.test(mesh.name);
+  const soft=!mesh.shade&&/^mesh_(tee-|sweater-|costume-|base-top|body|android-)/.test(mesh.name);
   const joins=soft&&smoothJoins([p.array,g.attributes.normal.array]);
   for(let i=0;i<p.count;i++){
    mesh.applyBoneTransform(i,v.fromBufferAttribute(p,i));

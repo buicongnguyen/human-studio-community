@@ -32,7 +32,9 @@ for(const kit of kits)for(const suffix of ['','-lite']){
 }
 export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,info.moves,info.clay,info.android]).flat().filter(Boolean))];
 assets.push('actions.moves');
+for(const c of catalog)assets.push(c.id+'.costume',c.id+'-lite.costume');
 for(const c of catalog)if(c.family==='female')assets.push(c.id+'.sport',c.id+'-lite.sport');
+export const storyFiles=['k04f','k04f-costume','k04m','k07f','k07m','k11f','k11m'].map(id=>'kids/'+id+'.glb');
 export const lookup=src=>files.get(src);
 export function row(id){return catalog.find(c=>c.id===id)}
 export function pairFor(index){

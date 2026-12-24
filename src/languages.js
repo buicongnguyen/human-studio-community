@@ -16,6 +16,19 @@ View|Vue|ビュー|보기|Góc nhìn|Vista|Vista|视角
 Alignment grid|Grille d’alignement|グリッド|격자|Lưới căn chỉnh|Cuadrícula|Grade de alinhamento|对齐网格
 Save viewport PNG|Enregistrer la vue en PNG|ビューをPNGで保存|화면을 PNG로 저장|Lưu ảnh PNG|Guardar vista en PNG|Salvar vista em PNG|保存视图为 PNG
 Timeline|Chronologie|タイムライン|타임라인|Dòng thời gian|Línea de tiempo|Linha do tempo|时间轴
+Costume|Costume|コスチューム|코스튬|Hóa trang|Disfraz|Fantasia|服装造型
+Superhero|Super-héros|スーパーヒーロー|슈퍼히어로|Siêu anh hùng|Superhéroe|Super-herói|超级英雄
+Santa|Père Noël|サンタ|산타|Ông già Noel|Papá Noel|Papai Noel|圣诞老人
+Pirate|Pirate|海賊|해적|Cướp biển|Pirata|Pirata|海盗
+Chef|Chef cuisinier|シェフ|요리사|Đầu bếp|Chef|Chef de cozinha|厨师
+Knight|Chevalier|騎士|기사|Hiệp sĩ|Caballero|Cavaleiro|骑士
+Astronaut|Astronaute|宇宙飛行士|우주비행사|Phi hành gia|Astronauta|Astronauta|宇航员
+Wolf|Loup|オオカミ|늑대|Sói|Lobo|Lobo|狼
+Angel|Ange|天使|천사|Thiên thần|Ángel|Anjo|天使
+Kimono|Kimono|着物|기모노|Kimono|Kimono|Quimono|和服
+Hoodie|Sweat à capuche|パーカー|후드티|Áo hoodie|Sudadera|Moletom|连帽衫
+Family story|Histoire en famille|家族のお話|가족 이야기|Chuyện gia đình|Historia en familia|História em família|家庭故事
+Two people talk to each other in a small film|Deux personnes discutent dans un petit film|二人が会話する短い映像|두 사람이 대화하는 짧은 영상|Hai người trò chuyện trong một phim ngắn|Dos personas conversan en un cortometraje|Duas pessoas conversam em um curta|两个人对话的小短片
 Expression timeline ready.|Chronologie des expressions prête.|表情のタイムラインを再生できます。|표정 타임라인 준비 완료.|Đã sẵn sàng phát biểu cảm.|Secuencia de expresiones lista.|Sequência de expressões pronta.|表情时间轴已就绪。
 Body preset|Préréglage du corps|体型プリセット|체형 프리셋|Mẫu cơ thể|Tipo de cuerpo|Tipo de corpo|体型预设
 Facial expressions|Expressions du visage|表情|얼굴 표정|Biểu cảm khuôn mặt|Expresiones faciales|Expressões faciais|面部表情

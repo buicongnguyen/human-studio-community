@@ -1,12 +1,82 @@
-# Human Studio Community
+<h1 align="center">Human Studio Community</h1>
+<p align="center"><b>在浏览器里给 3D 人物换装、做动作、拍视频。</b><br>无需安装，无需账号，电脑和手机都能用。可保存为带骨骼的 GLB、VRM 虚拟形象或视频。</p>
+<p align="center"><a href="https://buicongnguyen.github.io/human-studio-community/"><b>打开编辑器</b></a> · <a href="https://buicongnguyen.github.io/human-studio-community/story.html">家庭故事</a> · <a href="https://buicongnguyen.github.io/human-studio-community/fit.html">Face Fit</a> · <a href="https://buicongnguyen.github.io/human-studio-community/rig.html">Auto Rig Lite</a> · <a href="https://buicongnguyen.github.io/human-studio-community/explore.html">逛公园</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>简体中文</b></p>
 
-[English](README.md) · [Tiếng Việt](README.vi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **简体中文**
+<p align="center"><a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/hero.webp" alt="编辑器中的三个画面：两位女性共舞，披风飘动的超级英雄在奔跑，两位男性在对练" width="100%"></a></p>
 
-在电脑或手机浏览器中编辑带骨骼的 3D 角色并制作动画。你可以从内置角色开始，也可以用一张正面照调整脸型，或为自己的 GLB 模型添加简易骨骼。**这三个工具相互独立**，导出选项也不同。
+## 你可以做什么
 
-[打开编辑器](https://buicongnguyen.github.io/human-studio-community/) · [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) · [Auto Rig Lite](https://buicongnguyen.github.io/human-studio-community/rig.html) · [逛公园](https://buicongnguyen.github.io/human-studio-community/explore.html)
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/story.html"><img src="docs/images/story.webp" alt="家庭小短片" width="100%"></a>
+<h3>家庭小短片</h3>
+<p>写下父母和孩子的对话，两个人就会边说边做手势，彼此对视。完成后可保存为视频。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/story.html">试试家庭故事 →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/#club"><img src="docs/images/fights.webp" alt="格斗、空翻和武器" width="100%"></a>
+<h3>格斗、空翻和武器</h3>
+<p>25 个格斗动作、4 个空翻、3 个剑术动作和 12 个双人动作，全部录自真人。还可以手持匕首、剑或长矛。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/#club">打开动作 →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/face.webp" alt="一张新面孔" width="100%"></a>
+<h3>一张新面孔</h3>
+<p>拖动脸上的圆点，或选择肤色、眼睛、嘴唇和脸颊的颜色。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/">打开编辑器 →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/fit.html"><img src="docs/face-fit/pair-07.webp" alt="用照片生成脸型" width="100%"></a>
+<h3>用照片生成脸型</h3>
+<p>可使用正面照、短视频或相机，画面不会离开浏览器。左：基础拟合，右：Face Fit。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/fit.html">试试 Face Fit →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/?body=android#a06"><img src="docs/images/bodies.webp" alt="真人、黏土人偶或机器人" width="100%"></a>
+<h3>真人、黏土人偶或机器人</h3>
+<p>三种身体共用同一套 112 关节骨架，A06 和 M01 可选。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/?body=android#a06">查看机器人 →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/rig.html"><img src="docs/images/rig.webp" alt="为自己的模型加骨骼" width="100%"></a>
+<h3>为自己的模型加骨骼</h3>
+<p>Auto Rig Lite 为静态 GLB 添加 21 根身体骨骼。实验功能。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/rig.html">试试 Auto Rig Lite →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/explore.html"><img src="docs/images/park.webp" alt="公园散步" width="100%"></a>
+<h3>公园散步</h3>
+<p>用键盘或触摸摇杆带角色散步。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/explore.html">逛公园 →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/phone.webp" alt="手机上也能全部完成" width="100%"></a>
+<h3>手机上也能全部完成</h3>
+<p>同样的工具，按钮够大，无需横向滚动。</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/">在手机上打开 →</a></p>
+</td>
+</tr>
+</table>
+
+### 人人都能穿的十套造型
+
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/costumes.webp" alt="人人都能穿的十套造型" width="100%"></a>
+
+超级英雄、圣诞老人、海盗、厨师、骑士、宇航员、狼、天使、和服和连帽衫。八个角色都能穿，会随身体滑块变化，也会保存到 GLB 和 VRM 文件中。在屏幕上，披风和尾巴会随动作摆动。请在 **角色 → 服装造型** 中选择。
+
+**家庭故事**：选择妈妈或爸爸，以及 4 岁、7 岁或 11 岁的孩子，写四句台词，再选日常服装或造型。孩子的体型依据一项公开发表、测量了 4,027 名儿童的调查。声音可以用设备朗读、自己录音或音频文件。浏览器不允许网页录制设备朗读的声音，因此保存的视频只包含你自己的录音和音频文件。该页面目前只有英文界面。
 
 ## 试用内置角色
+
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/editor.webp" alt="编辑器打开了“动作”步骤，A08 正在跳林迪舞" width="100%"></a>
 
 在首页选择 **播放歌曲**，即可看到 A06 演唱 *Good Morning, Little Village*。拖动可旋转视角，双指捏合或滚动鼠标滚轮可缩放。点击主题按钮旁的地球图标，可将编辑器切换为简体中文。
 
@@ -25,7 +95,7 @@
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) 是独立的工具，使用 A06 作为基础模型。选择一张光线均匀的单人正面照（JPEG、PNG 或 WebP，最大 12 MB 且不超过 2,400 万像素），点击 **Fit face & hair**，再用 **Appearance** 调整颜色和细节。
 
-工具会调整现有网格的形状，并估计发型和颜色。面部深度和被遮挡的部分是根据单张照片推断的，并非 3D 扫描结果。请直接在 Face Fit 中导出静止姿势的角色，拟合结果不会自动同步到主编辑器。
+工具会调整现有网格的形状，并估计发型和颜色。面部深度和被遮挡的部分是根据单张照片推断的，并非 3D 扫描结果。也可以粘贴图片、拖入文件、粘贴图片链接，或使用短 **Video** 和 **Camera**。点击 **Use in Studio**，即可把脸型用到编辑器中的 A06；也可以在此页面直接导出静止姿势的角色。
 
 首次拟合时，浏览器会从 Google 下载检测模型。照片在当前标签页中处理。请仅使用有权使用的照片。导出文件不含原始照片，但纹理仍可能保留照片中人物的特征。
 
@@ -68,6 +138,7 @@
 |---|---|---|
 | 继续编辑 | 保存项目 | `.studio.json` 设置文件，不是模型。**复制链接** 仅分享起始视图，不含编辑内容。 |
 | 在 3D 软件中打开 | 静态角色 / 动态角色 · GLB | 带骨骼的角色。动态版本包含一套舞蹈或四秒内置动作，以及表情关键帧。不包含音频或导入的动作。 |
+| 用于游戏 | 游戏格斗角色 · GLB | 一个带骨骼的角色，25 个格斗动作各为一个独立命名的片段。 |
 | 用作虚拟形象 | 虚拟形象 · VRM | T 姿势的 VRM 1.0，含 54 个人形骨骼映射和 9 个预设表情。 |
 | 录制表演 | 录制视频 | 最长 90 秒，包含正在播放的歌曲。根据浏览器支持情况保存为 WebM 或 MP4。 |
 

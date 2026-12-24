@@ -171,6 +171,7 @@ function create(a){
 
 // `period`: length in seconds of the clip that is looping, or 0 when it is not playing.
 export function secondaryMotion(actor,time,settings,heading=0,period=0){
+ actor.costume?.play(time,period,bounce()!=='off'&&settings.move!=='Still'&&settings.move!=='TPose');
  if(!actor.sliders?.includes('cupsize'))return;
  const enabled=bounce()!=='off'&&Number.isFinite(time);
  let update=actors.get(actor);

@@ -1,0 +1,5 @@
+{"moves":{
+ "Talk":{"file":"cmu/full/19_08.bvh","cut":[0.5,17],"loop":[7,15],"stay":true,"smooth":1.3,"face":"head","hands":"open"},
+ "Explain":{"file":"cmu/full/18_08.bvh","cut":[9.5,16.8],"loop":[4,7],"stay":true,"smooth":1.3,"face":"head","hands":"open"},
+ "Listen":{"file":"cmu/full/18_08.bvh","cut":[4.6,10.2],"loop":[3.6,5.4],"stay":true,"smooth":1.6,"face":"head","hands":"open"}
+},"pairs":{}}

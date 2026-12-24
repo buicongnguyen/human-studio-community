@@ -1,0 +1,6 @@
+{
+ "source":"Snyder, Spencer, Owings, Schneider: Physical Characteristics of Children, UM-HSRI-BI-75-5, 1975 (4027 children), https://math.nist.gov/~SRessler/anthrokids/child.html. Means in cm for 49-54, 85-96 and 133-144 months. Head height is not in the report: about 5.7, 6.4 and 7 heads to the height.",
+ "4":{"height":103.7,"inseam":44.8,"hand":11.6,"foot":15.7,"headBreadth":13.7,"headLength":18.0,"headGirth":{"female":50.2,"male":51.5},"headHeight":18.3,"chest":52.8,"waist":49.1,"upperArm":15.9},
+ "7":{"height":124.3,"inseam":57.6,"hand":13.7,"foot":18.8,"headBreadth":14.1,"headLength":18.3,"headGirth":{"female":51.5,"male":52.7},"headHeight":19.4,"chest":59.4,"waist":53.6,"upperArm":17.7},
+ "11":{"height":146.1,"inseam":70.8,"hand":15.8,"foot":21.9,"headBreadth":14.5,"headLength":18.7,"headGirth":{"female":53.2,"male":54.2},"headHeight":20.8,"chest":70.4,"waist":61.1,"upperArm":21.2}
+}

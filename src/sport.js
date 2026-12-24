@@ -8,20 +8,21 @@ import {drape} from './hem.js';
 import {lapFit} from './lap.js';
 import {evenEdges,hideCovered} from './tank-edge.js';
 
-export function readSport(data,key,controls){
+// Also reads the long set of the costumes, which lists other parts and has no covered skin.
+export function readSport(data,key,controls,ids='body,base-top,shorts-denim,sneakers-white'){
  const end=data.subarray(0,4096).indexOf(10);
  const fail=()=>{throw Error('Invalid sport outfit')};
  if(end<=0)fail();
  const meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
  if(meta.version!==1||meta.key!==key||meta.controls.join()!==controls.join()||
-    meta.parts.map(a=>a[0]).join()!=='body,base-top,shorts-denim,sneakers-white')fail();
+    meta.parts.map(a=>a[0]).join()!==ids)fail();
  let at=end+1;
  function take(Type,n){
    const len=Type.BYTES_PER_ELEMENT*n;
    if(!Number.isSafeInteger(n)||n<=0||at+len>data.length)fail();
    const copy=new Type(Uint8Array.from(data.subarray(at,at+len)).buffer);at+=len;return copy;
  }
- const covered=take(Uint16Array,meta.covered);
+ const covered=meta.covered===undefined?[]:take(Uint16Array,meta.covered);
  let stride=0;
  const parts=meta.parts.map(([id,n,len])=>{
    if(!Number.isInteger(n)||n>15000||len%3)fail();

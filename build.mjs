@@ -3,7 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {assets} from './src/catalog.js';
+import {assets,storyFiles} from './src/catalog.js';
 import {build} from 'esbuild';
 import {mkdir,copyFile,writeFile} from 'node:fs/promises';
 import {hello,listen} from './src/motion.js';
@@ -21,6 +21,10 @@ for(const [k,keys] of Object.entries({hello,listen})){
 await writeFile('site/.nojekyll','');
 await build({banner,entryPoints:['src/explore.js'],outfile:'site/explore.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 await build({banner,entryPoints:{rig:'src/auto-ui.js','rig-worker':'src/rig-worker.js'},outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
+// The story page and its people.
+await mkdir('site/kids',{recursive:true});
+for(const file of ['story.html','story.css','story.moves',...storyFiles])await copyFile('web/'+file,'site/'+file);
+await build({banner,entryPoints:{story:'src/story/app.js'},outdir:'site',bundle:true,minify:true,format:'esm',legalComments:'inline',target:'es2022'});
 import {buildSample} from './build-sample.mjs';
 await buildSample();
 for(const file of ['fit.html','fit.css','fit-examples.html','fit-examples.css','mediapipe-license.txt'])await copyFile('web/'+file,'site/'+file);

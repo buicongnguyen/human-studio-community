@@ -1,12 +1,82 @@
-# Human Studio Community
+<h1 align="center">Human Studio Community</h1>
+<p align="center"><b>Dress, animate and film 3D people in your browser.</b><br>Nothing to install and no account. Works on computers and phones. Save a rigged GLB, a VRM avatar or a video.</p>
+<p align="center"><a href="https://buicongnguyen.github.io/human-studio-community/"><b>Open the editor</b></a> · <a href="https://buicongnguyen.github.io/human-studio-community/story.html">Family Story</a> · <a href="https://buicongnguyen.github.io/human-studio-community/fit.html">Face Fit</a> · <a href="https://buicongnguyen.github.io/human-studio-community/rig.html">Auto Rig Lite</a> · <a href="https://buicongnguyen.github.io/human-studio-community/explore.html">Explore the park</a></p>
+<p align="center"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-**English** · [Tiếng Việt](README.vi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
+<p align="center"><a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/hero.webp" alt="Three clips from the editor: two women dance together, a superhero runs with a cape, two men spar" width="100%"></a></p>
 
-Edit and animate a rigged 3D character in a desktop or mobile browser. Start with a built-in character, fit a face from a portrait, or add a basic skeleton to your own GLB. These are **three separate tools**, each with its own export options.
+## What you can make
 
-[Open the editor](https://buicongnguyen.github.io/human-studio-community/) · [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) · [Auto Rig Lite](https://buicongnguyen.github.io/human-studio-community/rig.html) · [Explore the park](https://buicongnguyen.github.io/human-studio-community/explore.html)
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/story.html"><img src="docs/images/story.webp" alt="A short family film" width="100%"></a>
+<h3>A short family film</h3>
+<p>Write what a parent and a child say to each other. They speak, gesture and look at each other, and you save the video.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/story.html">Try Family Story →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/#club"><img src="docs/images/fights.webp" alt="Fights, flips and weapons" width="100%"></a>
+<h3>Fights, flips and weapons</h3>
+<p>25 fighting moves, 4 flips, 3 sword moves and 12 moves for two people, recorded from real people. Add a knife, a sword or a spear.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/#club">Open Motion →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/face.webp" alt="A new face" width="100%"></a>
+<h3>A new face</h3>
+<p>Drag the circles on the face, or pick skin, eye, lip and cheek colors.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/">Open the editor →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/fit.html"><img src="docs/face-fit/pair-07.webp" alt="A face from a photo" width="100%"></a>
+<h3>A face from a photo</h3>
+<p>Use a portrait, a short video or the camera. Your picture stays in the browser. Left: basic fit. Right: Face Fit.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/fit.html">Try Face Fit →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/?body=android#a06"><img src="docs/images/bodies.webp" alt="A person, a clay figure or a robot" width="100%"></a>
+<h3>A person, a clay figure or a robot</h3>
+<p>Three bodies on the same 112-joint skeleton, for A06 and M01.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/?body=android#a06">See the robot →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/rig.html"><img src="docs/images/rig.webp" alt="A skeleton for your own model" width="100%"></a>
+<h3>A skeleton for your own model</h3>
+<p>Auto Rig Lite adds 21 body bones to a still GLB. Experimental.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/rig.html">Try Auto Rig Lite →</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/explore.html"><img src="docs/images/park.webp" alt="A walk in the park" width="100%"></a>
+<h3>A walk in the park</h3>
+<p>Take your character for a walk with the keyboard or a touch stick.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/explore.html">Explore the park →</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/phone.webp" alt="All of it on a phone" width="100%"></a>
+<h3>All of it on a phone</h3>
+<p>The same tools, with large buttons and no sideways scrolling.</p>
+<p><a href="https://buicongnguyen.github.io/human-studio-community/">Open on your phone →</a></p>
+</td>
+</tr>
+</table>
+
+### Ten costumes for everyone
+
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/costumes.webp" alt="Ten costumes for everyone" width="100%"></a>
+
+Superhero, Santa, pirate, chef, knight, astronaut, wolf, angel, kimono and hoodie. They fit all eight characters, follow the body sliders, and are included in GLB and VRM files. Capes and tails swing with the movement on screen. Choose one under **Character → Costume**.
+
+**Family Story:** choose a mother or a father and a child of 4, 7 or 11 years, write their four lines and choose clothes or costumes. The children’s sizes follow a published survey of 4,027 children. Lines can use the voice of your device, your own recording or a sound file. Browsers do not let a page record the voice of the device, so a saved video contains only your own recordings and sound files.
 
 ## Try the editor
+
+<a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/editor.webp" alt="The editor with the Motion step open and A08 dancing the Lindy hop" width="100%"></a>
 
 On the opening screen, select **Play song** to see A06 sing *Good Morning, Little Village*. Drag to orbit and pinch or scroll to zoom. Change the editor language with the globe beside the theme button.
 
@@ -64,7 +134,7 @@ In the editor, select **one built-in character** and a built-in action. Leave co
 |---|---|---|
 | Continue editing | Save project | A `.studio.json` settings file, not a model. **Copy link** shares a starting view without edits. |
 | Open in a 3D tool | Still / Moving character · GLB | A rigged character, optionally with one dance, one fighting move or four seconds of built-in motion and expression keys. No audio or custom clips. |
-| Use in a game | Game fighter · GLB | One rigged character with 18 fighting moves, each as its own named clip. |
+| Use in a game | Game fighter · GLB | One rigged character with 25 fighting moves, each as its own named clip. |
 | Use an avatar | Avatar · VRM | VRM 1.0 in T-pose, 54 humanoid mappings and nine expression presets. |
 | Capture the performance | Record video | Up to 90 seconds with the playing song, in WebM or MP4 depending on browser support. |
 

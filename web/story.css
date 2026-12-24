@@ -1,0 +1,21 @@
+/* Human Studio Community · SPDX-License-Identifier: MPL-2.0 */
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#14171d;color:#eff2f8;font:14px/1.45 system-ui;padding:16px max(12px,3vw);color-scheme:dark}
+header,main{max-width:1240px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #343942;padding-bottom:12px}
+a{color:#c6baff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}a:hover{text-decoration:underline}.brand{color:inherit;font-size:17px;font-weight:640;gap:10px}.brand b{background:#c1b4ff;border-radius:9px;padding:4px 9px;color:#221c33}
+h1{margin:14px 0 2px;letter-spacing:-.03em;font-size:28px;line-height:1.15}main>p{margin:0 0 14px;color:#b9c1cf}
+#desk{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);gap:18px;align-items:start}
+#stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#e9dfd0}#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage[data-busy]::after{content:'Opening the people…';position:absolute;inset:0;display:grid;place-items:center;background:#1a1d24b0;font-weight:600;font-size:16px}
+#caption{position:absolute;left:5%;right:5%;bottom:5%;margin:auto;width:fit-content;background:#101318cc;padding:6px 14px;border-radius:9px;font-weight:600;font-size:clamp(14px,1.7vw,21px);text-align:center;overflow-wrap:anywhere}
+#bar{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}#time{flex:1;min-width:120px;height:44px;accent-color:#c1b4ff;margin:0}#clock{font-variant-numeric:tabular-nums;color:#b9c1cf;min-width:92px;text-align:right}
+button,select,input[type=text]{font:inherit;color:inherit;background:#252a34;border:1px solid #3b414f;border-radius:9px;min-height:44px;padding:6px 12px;min-width:0}button{font-weight:560;cursor:pointer}button:hover{background:#3c3558;border-color:#b1a2fe}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c1b4ff;outline-offset:2px}
+#play{background:#c1b4ff;color:#211a38;border-color:transparent;min-width:92px}.on{background:#a8322f;border-color:#ff9c92}
+.options{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}.options label{display:flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:20px;height:20px;accent-color:#c1b4ff}
+#status{min-height:22px;color:#f5d48b;margin:4px 0 0}
+fieldset{border:1px solid #353c48;border-radius:12px;padding:10px 12px 12px;margin:0 0 12px;min-width:0}legend{font-weight:640;padding:0 6px}
+#cast{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}#cast label{display:grid;gap:3px;color:#b9c1cf;min-width:0}#cast select{color:#eff2f8;width:100%}
+.line{border-left:3px solid #3b414f;padding:0 0 0 10px;margin:0 0 14px;display:grid;gap:6px}.line.now{border-color:#c1b4ff}.line input[type=text]{width:100%;font-size:16px}.line .row{display:flex;gap:6px;flex-wrap:wrap}.line .row>*{flex:1 1 auto}.line small,.hint{color:#b9c1cf;font-size:12.5px}.line small:empty{display:none}.hint{margin:4px 0 0}
+.filming aside{opacity:.45;pointer-events:none}
+@media(max-width:860px){body{padding:8px 10px 24px}#desk{grid-template-columns:minmax(0,1fr);gap:10px}#screen{position:sticky;top:0;background:#14171d;z-index:2;padding-bottom:4px}h1{font-size:23px;margin-top:8px}main>p{margin-bottom:8px}}
+@media(max-width:860px) and (max-height:520px){#screen{position:static}}
