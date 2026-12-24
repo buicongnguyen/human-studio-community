@@ -111,11 +111,12 @@ export async function tank(actor,kit,style){
  for(const [i,j] of seam)(ring.get(place(j))??ring.set(place(j),[]).get(place(j))).push([1,3*i]);
  for(let j=0;j<anchor.position.count;j++)ring.get(place(j))?.push([0,3*j]);
  const neck=[...ring.values()];
- let last;
+ let last,lap;
  actor.fit=profile=>{
    fit(profile);
    const stamp=JSON.stringify([profile,actor.portrait]);
-   if(stamp===last)return;
+   // A settled scalp or a fitted face fits the body again and brings the plain seat back. These clothes keep their own.
+   if(stamp===last){actor.seatFit=lap;return}
    last=stamp;
    profile=supported(profile);
    const active=[];
@@ -165,7 +166,7 @@ export async function tank(actor,kit,style){
    drape(parts[1].geo,parts[2].geo,scale);
    actor.refreshSeat();
    const [skin,shirt,pants]=surfaces;
-   actor.seatFit=lapFit(actor,shirt,[[skin,false],[pants,true]]);
+   actor.seatFit=lap=lapFit(actor,shirt,[[skin,false],[pants,true]]);
  };
  // All skin that the shoes leave free, also under the top.
  actor.wholeSkin=bare?parts[0].index:covered;

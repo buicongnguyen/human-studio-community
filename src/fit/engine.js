@@ -39,7 +39,7 @@ export function share(meshes){
  };
 }
 export async function make(ponytail=false){
- const a=await dressed('c06.glb',{...clean,haircut:ponytail?'ponytail01':'long01'});
+ const a=await dressed('c06.glb',{...clean,raw:true,haircut:ponytail?'ponytail01':'long01'});
  a.fit({});
  const release=share(a.model.children.filter(o=>o.isMesh));
  a.hair=a.model.children.find(o=>o.name.startsWith('mesh_hair-'));

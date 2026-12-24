@@ -5,6 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import timing from '../web/good-morning-little-village.mouth.json' with {type:'json'};
 import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
+import {sung,shapeAt,mix,listener} from './mouth.js';
 
 // The first caption leads the vocal by 640 ms. Ignore the short breath
 // before the instrumental intro, but allow a small lead-in to the first word.
@@ -46,6 +47,12 @@ export function curve(track,t){
  const at=v=>((v?.[i]||0)*(1-a)+(v?.[i+1]||0)*a)/track.scale;
  return {open:at(track.open),round:at(track.pucker)};
 }
+// The words of our song give the shapes, and the voice opens the jaw.
+const words=lyrics.lines.flatMap(l=>l.words),said=sung(words,'en',t=>curve(timing,t).open);
+/** The mouth for a moment of our song. */
+export const village=t=>shapeAt(said,t,Math.max(curve(timing,t).open,.85*curve(timing,t+.06).open));
+/** A track with only an opening and a rounding. */
+export const plain=({open,round})=>{const r=Math.min(open,round);return mix({A:.95*(open-r),E:.1*open,O:.65*r,U:.35*r})};
 export function validateTrack(x){
  const valid=v=>Array.isArray(v)&&v.length===x.open.length&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=x.scale);
  if(!Number.isFinite(x?.fps)||x.fps<=0||x.fps>240||!Number.isFinite(x.scale)||x.scale<=0||
@@ -76,7 +83,7 @@ function melody(){
 }
 export function singer($,draw,stop,message,restore){
  const audio=$('music'),showLyrics=karaoke($('lyrics'));
- let output,ctx,meter,bins,track,demo=false,active=false,frame,url,level=0,serial=0;
+ let output,ctx,meter,delay,bins,hear,heardAt=0,track,demo=false,active=false,frame,url,serial=0;
  function sample(){
   const t=audio.currentTime;
   if(track===timing)showLyrics(t);
@@ -84,18 +91,11 @@ export function singer($,draw,stop,message,restore){
   if(demo)mouth=score(t);
   else if(track)mouth=curve(track,t);
   else{
-   meter.getByteFrequencyData(bins);
-   let power=0,count=0;
-   for(let i=1;i<bins.length;i++){
-    const hz=i*ctx.sampleRate/meter.fftSize;
-    if(hz>3400)break;
-    if(hz>260){power+=bins[i]**2;count++}
-   }
-   const next=Math.max(0,Math.min(1,(Math.sqrt(power/count)-43)/105));
-   level+=(next-level)*(next>level ? .8 : .42);
-   mouth={open:level,round:0};
+   meter.getFloatFrequencyData(bins);
+   const now=ctx.currentTime,{mouth:shape,level}=hear(bins,ctx.sampleRate/meter.fftSize,Math.min(.1,Math.max(0,now-heardAt)));heardAt=now;
+   return {t,open:level,round:0,mouth:shape,words:[]};
   }
-  return {t,...mouth};
+  return {t,...mouth,mouth:track===timing?village(t):plain(mouth),words:track===timing?words:[]};
  }
  function paint(){
   cancelAnimationFrame(frame);
@@ -113,7 +113,7 @@ export function singer($,draw,stop,message,restore){
  }
  function start(file,timingFile,village=false,fromVocals=false){
   stop();close();
-  demo=!file&&!village;track=village?validateTrack(timing):null;level=0;
+  demo=!file&&!village;track=village?validateTrack(timing):null;hear=listener();
   const id=serial;
   if(timingFile&&timingFile.size<3000000)timingFile.text().then(s=>{
    if(id!==serial)return;
@@ -123,9 +123,11 @@ export function singer($,draw,stop,message,restore){
    if(!ctx){
     ctx=new AudioContext();
     meter=ctx.createAnalyser();meter.fftSize=1024;meter.smoothingTimeConstant=.38;
-    bins=new Uint8Array(meter.frequencyBinCount);
-    ctx.createMediaElementSource(audio).connect(meter).connect(ctx.destination);
+    bins=new Float32Array(meter.frequencyBinCount);delay=ctx.createDelay(.2);
+    ctx.createMediaElementSource(audio).connect(meter);meter.connect(delay);delay.connect(ctx.destination);
    }
+   // Lips move a little before the sound they make. For an unknown song the sound waits for them.
+   delay.delayTime.value=village||demo?0:.06;
    ctx.resume().catch(()=>{if(id===serial)message('Tap play to start the sound.')});
    active=true;
    $('play').parentElement.hidden=true;$('songBar').hidden=false;
@@ -156,7 +158,7 @@ export function singer($,draw,stop,message,restore){
   start(file,files.find(f=>f.name===name));
  };
  return {playWelcome:()=>start(null,null,true,true),recordAudio(){
-  if(!output){output=ctx.createMediaStreamDestination();meter.connect(output)}
+  if(!output){output=ctx.createMediaStreamDestination();delay.connect(output)}
   return output.stream.getAudioTracks()[0].clone();
  },get active(){return active},sample,close,pause:()=>audio.pause(),
   toggle:()=>audio.paused?audio.play().catch(()=>message('Tap play to start the sound.')):audio.pause()};

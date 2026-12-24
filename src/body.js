@@ -5,7 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {drape,follow} from './hem.js';
-import {chinDepth,formShift,mergeFace,neckHold,openLids} from './face-shape.js';
+import {APART,eyeShift,chinDepth,formShift,mergeFace,neckHold,openLids} from './face-shape.js';
 import {joinNormals,keepSmooth,shadeSmooth,smoothJoins} from './seams.js';
 export const groups={
  'Build':'weight muscle proportions',
@@ -203,6 +203,10 @@ export function bounds(geometry){
  box.min.set(x0,y0,z0);box.max.set(x1,y1,z1);
  box.getBoundingSphere(geometry.boundingSphere??=new T.Sphere());
 }
+function middle(actor){
+ const {bones,boneInverses}=actor.model.getObjectByName('mesh_eyes').skeleton,i=bones.findIndex(b=>b.name==='LeftEye');
+ return i<0?null:new T.Vector3().setFromMatrixPosition(boneInverses[i].clone().invert()).toArray();
+}
 export function fitBody(actor,data,source){
  const end=data.indexOf(10),meta=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
  const deltas=new Int16Array(data.slice(end+1).buffer);
@@ -257,6 +261,8 @@ export function fitBody(actor,data,source){
  const eyes=parts.find(p=>p.id==='eyes');
  const eyeY=eyes?.geometry.boundingBox.getCenter(new T.Vector3()).y;
  const skull=parts.find(p=>p.id==='head'),shift=[0,0,0];
+ // The middle of an eyeball: its joint, in the pose the body is stored in.
+ const ball=eyes&&middle(actor);
  let hold,chin=skull&&eyeY?chinDepth(skull.original,eyeY):0;
  // A change of the head itself, before any shape: one offset per coordinate for each part.
  actor.moveParts=(offsets,normals={})=>{
@@ -295,6 +301,10 @@ export function fitBody(actor,data,source){
      if(id==='head'||id.startsWith('brows-'))
       target[i+1]+=scale*front*(face.brows||0)*.0025*bump((down+.021)/.012,(ax-.034)/.028);
      target[i+1]-=w*down*scale*face.length;
+     if(form&&(form.eyeSize||form.eyeSpace)&&ball&&!/^(teeth|tongue)/.test(id)){
+      eyeShift(form,x,original[i+1],original[i+2],ball,shift);
+      for(let k=0;k<3;k++)target[i+k]+=scale*shift[k];
+     }
      if(form){
       formShift(form,x,down,original[i+2],chin,shift,id);
       for(let k=0;k<3;k++)target[i+k]+=scale*(id==='head'?hold[i/3]:1)*shift[k];
@@ -365,13 +375,15 @@ export function fitBody(actor,data,source){
        }
      }
      const face=actor.portrait;
-     const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id),open=fit&&face.form?.open||0;
+     const fit=face&&eyeY&&/^(head|teeth|tongue|brows-|lashes-)/.test(id),open=fit&&face.form?.open||0,size=fit&&face.form?.eyeSize||0;
+     if(ball&&/^(eyes|cornea)/.test(id)&&(face?.form?.eyeSize||face?.form?.eyeSpace))for(let i=0;i<target.length;i+=3){eyeShift(face.form,original[i],original[i+1],original[i+2],ball,shift,true);for(let k=0;k<3;k++)target[i+k]+=scale*shift[k]}
      if(fit)sculpt(part,target,face,scale);
-     if(part.lids?.length&&(open||part.open)){
-       openLids(target,part.lids,open);
+     if(part.lids?.length&&(open||size||part.open)){
+       openLids(target,part.lids,open,size);
        // The graphics copy of a blink is only made again for a new geometry.
-       if(open!==part.open)geometry.dispose();
-       part.open=open;
+       const lid=open||size?open+'/'+size:0;
+       if(lid!==part.open)geometry.dispose();
+       part.open=lid;
      }
      attr.needsUpdate=true;
      if(fit||active.length||denim&&(id==='tee-fitted'||id==='body')||shorts&&(geometry===shorts.geometry||geometry===rootBody))shadeSmooth(geometry);
@@ -403,6 +415,12 @@ export function fitBody(actor,data,source){
      const [b,p]=bones[i],k=size+3*i;
      b.position.set(change(p.x,k),change(p.y,k+1),change(p.z,k+2));
      b.quaternion.copy(actor.joints.get(b.name)[1]);
+   }
+   // The joint of an eye goes with the eyeball.
+   const far=ball&&actor.portrait?.form?.eyeSpace;
+   if(far)for(const [side,s] of [['Left',1],['Right',-1]]){
+     const b=actor.joints.get(side+'Eye')[0];b.parent.updateWorldMatrix(true,false);actor.model.updateWorldMatrix(true,false);
+     b.position.add(new T.Vector3(s*far*APART*scale,0,0).applyMatrix3(new T.Matrix3().setFromMatrix4(b.parent.matrixWorld.clone().invert().multiply(actor.model.matrixWorld))));
    }
    // Inverse bind transforms are in model space, never in camera/preview space.
    const inv=new T.Matrix4(),tmp=new T.Matrix4();

@@ -482,7 +482,7 @@ export function tailor(actor,design,parts,{small=false,draft=false}={}){
  }
  return {meshes,textures,kit:()=>kit,
   /** For a file: the ribbons and the way each one takes. */
-  ribbons:()=>extras.filter(r=>r.part.ribbon).map(({mesh,part})=>({mesh,ribbon:part.ribbon,name:mesh.name.slice(13)})),
+  ribbons:()=>extras.filter(r=>r.part.ribbon).map(row=>({mesh:row.mesh,ribbon:row.part.ribbon,name:row.mesh.name.slice(13),fly:()=>row.fly})),
   refit(){
    // Measure the complete clothes, also what is not drawn.
    const drawn=[parts.top,parts.bottom].map((o,i)=>{const now=o?.geometry.index;o?.geometry.setIndex(whole[i]);return now});

@@ -59,11 +59,13 @@ export function tuckScalp(p,index,hair,hairIndex,center,{gap=.0015,deep=.016}={}
  }
  return out;
 }
+// Long hair lies further from the head and has thin slits between its strands.
+const LONG={gap:.006,deep:.022};
 export function settleHair(actor,kit){
- if(!kit?.suffix||kit.family!=='male'||!actor.moveParts)return;
+ if(!kit||kit.family==='male'&&!kit.suffix||!actor.moveParts)return;
  const get=name=>actor.model.children.find(m=>m.name.startsWith(name))?.geometry;
- const head=get('mesh_head'),hair=get('mesh_hair-short'),eyes=get('mesh_eyes');
+ const head=get('mesh_head'),hair=get('mesh_hair-'),eyes=get('mesh_eyes');
  if(!head||!hair||!eyes)return;
  const center=eyes.boundingBox.getCenter(new Vector3());center.x=0;center.z-=.09;
- actor.moveParts({head:tuckScalp(head.attributes.position.array,head.index.array,hair.attributes.position.array,hair.index.array,center)});
+ actor.moveParts({head:tuckScalp(head.attributes.position.array,head.index.array,hair.attributes.position.array,hair.index.array,center,kit.family==='male'?{}:LONG)});
 }

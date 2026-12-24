@@ -7,7 +7,7 @@ import * as T from 'three';
 import './canvas.mjs';
 import './actor.mjs';
 globalThis.matchMedia??=()=>({matches:true});
-const {children,child,parent,faceOf}=await import('../src/story/people.js');
+const {children,child,parent}=await import('../src/story/people.js');
 const s=await import('../src/story/script.js');
 const {costumes}=await import('../src/costumes.js');
 const growth=JSON.parse(readFileSync(new URL('../tools/kids/growth.json',import.meta.url))),files=[...children.map(c=>c.id),'k04f-costume'];
@@ -60,13 +60,20 @@ test('every costume fits every child',async()=>{
 test('mouth, lines and camera follow the words',()=>{
  assert.equal(s.syllables('Can we bake cookies today?').filter(v=>!v.rest).length,7);
  assert.ok(s.syllables('Mẹ ơi, con đói bụng').length>=5&&s.syllables('안녕하세요').length===5);
- assert.deepEqual(s.written('Hello',-1,1),{open:0,round:0});assert.ok([...Array(20)].some((_,i)=>s.written('Hello there',i/20,1).open>.5));
  const plan=s.timeline([{who:'child',text:'Hi mom'},{who:'parent',text:'',voice:{seconds:3}}]);
  assert.equal(plan.rows[1].seconds,3);assert.ok(plan.rows[1].start>plan.rows[0].start+plan.rows[0].seconds);
  assert.equal(s.moment(plan,0).shot,'wide');assert.equal(s.moment(plan,plan.rows[0].start+.1).shot,'child');assert.equal(s.moment(plan,plan.rows[1].start+1).shot,'parent');assert.equal(s.moment(plan,plan.seconds-.1).shot,'together');
  const quiet=s.loudness(new Float32Array(16000),16000);assert.ok(quiet.every(v=>v===0));
- const loud=s.loudness(Float32Array.from({length:16000},(_,i)=>i<8000?0:.1*Math.sin(i/5)),16000);assert.ok(s.heard(loud,.2).open<.05&&s.heard(loud,.8).open>.5);
- assert.ok(faceOf({open:1,smile:1}).every(v=>v>=0&&v<=1));
+ const loud=s.loudness(Float32Array.from({length:16000},(_,i)=>i<8000?0:.1*Math.sin(i/5)),16000);assert.ok(s.heard(loud,.2)<.05&&s.heard(loud,.8)>.5);
+});
+test('parent and child show the shapes of the mouth and let go of them',async()=>{
+ const {living,shapes}=await import('../src/mouth.js');
+ for(const make of [()=>child('k04f'),()=>parent('c06')]){
+  const a=await make(),head=a.model.getObjectByName('mesh_head'),at=n=>head.morphTargetInfluences[head.morphTargetDictionary[n]],show=face=>a.pose({list:[['Listen',1,1]],time:1,face});
+  show(living({mouth:shapes.P,worry:1}));assert.ok(at('mouthPress')>.5&&at('mouthFrownLeft')>.3&&at('jawOpen')===0);
+  show(living({mouth:shapes.U}));assert.ok(at('mouthPucker')>.9&&at('mouthPress')===0&&at('mouthFrownLeft')===0);
+  show({});assert.ok(at('mouthPucker')===0);a.dispose();
+ }
 });
 test('a kept story takes only known people and clothes',()=>{
  const first={parent:'c06',child:'k04f',dress:['',''],lines:[{who:'child',text:'A',feel:'calm'}]};

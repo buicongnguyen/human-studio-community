@@ -23,7 +23,7 @@ for(const id of codes)for(const variant of ['','-lite']){
   const vrm=j.extensions.VRMC_vrm;
   assert.equal(vrm.specVersion,'1.0');
   assert.equal(new Set(Object.values(vrm.humanoid.humanBones).map(x=>x.node)).size,54);
-  for(const key of ['blink','blinkLeft','blinkRight','aa','ih','ou','ee','oh','happy']){
+  for(const key of ['blink','blinkLeft','blinkRight','aa','ih','ou','ee','oh','happy','surprised','sad','relaxed']){
    const binds=vrm.expressions.preset[key].morphTargetBinds;
    assert.ok(binds.length);
    for(const b of binds)assert.ok(j.meshes[j.nodes[b.node].mesh].primitives[0].targets[b.index]);

@@ -4,7 +4,7 @@
 // controls here and are not part of the character editor.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {studioMaterial,hairMaterial} from '../studio-light.js';
+import {studioMaterial,hairMaterial,shadeTeeth} from '../studio-light.js';
 import {eyeAim} from '../rig.js';
 import {dressed} from '../wardrobe.js';
 import {unpack} from '../body.js';
@@ -14,6 +14,7 @@ import {skinHelpers} from '../skin-helpers.js';
 import {secondaryMotion} from '../secondary-motion.js';
 import {costumes} from '../costumes.js';
 import {tailor} from '../tailor.js';
+import {FACE} from '../mouth.js';
 import {clamp} from './script.js';
 
 export const children=[['k04f','Girl, 4'],['k04m','Boy, 4'],['k07f','Girl, 7'],['k07m','Boy, 7'],['k11f','Girl, 11'],['k11m','Boy, 11']].map(([id,label])=>({id,label,girl:id.endsWith('f')}));
@@ -21,15 +22,9 @@ export const parents=[{id:'c06',label:'Mother'},{id:'m01',label:'Father'}];
 let file;
 const recording=()=>file??=unpack('story.moves').then(readPack).catch(e=>{file=null;throw e});
 
-const FACE=['eyeBlinkLeft','eyeBlinkRight','jawOpen','mouthOpenLips','mouthPucker','mouthFunnel','mouthStretchLeft','mouthStretchRight','mouthSmileLeft','mouthSmileRight','browInnerUp','browOuterUpLeft','browOuterUpRight'];
-/** How much of each face shape shows, from open, round, smile, brow and blink between 0 and 1. */
-export function faceOf({open=0,round=0,smile=0,brow=0,blink=0}){
- const spread=open*(1-round);
- return [blink,blink,.58*open,.3*open,.5*round,.28*round,.14*spread,.14*spread,.62*smile,.62*smile,.85*brow,.35*brow,.35*brow];
-}
 const neck=new T.Vector3(),way=new T.Vector3(),euler=new T.Euler(),q=new T.Quaternion(),r=new T.Quaternion(),body=new T.Quaternion(),up=new T.Quaternion();
 // Turn head and eyes towards a point of the scene. The head takes the larger part, the eyes the rest.
-function look(actor,point,amount){
+function look(actor,point,amount,glance=[0,0]){
  const {joints,model}=actor,at=n=>joints.get(n)[0];
  model.updateWorldMatrix(true,true);
   // The direction the face shows to now, without the turn it had in the rest pose.
@@ -48,6 +43,7 @@ function look(actor,point,amount){
  for(const side of ['LeftEye','RightEye']){
   const [eye,rest]=joints.get(side);
   way.copy(point).sub(neck.setFromMatrixPosition(eye.matrixWorld)).applyQuaternion(body);
+  way.x+=way.z*glance[0];way.y+=way.z*glance[1];
   q.setFromEuler(eyeAim(way,euler));
   eye.parent.getWorldQuaternion(up).premultiply(body).normalize();
   eye.quaternion.copy(up).invert().multiply(q).multiply(up).multiply(rest);
@@ -71,8 +67,9 @@ export async function child(id,costume=''){
   if(!o.isMesh)return;
   studioMaterial(o.material);
   if(o.name==='mesh_cornea')o.material.color.set(0);
+  shadeTeeth(o);
   if(o.name.startsWith('mesh_hair-'))hairMaterial(o.material);
-  if(o.morphTargetDictionary)faces.push(FACE.map(n=>[o.morphTargetInfluences,o.morphTargetDictionary[n]]));
+  if(o.morphTargetDictionary)faces.push(FACE.filter(n=>o.morphTargetDictionary[n]!=null).map(n=>[n,o.morphTargetInfluences,o.morphTargetDictionary[n]]));
  });
  let worn;
  if(costume){
@@ -83,10 +80,10 @@ export async function child(id,costume=''){
  const actor={root,model,joints,home:joints.get('Hips')[0].position.clone()};
  actor.level=level(actor);
  const move=mover(actor,await recording()),clear=clearance(actor);
- actor.pose=({list,face,point,amount=1})=>{
+ actor.pose=({list,face,point,glance,amount=1})=>{
   move(list);clear?.apply();
-  if(point)look(actor,point,amount);
-  const shapes=faceOf(face);for(const f of faces)f.forEach(([a,i],n)=>{if(i!=null)a[i]=shapes[n]});
+  if(point)look(actor,point,amount,glance);
+  for(const f of faces)for(const [n,a,i] of f)a[i]=face[n]??0;
  };
  actor.hair=(time,running)=>worn?.play(time,running?1e6:0,running);
  actor.dispose=()=>{worn?.dispose();release(model)};
@@ -149,14 +146,13 @@ export async function parent(id,costume=''){
  const actor={root:new T.Group(),model:c.model,joints:c.joints,studio:c};actor.root.add(root);
  const settings={mode:'Studio',rig:false,shape:[0,0,0,0,0],gaze:0,profile:{}};
  const pose=(move,time,face)=>{
-  const {open=0,round=0,smile=0,brow=0,blink=0}=face;
-  c.pose([.8*smile,blink,.8*open,brow,.5,.5,.3],time,{...settings,move,round,pucker:.58*round,spread:open*(1-round),squint:0});
+  c.pose([0,0,0,0,.5,.5,.3],time,{...settings,move,face});
  };
  pose('Still',0,{});actor.level=level(actor);
  actor.home=c.home;const move=mover(actor,await recording()),clear=clearance(actor);
- actor.pose=({list,time,face,point,amount=1})=>{
+ actor.pose=({list,time,face,point,glance,amount=1})=>{
   pose('Still',time,face);move(list);clear?.apply();
-  if(point)look(actor,point,amount);
+  if(point)look(actor,point,amount,glance);
  };
  actor.dispose=()=>c.dispose();
  actor.hair=(time,running)=>secondaryMotion(c,time,{...settings,move:'Talk',bounce:'natural'},0,running?1e6:0);

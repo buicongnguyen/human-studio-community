@@ -10,10 +10,14 @@ import {mergeFace} from './face-shape.js';
 import {releaseImage} from './finish.js';
 import {prepare} from './moves.js';
 import {straighten} from './vrm.js';
+import {FACE,living,line,shapeAt} from './mouth.js';
 import {trimNeck} from './neckline.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {studioMaterial,hairMaterial} from './studio-light.js';
+import {studioMaterial,hairMaterial,shadeTeeth} from './studio-light.js';
+
+// Without a song, singing goes la la la.
+const tune=line('La la la, oh la la, hey la la la',3.8);
 // Angle limits in the head frame, with a soft release before Avatar Studio's 35° cutoff.
 export function eyeAim(direction,euler){
  const yaw=Math.atan2(direction.x,direction.z);
@@ -67,6 +71,7 @@ export async function character(src){
    // The clear shell of the eye should only add its highlight. Its white surface laid a gray
    // veil over dark eyes and the pupil.
    if(kit&&o.name==='mesh_cornea')o.material.color.set(0);
+   if(kit)shadeTeeth(o);
    // Keep the authored alpha cutoff. Alpha-to-coverage left sparkling
    // gaps along overlapping strands, particularly in the blonde presets.
    if(kit&&o.name.startsWith('mesh_hair-')){
@@ -118,10 +123,14 @@ export async function character(src){
    for(const [key,channel,gain] of [
      ['eyeBlinkLeft',1,1],['eyeBlinkRight',1,1],['browInnerUp',3,.6],['browOuterUpLeft',3,1],
      ['browOuterUpRight',3,1],['mouthSmileLeft',0,1],['mouthSmileRight',0,1],['mouthPucker',7,1],['mouthFunnel',8,.32],['mouthUpperUp',9,.22],
-     ['mouthStretchLeft',9,.16],['mouthStretchRight',9,.16],['eyeSquintLeft',10,.15],['eyeSquintRight',10,.15],['jawOpen',2,.72],['mouthOpenLips',2,.38]
+     ['mouthStretchLeft',9,.16],['mouthStretchRight',9,.16],['eyeSquintLeft',10,.15],['eyeSquintRight',10,.15],['eyeSquintLeft',11,.3],['eyeSquintRight',11,.3],['eyeWideLeft',12,.5],['eyeWideRight',12,.5],['jawOpen',2,.72],['mouthOpenLips',2,.38]
    ])if(slots[key]!=null)drivers.push([o.morphTargetInfluences,slots[key],channel,gain]);
  }
  const fitted=face.filter(o=>!o.name.startsWith('mesh_'));
+ // Speech and song set the whole face by name.
+ const named=new Map();let lively=false;
+ for(const o of face)if(o.name.startsWith('mesh_'))for(const n of FACE){const i=o.morphTargetDictionary[n];if(i!=null)(named.get(n)??named.set(n,[]).get(n)).push([o.morphTargetInfluences,i])}
+ const live=weights=>{lively=!!weights;for(const [n,list] of named)for(const [a,i] of list)a[i]=weights?.[n]??0};
  let last='0,0,0,0,0',surface='Studio';
  const colors=[],region=new Set(['skin','iris']);
  let paint;
@@ -218,7 +227,13 @@ export async function character(src){
      }
    }
 
-   for(const [a,index,channel,gain] of drivers)a[index]=gain*(channel===7?(c.pucker??0):channel===8?(c.round??0):channel===9?(c.spread??0):channel===10?(c.squint??0):values[channel]);
+   if(lively&&!c.face)live(null);
+   // Cheeks push up the lower lids in a wide smile. High brows open the eyes.
+   const cheek=Math.max(0,smile-.3)*(1-blink),wide=Math.max(0,brow-.5)*(1-blink);
+   if(c.face)live(c.face);else{
+   for(const [a,index,channel] of drivers)if(channel>10)a[index]=0;
+   for(const [a,index,channel,gain] of drivers)if(channel>10)a[index]+=gain*(channel===11?cheek:wide);else a[index]=gain*(channel===7?(c.pucker??0):channel===8?(c.round??0):channel===9?(c.spread??0):channel===10?(c.squint??0):values[channel]);
+   }
    for(const o of fitted){
     const a=o.morphTargetInfluences;
     a[0]=blink;a[1]=brow;a[2]=smile;a[3]=jaw;
@@ -239,7 +254,7 @@ export async function character(src){
    if(actor.hasMotion?.(c.move)){
      actor.playing=true;actor.playMotion(c.move,t,c.dt,c.phase);
      const head=joints.get('Head')[0];head.rotateY((turn-.5)*.72).rotateZ((tilt-.5)*.42);
-     if(c.move==='Sing'&&c.pucker==null)for(const [a,index,channel,gain] of drivers)if(channel===2)a[index]=gain*(.18+.22*Math.sin(15*t)**2);
+     if(c.move==='Sing'&&!c.face)live(living({mouth:shapeAt(tune,t%4,.45),smile:Math.max(.25,smile),brow,blink}));
    }
    actor.seatFit?.(c.move==='SitIdle');
  }};

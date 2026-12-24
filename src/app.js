@@ -32,6 +32,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {character} from './rig.js';
 import * as T from 'three';
 
+import {living,accentAt,blinkAt} from './mouth.js';
 import {expressions,expression,channels,hello,listen,sample,validate,put} from './motion.js';
 
 const $=s=>document.getElementById(s);
@@ -86,11 +87,12 @@ function draw(){
  $('take').textContent=comparing?pair.map(i=>labels[i-3].split(' ')[0]).join('  /  '):labels[which-3];
  const vocal=song?.active?song.sample():null;
  const round=vocal?Math.min(vocal.open,vocal.round):0;
- const spread=vocal?vocal.open-round:0;
+ const spread=vocal?vocal.open-round:0,life=vocal&&accentAt(vocal.words,vocal.t);
  const accent=vocal ? .5+.5*Math.sin(vocal.t*3.6):0;
  const pose=vocal?[.07+spread*(.23+.12*accent),Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),
-   .79*vocal.open,.06+.23*vocal.open*accent,.5,.5,.3]:values;
- const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent}:realistic;
+   .79*vocal.open,.06+.23*vocal.open*accent,.5+.05*life.sway,.5+.07*life.sway,.3]:values;
+ const face=vocal&&living({mouth:vocal.mouth,smile:.34+.2*life.brow,brow:.08+.55*life.brow+(vocal.words.length?0:.2*vocal.open*accent),blink:blinkAt(vocal.t)});
+ const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent,face}:realistic;
  const act=routine(settings.move),length=act?.seconds??4,seconds=vocal?vocal.t:time*length/4,together=comparing&&act?.kind==='pair';
  characters.forEach((c,j)=>{
    c.root.visible=comparing?pair.includes(j):j===which;

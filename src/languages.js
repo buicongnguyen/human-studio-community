@@ -199,6 +199,13 @@ Chin forward|Menton en avant|あごの前後|턱 앞으로|Cằm nhô ra|Barbill
 Chin width|Largeur du menton|あごの幅|턱 끝 너비|Chiều rộng cằm|Ancho de la barbilla|Largura do queixo|下巴宽度
 Eye tilt|Inclinaison des yeux|目の傾き|눈꼬리 각도|Độ xếch của mắt|Inclinación de los ojos|Inclinação dos olhos|眼角倾斜
 Brow arch|Arc des sourcils|眉のアーチ|눈썹 아치|Độ cong lông mày|Arco de las cejas|Arco das sobrancelhas|眉峰
+Ears|Oreilles|耳|귀|Tai|Orejas|Orelhas|耳朵
+Eye size|Taille des yeux|目の大きさ|눈 크기|Kích thước mắt|Tamaño de los ojos|Tamanho dos olhos|眼睛大小
+Eye distance|Écart des yeux|目の間隔|눈 사이 거리|Khoảng cách hai mắt|Distancia entre los ojos|Distância entre os olhos|眼距
+Forehead|Front|額の丸み|이마 볼륨|Độ nhô của trán|Frente|Testa|额头饱满度
+Temple width|Largeur des tempes|こめかみの幅|관자놀이 너비|Chiều rộng thái dương|Ancho de las sienes|Largura das têmporas|太阳穴宽度
+Ear size|Taille des oreilles|耳の大きさ|귀 크기|Kích thước tai|Tamaño de las orejas|Tamanho das orelhas|耳朵大小
+Ear angle|Angle des oreilles|耳の角度|귀 각도|Độ vểnh của tai|Ángulo de las orejas|Ângulo das orelhas|耳朵角度
 Brow angle|Angle des sourcils|眉の角度|눈썹 각도|Độ nghiêng lông mày|Ángulo de las cejas|Ângulo das sobrancelhas|眉毛角度
 Nose forward|Nez en avant|鼻の前後|코 앞으로|Mũi nhô ra|Nariz adelante|Nariz para a frente|鼻子前突
 Nose tip height|Hauteur du bout du nez|鼻先の高さ|코끝 높이|Độ cao đầu mũi|Altura de la punta de la nariz|Altura da ponta do nariz|鼻尖高度

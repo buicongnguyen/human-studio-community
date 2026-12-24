@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 const {dressed,pose}=await import('./actor.mjs');
-const {springRig,springExtension,freeEnds}=await import('../src/springs.js');
+const {springRig,springExtension,freeEnds,ribbonFlight}=await import('../src/springs.js');
 const {bounce,setBounce}=await import('../src/secondary-motion.js');
 test('a ribbon that is held in the middle has two free ends',()=>{
  const path=pins=>Array.from({length:6},(_,i)=>({pin:pins.includes(i)}));
@@ -30,6 +30,25 @@ for(const [who,outfit] of [['c06-lite.glb','ribbon'],['m01-lite.glb','swordsman'
   const json={nodes:[...bones.keys()].map(name=>({name}))},x=springExtension(json,{springs,colliders});
   assert.equal(x.specVersion,'1.0');assert.equal(json.nodes[x.springs[0].joints[0].node].name,springs[0].joints[0].node);
   assert.throws(()=>springExtension({nodes:[]},{springs,colliders}),/Missing/);
+ }finally{a.dispose()}
+});
+test('a moving file holds the flight of the ribbons',async()=>{
+ const a=await dressed('c06-lite.glb',{outfit:'ribbon'});
+ try{
+  const show=t=>a.pose([0,0,0,0,.5,.5,0],t,{profile:{},gaze:0,move:'Walk',shape:[],mode:'Studio'}),{chains}=springRig(a),still=chains.map(c=>c.bones.map(b=>b.quaternion.clone())),shape=a.costume.ribbons().map(r=>r.mesh.geometry.attributes.position.array.slice());
+  const flight=ribbonFlight(a,chains),v=new T.Vector3();let far=0,moved=0,turned=0,quick=0,all=0,last;
+  show(0);for(let i=0;i<20;i++)flight.follow(1/30);
+  for(let i=1;i<=60;i++){
+   show(i/30);flight.follow(1/30);const now=[];
+   for(const c of chains){
+    const fly=a.costume.ribbons().find(r=>r.ribbon===c.ribbon).fly(),size=a.joints.get('Hips')[0].getWorldScale(v).x;
+    c.bones.forEach((b,k)=>{b.updateWorldMatrix(true,false);far=Math.max(far,v.setFromMatrixPosition(b.matrixWorld).divideScalar(size).distanceTo(fly.points[c.points[k]]));now.push(b.quaternion.clone())});
+   }
+   if(last)now.forEach((q,k)=>{const d=q.angleTo(last[k]);all++;turned=Math.max(turned,d);if(d>.6)quick++;moved+=d});last=now;
+  }
+  assert.ok(far<.1,'joints stay with the ribbons on screen: '+far);assert.ok(moved/all>.005,'they fly');assert.ok(quick/all<.01&&turned<1.2,'no joint turns over: '+turned);
+  flight.rest();chains.forEach((c,i)=>c.bones.forEach((b,k)=>assert.ok(b.quaternion.equals(still[i][k]))));
+  a.costume.ribbons().forEach((r,i)=>assert.deepEqual(r.mesh.geometry.attributes.position.array,shape[i]));
  }finally{a.dispose()}
 });
 test('clothes without ribbons get no springs',async()=>{

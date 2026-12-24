@@ -5,7 +5,8 @@ import * as T from 'three';
 import {children,parents,child,parent} from './people.js';
 import {costumes} from '../costumes.js';
 import {room} from './room.js';
-import {FEEL,smooth,clamp,timeline,moment,blink,written,heard,loudness,readStory} from './script.js';
+import {FEEL,between,smooth,timeline,moment,soundsOf,mouthOf,glances,loudness,readStory} from './script.js';
+import {living,blinkAt,accentAt} from '../mouth.js';
 
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view');
 const STORY={parent:'c06',child:'k04f',dress:['',''],lines:[
@@ -36,6 +37,7 @@ async function cast(who){
 }
 // ---- One picture of the film
 const eye={parent:new T.Vector3(),child:new T.Vector3()},goal={at:new T.Vector3(),to:new T.Vector3()},now={at:new T.Vector3(),to:new T.Vector3()};let shown='';
+const aim=new T.Vector3(),page=document.documentElement.lang.slice(0,2);
 function actors(time){
  const m=moment(plan,time),line=plan.rows[m.line];
  for(const [i,who] of ['parent','child'].entries()){
@@ -43,13 +45,18 @@ function actors(time){
   const other=who==='parent'?'child':'parent';let talk=0,at=0;
   for(const r of plan.rows)if(r.who===who){const w=smooth((time-r.start+.25)/.5)*smooth((r.start+r.seconds+.35-time)/.6);if(w>talk){talk=w;at=time-r.start}}
   const speaking=line?.who===who,since=line?time-line.start:0;
-  const mouth=!speaking?{open:0,round:0}:line.voice?heard(line.voice.curve,since):written(line.text,hold?hold%line.seconds:since,line.seconds);
+  // The voice of the browser tells its place in the words. Without that, a line that takes longer starts again.
+  const said=speaking&&(heardWord&&voice?since+(hold?hold-line.seconds:0)+heardWord.shift:hold?hold%line.seconds:since);
+  const mouth=speaking?mouthOf(line,said,page):{},life=accentAt(speaking?soundsOf(line,page).words??[]:[],said||0);
   // The face keeps the feeling of the last line of this person, and answers the other one a little.
-  const own=plan.rows.findLast(r=>r.who===who&&time>=r.start-.2),mood=FEEL[own?.feel||'calm'],near=speaking?1:.7;
-  const reply=line&&!speaking?FEEL[line.feel]:FEEL.calm;
-  const face={...mouth,smile:clamp(mood.smile*near+reply.smile*.25-mouth.open*.12),brow:clamp(mood.brow*near+reply.brow*.2+(speaking?.12*Math.sin(since*2.3):0)),blink:blink(time,i)};
+  const mine=plan.rows.filter(r=>r.who===who&&time>=r.start-.25),own=mine.at(-1),ease=(r,feel)=>between(FEEL.calm,FEEL[feel],smooth((time-r.start+.25)/.5));
+  const mood=own?between(FEEL[mine.at(-2)?.feel||'calm'],FEEL[own.feel],smooth((time-own.start+.25)/.5)):FEEL.calm;
+  const reply=line&&!speaking?ease(line,line.feel):FEEL.calm,part=(k,x,y)=>Math.min(1,mood[k]*x+reply[k]*y);
+  const face=living({mouth,smile:part('smile',.8,.22),brow:part('brow',.85,.2)+.3*life.brow,wide:part('wide',.9,.2),worry:part('worry',.85,.25),blink:blinkAt(time,i)});
+  // The head nods a little on some words. The eyes never rest quite on one place.
+  const point=people[other]&&aim.copy(eye[other]);if(point){point.y-=.045*life.nod;point.x+=.012*life.sway}
   const gesture=who==='parent'?'Explain':'Talk';
-  a.pose({list:[['Listen',1-talk*.92,time*.8+i*1.7],[gesture,talk*.92,at+.4+i]],time,face,point:people[other]?eye[other]:null,amount:.8});
+  a.pose({list:[['Listen',1-talk*.92,time*.8+i*1.7],[gesture,talk*.92,at+.4+i]],time,face,point,glance:glances(time,i),amount:.8});
   a.hair(time,playing);
  }
  for(const who in people)eye[who].copy(people[who].eyes());
@@ -88,7 +95,7 @@ function size(){
 new ResizeObserver(size).observe(stage);
 
 // ---- Voices
-let audio;const sound=()=>{audio??=new AudioContext();audio.resume();return audio};
+let audio,heardWord=null;const sound=()=>{audio??=new AudioContext();audio.resume();return audio};
 const PITCH={c06:1.08,m01:.72,k04f:1.75,k04m:1.65,k07f:1.55,k07m:1.45,k11f:1.35,k11m:1.2};
 const languageOf=text=>/[가-힣]/.test(text)?'ko':/[ぁ-んァ-ン]/.test(text)?'ja':/[\u4e00-\u9fff]/.test(text)?'zh':/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(text)?'vi':'en';
 const speech=globalThis.speechSynthesis;speech?.getVoices();
@@ -99,10 +106,14 @@ function speak(row,late){
  if(!speech||!$('voices').checked||late>.4||recorder)return;
  const u=new SpeechSynthesisUtterance(row.text),lang=languageOf(row.text),id=story[row.who],list=speech.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang)),male=id==='m01';
  u.lang=list[0]?.lang||lang;u.voice=list.find(v=>male?/david|mark|male|guy|daniel|nam/i.test(v.name)&&!/female/i.test(v.name):/zira|female|jenny|aria|samantha|an\b/i.test(v.name))||list[0]||null;
- u.pitch=PITCH[id];u.rate=1;let busy=true;u.onend=u.onerror=()=>{busy=false};
- speech.speak(u);voice={stop(){busy=false;speech.cancel()},busy:()=>busy&&speech.speaking};
+ u.pitch=PITCH[id];u.rate=1;let busy=true;
+ u.onboundary=e=>{
+  if(!busy||voice?.said!==u||e.name==='sentence')return;
+  const word=soundsOf(row,page).words?.findLast(w=>w.c<=e.charIndex);if(word)heardWord={shift:word.t-(t-row.start+(hold?hold-row.seconds:0))};
+ };u.onend=u.onerror=()=>{busy=false};
+ speech.speak(u);voice={said:u,stop(){busy=false;speech.cancel()},busy:()=>busy&&speech.speaking};
 }
-function quiet(){voice?.stop();voice=null}
+function quiet(){voice?.stop();voice=null;heardWord=null}
 let started=-1;
 function tick(stamp){
  if(!playing)return;

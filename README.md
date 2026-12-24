@@ -26,7 +26,7 @@
 <td width="50%" valign="top">
 <a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/face.webp" alt="A new face" width="100%"></a>
 <h3>A new face</h3>
-<p>Drag the circles on the face, start from one of six shapes, or use 27 sliders. Pick skin, eye, lip and cheek colors.</p>
+<p>Drag the circles on the face, start from one of six shapes, or use 33 sliders. Pick skin, eye, lip and cheek colors.</p>
 <p><a href="https://buicongnguyen.github.io/human-studio-community/">Open the editor →</a></p>
 </td>
 <td width="50%" valign="top">

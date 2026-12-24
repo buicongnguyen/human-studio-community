@@ -101,12 +101,31 @@ for(const [src,style] of [['c06.glb',{}],['s06-lite.glb',{}],['m02.glb',{}],['f0
  for(const name of [...faceControls,'all'])for(const v of [-100,100]){
   const [h,b]=show(name==='all'?Object.fromEntries(faceControls.map(k=>[k,v])):{[name]:v});
   let most=0;for(let i=0;i<h.length;i+=3)most=Math.max(most,Math.hypot(h[i]-head[i],h[i+1]-head[i+1],h[i+2]-head[i+2]));
-  assert.ok(most>.0006&&most<(name==='all'?.018:.0065),name+' '+v+' '+most);
+  assert.ok(most>.0006&&most<(name==='all'?.02:name.startsWith('ears')?.0085:.0065),name+' '+v+' '+most);
   for(const [i,j] of ring)assert.ok(Math.hypot(b[i]-h[j],b[i+1]-h[j+1],b[i+2]-h[j+2])<.0002,name+' '+v+' opens the neck');
-  assert.deepEqual(read(a,'mesh_eyes'),eyes);
+  // Only two sliders and all together move the eyeballs.
+  if(!['eyeSize','eyeSpace','all'].includes(name))assert.deepEqual(read(a,'mesh_eyes'),eyes);
  }
  assert.deepEqual(show()[0],head);
  a.dispose();
+});
+test('eye size and eye distance move eyeball, lids, lashes and eye joint together',async()=>{
+ for(const src of ['c06-lite.glb','m01.glb']){
+  const a=await dressed(src,{}),lashes=a.model.children.find(m=>m.name.startsWith('mesh_lashes')).name,parts=['mesh_eyes','mesh_cornea',lashes,'mesh_head'].filter(n=>a.model.getObjectByName(n));
+  const show=face=>{a.applyStyle(face?{face}:{});pose(a);a.model.updateMatrixWorld(true);return {p:Object.fromEntries(parts.map(n=>[n,read(a,n)])),joint:(({bones,boneInverses})=>new Vector3().setFromMatrixPosition(boneInverses[bones.findIndex(b=>b.name==='LeftEye')].clone().invert()))(a.model.getObjectByName('mesh_eyes').skeleton)}};
+  const base=show(),c=base.joint;
+  for(const face of [{eyeSize:100},{eyeSize:-100},{eyeSpace:100},{eyeSpace:-100}]){
+   const now=show(face),by=now.joint.clone().sub(c),grow=(face.eyeSize||0)*9e-4;
+   assert.ok(Math.abs(by.x-(face.eyeSpace||0)*3e-5)<2e-4,src+' joint '+by.x);
+   for(const n of parts){
+    // Everything near the eye takes part in the same turn-free move and growth.
+    const p=base.p[n],q=now.p[n];let worst=0,count=0;
+    for(let i=0;i<p.length;i+=3){const d=[p[i]-c.x,p[i+1]-c.y,p[i+2]-c.z];if(p[i]<0||Math.hypot(...d)>.0175)continue;count++;worst=Math.max(worst,Math.hypot(q[i]-p[i]-by.x-grow*d[0],q[i+1]-p[i+1]-grow*d[1],q[i+2]-p[i+2]-grow*d[2]))}
+    assert.ok(count>20,n);assert.ok(worst<4e-4,[src,JSON.stringify(face),n,worst].join(' '));
+   }
+  }
+  a.dispose();
+ }
 });
 test('a blink closes the eyes the same way at every eye opening',async()=>{
  const a=await dressed('c06.glb',{});
@@ -147,7 +166,7 @@ test('shaved hair at the temple goes away on a lighter tone, and only there',()=
  assert.ok(Math.abs(clean(88,-86)-old(88,-86))<6);
  const own=paint(palettes.skin.Deepest,kit);assert.ok(own(130,-134)<luma(rgb(palettes.skin.Deepest))*.85);
 });
-for(const [src,style] of [['m02-lite.glb',{}],['m01-lite.glb',{haircut:'short04'}],['m03-lite.glb',{haircut:'short01'}]])test('short lite hair lies over the skull: '+src+' '+(style.haircut||''),async()=>{
+for(const [src,style] of [['m02-lite.glb',{}],['m01-lite.glb',{haircut:'short04'}],['m03-lite.glb',{haircut:'short01'}],['c06.glb',{}],['c06-lite.glb',{}],['s06-lite.glb',{haircut:'ponytail01'}]])test('hair lies over the skull: '+src+' '+(style.haircut||''),async()=>{
  const a=await dressed(src,style);pose(a);
  const g=n=>a.model.children.find(m=>m.name.startsWith(n)).geometry,head=g('mesh_head'),hair=g('mesh_hair');
  const center=g('mesh_eyes').boundingBox.getCenter(new Vector3());center.x=0;center.z-=.09;

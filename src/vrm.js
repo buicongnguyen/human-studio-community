@@ -3,6 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+import {both,living} from './mouth.js';
 import * as T from 'three';
 import {springExtension} from './springs.js';
 import {joinNormals,smoothJoins} from './seams.js';
@@ -79,9 +80,9 @@ export function metadata(j,name){
  for(const [key,weights] of Object.entries({
   blink:{eyeBlinkLeft:1,eyeBlinkRight:1},blinkLeft:{eyeBlinkLeft:1},blinkRight:{eyeBlinkRight:1},
   happy:{mouthSmileLeft:.88,mouthSmileRight:.88,eyeSquintLeft:.24,eyeSquintRight:.24},
-  aa:{jawOpen:.65,mouthOpenLips:.45},ih:{mouthStretchLeft:.45,mouthStretchRight:.45,jawOpen:.18},
-  ou:{mouthPucker:.72,jawOpen:.21},ee:{mouthSmileLeft:.37,mouthSmileRight:.37,mouthOpenLips:.23},
-  oh:{mouthFunnel:.64,jawOpen:.43}
+  // The same mouth as in the Studio.
+  aa:both('A'),ih:both('I'),ou:both('U'),ee:both('E'),oh:both('O'),
+  surprised:living({brow:.9,wide:1,mouth:{jawOpen:.25,mouthOpenLips:.2}}),sad:living({worry:1,brow:.2}),relaxed:living({smile:.45})
  })){
   const morphTargetBinds=[];
   j.nodes.forEach((n,node)=>{

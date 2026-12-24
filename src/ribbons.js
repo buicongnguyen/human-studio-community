@@ -16,7 +16,7 @@ export function band(path,{wide,side,ends=.35,twist=0,seed=0}){
 }
 const t=new T.Vector3(),w=new T.Vector3(),q=new T.Vector3(),last=new T.Vector3();
 // The width turns slowly along the band, and its middle bulges a little, as light cloth does.
-function lay({wide,twist,seed},points,side,time,out){
+export function lay({wide,twist,seed},points,side,time,out,sides){
  const n=points.length;last.copy(side);
  for(let i=0;i<n;i++){
   t.subVectors(points[Math.min(n-1,i+1)],points[Math.max(0,i-1)]).normalize();
@@ -25,14 +25,14 @@ function lay({wide,twist,seed},points,side,time,out){
   if(w.lengthSq()<.05)w.copy(last).addScaledVector(t,-last.dot(t));
   w.normalize().lerp(last,.45).addScaledVector(t,-w.dot(t)).normalize();last.copy(w);
   const d=i/(n-1),turn=twist*Math.sin(5*d+seed-2.2*time)*Math.min(1,3*d);
-  q.copy(w).applyAxisAngle(t,turn);const up=w.crossVectors(t,q);
+  q.copy(w).applyAxisAngle(t,turn);sides?.[i].copy(q);const up=w.crossVectors(t,q);
   for(let c=0;c<COLUMNS;c++){const e=c-1;for(const [k,a] of ['x','y','z'].entries())out[9*i+3*c+k]=points[i][a]+q[a]*wide[i]*e+up[a]*wide[i]*(e?0:.18)}
  }
 }
 const M=()=>new T.Matrix4(),STEP=1/90;
 /** The moving state of one band. `bones` gives the joints, `body` what it must not enter. */
 export function flying(ribbon,{index,skeleton},body){
- const {path}=ribbon,n=path.length,now=path.map(()=>new T.Vector3()),old=path.map(()=>new T.Vector3()),goal=path.map(()=>new T.Vector3()),skin=path.map(M),long=[],side=new T.Vector3(),v=new T.Vector3();
+ const {path}=ribbon,n=path.length,now=path.map(()=>new T.Vector3()),old=path.map(()=>new T.Vector3()),goal=path.map(()=>new T.Vector3()),sides=path.map(()=>new T.Vector3()),skin=path.map(M),long=[],side=new T.Vector3(),v=new T.Vector3();
  for(let i=1;i<n;i++)long.push(path[i].at.distanceTo(path[i-1].at));
  let ready=false,time=0,debt=0;
  // Bind pose to scene, in the size of the person.
@@ -65,10 +65,12 @@ export function flying(ribbon,{index,skeleton},body){
    if(!ready||!(dt>0)){for(let i=0;i<n;i++){now[i].copy(goal[i]);old[i].copy(goal[i])}time=0;debt=0;ready=dt>0;if(!ready)for(let k=0;k<45;k++)step(STEP,0,back)}
    else{debt=Math.min(debt+dt,.1);while(debt>=STEP){step(STEP,air,back);debt-=STEP}}
    side.copy(ribbon.side).transformDirection(body.frame(path[ribbon.lead??0].bones[0][0]));
-   lay(ribbon,now,side,time,out);
+   lay(ribbon,now,side,time,out,sides);
    // Back to the pose the mesh is stored in.
    for(let i=0;i<n;i++){const m=body.back.copy(skin[i]).invert();for(let c=0;c<COLUMNS;c++)v.fromArray(out,9*i+3*c).applyMatrix4(m).toArray(out,9*i+3*c)}
   },
+  /** The points of the last move and the direction of the width there, in the scene, for a person of size 1. */
+  points:now,sides,
   forget(){ready=false}
  };
 }

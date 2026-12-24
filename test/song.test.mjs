@@ -17,6 +17,7 @@ test('welcome vocals start on the first tap, share the lyric clock and leave the
  };
  mock('cancelAnimationFrame',()=>{});
  mock('AudioContext',class{
+  createDelay(){return {delayTime:{value:0},connect(){}}}
   createAnalyser(){return {frequencyBinCount:512,connect(){}}}
   createMediaElementSource(){return {connect:node=>node}}
   resume(){return Promise.resolve()}

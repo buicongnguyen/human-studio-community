@@ -44,8 +44,9 @@ export function unload(hidden,visible){
 // Every view and every download builds its character here.
 const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
- const actor=await (others[bodyOf(src,style)]?.(src,style,human)??human(src,style));
- try{finishLook(actor);settleHair(actor,lookup(src));if(style.fit)wearFit(actor,style.fit);actor.finished=true;colorHair(actor);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+ // A fitted face brings its own hair. The other bodies look at the head as it is in the file.
+ const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},human):human(src,style));
+ try{finishLook(actor);if(style.fit)wearFit(actor,style.fit);else if(other)settleHair(actor,lookup(src));actor.finished=true;colorHair(actor);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 // A second colour in the hair, and how freely it swings. The wig may come from another character.
 function colorHair(actor){
@@ -60,7 +61,7 @@ function colorHair(actor){
  actor.dispose=()=>{painter?.paint();dispose()};
 }
 async function human(src,style){
- const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
+ const {suffix,family}=lookup(src);
  if(family==='female'&&style.outfit==='tank'){
   const {outfit,footwear,...look}=style;
   const actor=await human(src,look);
@@ -88,6 +89,13 @@ async function human(src,style){
   const actor=await human(src,look);
   try{return await garmented(actor,lookup(src),readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),extrasOf(outfit),worn[outfit])}catch(e){actor.dispose();throw e}
  }
+ // Clothes and hats are measured on the finished head.
+ const actor=await plain(src,style);
+ try{if(!style.fit&&!style.raw)settleHair(actor,lookup(src));return actor}catch(e){actor.dispose();throw e}
+}
+// A character with its hair and one of the built-in kits.
+async function plain(src,style){
+ const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.
  if((family==='male'||id==='f01')&&style.outfit&&style.outfit!==defaultKit&&style.haircut&&style.haircut!==defaultHair){

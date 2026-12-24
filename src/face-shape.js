@@ -7,12 +7,13 @@ import {MathUtils} from 'three';
 
 // Each slider ends inside the range of real adult faces, so any mix stays a person.
 export const faceGroups={
- 'Face':{width:'Face width',length:'Face length',jaw:'Jaw width',round:'Jaw roundness',taper:'Slim lower face'},
+ 'Face':{width:'Face width',length:'Face length',jaw:'Jaw width',round:'Jaw roundness',taper:'Slim lower face',forehead:'Forehead',temples:'Temple width'},
  'Cheeks':{cheekbones:'Cheekbones',cheeks:'Cheek fullness'},
  'Chin':{chin:'Chin length',chinOut:'Chin forward',chinWide:'Chin width'},
- 'Eyes':{eyes:'Eye width',open:'Eye opening',tilt:'Eye tilt',brows:'Brow height',arch:'Brow arch',browTurn:'Brow angle'},
+ 'Eyes':{eyeSize:'Eye size',eyeSpace:'Eye distance',eyes:'Eye width',open:'Eye opening',tilt:'Eye tilt',brows:'Brow height',arch:'Brow arch',browTurn:'Brow angle'},
  'Nose':{nose:'Nose width',bridge:'Nose bridge',noseOut:'Nose forward',tip:'Nose tip height',noseLong:'Nose length'},
- 'Mouth':{mouth:'Mouth width',lips:'Lip fullness',upper:'Upper lip',lower:'Lower lip',corners:'Mouth corners',mouthUp:'Mouth height'}
+ 'Mouth':{mouth:'Mouth width',lips:'Lip fullness',upper:'Upper lip',lower:'Lower lip',corners:'Mouth corners',mouthUp:'Mouth height'},
+ 'Ears':{ears:'Ear size',earsOut:'Ear angle'}
 };
 // Whole shapes to start from. Every slider can go on from there.
 export const faceStarts={
@@ -24,7 +25,7 @@ export const faceStarts={
  Strong:{jaw:100,chinWide:90,chinOut:70,chin:35,brows:-35,browTurn:-20,bridge:60,cheekbones:40,length:25}
 };
 export const faceControls=Object.values(faceGroups).flatMap(g=>Object.keys(g));
-const finer=['taper','cheekbones','cheeks','chinOut','chinWide','tilt','arch','browTurn','noseOut','tip','noseLong','upper','lower','corners','mouthUp'];
+const finer=['eyeSize','eyeSpace','forehead','temples','ears','earsOut','taper','cheekbones','cheeks','chinOut','chinWide','tilt','arch','browTurn','noseOut','tip','noseLong','upper','lower','corners','mouthUp'];
 const step=MathUtils.smoothstep,clamp=MathUtils.clamp;
 
 export function readFace(face){
@@ -98,6 +99,12 @@ export function formShift(form,x,down,z,chin,out,part='head'){
  if(form.mouthUp)out[1]+=form.mouthUp*.003*bell((down-.072)/.018,x/.036)*(part==='head'?front:1);
  // Lashes and brows belong to the eyes and follow nothing below them.
  if(part!=='head')return out;
+ if(form.forehead)out[2]+=form.forehead*.0032*bell((down+.05)/.017,x/.042)*step(z,.08,.11);
+ if(form.temples)out[0]+=side*form.temples*.0032*bell((down+.02)/.02,(ax-.063)/.016)*step(z,.05,.09);
+ if(form.ears||form.earsOut){
+  const w=step(ax,.0725,.079)*step(down,-.03,-.018)*(1-step(down,.05,.062))*(1-step(z,.056,.068));
+  if(w){const g=form.ears*.2*w;out[0]+=side*(g*(ax-.073)+form.earsOut*.006*w*clamp((.054-z)/.022,0,1.2));out[1]-=g*(down-.017);out[2]+=g*(z-.045)}
+ }
  if(form.taper)out[0]-=side*form.taper*.0048*(1-(1-Math.min(ax/.055,1))**2)*step(down,.045,chin-.012)*(1-step(down,chin,chin+.045))*step(z,-.01,.05);
  if(form.cheekbones){
   const t=form.cheekbones*bell((down-.028)/.013,(ax-.053)/.018)*step(z,.02,.07);
@@ -123,14 +130,21 @@ export function formShift(form,x,down,z,chin,out,part='head'){
  }
  return out;
 }
+// The whole eye grows or moves around its own middle: ball, lids and lashes together, so nothing opens between them.
+export const GROW=.09,APART=.003;
+export function eyeShift(form,x,y,z,[ex,ey,ez],out,ball=false){
+ const s=Math.sign(x)||1,dx=x-s*ex,dy=y-ey,dz=z-ez,w=ball?1:1-step(Math.hypot(dx,dy,dz),.0185,.036),g=form.eyeSize*GROW*w;
+ out[0]=g*dx+s*form.eyeSpace*APART*w;out[1]=g*dy;out[2]=g*dz;return out;
+}
 // Eyes open or close a little along the path of the blink. The blink itself gets longer or
 // shorter by the same amount, so closed eyes still meet.
 export const LID=.12;
-export function openLids(target,lids,open){
+export function openLids(target,lids,open,size=0){
+ const long=1+size*GROW;
  for(const {rest,attr} of lids){
   for(let i=0;i<rest.length;i++){
-   target[i]-=open*LID*rest[i];
-   attr.array[i]=rest[i]*(1+open*LID);
+   target[i]-=open*LID*rest[i]*long;
+   attr.array[i]=rest[i]*(1+open*LID)*long;
   }
   attr.needsUpdate=true;
  }

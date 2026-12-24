@@ -12,7 +12,7 @@ import {dressed} from './wardrobe.js';
 import {tPose,straighten,vrmBlob} from './vrm.js';
 import {sample} from './motion.js';
 import {bakeSkinTint} from './finish.js';
-import {springRig} from './springs.js';
+import {springRig,ribbonFlight} from './springs.js';
 
 export function download(blob,name){
  const a=document.createElement('a');
@@ -20,6 +20,10 @@ export function download(blob,name){
  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 
+function settle(data,times,duration){
+ const first=new T.Quaternion().fromArray(data),q=new T.Quaternion();
+ for(const [i,t] of times.entries()){const w=T.MathUtils.smoothstep(t,duration-Math.min(.6,duration/3),duration);if(w)q.fromArray(data,4*i).slerp(first,w).toArray(data,4*i)}
+}
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
 export async function exportRig({src,profile,style,move,weapon,gaze,keys,animated,vrm=false,rest='Still',pack=false}){
@@ -28,6 +32,7 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
  try{
   const model=actor.model,animations=[];
   actor.fit(profile);actor.applyStyle(style);
+  const springs=vrm||animated?springRig(actor):null,flight=animated&&springs?ribbonFlight(actor,springs.chains):null,loose=new Set(springs?.chains.flatMap(c=>c.bones));
   if(animated){
    const bindings=[];
    arm(actor,pack?weapon:weaponFor(move,weapon));
@@ -42,8 +47,11 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
    const frames=Math.round(duration*(known?30:24));
    for(const b of bindings)b[3]=[];
    const times=[...new Set([...Array.from({length:frames+1},(_,i)=>i*duration/frames),...keys.map(k=>k[0]*whole/4).filter(t=>t<=duration)].map(Math.fround))].sort((a,b)=>a-b);
-   for(const t of times){
-    actor.pose(sample(keys,Math.min(4,t*4/whole)),t,{profile,gaze,move:act,shape:[],mode:'Studio'});
+   // Ribbons need a run-up: a motion that repeats goes round once before it is saved.
+   const show=t=>actor.pose(sample(keys,Math.min(4,t*4/whole)),t,{profile,gaze,move:act,shape:[],mode:'Studio'}),repeats=!known||known.kind==='dance';
+   if(flight){flight.rest();show(0);for(let i=0;i<20;i++)flight.follow(1/30);if(repeats)for(let i=1;i<times.length;i++){show(times[i]);flight.follow(times[i]-times[i-1])}}
+   for(const [n,t] of times.entries()){
+    show(t);flight?.follow(n?t-times[n-1]:1e-6);
     arm(actor,pack?weapon:weaponFor(act,weapon));
     for(const [obj,prop,,data] of bindings){
      const v=obj[prop];
@@ -51,13 +59,15 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
      else v.toArray(data,data.length);
     }
    }
+   // The end of a repeated motion leads back to its first picture.
+   if(repeats)for(const [obj,prop,,data] of bindings)if(prop==='quaternion'&&loose.has(obj))settle(data,times,duration);
    const tracks=bindings.map(([o,p,Track,data])=>new Track(o.uuid+'.'+p,times,data));
    animations.push(new T.AnimationClip(pack?act:'Studio '+act,duration,tracks));
    }
    model.traverse(o=>o.morphTargetInfluences?.fill(0));
    for(const [bone,q] of actor.joints.values())bone.quaternion.copy(q);
    actor.joints.get('Hips')[0].position.copy(actor.home);
-   model.position.set(0,0,0);
+   model.position.set(0,0,0);flight?.rest();
   }
   bakeSkinTint(model);
   model.removeFromParent();
@@ -73,7 +83,6 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
   if(actor.clay)model.userData.body='White Clay surface made from the MakeHuman base mesh (CC0)';
   // Hidden parts were needed for the fit and the motion. A file holds only what can be seen.
   actor.strip?.();
-  const springs=vrm?springRig(actor):null;
   // VRM always starts in a T-pose. A moving file only turns its joints: baking the surface
   // in a T-pose would pull the shoulders in by up to 2 cm once the arms come down.
   if(vrm||rest==='TPose'&&!animated)tPose(model);
