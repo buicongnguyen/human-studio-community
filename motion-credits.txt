@@ -22,4 +22,7 @@ BVH version by Bruce Hahne, cgspeed.com.
 http://mocap.cs.cmu.edu
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 Adapted in the same way. These recordings may be used in products; the recordings themselves may not be resold, even converted.
+Walk and Run on screen are computed, not recorded: adapted from Gait Motion Lab by na-bey, MIT License, see GAIT-LICENSE.txt.
+https://github.com/na-bey/gait-motion-lab
+In all recordings, pictures with lost foot markers were replaced and the ankles kept inside a human range.
 No Mixamo clips included.
