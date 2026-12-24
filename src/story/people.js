@@ -17,10 +17,11 @@ import {tailor} from '../tailor.js';
 import {FACE} from '../mouth.js';
 import {clamp} from './script.js';
 import {children as list} from './list.js';
+import {catalog} from '../catalog.js';
 import {clearEyes} from '../hair.js';
 
 export const children=list.map(([id,label])=>({id,label,girl:id.endsWith('f')}));
-export const parents=[{id:'c06',label:'Mother'},{id:'m01',label:'Father'}];
+export const adults=catalog.map(c=>({id:c.id,label:c.label,man:c.family==='male'}));
 let file;
 const recording=()=>file??=unpack('story.moves').then(readPack).catch(e=>{file=null;throw e});
 
@@ -143,8 +144,8 @@ function upright(actor){
  };
 }
 
-/** A parent is a character of the Studio, shown in metres. */
-export async function parent(id,costume=''){
+/** A grown-up is a character of the Studio, shown in metres. */
+export async function adult(id,costume=''){
  const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches,c=await dressed(id+(lite?'-lite':'')+'.glb',{face:{brows:45,open:18},...costume&&{outfit:costume,coat:true}}),root=new T.Group();
  // The Studio draws people 2.4 times as large, and their floor lies lower.
  c.root.position.y=.86*2.4-.25;root.add(c.root);root.scale.setScalar(1/2.4);

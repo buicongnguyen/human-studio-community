@@ -3,6 +3,8 @@
 // What happens in a story and when. Nothing here draws or plays, so all of it can be tested.
 import {costumes} from '../costumes.js';
 import {line,shapeAt,mix} from '../mouth.js';
+import {codes} from '../catalog.js';
+import {children} from './list.js';
 export const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 export const smooth=v=>{const t=clamp(v);return t*t*(3-2*t)};
 export const FEEL={calm:{smile:.35,brow:.08,wide:0,worry:0},happy:{smile:.95,brow:.2,wide:0,worry:0},surprised:{smile:.3,brow:.85,wide:.9,worry:0},worried:{smile:0,brow:.3,wide:0,worry:1}};
@@ -65,18 +67,40 @@ export function moment({rows,seconds},t){
  const shot=near<0?'wide':near===rows.length-1&&t>rows[near].start+rows[near].seconds+.35?'together':rows[near].who;
  return {line,shot,near,over:t>=seconds};
 }
+/** Where people stand: x, z and how far each one turns to the middle. Nobody hides another one. */
+export const PLACES={2:[[-.42,.02,.2],[.38,.2,-.16]],3:[[-.8,.25,.5],[0,-.2,0],[.8,.25,-.5]],4:[[-1.12,.4,.65],[-.39,-.12,.2],[.39,-.12,-.2],[1.12,.4,-.65]]};
+/** Whom somebody looks at: the one who speaks. The speaker looks at the one who spoke before, or at the one who answers.
+ *  Gives the one before, the one now and how far the eyes have gone from the first to the second. */
+export function attention(rows,people,me,t){
+ const others=people.filter(p=>p!==me),i=people.indexOf(me),near=people[i?i-1:1];
+ const at=k=>{
+  const who=rows[k]?.who;if(who&&who!==me)return who;
+  return rows.slice(0,Math.max(0,k)).findLast(r=>r.who!==me)?.who??rows.slice(k+1).find(r=>r.who!==me)?.who??near;
+ };
+ // Not everybody turns at the same moment.
+ const late=.08*i,k=Math.max(0,rows.findLastIndex(r=>t>=r.start-.3+late)),now=at(k),before=k?at(k-1):now;
+ return others.length?{before,now,part:rows[k]?smooth((t-rows[k].start+.3-late)/.65):1}:null;
+}
 /** Small quick moves of the eyes, in radians. They stay on the other person. */
 export function glances(t,seed=0){
  const of=(n,k)=>{const x=Math.sin((n+seed*31)*91.7+k*47.3)*9631.7;return x-Math.floor(x)-.5},n=Math.floor(t/.85+seed*.4),w=smooth((t/.85+seed*.4-n)*12);
  return [0,1].map(k=>(of(n-1,k)+(of(n,k)-of(n-1,k))*w)*(k?.035:.07));
 }
-/** A story kept by the browser. Anything unknown falls back to the first story. */
+export const MOST={people:4,lines:8},LEAST={people:2,lines:1};
+/** A story kept by the browser. The line says by number who speaks. Anything unknown falls back to the first story. */
 export function readStory(data,first){
- const story=structuredClone(first),has=(list,v)=>typeof v==='string'&&list.includes(v);
+ const story=structuredClone(first),known=[...codes,...children.map(([id])=>id)];
  if(!data||typeof data!=='object')return story;
- if(has(['c06','m01'],data.parent))story.parent=data.parent;
- if(has(['k04f','k04m','k07f','k07m','k11f','k11m'],data.child))story.child=data.child;
- for(const i of [0,1])if(data.dress?.[i]===''||Object.hasOwn(costumes,String(data.dress?.[i])))story.dress[i]=data.dress[i];
- story.lines.forEach((line,i)=>{const own=data.lines?.[i];if(typeof own?.text==='string')line.text=own.text.slice(0,160);if(Object.hasOwn(FEEL,String(own?.feel)))line.feel=own.feel});
+ // Before Christmas 2026 a story had one parent and one child.
+ const old=!Array.isArray(data.people),list=old?[data.parent,data.child].map((id,i)=>({id,dress:data.dress?.[i]})):data.people;
+ const people=list.slice(0,MOST.people).map((p,i)=>({id:known.includes(p?.id)?p.id:first.people[i]?.id??known[0],dress:typeof p?.dress==='string'&&Object.hasOwn(costumes,p.dress)?p.dress:''}));
+ if(people.length<LEAST.people)return story;
+ story.people=people;
+ const lines=(Array.isArray(data.lines)?data.lines:[]).slice(0,MOST.lines).filter(l=>typeof l?.text==='string').map(l=>{
+  const who=old?({parent:0,child:1})[l.who]:l.who;
+  return {who:Number.isInteger(who)&&who>=0&&who<people.length?who:0,text:l.text.slice(0,160),feel:Object.hasOwn(FEEL,String(l.feel))?l.feel:'calm'};
+ });
+ if(lines.length)story.lines=lines;
+ for(const l of story.lines)if(l.who>=people.length)l.who=0;
  return story;
 }
