@@ -17,6 +17,7 @@ Dances: Carnegie Mellon University Motion Capture Database, takes 61_01 (Salsa),
 Fighting, flips and sword, from the same database: 90_05 (Jump kick), 87_01 (Flying kick), 88_06 (Jumping spin kick), 14_01 (Boxing combo), 87_03 (Backflip), 88_05 (Cartwheel and backflip), 85_06 (Kick flip), 85_02 (Jump twist), 02_07 (Guard and cut), 02_08 (Attack), 02_09 (Lunge).
 Two people recorded together, same database: 18_01 and 19_01 (Handshake), 20_11 and 21_11 (High five), 18_08 and 19_08 (Conversation), 18_10 and 19_10 (Argument), 22_04 and 23_04 (Comfort), 22_10 and 23_10 (Protect), 18_03 and 19_03 (Pull by the hand), 20_10 and 21_10 (Spin together), 60_01 and 61_01 (Salsa for two).
 Two people put together by us from single recordings of both databases: Male2_E17_BlockMiddleHigh, Male2_E20_DodgeRight, Male2_E21_DuckLeft, Male2_E22_DuckRight, Male2_E4_CrossRight, Male2_E6_HookRight, Male2_E8_Bounce, Male2_G4_SpinningBackKick, Male2_G9_RoundhouseRightT2 (Sparring); Male2_E11_BlockLeftHigh, Male2_E19_DodgeLeft, Male2_E1_JabLeft, Male2_E22_DuckRight, Male2_E4_CrossRight, Male2_E6_HookRight, Male2_E8_Bounce (Boxing match); 02_07, 02_08 (Sword duel).
+Family Story, talking and listening: also 18_08 and 19_08.
 BVH version by Bruce Hahne, cgspeed.com.
 http://mocap.cs.cmu.edu
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

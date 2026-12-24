@@ -16,6 +16,14 @@ F01 is an original adult female preset using the MakeHuman system assets listed 
 
 The ten `.sport` files (c06, c08, s06, s08 and f01, each full and lite, in web/ in source) hold the tank top, denim shorts, white sneakers and matching body surface. They are made from the same MakeHuman character definitions and CC0 system assets as the women above. The script is tools/sport/bake.mjs.
 
+## Costumes
+
+The sixteen `.costume` files (one full and one lite per character, in web/ in source) hold a long sweater, straight jeans and sneakers from the same MakeHuman CC0 system assets, with the matching body surface. The script is tools/costume/bake.mjs. The ten designs, and the hats, capes, belts, wings and other extra parts, are original work drawn and built by the editor (src/costumes.js and src/tailor.js). They do not depict any existing film, comic or game character.
+
+## Children in Family Story
+
+The seven files in web/kids/ are fictional children made from the MakeHuman base mesh and CC0 system assets. They are not based on any real child. Their proportions were set from published averages in Snyder and others, *Physical Characteristics of Children* (1975, 4,027 children), and head sizes from the United States NHANES survey. Height of the head is our own estimate. The script is tools/kids/bake.mjs. They are always fully clothed: skin under the clothes is removed from the files, and there are no body controls. They are part of the Family Story page only. Do not use them, or anything made from them, in sexual, violent or degrading content.
+
 ## White Clay bodies
 
 The files `c06.clay`, `c06-lite.clay`, `m01.clay` and `m01-lite.clay` (in web/ in source) are made from the MakeHuman base mesh (CC0, see above) in the proportions of the two characters. Changes: smoothed, cut at the neck, weighted for the Studio's own 112-joint skeleton, with offsets for the body sliders. The script is tools/clay/bake.mjs. No data from SAM 3D Body, MHR or any other AI model is in these files.
