@@ -3,26 +3,26 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'">
-<title>Family Story · Human Studio</title><link rel="stylesheet" href="story.css?v=signs1"><link rel="icon" href="data:,">
+<title>Family Story · Human Studio</title><link rel="stylesheet" href="story.css?v=story4"><link rel="icon" href="data:,">
 </head><body>
 <header><a href="./" class="brand"><b>H</b> Human Studio</a><a href="./">← Back to Studio</a></header>
 <main>
-<h1>Family Story</h1><p>A parent and a child talk to each other. Change the words, choose their clothes, and save a small film.</p>
+<h1>Family Story</h1><p>Two to four people talk to each other. Choose who they are, what they wear and what they say, and save a small film.</p>
 <div id="desk">
 <section id="screen">
 <div id="stage" data-busy><canvas id="view" aria-label="The film. Arrow keys turn the camera, plus and minus zoom."></canvas><div id="caption" hidden></div></div>
 <div id="bar"><button id="play" disabled>Play</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="Time in the film"><output id="clock">0.0 s</output><button id="save" disabled>Save video</button></div>
-<div class="options"><label>Camera <select id="shot"><option value="auto">Changes with the speaker</option><option value="wide">Whole room</option><option value="together">Both people</option><option value="parent">Parent</option><option value="child">Child</option><option value="own">My own view</option></select></label><label><input type="checkbox" id="captions" checked> Captions</label><label><input type="checkbox" id="voices" checked> Computer voices</label></div>
+<div class="options"><label>Camera <select id="shot"><option value="auto">Changes with the speaker</option></select></label><label><input type="checkbox" id="captions" checked> Captions</label><label><input type="checkbox" id="voices" checked> Computer voices</label></div>
 <p class="hint">Drag the film to look around. Scroll or pinch to zoom. The saved video uses the same camera.</p>
 <p id="status" role="status"></p>
 </section>
 <aside>
-<fieldset><legend>People</legend><div id="cast"><label>Parent<select id="parent"></select></label><label>Clothes<select id="dressParent"></select></label><label>Child<select id="child"></select></label><label>Clothes<select id="dressChild"></select></label></div></fieldset>
-<fieldset><legend>What they say</legend><div id="lines"></div><p class="hint">Without an own voice, your browser reads the line aloud. That computer voice cannot be saved in the video. Your recordings stay in this tab and are gone when you close it.</p></fieldset>
+<fieldset><legend>People</legend><div id="cast"></div><button id="addPerson">+ Add a person</button></fieldset>
+<fieldset><legend>What they say</legend><div id="lines"></div><button id="addLine">+ Add a line</button><p class="hint">Without an own voice, your browser reads the line aloud. That computer voice cannot be saved in the video. Your recordings stay in this tab and are gone when you close it.</p></fieldset>
 <button id="reset">Start again with the first story</button>
 </aside>
 </div>
-<template id="lineOf"><div class="line"><b></b><input type="text" maxlength="160" autocomplete="off"><div class="row"><select></select><button class="record">Record</button><button class="file">Sound file</button><button class="drop" hidden>Remove voice</button></div><input type="file" accept="audio/*,video/*" hidden><small></small></div></template>
+<template id="lineOf"><div class="line"><div class="head"><select class="says"></select><button class="cut">×</button></div><input type="text" maxlength="160" autocomplete="off" placeholder="What do they say?"><div class="row"><select class="feel"></select><button class="record">Record</button><button class="file">Sound file</button><button class="drop" hidden>Remove voice</button></div><input type="file" accept="audio/*,video/*" hidden><small></small></div></template>
 </main>
-<script type="module" src="story.js?v=signs1"></script>
+<script type="module" src="story.js?v=story4"></script>
 </body></html>
