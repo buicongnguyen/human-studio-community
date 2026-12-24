@@ -6,6 +6,7 @@
 import {travelled,along} from './recorded.js';
 import * as T from 'three';
 import {createRenderer} from './renderer.js';
+import {lined} from './lining.js';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle,linkedMode,withMode} from './project.js';
@@ -95,6 +96,8 @@ async function load(id){
    history.replaceState(null,'',location.pathname+search+'#'+id);$('home').href='index.html'+search+'#'+row(id).route;
    tip.textContent=note||(lite?'Left stick to move · Drag to look':'WASD to move  /  Shift to run  /  Drag to look');
    setTimeout(()=>{if(token===t)tip.hidden=true},5500);
+   // The body under the clothes comes when the walk has begun.
+   setTimeout(()=>{if(actor===next)lined(next,src,look).catch(err=>console.error(err))},900);
  }catch(err){if(t===token){who.value=current||id;tip.textContent='Could not load. Choose another walker.'}console.error(err)}
 }
 who.replaceChildren(...catalog.map(c=>new Option(c.label,c.id)));

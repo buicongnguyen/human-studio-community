@@ -14,6 +14,7 @@ import {travelled,along} from './recorded.js';
 import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,partOf,weaponFor,routine,strikes} from './actions.js';
 import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
 import {arm,weapons} from './weapons.js';
+import {lined} from './lining.js';
 import {meet} from './duet.js';
 import {choices} from './choices.js';
 import {changes} from './change.js';
@@ -412,6 +413,14 @@ const standing=move=>still.some(([key])=>key===move);
 
 async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(3,true)};
+// The body under the clothes comes a moment later, so that a person opens as fast as before.
+function fillSkin(id,style){
+ const actor=characters[id];
+ setTimeout(async()=>{
+  if(characters[id]!==actor)return;
+  try{if(await lined(actor,await bundledModel(id),style)&&characters[id]===actor&&!running)draw()}catch(err){console.error(err)}
+ },600);
+}
 async function select(i,pair=false){
  faceDots?.release();
  const nonce=change.begin({kind:'cast',which:i});
@@ -473,6 +482,7 @@ async function select(i,pair=false){
   $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
   message(plain?NO_BODY[plain]:lost?'The outfit could not load. Open the page again to try once more.':pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
+  for(const id of list)if(id>=3&&!files.has(id))fillSkin(id,looks[id-3]);
   size();show(views.value??'0');return true;
  }catch(err){
   if(!change.latest(nonce))return;
@@ -886,7 +896,7 @@ async function changeLook(style,chosen=false){
    if(swap&&same)next.setCustom(custom);
    else{poses.remove('Custom');if(realistic.move==='Custom')setMove(rest.value)}
   }
-  scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);
+  scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);fillSkin(id,style);
   if(chosen)settle(id);
   if(setStyle(style))message(swap?'Body changed.':'Look changed.');
   return true;

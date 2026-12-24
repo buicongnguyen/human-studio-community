@@ -75,7 +75,9 @@ function spring(limit){
   return x;
  }};
 }
-const springs=new WeakMap();
+const springs=new WeakMap(),chests=new WeakMap();
+/** Let a layer under the top move with it. */
+export function followCloth(actor,material){const c=chests.get(actor);if(c)bind(material,'cloth',c.uniform,c.range)}
 /** A gust of wind against the hair. */
 export function blow(actor,way,speed){springs.get(actor)?.push(way,speed)}
 // Explore walks, runs and stops without a break, and always supplies a step phase.
@@ -99,6 +101,8 @@ function create(a){
  if(top){
   bind(top.material,'cloth',cloth.uniform,range);
   bind(a.model.getObjectByName('mesh_body').material,'cloth',cloth.uniform,range);
+  chests.set(a,{uniform:cloth.uniform,range});
+  const under=a.model.getObjectByName('mesh_under-cloth');if(under)bind(under.material,'cloth',cloth.uniform,range);
  }
  // The shader adds the offset before the joints turn the vertex. Find how far the
  // joints of the moving part have turned since the bind pose, to undo that first.

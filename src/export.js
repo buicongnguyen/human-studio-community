@@ -9,6 +9,7 @@ import {lookup} from './catalog.js';
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {dressed} from './wardrobe.js';
+import {lined} from './lining.js';
 import {tPose,straighten,vrmBlob} from './vrm.js';
 import {sample} from './motion.js';
 import {bakeSkinTint} from './finish.js';
@@ -30,6 +31,8 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
  if(!lookup(src)?.public||move==='Custom')throw Error('Unsupported model or action');
  const actor=await dressed(src,style);
  try{
+  // The file is a whole person, also where the clothes cover the skin. Without that part it is still worth saving.
+  await lined(actor,src,style,{apart:true}).catch(err=>console.error(err));
   const model=actor.model,animations=[];
   actor.fit(profile);actor.applyStyle(style);
   const springs=vrm||animated?springRig(actor):null,flight=animated&&springs?ribbonFlight(actor,springs.chains):null,loose=new Set(springs?.chains.flatMap(c=>c.bones));

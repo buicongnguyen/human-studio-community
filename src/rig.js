@@ -152,7 +152,9 @@ export async function character(src){
  tint:material=>colors.find(([,color])=>color===material.color)?.[2].clone(),
  recolor(material){for(const [,color,original] of colors)if(color===material.color)original.copy(color)},
  replaceSurface(old,mesh){surfaces[surfaces.findIndex(([m])=>m===old)]=[mesh,mesh.material]},
- addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push([mesh,mesh.material])},
+ // A mesh that comes while the clay or the wire look is on gets that look with the next picture.
+ addSurface(mesh){surfaces.push([mesh,mesh.material]);added.push([mesh,mesh.material]);surface=undefined},
+ materialOf:mesh=>surfaces.find(([m])=>m===mesh)?.[1]??mesh.material,
  removeSurface(mesh){for(const list of [surfaces,added]){const i=list.findIndex(([m])=>m===mesh);if(i>=0)list.splice(i,1)}},
  refreshSeat(){actor.seatFit=seatFit(model);actor.refreshReach?.()},
  contact(camera){

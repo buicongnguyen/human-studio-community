@@ -68,6 +68,7 @@ The main editor has six steps: **Character**, **Body**, **Face**, **Motion**, **
 
 - **Character → Design your own** starts from one of eight ideas. Choose trousers or a skirt, a pattern of nine with two colors, and where it goes. Four sliders set the sleeves, the top length, the looseness and the trouser or skirt length.
 - The shortest sleeve and the shortest trouser are short, not missing. With a skirt the top is tucked in.
+- **Under the clothes** every grown-up has a complete body with a smooth, plain form like a shop figure, always in plain dark underwear. A look into a sleeve, a collar or a trouser leg shows skin, and so does a GLB or VRM file whose clothes are hidden in another program. It appears a moment after the character opens. White Clay, Android, the children and Family Story do not use it.
 - **Save my outfit** keeps up to twelve outfits in this browser. Every character can wear them. Project files, GLB and VRM contain the worn one.
 - **Highlights** adds strands or colored tips to the hair. **Hair swing** sets how freely it moves; 50 is normal.
 - Milk white, Rosy white and Ivory are the lightest skin tones. They also smooth spots and small shadows of the skin.
