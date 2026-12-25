@@ -1,0 +1,48 @@
+/* Human Studio Community · © 2026 Bui Cong Nguyen · SolluxLabs.com
+ * SPDX-License-Identifier: MPL-2.0 */
+// The natural face in the real pages: its file comes after the character, the buttons for feelings in every language, projects,
+// saved files, a file that is late or missing, and Explore and the Family Story, on a large and on a small screen.
+// npm run build, npm start, then: node test/browser/face.mjs [http://127.0.0.1:4173/]
+// PLAYWRIGHT names a folder that has playwright-core.
+import {createRequire} from 'node:module';import {readFileSync} from 'node:fs';
+const {chromium}=createRequire((process.env.PLAYWRIGHT||process.cwd())+'/package.json')('playwright-core');
+const URL0=process.argv[2]||'http://127.0.0.1:4173/',browser=await chromium.launch({channel:'chromium',headless:true,args:['--use-angle=d3d11','--ignore-gpu-blocklist']}),only=process.env.ONLY?.split(',');
+let failed=0;const check=(name,ok,info='')=>{if(!ok)failed++;console.log((ok?'ok   ':'FAIL ')+name+(info===''?'':'  '+JSON.stringify(info)))};
+const phone={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true};
+const fresh=async(more={})=>{const p=await (await browser.newContext({viewport:{width:1366,height:768},acceptDownloads:true,...more})).newPage();p.setDefaultTimeout(30000);p.errs=[];p.asked=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('request',r=>p.asked.push(r.url().split('/').pop().split('?')[0]));return p};
+const loaded=p=>p.waitForFunction(()=>!document.getElementById('play').disabled&&!document.getElementById('shot').classList.contains('waiting'));
+const step=(p,name)=>p.click(`[data-panel="${name}"]`),said=(p,text)=>p.waitForFunction(t=>document.getElementById('status').textContent===t,text),pressed=p=>p.$eval('#feeling',b=>b.querySelector('[aria-pressed=true]')?.textContent??null);
+const file=async(p,button)=>{await step(p,'Save');const [d]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click(button)]);return readFileSync(await d.path())};
+const json=f=>JSON.parse(f.subarray(20,20+f.readUInt32LE(12))),natural=g=>g.meshes.some(m=>m.extras?.targetNames?.includes('mouthSeal'))&&g.nodes.some(n=>/GNM Head v4/.test(n.extras?.face||''));
+/** The picture of the character, and how much of it changed. */
+const see=async p=>{await p.waitForTimeout(250);return p.evaluate(()=>new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(()=>f()))).then(async()=>{const c=document.querySelector('#shot canvas'),i=await createImageBitmap(c),d=new OffscreenCanvas(200,200).getContext('2d');d.drawImage(i,0,0,200,200);return [...d.getImageData(0,0,200,200).data]}))};
+const part=async(name,job)=>{if(only&&!only.includes(name))return;try{await job()}catch(e){failed++;console.log('FAIL '+name+': '+e.message.split('\n')[0])}};
+await part('studio',async()=>{const p=await fresh();await p.goto(URL0+'#a06');await loaded(p);await p.waitForTimeout(1500);
+ check('the file comes once, after the character',p.asked.filter(f=>f==='gnm.face').length===1&&p.asked.indexOf('gnm.face')>p.asked.indexOf('c06.glb'));
+ await step(p,'Face');const all=await p.$$eval('#feeling button',l=>l.map(b=>{const r=b.getBoundingClientRect();return [b.textContent,Math.round(r.width),Math.round(r.height)]}));check('eight buttons, large enough for a thumb',all.length===8&&all.every(([,w,h])=>w>=44&&h>=44),all);
+ const shot=async()=>(await p.screenshot({clip:{x:0,y:0,width:1366,height:768}})).toString('base64');let before=await shot(),kinds=new Set();
+ for(const [name] of all){await p.click(`#feeling button:has-text("${name}")`);await p.waitForTimeout(200);kinds.add(await p.locator('#shot canvas').screenshot().then(b=>b.toString('base64')));if(await pressed(p)!==name)check(name+' is pressed',false)}check('each one is another face',kinds.size>=8,kinds.size);
+ await p.click('#feeling button >> nth=2');await p.fill('#feelingSize','130').catch(()=>p.$eval('#feelingSize',e=>{e.value=130;e.oninput()}));const saved=JSON.parse(await file(p,'#saveProject'));check('it is in the project',saved.feeling?.name==='laugh'&&saved.feeling.size===1.3,saved.feeling);
+ const g=json(await file(p,'#glb'));check('a saved file has the face and its credit',natural(g));
+ await step(p,'Face');await p.click('#feeling button >> nth=2');check('again lets go',await pressed(p)===null);
+ const open=async data=>{await p.setInputFiles('#projectFile',{name:'a.studio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await said(p,'Project opened · press Play to preview.')};p.on('dialog',d=>d.accept());
+ await open(saved);await step(p,'Face');check('and back with the project',await pressed(p)==='Laugh'&&await p.$eval('#feelingShown',e=>e.value)==='130 %');const {feeling,...old}=saved;await open(old);
+ // The message of the project before is still on the page, so this waits for the buttons.
+ check('an old project has none',await p.waitForFunction(()=>!document.querySelector('#feeling [aria-pressed="true"]'),null,{timeout:9000}).then(()=>true,()=>false));
+ await step(p,'Motion');await p.click('#natural button:has-text("Off")');await said(p,'Natural movement is off.');await step(p,'Face');check('without natural movement only the expressions are there',await p.$eval('#feelings',e=>e.hidden)&&await p.isVisible('#looks button'));
+ await step(p,'Motion');await p.click('#natural button:has-text("On")');await said(p,'Natural movement is on.');await step(p,'Face');check('and with it only the feelings',await p.isVisible('#feeling button')&&!await p.isVisible('#looks button'));
+ await p.click('#feeling button >> nth=4');await p.$eval('#smile',e=>{e.value=60;e.oninput()});check('a slider of the time bar ends the feeling',await pressed(p)===null);
+ for(const [name,act] of [['the example','[data-preset="0"]'],['a new start','#reset']]){await step(p,'Face');await p.click('#feeling button >> nth=4');const held=await pressed(p);await p.evaluate(s=>document.querySelector(s).click(),act);check(name+' ends it too',held==='Sad'&&await pressed(p)===null)}check('no errors',!p.errs.length,p.errs);await p.context().close()});
+await part('words',async()=>{for(const [name,more] of [['large',{}],['small',phone]]){const p=await fresh(more);await p.goto(URL0+'#a06');await loaded(p);await step(p,'Face');const bad=[];
+ for(const lang of ['en','fr','ja','ko','vi','es','pt','zh']){await p.selectOption('#language',lang);await p.waitForTimeout(120);const r=await p.evaluate(()=>{const f=document.getElementById('feelings'),b=[...f.querySelectorAll('button')];return {words:[f.querySelector('h2').textContent,...b.map(x=>x.textContent),f.querySelector('.hint').textContent],cut:b.filter(x=>x.scrollWidth>x.clientWidth+1||x.getBoundingClientRect().height<44||x.getBoundingClientRect().width<44).map(x=>x.textContent),wide:document.documentElement.scrollWidth>innerWidth}});
+  if(r.cut.length||r.wide||lang!=='en'&&(r.words[0]==='Feeling'||r.words.at(-1).startsWith('For grown')))bad.push([lang,r])}check('eight languages fit, '+name+' screen',!bad.length,bad.length?bad:'');check('no errors',!p.errs.length,p.errs);await p.context().close()}});
+await part('late',async()=>{const p=await fresh();await p.route('**/gnm.face',r=>r.abort());await p.goto(URL0+'#a06');await loaded(p);await p.waitForTimeout(1200);await step(p,'Face');
+ check('without the file the character is there',await p.$eval('#play',b=>!b.disabled)&&!p.errs.length,p.errs);await p.click('#feeling button >> nth=1');await said(p,'Could not load. Check your connection and try again.');check('and the page says so',true);
+ const g=json(await file(p,'#glb'));check('it can be saved with the plain face',!natural(g)&&g.nodes.some(n=>n.name==='mesh_head'));
+ await p.unroute('**/gnm.face');await step(p,'Face');await p.click('#feeling button >> nth=1');await p.click('#feeling button >> nth=2');await p.waitForTimeout(900);check('the next try works',natural(json(await file(p,'#glb'))));await p.context().close()});
+await part('moving',async()=>{const p=await fresh();await p.goto(URL0+'#a06');await loaded(p);await p.waitForTimeout(800);await step(p,'Face');await p.click('#feeling button >> nth=2');await step(p,'Motion');await p.click('#dances button >> nth=1');await p.waitForTimeout(500);
+ const id=await p.$$eval('[data-tool="Save"] button',l=>l.map(b=>[b.id,b.textContent]));for(const b of ['#animated','#vrm'].filter(b=>id.some(([i])=>'#'+i===b))){const g=json(await file(p,b));check(b+' has the face',natural(g),b==='#vrm'?Object.keys(g.extensions.VRMC_vrm.expressions.preset).length:g.animations?.length)}check('no errors',!p.errs.length,[p.errs,id.map(([i])=>i)]);await p.context().close()});
+await part('explore',async()=>{for(const [name,more] of [['large',{}],['small',phone]]){const p=await fresh(more);await p.goto(URL0+'explore.html#c06');await p.waitForFunction(()=>!document.getElementById('tip').hidden&&document.getElementById('tip').textContent.length>5);await p.waitForTimeout(2500);check('Explore has the face, '+name,p.asked.includes('gnm.face')&&!p.errs.length,p.errs);await p.context().close()}});
+await part('story',async()=>{for(const [name,more] of [['large',{}],['small',phone]]){const p=await fresh(more);await p.goto(URL0+'story.html');await p.waitForFunction(()=>!document.getElementById('play').disabled);await p.waitForTimeout(2500);check('the Family Story has the face, '+name,p.asked.filter(f=>f==='gnm.face').length===1,p.asked.filter(f=>/face|under|figure/.test(f)));await p.click('#play');await p.waitForTimeout(4000);check('and plays',!p.errs.length,p.errs);
+ if(process.env.PIC)await p.screenshot({path:process.env.PIC+'-'+name+'.png'});await p.context().close()}});
+await browser.close();process.exitCode=failed?1:0;

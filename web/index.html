@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="editor.css?v=story4">
+<link rel="stylesheet" href="editor.css?v=nat1">
 </head>
 <body>
 <script defer src="shell.js?v=flow1"></script>
@@ -32,7 +32,7 @@
 <div id="cast" class="cards" role="group" aria-label="Character"></div>
 <button id="kidsOpen" class="card" aria-expanded="false" aria-controls="kids"><b>Children</b></button>
 <div id="kids" hidden><div id="kidCards" class="cards"></div><p class="hint">Children live in the Family story. Choose one to open it there.</p></div>
-<div class="pair"><a class="card" href="fit.html?v=story4" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a><a class="card" href="story.html" title="Two people talk to each other in a small film"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h11v8H8l-3 3v-3H3Zm13 4h5v8h-2v3l-3-3h-5v-2"/></svg><b>Family story</b></a></div>
+<div class="pair"><a class="card" href="fit.html?v=nat1" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a><a class="card" href="story.html" title="Two people talk to each other in a small film"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h11v8H8l-3 3v-3H3Zm13 4h5v8h-2v3l-3-3h-5v-2"/></svg><b>Family story</b></a></div>
 </div>
 <div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare A06 and A08 →</a></div>
 <div id="editing">
@@ -94,6 +94,9 @@
 </div>
 </div>
 <div data-tool="Motion" hidden>
+<h2>Natural movement</h2>
+<div id="natural" class="choices two" role="group" aria-label="Natural movement"></div>
+<p>Adults stand flat on their feet, with relaxed shoulders, a natural face and living eyes. Off shows them as before.</p>
 <h2>Actions</h2>
 <div id="pose" class="choices" role="group" aria-label="Actions"></div>
 <h2>Dances</h2>
@@ -126,7 +129,7 @@
 <div id="motionFile"><h2>Your motion file</h2><button id="importClip">Open GLB or FBX motion</button><input type="file" accept=".glb,.fbx" id="clip" hidden></div>
 <p><a href="motion-credits.txt">Motion credits ↗</a> · <a href="support.html#donate" target="_blank" rel="noopener">Support the studio ↗</a></p></div>
 <div data-tool="Face" hidden>
-<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=story4" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
+<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=nat1" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
 <button id="portraitReset" hidden>Reset face fit</button>
 <input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <dialog id="portraitBox" aria-label="Photo preview · 5 points">
@@ -138,6 +141,10 @@
 <div class="row"><button id="portraitUndo">Undo</button><button id="portraitCancel">Cancel</button><button id="portraitApply" class="primary">Apply fit</button></div>
 </dialog>
 </div>
+<div id="feelings"><h2>Feeling</h2>
+<div id="feeling" class="choices" role="group" aria-label="Feeling"></div>
+<label>How strong<output id="feelingShown"></output><input id="feelingSize" type="range" min="50" max="130" value="100"></label>
+<p class="hint">For grown-ups, also while they move, talk or sing. Press again, and the time bar leads the face.</p></div>
 <div id="faceLook">
 <h2>Skin color <span id="name-skin"></span></h2><div id="tone-skin" class="tones" role="group" aria-label="Skin color"></div>
 <h2>Eye color <span id="name-iris"></span></h2><div id="tone-iris" class="tones" role="group" aria-label="Eye color"></div>
@@ -150,8 +157,9 @@
 <div class="pair"><button id="undoFace">Undo</button><button id="redoFace">Redo</button></div>
 <button id="clearFace">Reset face shape</button>
 </div>
-<h2>Expression</h2>
-<div id="looks" class="choices" aria-label="Facial expressions" role="group"></div>
+<div id="expressions"><h2>Expression</h2>
+<div id="looks" class="choices" aria-label="Facial expressions" role="group"></div></div>
+<div id="keyFace" hidden><h2>Keyframes of the time bar</h2><p class="hint">The face at one moment of the time bar. Moving a slider here ends the feeling at the top.</p></div>
 <div id="controls"></div>
 <h2>Eyes</h2>
 <button id="contact" aria-pressed="false">Eye contact · Off</button><label id="gazeRow">Gaze<input id="gaze" type="range" min="-22" max="22" value="0"></label>
@@ -185,7 +193,7 @@
 <div id="buildFiles"><h2>Body shape only</h2>
 <div class="row"><button id="exportBuild">Save build</button><button id="importBuild">Load build</button><input id="buildFile" type="file" accept=".json" hidden></div></div>
 <h2>About</h2>
-<details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button> <button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio &amp; Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a></p><p>Created by Bui Cong Nguyen · <a href="https://solluxlabs.com/">SolluxLabs.com</a></p><div class="links"><a href="support.html">Licenses &amp; support</a><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></div></div>
+<details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button> <button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio &amp; Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a> · <a href="GNM-LICENSE.txt">Google GNM</a></p><p>Created by Bui Cong Nguyen · <a href="https://solluxlabs.com/">SolluxLabs.com</a></p><div class="links"><a href="support.html">Licenses &amp; support</a><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></div></div>
 <div data-tool="Scene" hidden>
 <h2>Backdrop</h2><div id="backdrop" class="choices" role="group" aria-label="Backdrop"></div>
 <h2>Lighting</h2><div id="lights" class="choices two" role="group" aria-label="Lighting"></div>
@@ -222,4 +230,4 @@
 <button id="record"><span>Record video</span></button>
 </div>
 </section>
-</main><script src="app.js?v=story4"></script></body></html>
+</main><script src="app.js?v=nat1"></script></body></html>

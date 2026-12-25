@@ -16,6 +16,7 @@ import {validate} from './motion.js';
 import {readPortrait} from './face-measure.js';
 import {readFace} from './face-shape.js';
 import {readFit} from './fit/saved.js';
+import {readFeeling} from './feelings.js';
 
 export function readStyle(style,id){
  if(!style||typeof style!=='object'||Array.isArray(style))throw Error('Invalid style');
@@ -75,7 +76,8 @@ export function project(data){
    !Number.isFinite(data.time)||data.time<0||data.time>4)throw Error('Invalid project');
  if(data.contact!==undefined&&typeof data.contact!=='boolean')throw Error('Invalid contact');
  if(data.weapon!==undefined&&!weapons.includes(data.weapon))throw Error('Invalid weapon');
- return {...(data.weapon===undefined?{}:{weapon:data.weapon}),...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
+ const feeling=readFeeling(data.feeling);
+ return {...(feeling&&{feeling}),...(data.weapon===undefined?{}:{weapon:data.weapon}),...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
   shape:readBuild({format:'hs-body/1',shape:data.shape},data.id),move:routine(data.move)?.id??data.move,gaze:data.gaze,time:data.time,
   keys:validate({format:'hs-motion/1',keys:data.keys}).keys};
 }

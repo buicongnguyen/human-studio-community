@@ -54,6 +54,8 @@ export async function prepare(actor,src){
  actor.fist=(side,kind)=>perform.fist(side,kind);
  // Call this after an arm was moved by hand.
  actor.settle=helpers;
+ /** Takes hands out of the hips and the thighs. The shoulders of natural.js change where a hand is. */
+ actor.clear=()=>clear?.apply();
  /** Turns one joint around an axis of the body. */
  actor.lean=(name,axis,angle)=>{
   const b=actor.joints.get(name)[0];b.parent.getWorldQuaternion(parent);actor.model.getWorldQuaternion(world);

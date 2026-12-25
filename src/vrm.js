@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {both,living} from './mouth.js';
+import {faces} from './live-face.js';
 import * as T from 'three';
 import {springExtension} from './springs.js';
 import {joinNormals,smoothJoins} from './seams.js';
@@ -92,6 +93,8 @@ export function metadata(j,name){
   if(!morphTargetBinds.length)throw Error('Missing expression '+key);
   preset[key]={morphTargetBinds};
  }
+ // The natural face has its own mouths and feelings.
+ faces(j,preset);
  return {specVersion:'1.0',meta:{name,authors:['Bui Cong Nguyen'],licenseUrl:'https://vrm.dev/licenses/1.0/',
   avatarPermission:'everyone',commercialUsage:'personalNonProfit',allowRedistribution:false,modification:'allowModification',
   otherLicenseUrl:'https://buicongnguyen.github.io/human-studio-community/EXPORT_LICENSE.md'},

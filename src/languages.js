@@ -559,6 +559,24 @@ Fist bump|Poing contre poing|グータッチ|주먹 인사|Cụng tay|Choque de 
 Bow to each other|Se saluer en s’inclinant|お辞儀し合う|서로 인사|Cúi chào nhau|Saludarse con una reverencia|Curvar-se um ao outro|互相鞠躬
 Strike effects|Effets de frappe|打撃エフェクト|타격 효과|Hiệu ứng ra đòn|Efectos de golpe|Efeitos de golpe|打击特效
 Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
+Natural movement|Mouvement naturel|自然な動き|자연스러운 움직임|Chuyển động tự nhiên|Movimiento natural|Movimento natural|自然动作
+Adults stand flat on their feet, with relaxed shoulders, a natural face and living eyes. Off shows them as before.|Les adultes posent bien les pieds, avec des épaules détendues, un visage naturel et un regard vivant. Non : comme avant.|大人は足の裏を床につけて立ち、肩の力が抜け、表情も目の動きも自然になります。オフにすると以前の表示です。|어른이 발바닥을 바닥에 붙이고 서며, 어깨의 힘이 빠지고 표정과 눈빛이 자연스러워집니다. 끄면 이전 모습입니다.|Người lớn đặt cả bàn chân xuống sàn, vai thả lỏng, nét mặt tự nhiên và đôi mắt có hồn. Tắt để xem như trước.|Los adultos apoyan bien los pies, con los hombros relajados, una cara natural y ojos vivos. No: como antes.|Os adultos apoiam bem os pés, com os ombros relaxados, um rosto natural e olhos vivos. Não: como antes.|成年人脚掌平放地面，肩膀放松，表情自然，眼神灵动。关闭后与以前一样。
+Feeling|Émotion|感情|감정|Cảm xúc|Emoción|Emoção|情绪
+Calm|Calme|穏やか|차분함|Bình thản|Calma|Calma|平静
+Laugh|Rire|大笑い|웃음|Cười lớn|Risa|Risada|大笑
+Surprise|Surprise|驚き|놀람|Ngạc nhiên|Sorpresa|Surpresa|惊讶
+Sad|Triste|悲しい|슬픔|Buồn|Triste|Triste|悲伤
+Angry|En colère|怒り|화남|Tức giận|Enfado|Raiva|生气
+Disgust|Dégoût|嫌悪|역겨움|Ghê tởm|Asco|Nojo|厌恶
+Wink|Clin d’œil|ウインク|윙크|Nháy mắt|Guiño|Piscadela|眨眼
+Keyframes of the time bar|Images clés de la barre de temps|時間バーのキーの表情|시간 막대의 키프레임|Khung khóa của thanh thời gian|Fotogramas clave de la barra de tiempo|Quadros-chave da barra de tempo|时间条的关键帧
+The face at one moment of the time bar. Moving a slider here ends the feeling at the top.|Le visage à un instant de la barre de temps. Bouger un curseur ici met fin à l’émotion choisie en haut.|時間バーの一瞬の表情です。ここのスライダーを動かすと、上で選んだ感情は終わります。|시간 막대의 한 순간을 위한 표정입니다. 여기 슬라이더를 움직이면 위에서 고른 감정이 끝납니다.|Nét mặt tại một thời điểm trên thanh thời gian. Kéo thanh trượt ở đây thì cảm xúc đã chọn ở trên sẽ kết thúc.|La cara en un momento de la barra de tiempo. Al mover un control aquí termina la emoción elegida arriba.|O rosto em um momento da barra de tempo. Mover um controle aqui encerra a emoção escolhida no topo.|时间条上某一刻的表情。拖动这里的滑块会结束上方选择的情绪。
+How strong|Intensité|強さ|세기|Mức độ|Intensidad|Intensidade|强度
+For grown-ups, also while they move, talk or sing. Press again, and the time bar leads the face.|Pour les adultes, même en mouvement, en parlant ou en chantant. Appuyez encore pour rendre le visage à la chronologie.|大人の顔に表示され、動き・会話・歌の間も続きます。もう一度押すとタイムラインの表情に戻ります。|어른 얼굴에 나타나며 움직이거나 말하거나 노래할 때도 유지됩니다. 다시 누르면 타임라인의 표정으로 돌아갑니다.|Dành cho người lớn, cả khi cử động, nói hoặc hát. Bấm lại để khuôn mặt theo dòng thời gian.|Para adultos, también al moverse, hablar o cantar. Pulsa otra vez y la línea de tiempo guiará la cara.|Para adultos, também ao se mover, falar ou cantar. Toque de novo para a linha do tempo guiar o rosto.|用于成人，动作、说话或唱歌时也会保持。再按一次，表情交还给时间轴。
+Changing the movement…|Changement du mouvement…|動きを切り替え中…|움직임을 바꾸는 중…|Đang đổi chuyển động…|Cambiando el movimiento…|Trocando o movimento…|正在切换动作…
+Natural movement is on.|Le mouvement naturel est activé.|自然な動きをオンにしました。|자연스러운 움직임을 켰습니다.|Đã bật chuyển động tự nhiên.|Movimiento natural activado.|Movimento natural ativado.|已开启自然动作。
+Natural movement is off.|Le mouvement naturel est désactivé.|自然な動きをオフにしました。|자연스러운 움직임을 껐습니다.|Đã tắt chuyển động tự nhiên.|Movimiento natural desactivado.|Movimento natural desativado.|已关闭自然动作。
+Could not change the movement. Please retry.|Changement impossible. Réessayez.|切り替えできませんでした。もう一度お試しください。|움직임을 바꾸지 못했습니다. 다시 시도하세요.|Không đổi được chuyển động. Hãy thử lại.|No se pudo cambiar el movimiento. Inténtalo de nuevo.|Não foi possível trocar o movimento. Tente de novo.|无法切换动作，请重试。
 On|Oui|オン|켬|Bật|Sí|Sim|开
 Off|Non|オフ|끔|Tắt|No|Não|关
 Extra|Plus fort|強め|강하게|Mạnh hơn|Más|Mais|加强

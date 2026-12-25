@@ -15,9 +15,9 @@ Human Studio is a small character studio on a web page. Choose a person, change 
 | [Clothes and costumes](#clothes-and-costumes) | 19 costumes, 24 more outfits to download, and your own designs |
 | [Hair and glasses](#hair-and-glasses) | 10 hairstyles for women, 7 for men, and 6 shapes of glasses |
 | [Body](#body) | Body types and sliders, or a clay or robot body |
-| [Face](#face) | 33 sliders, circles to drag on the face, and natural colors |
+| [Face](#face) | 33 sliders, circles to drag on the face, natural colors, and eight feelings |
 | [A face from a photo](#a-face-from-a-photo) | Fit a face from a photo, a short video or the camera |
-| [Motion](#motion) | Dances, fights, flips, sword moves and hand signs |
+| [Motion](#motion) | Dances, fights, flips, sword moves and hand signs, with natural feet, shoulders and eyes |
 | [Moves for two](#moves-for-two) | 24 moves, from a handshake to a sword duel or a slow dance |
 | [Talking and singing](#talking-and-singing) | Lips that follow the words, in eight languages |
 | [Family Story](#family-story) | A short film with two to four people |
@@ -65,7 +65,8 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 
 - **Shape:** start from one of six whole faces, drag a circle on the face, or use the 33 sliders for cheeks, chin, eyes, nose, mouth and ears.
 - **Color:** choose natural skin, eye, lip and cheek colors.
-- **Expression:** choose a look such as Happy or Surprised, or set your own smile, blink and head turn on the timeline.
+- **Feeling:** press Calm, Smile, Laugh, Surprise, Sad, Angry, Disgust or Wink, and choose how strong it is. The feeling stays while the character moves, talks or sings.
+- **Timeline:** or set your own smile, blink and head turn, moment by moment.
 
 ## A face from a photo
 
@@ -109,6 +110,8 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 - **25 fighting moves, 4 flips and 3 sword moves.** Add a knife, a sword or a spear. Punches, kicks and cuts can show a streak of air.
 - **Everyday moves:** walk, run, skip, talk, sit, wave and more.
 
+**Natural movement** is on from the start. Shoes stay on the floor, shoulders rise with the arms, hands keep clear of the clothes, and the eyes look around and blink. You can switch it off at the top of the Motion step. It is for the adults; the children move as before.
+
 The dances, fights, flips and sword moves were recorded from real people ([credits](web/motion-credits.txt)). You can also preview your own FBX or GLB motion file.
 
 <img src="docs/images/signs.webp" alt="Six hand signs: thumbs up, peace sign, heart with both hands, OK, rock on and call me" width="100%">
@@ -123,7 +126,7 @@ Choose a move under **Motion → Two people**, and a second person appears. **Pa
 
 ## Talking and singing
 
-Select **Play song** on the opening screen to hear A06 sing *Good Morning, Little Village*. [Your own song](https://buicongnguyen.github.io/human-studio-community/#sing) works too: add its lyrics, and the lips follow the words. Without lyrics, the mouth listens to the sound and makes an estimate. A character can sing and dance at the same time. Your song stays on your device.
+Select **Play song** on the opening screen to hear A06 sing *Good Morning, Little Village*. [Your own song](https://buicongnguyen.github.io/human-studio-community/#sing) works too: add its lyrics, and the lips follow the words. Without lyrics, the mouth listens to the sound and makes an estimate. The faces of the adults move with shapes adapted from [GNM Head](https://github.com/google/GNM), the open face model of Google, so a smile lifts the cheeks and the lips close for an m, a b or a p. A character can sing and dance at the same time. Your song stays on your device.
 
 ## Family Story
 

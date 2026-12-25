@@ -36,7 +36,7 @@ test('every id that the editor asks for exists once',()=>{
  for(const id of new Set(used))assert.ok(built.test(id)||ids.includes(id),id);
 });
 test('all fixed texts and labels of the editor are translated',()=>{
- const own=new Set(['H','EN','◐','→','GitHub ↗','MakeHuman CC0','SolluxLabs.com','Human Studio','· Created by Bui Cong Nguyen ·','Created by Bui Cong Nguyen ·','·','Good Morning, Little Village','▶ Good Morning, Little Village','0.00 / 4 s','A','English']);
+ const own=new Set(['H','EN','◐','→','GitHub ↗','MakeHuman CC0','Google GNM','SolluxLabs.com','Human Studio','· Created by Bui Cong Nguyen ·','Created by Bui Cong Nguyen ·','·','Good Morning, Little Village','▶ Good Morning, Little Village','0.00 / 4 s','A','English']);
  const body=page.slice(page.indexOf('<body>')).replace(/<(script|svg|style)[\s\S]*?<\/\1>/g,'').replaceAll('&amp;','&');
  const texts=all(/>([^<>]+)</g,body).map(t=>t.trim()).filter(Boolean).concat(all(/\s(?:title|aria-label)="([^"]+)"/g,body));
  assert.ok(texts.length>120);

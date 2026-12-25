@@ -2,11 +2,12 @@
  * SPDX-License-Identifier: MPL-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dressed} from './actor.mjs';
+import {plain} from './actor.mjs';
 
-// A strong hip move pushed the skin of A08 through her leggings.
+// A strong hip move pushed the skin of A08 through her leggings. Looked at as they are made, before the first fit
+// tucks this skin away: the natural parts call that fit at once.
 for(const id of ['c08','c06-lite','f01'])test('skin under the waistband of '+id+' follows the leggings',async()=>{
- const a=await dressed(id+'.glb',{}),skin=a.model.getObjectByName('mesh_body').geometry.attributes,cloth=a.model.getObjectByName('mesh_leggings-sport').geometry;
+ const a=await plain(id+'.glb',{}),skin=a.model.getObjectByName('mesh_body').geometry.attributes,cloth=a.model.getObjectByName('mesh_leggings-sport').geometry;
  const g=cloth.attributes,top=cloth.boundingBox.max.y,used=new Set(a.model.getObjectByName('mesh_body').geometry.index.array);
  const read=(o,i)=>{const m=new Map();let all=0;for(let k=0;k<4;k++){const w=o.skinWeight.getComponent(i,k),b=o.skinIndex.getComponent(i,k);all+=w;m.set(b,(m.get(b)||0)+w)}assert.ok(Math.abs(all-1)<.01,'weights '+all);return m};
  let seen=0;

@@ -8,6 +8,7 @@ import {freeView} from './view.js';
 import {room} from './room.js';
 import {FEEL,between,smooth,timeline,moment,soundsOf,mouthOf,glances,loudness,readStory,attention,PLACES,MOST,LEAST} from './script.js';
 import {living,blinkAt,accentAt} from '../mouth.js';
+import {onNatural} from '../natural.js';
 
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view');
 const STORY={people:[{id:'c06',dress:''},{id:'k04f',dress:''}],lines:[
@@ -39,9 +40,12 @@ async function cast(p){
   const next=await (isChild(p.id)?child:adult)(p.id,p.dress);
   if(p.wanted!==mine||!people.includes(p)){next.dispose();return}
   leave(p);p.actor=next;p.eye??=new T.Vector3();scene.add(next.root);say('');
+  next.complete?.().then(some=>{if(some&&p.actor===next&&!playing)draw()});
  }catch(e){console.error(e);if(p.wanted===mine)say('This person could not load. Check the connection and choose again.')}
  finally{if(p.wanted===mine)p.wanted=null;settle()}
 }
+// The switch for natural movement is in the Studio. If that is open beside this page, the grown-ups follow.
+onNatural(()=>{for(const p of people)if(!isChild(p.id))cast(p)});
 function leave(p){if(!p.actor)return;p.actor.root.removeFromParent();p.actor.dispose();p.actor=null}
 // Ready when everybody is there.
 function settle(){

@@ -13,6 +13,8 @@ import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
 import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,signs as signList,partOf,weaponFor,routine,strikes} from './actions.js';
 import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
+import {isNatural,setNatural,onNatural} from './natural.js';
+import {feelingButtons} from './feeling-buttons.js';
 import {arm,weapons} from './weapons.js';
 import {lined} from './lining.js';
 import {meet} from './duet.js';
@@ -61,6 +63,7 @@ const tall=i=>catalog[i-3].height*(1+(bodyEditor.get(i-3)?.height||0)*.00075),ca
 let inspection=null,comparing=false,redo=[],which=3, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
 let keys=structuredClone(hello),base=structuredClone(hello),values=[],undo=[],dirty=false;
 const realistic={mode:'Studio',rig:false,shape:[0,0,0,0,0],move:'Still',gaze:0};
+let second=0;// The moment that is on the screen, in seconds of the movement.
 const controls=channels.map((id,i)=>{
  const label=document.createElement('label');
  label.append(id[0].toUpperCase()+id.slice(1));
@@ -70,17 +73,19 @@ const controls=channels.map((id,i)=>{
  out.setAttribute('aria-label',id[0].toUpperCase()+id.slice(1));
  out.onchange=()=>{if(!out.value){out.value=input.value;return}input.value=out.value;out.value=input.value;input.oninput();keep()};
  input.onchange=()=>{if(keep())message('Face animation saved on this device.')}
- input.oninput=()=>{timelineMode();stop();values[i]=+input.value/100;dirty=true;message('Preview only · Set keyframe keeps it.');draw()};
+ input.oninput=()=>{timelineMode();stop();if(i<4)lead();values[i]=+input.value/100;dirty=true;message('Preview only · Set keyframe keeps it.');draw()};
  label.append(input,out);$('controls').append(label);return [input,out];
 });
 for(const name of Object.keys(expressions)){
  const button=document.createElement('button');button.textContent=name;
  button.onclick=()=>{
-  timelineMode();stop();values=expression(name,values);dirty=true;draw();
+  timelineMode();stop();lead();values=expression(name,values);dirty=true;draw();
   message('Preview only · Set keyframe keeps it.');
  };
  $('looks').append(button);
 }
+// Who moves the face of the time bar, or opens a take for it, wants to see it. So a feeling ends.
+function lead(){if(feeling.value)feeling.value=null}
 function message(t){$('status').textContent=t}
 let hide;
 new MutationObserver(()=>{
@@ -101,7 +106,7 @@ function draw(){
    .79*vocal.open,.06+.23*vocal.open*accent,.5+.05*life.sway,.5+.07*life.sway,.3]:values;
  const face=vocal&&living({mouth:vocal.mouth,smile:.34+.2*life.brow,brow:.08+.55*life.brow+(vocal.words.length?0:.2*vocal.open*accent),blink:blinkAt(vocal.t)});
  const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent,face}:realistic;
- const act=routine(settings.move),length=act?.seconds??4,seconds=vocal?vocal.t:time*length/4,together=comparing&&act?.kind==='pair';
+ const act=routine(settings.move),length=act?.seconds??4,seconds=vocal?vocal.t:time*length/4,together=comparing&&act?.kind==='pair';second=seconds;
  characters.forEach((c,j)=>{
    c.root.visible=comparing?pair.includes(j):j===which;
    c.root.position.set(comparing&&!together?(pair.indexOf(j)-.5)*(inspection==='Head'?1.59:2.95):0,0,0).applyQuaternion(cam.quaternion);
@@ -197,7 +202,7 @@ function persist(){
  try{localStorage.setItem('studio-take',JSON.stringify({format:'hs-motion/1',keys}))}catch{message('Cannot save on this device. Changes last until you close the page.')}
 }
 $('restore').onclick=()=>{
- try{load(validate(JSON.parse(localStorage.getItem('studio-take'))).keys,2)}
+ try{load(validate(JSON.parse(localStorage.getItem('studio-take'))).keys,2);lead()}
  catch{message('No saved motion on this device.')}
 };
 $('redo').onclick=()=>{stop();if(!redo.length)return;undo.push(keys);keys=redo.pop();persist();ticks();seek(time)};
@@ -217,14 +222,14 @@ function load(data,n){
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.preset===n));
  ticks();seek(n===2?0:1.22);message('Move a slider to change the face.');
 }
-$('reset').onclick=()=>load(base,preset);
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>load([hello,listen][+b.dataset.preset],+b.dataset.preset));
+$('reset').onclick=()=>{load(base,preset);lead()};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{load([hello,listen][+b.dataset.preset],+b.dataset.preset);lead()});
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
   if(f.size>131072)throw Error('Choose a motion file smaller than 128 KiB.');
   const take=validate(JSON.parse(await f.text()));
-  load(take.keys,2);message('Loaded '+take.keys.length+' keyframes.');
+  load(take.keys,2);lead();message('Loaded '+take.keys.length+' keyframes.');
  }catch{message('Could not open this file. Use an expression file saved here, under 128 KB.')}
 };
 $('save').onclick=()=>{
@@ -393,11 +398,46 @@ function preview(){
  message('Load both R26 files together for synchronized comparison.');
 }
 
-const change=changes(()=>syncTools()),WAIT='Wait until the character is ready.';
+const change=changes(()=>{syncTools();if(!change.now)queueMicrotask(()=>{if(!change.now)renew()})}),WAIT='Wait until the character is ready.';
 const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),duets=choices($('duets'),perform),signs=choices($('signs'),perform);
 const actions=[poses,dances,signs,fights,flips,swords,duets];
 const still=[['Still','A-pose'],['TPose','T-pose']];
 poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
+// Natural movement. It is built into a person, so the people on the screen are built once more, with all they wear and do.
+const nature=choices($('natural'),name=>{if((name==='on')===isNatural())return;setNatural(name==='on');renew()});
+nature.fill([['on','On'],['off','Off']]);nature.value=isNatural()?'on':'off';
+const outdated=i=>i>=3&&!!characters[i]&&!files.has(i)&&!!characters[i].natural!==isNatural();
+async function renew(){
+ const on=isNatural(),list=comparing?pairs[which]:[which];nature.value=on?'on':'off';
+ // A change that is still loading needs the people who are there, and comes back here at its end.
+ if(change.now)return;
+ // Who is not on the screen opens again when needed.
+ for(let i=3;i<characters.length;i++)if(outdated(i)&&!list.includes(i)){scene.remove(characters[i].root);characters[i].dispose();delete characters[i]}
+ const old=list.filter(outdated);if(!old.length)return;
+ const request=change.begin({kind:'natural'});message('Changing the movement…');
+ try{
+  const next=await Promise.all(old.map(async i=>dressed(await bundledModel(i),looks[i-3])));
+  if(!change.latest(request)){for(const c of next)c.dispose();return}
+  faceDots.release();
+  for(const [k,i] of old.entries()){
+   if(i===which&&poses.get('Custom'))next[k].setCustom(custom);
+   scene.remove(characters[i].root);characters[i].dispose();characters[i]=next[k];scene.add(next[k].root);fillSkin(i,looks[i-3]);
+   // Colors, glasses and the face may have changed in the meantime.
+   next[k].applyStyle(looks[i-3]);
+  }
+  syncStyle();draw();message(on?'Natural movement is on.':'Natural movement is off.');
+ }catch(err){
+  console.error(err);if(!change.latest(request))return;
+  setNatural(!on);nature.value=on?'off':'on';message('Could not change the movement. Please retry.');
+ }finally{change.end(request)}
+}
+onNatural(()=>renew());
+const feeling=feelingButtons($,()=>second,held=>{
+ realistic.feeling=held;draw();
+ // The face needs a file. If that did not come with the character, this is the next try.
+ const actor=characters[which],n=actor?.natural;
+ if(held&&n&&!n.has('face'))n.complete().then(()=>{if(characters[which]!==actor)return;if(!n.has('face'))message('Could not load. Check your connection and try again.');else if(!running)draw()});
+});
 const spring=choices($('bounce'),name=>{setBounce(name);draw()});
 spring.fill([['off','Off'],['natural','Natural'],['extra','Extra'],['super','Super']]);spring.value=bounce();
 for(const a of danceList)dances.add(a.id,a.label);
@@ -430,7 +470,9 @@ function fillSkin(id,style){
  const actor=characters[id];
  setTimeout(async()=>{
   if(characters[id]!==actor)return;
+  const parts=actor.natural?.complete();
   try{if(await lined(actor,await bundledModel(id),style)&&characters[id]===actor&&!running)draw()}catch(err){console.error(err)}
+  if(await parts&&characters[id]===actor&&!running)draw();
  },600);
 }
 async function select(i,pair=false){
@@ -601,6 +643,8 @@ function syncTools(){
   button.disabled=tool==='Body'&&files.has(which);
   if(button.disabled&&button.matches('[aria-pressed=true]'))showPanel('Character');
  }
+ // One list only: the feelings, or the expressions of a face without natural movement. The sliders below set keyframes for both.
+ const felt=which>=3&&!local&&isNatural();$('feelings').hidden=$('keyFace').hidden=!felt;$('expressions').hidden=felt;
  for(const id of ['rig','finish'])$(id).hidden=which<3;
  syncBody();
 }
@@ -694,7 +738,7 @@ async function saveRig(animated,vrm=false,pack=false){
  message('Preparing your file…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,style,move,weapon,gaze,keys:track,animated,vrm,rest:start,pack});
+  const blob=await exportRig({src,profile,style,move,weapon,gaze,feeling:feeling.value,keys:track,animated,vrm,rest:start,pack});
   download(blob,names[id]+(style.bodyMode?'-'+style.bodyMode:'')+(vrm?'.vrm':(pack?'-fighting':animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
   message('3D file saved · '+(vrm?'VRM':'GLB'));
  }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
@@ -935,7 +979,7 @@ $('saveProject').onclick=()=>{
  if(!keep())return;
  const id=codes[which-3];
  const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
-  move:realistic.move,...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
+  move:realistic.move,...(feeling.value&&{feeling:feeling.value}),...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
  message('Project saved. Open it here to continue, or send it to a friend.');
 };
@@ -954,7 +998,7 @@ $('projectFile').onchange=async e=>{
   if(!await select(i,false)||!change.latest(selection))return;
   if(!await changeLook(data.style,true)||which!==i)return;
   bodyEditor.apply(data.shape);contact(!!data.contact);
-  setMove(data.move);setWeapon(data.weapon);
+  setMove(data.move);setWeapon(data.weapon);feeling.value=data.feeling;
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
   load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');
  }catch{message('Choose a valid .studio.json file under 128 KB.')}

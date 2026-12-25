@@ -23,6 +23,7 @@ import {settleHair} from './scalp.js';
 import {hairPainter} from './streaks.js';
 import {wearGlasses} from './glasses.js';
 import {wearFit} from './fit/wear.js';
+import {naturalize} from './natural.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
 // heads share vertex order, even when the outfit hides different skin.
@@ -48,7 +49,7 @@ const others={'white-clay':clay,android};
 export async function dressed(src,style={}){
  // A fitted face brings its own hair. The other bodies look at the head as it is in the file.
  const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},human):human(src,style));
- try{finishLook(actor);if(style.fit)wearFit(actor,style.fit);else if(other)settleHair(actor,lookup(src));actor.finished=true;colorHair(actor);wearGlasses(actor);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+ try{finishLook(actor);if(style.fit)wearFit(actor,style.fit);else if(other)settleHair(actor,lookup(src));actor.finished=true;colorHair(actor);wearGlasses(actor);naturalize(actor,src,style);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 // A second colour in the hair, and how freely it swings. The wig may come from another character.
 function colorHair(actor){

@@ -74,6 +74,8 @@ Siêu anh hùng, ông già Noel, cướp biển, đầu bếp, hiệp sĩ, phi h
 
 **Chuyện gia đình:** chọn mẹ hoặc cha và một bé 4, 7 hoặc 11 tuổi, viết bốn câu thoại rồi chọn quần áo hoặc đồ hóa trang. Kích thước của các bé dựa trên một khảo sát đã công bố với 4.027 trẻ em. Lời thoại có thể dùng giọng đọc của máy, giọng bạn tự thu hoặc tệp âm thanh. Trình duyệt không cho phép trang web ghi lại giọng đọc của máy, nên video đã lưu chỉ có giọng tự thu và tệp âm thanh của bạn. Trang này hiện chỉ có giao diện tiếng Anh.
 
+**Chuyển động tự nhiên (mới):** người lớn đứng vững trên sàn, vai và tay thả lỏng, mắt biết nhìn quanh và chớp, miệng khép đúng khi nói. Trong bước **Khuôn mặt** có tám nút **Cảm xúc**: Bình thản, Mỉm cười, Cười lớn, Ngạc nhiên, Buồn, Tức giận, Ghê tởm và Nháy mắt. Có thể tắt ở đầu bước **Chuyển động**. Khuôn mặt dùng hình dạng phỏng theo mô hình mở [GNM Head](https://github.com/google/GNM) của Google.
+
 ## Thử với nhân vật có sẵn
 
 <a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/editor.webp" alt="Trình chỉnh sửa đang mở bước Động tác, A08 nhảy Lindy hop" width="100%"></a>

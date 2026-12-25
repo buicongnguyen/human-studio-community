@@ -22,6 +22,12 @@ export const shapes={
  '@':{jawOpen:.3,mouthOpenLips:.15},
  _:{jawOpen:0}
 };
+/** What is being said and how strong a surprise is go along with the weights, out of sight. The natural face of a grown-up
+ *  (live-face.js) makes a mouth and a tongue of its own from that; everybody else uses the weights. */
+export const SAID=Symbol('said'),WIDE=Symbol('wide');
+const tell=(mouth,said)=>Object.defineProperty(mouth,SAID,{value:{mouth,...said}}),songs=new WeakSet();
+/** A song opens the jaw wider than talking. */
+export const isSong=list=>songs.has(list);
 export const names=[...new Set(Object.values(shapes).flatMap(s=>Object.keys(s)))];
 const vowel=v=>'AEIOU@'.includes(v);
 // The tongue makes these. The lips do what the neighbours do.
@@ -89,11 +95,38 @@ export function sounds(word,lang='en'){
 }
 
 // ---- Sounds in time
-/** Put the sounds of a word between two moments. Consonants are short, also in a long sung word; a vowel lasts. */
-export function lay(list,from,to){
- const all=[...list],D=to-from,cons=all.filter(v=>!vowel(v)).length,long=all.map((v,i)=>vowel(v)?vowel(all[i-1]||'')?.45:1:0),sum=long.reduce((a,b)=>a+b,0);
+// Words that hold an i or u although another vowel follows: vui, mùa, dịu, khuya; día; lua, dia, muito. The spelling tells.
+const FALL={
+ vi:(w,run,end)=>end&&/(?<!q)u[ai]$|(?<!g)i[au]$|y[au]$/.test(plain(w)),
+ es:(w,run,end)=>end&&/[íú][aeo][sn]?$/.test(w),
+ pt:(w,run,end)=>run==='UI'||end&&/[iu][aou]s?$/.test(w)&&!/[áéíóúâêôãõ]|[qg]u.s?$/.test(w)
+};
+/** For each sound how long it lasts: 0 a consonant, 1 the vowel that is held, .45 the short ones around it. An I or U in front of
+ *  another vowel is the y or w of you, wake, yêu, hoa: short. In I, day, oh, now the second one is short. */
+export function lasting(list,falls){
+ const all=[...list],long=all.map(()=>0),last=all.map(vowel).lastIndexOf(true);
+ for(let i=0,e;i<all.length;i=e+1){
+  for(e=i;e<all.length&&vowel(all[e]);)e++;if(e===i)continue;
+  let k=i;while(k<e-1&&'IU'.includes(all[k]))k++;if(e-i>1&&falls?.(all.slice(i,e).join(''),e>last))k=e-2;
+  for(let j=i;j<e;j++)long[j]=j===k?1:.45;
+ }
+ return long;
+}
+/** The same without the y and w: the first vowel of a row is held, as the Studio always did it. The plain weights stay with that, so that
+ *  children, and grown-ups without natural movement, do not change. A list has the sounds in this time as `plain`. */
+const firstHeld=list=>[...list].map((v,i,all)=>!vowel(v)?0:i&&vowel(all[i-1])?.45:1);
+const timed=rows=>{const make=long=>rows.flatMap(r=>lay(r.s,r.a,r.b,long(r)));return Object.assign(make(r=>r.long),{plain:make(r=>firstHeld(r.s))})};
+/** The sounds of a word, and how long each lasts. A sign of Korean, Japanese or Chinese is a syllable and has a held vowel of its own. */
+export function saying(word,lang='en'){
+ const list=sounds(word,lang),w=word.toLowerCase().normalize('NFC').replace(/[^\p{L}]/gu,''),rule=FALL[lang];
+ if(/[가-힣ぁ-ヿ一-鿿]/.test(word)){const signs=word.match(/.[ゃゅょぁぃぅぇぉャュョァィゥェォー]*/gu).map(c=>sounds(c,lang));if(signs.join('')===list)return [list,signs.flatMap(s=>lasting(s))]}
+ return [list,lasting(list,rule&&((run,end)=>rule(w,run,end)))];
+}
+/** Put the sounds of a word between two moments. Consonants are short, also in a long sung word; the held vowel lasts. */
+export function lay(list,from,to,long=lasting(list)){
+ const all=[...list],D=to-from,cons=all.filter(v=>!vowel(v)).length,sum=long.reduce((a,b)=>a+b,0);
  const short=cons?Math.min(sum?.085:D/cons,(sum?.55:1)*D/cons):0;let left=D-cons*short,t=from;
- // The second half of a double vowel stays short, however long the note.
+ // The short part of a double vowel stays short, however long the note.
  const spans=long.map(l=>l===0?short:l<1?Math.min(.17,left*l/sum):0),rest=left-long.reduce((a,l,i)=>a+(l&&l<1?spans[i]:0),0),firsts=long.filter(l=>l===1).length;
  return all.map((v,i)=>{const d=long[i]===1?rest/firsts:spans[i],row={v,t,e:t+d};t+=d;return row});
 }
@@ -101,9 +134,9 @@ export function lay(list,from,to){
 export function line(text,seconds,hint='en',curve=null){
  const lang=tongue(text,hint),rows=[];let at=0;
  for(const {0:w,index:c} of text.matchAll(/[^\s、。！？]+[、。！？]*/g)){
-  const s=sounds(w,lang);if(!s)continue;
+  const [s,long]=saying(w,lang);if(!s)continue;
   const size=[...s].reduce((a,v,i)=>a+(vowel(v)?vowel(s[i-1]||'')?.5:1:.42),0);
-  rows.push({s,c,t:at,e:at+=size});at+=.08;
+  rows.push({s,long,c,t:at,e:at+=size});at+=.08;
   if(/[,;:.!?…、。！？]$/.test(w)&&!curve)at+=1.1;
  }
  if(!rows.length)return [];
@@ -114,21 +147,23 @@ export function line(text,seconds,hint='en',curve=null){
   when=x=>{const goal=x/end*sum.at(-1);let a=0,b=sum.length-1;while(b-a>1){const m=a+b>>1;if(sum[m]<=goal)a=m;else b=m}return (a+(goal-sum[a])/((sum[b]-sum[a])||1))/50};
  }
  const words=rows.map(r=>({c:r.c,t:when(r.t),e:when(r.e)}));
- return Object.assign(rows.flatMap((r,i)=>lay(r.s,words[i].t,words[i].e)),{words});
+ return Object.assign(timed(rows.map(({s,long},i)=>({s,long,a:words[i].t,b:words[i].e}))),{words});
 }
 /** The sounds of a song with a time for every word. `voice(t)` tells when the singer is heard: a caption often starts early. */
 export function sung(words,lang='en',voice=null){
- return words.flatMap(({w,t,e})=>{
+ const list=timed(words.map(({w,t,e})=>{
   let a=t,b=e;
   if(voice){while(a<e&&voice(a)<.1)a+=.02;while(b>a&&voice(b)<.1)b-=.02;if(b-a<.08){a=t;b=e}}
-  return lay(sounds(w,lang),a,b);
- });
+  const [s,long]=saying(w,lang);return {s,long,a,b};
+ }));
+ songs.add(list);return list;
 }
 
 // ---- The shape at a moment
 const BEFORE=.09,AFTER=.1,near=(s,t)=>t<s.t?(s.t-t)/BEFORE:t>s.e?(t-s.e)/AFTER:0;
 /** Weights by name. `loud` from 0 to 1 opens the jaw more or less; leave it out for even speech. */
-export function shapeAt(list,t,loud=.55){
+export function shapeAt(said,t,loud=.55){
+ const list=said.plain??said;
  const out=Object.fromEntries(names.map(n=>[n,0]));let jaw=0,lips=0,shut=0,kind;
  // Lists are in order of time: look only at the sounds around.
  let a=0,b=list.length;while(a<b){const m=a+b>>1;if(list[m].e<t-.35)a=m+1;else b=m}
@@ -147,13 +182,13 @@ export function shapeAt(list,t,loud=.55){
  jaw=Math.max(jaw,.6);lips=Math.max(lips,.6);
  const gate=smooth(loud/.1),open=gate*(.45+.7*clamp(loud)),wide=gate*(.8+.3*clamp(loud));
  for(const n of names){const v=out[n]/(n==='jawOpen'?jaw:lips);out[n]=clamp(v*(n==='jawOpen'?open:wide)*(1-shut)+(shut?(shapes[kind][n]||0)*shut:0))}
- return out;
+ return tell(out,{list:said,t,loud});
 }
 /** Any mixture of the shapes, for sound that nobody has written down. */
 export function mix(parts){
  const out=Object.fromEntries(names.map(n=>[n,0]));
  for(const [v,w] of Object.entries(parts))for(const [n,x] of Object.entries(shapes[v]))out[n]+=x*w;
- for(const n of names)out[n]=clamp(out[n]);return out;
+ for(const n of names)out[n]=clamp(out[n]);return tell(out,{parts});
 }
 /** Listens to unknown sound. Give it loudness in decibels for each step of `hz`; it answers with weights. */
 export function listener(){
@@ -171,8 +206,9 @@ export function listener(){
   hiss+=(clamp((s-Math.max(low,high)+2)/8)*(next>.08?1:0)-hiss)*k(.025);
   // A sudden gap after a clear voice: the lips have probably met.
   shut+=((level<.45*peak&&peak>.3?1:0)-shut)*k(.03);
-  const o=smooth(level/.75)*(1-hiss),r=Math.max(0,-front),i=Math.max(0,front),out=mix({A:o*(1-.75*r-.7*i),O:o*r*.55,U:o*r*.4,E:o*i*.5,I:o*i*.35,S:hiss*.9});
+  const o=smooth(level/.75)*(1-hiss),r=Math.max(0,-front),i=Math.max(0,front),parts={A:o*(1-.75*r-.7*i),O:o*r*.55,U:o*r*.4,E:o*i*.5,I:o*i*.35,S:hiss*.9},out=mix(parts);
   for(const n of names)out[n]*=1-shut;out.mouthPress=clamp(out.mouthPress+shut*.35);
+  for(const v in parts)parts[v]*=1-shut;parts.P=shut;
   return {mouth:out,level};
  };
 }
@@ -209,6 +245,7 @@ export function living({mouth={},smile=0,brow=0,worry=0,wide=0,blink=0}){
   eyeBlinkLeft:blink,eyeBlinkRight:blink,eyeSquintLeft:cheek,eyeSquintRight:cheek,eyeWideLeft:.75*wide*awake,eyeWideRight:.75*wide*awake
  });
  for(const n in out)out[n]=clamp(out[n]);
+ if(mouth[SAID])Object.defineProperty(out,SAID,{value:mouth[SAID]});if(wide)Object.defineProperty(out,WIDE,{value:wide});
  return out;
 }
 /** For checks and other programs: a shape with both sides of the face. */

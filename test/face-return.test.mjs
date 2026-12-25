@@ -15,6 +15,9 @@ import {skinTone} from '../src/fit/materials.js';
 import {readStyle,project} from '../src/project.js';
 import {defaults} from '../src/fit/palette.js';
 import {codes} from '../src/body.js';
+import {setNatural} from '../src/natural.js';
+// The fitting page works on the plain head. Natural teeth stand a little lower.
+setNatural(false);
 
 const text=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const sample=()=>JSON.parse(text('test/data/fitted-f01-render.json')).fit;

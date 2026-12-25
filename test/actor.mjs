@@ -21,4 +21,7 @@ globalThis.createImageBitmap=async()=>{page.images++;let open=true;return {width
 // The jersey is drawn on a canvas. Its strokes do not matter here.
 globalThis.document??={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
 export const {dressed}=await import('../src/wardrobe.js');
+const {setNatural}=await import('../src/natural.js');
+/** A character with the switch for natural movement off. */
+export const plain=async(src,style)=>{setNatural(false);try{return await dressed(src,style)}finally{setNatural(true)}};
 export const pose=(actor,mode='Studio',profile={},rest={})=>actor.pose([0,0,0,0,.5,.5,0],rest.t??0,{shape:[0,0,0,0,0],mode,move:'Still',gaze:0,profile,...rest});

@@ -10,6 +10,7 @@ import {studioMaterial} from './studio-light.js';
 import {lookup} from './catalog.js';
 import {bodyOf} from './bodies.js';
 import {followCloth} from './secondary-motion.js';
+import {firstWeights} from './shoulders.js';
 
 const SMOOTH=[1786,8458],{smoothstep:ramp}=T.MathUtils;
 /** Cut triangles along the line where `value` is 0. New points lie between two old ones: [a,b,share of b]. */
@@ -59,6 +60,15 @@ export function readUnder(data){
 }
 const join=(a,b)=>{const out=new a.constructor(a.length+b.length);out.set(a);out.set(b,a.length);return out};
 const whole=(a,b)=>({index:join(a.index,b.index.map(i=>i+a.owner.length)),owner:join(a.owner,b.owner),uv:join(a.uv,b.uv),bone:join(a.bone,b.bone),weight:join(a.weight,b.weight)});
+// The whole body of a character, for the full and the light mesh. Whoever asks while it is on its way gets the same one.
+const bodies=new Map();
+export function wholeBody(kit,controls){
+ const key=kit.id+kit.suffix,known=bodies.get(key)?.deref();if(known)return known;
+ const body=Promise.all([unpack(kit.id+'.figure'),unpack('under.skin')]).then(([figure,under])=>{
+  const level=kit.suffix?1:0,{base,skins,deltas,stride}=readFigure(figure,kit.id,controls);return {base,deltas,stride,skin:whole(skins[level],readUnder(under)[level])};
+ });
+ bodies.set(key,new WeakRef(body));body.catch(()=>bodies.delete(key));return body;
+}
 const ready=new WeakMap();
 /** Give a dressed grown-up the body under the clothes. Other bodies and children stay as they are.
  *  With `apart` the underwear also covers the strips of skin that belong to the clothes, for a file where someone can
@@ -102,7 +112,7 @@ function clothOver(actor){
 }
 // The joints that carry a place of the cloth, with their shares.
 function carriers({mesh,on,share}){
- const {skinIndex:b,skinWeight:w}=mesh.geometry.attributes,part=share.toArray(),sum=new Map();
+ const {skinIndex:b,skinWeight:w}=firstWeights(mesh.geometry),part=share.toArray(),sum=new Map();
  on.forEach((i,k)=>{for(let c=0;c<4;c++){const x=w.getComponent(i,c)*part[k],n=b.getComponent(i,c);if(x>0)sum.set(n,(sum.get(n)||0)+x)}});
  return sum;
 }
@@ -113,11 +123,10 @@ function settle(sum,bone,weight,i){
 }
 async function build(actor,kit,apart){
  let gone=false;const dispose=actor.dispose;actor.dispose=()=>{gone=true;dispose()};
- const controls=actor.sliders,[figure,under]=await Promise.all([unpack(kit.id+'.figure'),unpack('under.skin')]),level=kit.suffix?1:0;
+ const controls=actor.sliders,{base,skin,deltas,stride}=await wholeBody(kit,controls);
  // A moment for the picture between the two large steps.
  await new Promise(next=>setTimeout(next));
  if(gone)return false;
- const {base,skins,deltas,stride}=readFigure(figure,kit.id,controls),skin=whole(skins[level],readUnder(under)[level]);
  const {model}=actor,body=model.getObjectByName('mesh_body'),{skeleton,bindMatrix}=body,names=skeleton.bones.map(b=>b.name),{owner}=skin,n=owner.length,tall=kit.height/100;
  // Which part of the body a point belongs to.
  const limb=new Uint8Array(n);

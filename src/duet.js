@@ -62,6 +62,14 @@ export function hold(one,two,a,b,kind,weight){
  if(kind==='clasp')for(const [actor,hand] of sides)for(const [b,fist] of actor.fist(hand.slice(0,-4),'grip'))b.quaternion.slerp(fist,(/Thumb/.test(b.name)?.35:.5)*weight);
 }
 export function meet(one,two,move,time){
+ const before=[one,two].map(c=>c.natural?.again());
+ together(one,two,move,time);
+ // Natural shoulders go with the arms, and the arms have just moved. So the hands look for each other once more.
+ if(!before.some(b=>b?.moved()))return;
+ for(const b of before)b?.back();
+ together(one,two,move,time);
+}
+function together(one,two,move,time){
  if(isEmbrace(move))return embrace(one,two,move,time);
  const list=one.touch(move,time);
  for(const c of [one,two]){

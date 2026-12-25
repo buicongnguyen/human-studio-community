@@ -12,6 +12,9 @@ import {readClay,collarLine} from '../src/clay.js';
 import {lookup} from '../src/catalog.js';
 import {tPose} from '../src/vrm.js';
 import {page,dressed,pose} from './actor.mjs';
+import {setNatural} from '../src/natural.js';
+// The clay is compared with the head as it comes in the file.
+setNatural(false);
 const NAMES=['c06','c06-lite','m01','m01-lite'],SIDES=['Left','Right'];
 const raw=name=>gunzipSync(readFileSync(new URL('../web/'+name+'.clay',import.meta.url)));
 const rig=name=>{const b=readFileSync(new URL('../web/'+name+'.glb',import.meta.url)),j=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));return j.skins[0].joints.map(i=>j.nodes[i].name)};

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MPL-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sounds,tongue,lay,line,sung,shapeAt,living,listener,blinkAt,accentAt,FACE,names} from '../src/mouth.js';
+import {sounds,saying,tongue,lay,line,sung,shapeAt,living,listener,blinkAt,accentAt,FACE,names,SAID} from '../src/mouth.js';
 import {village,plain} from '../src/song.js';
 import {FEEL,between,mouthOf,glances} from '../src/story/script.js';
 import lyrics from '../web/good-morning-little-village.lyrics.json' with {type:'json'};
@@ -34,7 +34,7 @@ test('louder opens the jaw and silence closes it; the movement never jumps',()=>
  assert.ok(Object.values(last).every(v=>v<.02));
 });
 test('a rounded vowel rounds the lips before it starts',()=>{
- const list=line('see you',1.2),u=list.find(s=>s.v==='U');assert.ok(shapeAt(list,u.t-.03).mouthPucker>.3);
+ const list=line('see you',1.2),u=list.plain.find(s=>s.v==='U');assert.ok(shapeAt(list,u.t-.03).mouthPucker>.3);
 });
 test('the song: every word has sounds, and the mouth rests when nobody sings',()=>{
  for(const w of lyrics.lines.flatMap(l=>l.words))assert.ok(sounds(w.w).length,w.w);
@@ -73,4 +73,39 @@ test('the back teeth lie in shadow',async()=>{
  const g=new BufferGeometry().setAttribute('position',new BufferAttribute(new Float32Array([0,0,.12,.03,0,.09]),3)),m=new Mesh(g,new MeshStandardMaterial());
  shadeTeeth(m);assert.ok(!g.attributes.color,'only teeth');m.name='mesh_teeth';shadeTeeth(m);
  const c=g.attributes.color;assert.ok(m.material.vertexColors&&c.getX(0)>.85&&c.getX(1)<.3);
+});
+test('an i or u in front of another vowel is short, the vowel behind it is held; words that hold the first one still do',()=>{
+ const held={
+  en:'you U we I one A wake E yes E why A your O way E wait E with I when E wonder O young A view U quack A mew U wow O are A I A my A oh O day E now O boy O go O moon U fly A few U see I playing E',
+  vi:'yêu E hoa A quá A xuân @ quê E tuổi O khoẻ E thúy I quý I hiểu E thuyền E ngoài A giờ @ già A vui U Túi, U mùi U của U mùa U dịu I mía I khuya I mưa @ người @ mai A nói O cây @ đi I',
+  ko:'여 @ 요 O 와 A 별 @ 위 I 왜 E 유 U 사 A 의 I',ja:'や A ゆ U よ O わ A きょ O い I',zh:'我 O 要 A 有 O 月 E 小 A 水 E 会 E 花 A 夜 @ 爱 A 飞 E 走 O',
+  fr:'oui I moi A nuit I bien A voix A',es:'bien E agua A fuego E muy I día I río I rey E',pt:'água A quando A dia I lua U rio I muito U não A seu E'};
+ for(const [lang,words] of Object.entries(held)){const all=words.split(' ');for(let i=0;i<all.length;i+=2){
+  const w=all[i],own=sung([{w,t:0,e:1}],lang),vowels=own.filter(s=>'AEIOU@'.includes(s.v)),long=vowels.reduce((a,b)=>b.e-b.t>a.e-a.t?b:a),why=lang+' '+w+': '+own.map(s=>s.v+(s.e-s.t).toFixed(2)).join(' ');
+  assert.equal(long.v,all[i+1],why);if(saying(w,lang)[1].filter(v=>v===1).length>1)continue;for(const s of vowels)if(s!==long)assert.ok(s.e-s.t<=.1701,why);assert.ok(own.at(-1).e>.999,why)}}
+ // Every sign of a line is a syllable of its own, and so are two vowels side by side.
+ for(const [w,lang,n] of [['아이','ko',2],['우유','ko',2],['あおい','ja',3],['おはよう','ja',4],['わたしはうたう','ja',7],['我爱你','zh',3]])assert.equal(saying(w,lang)[1].filter(v=>v===1).length,n,w);
+ // Every word of our song.
+ const song=lyrics.lines.flatMap(l=>l.words);let some=0;
+ for(const x of song){const own=sung([{...x,t:0,e:1}],'en');own.forEach((s,i)=>{if('IU'.includes(s.v)&&'AEIOU@'.includes(own[i+1]?.v??'-')&&!'AEIOU@'.includes(own[i-1]?.v??'-')){some++;assert.ok(s.e-s.t<=.1701&&own[i+1].e-own[i+1].t>s.e-s.t,x.w)}})}assert.ok(some>=16);
+});
+test('children and the older mouths keep their times: only the first vowel of a word is held now, the y and w stay as they were',()=>{
+ // The rule that the Studio had, where the first vowel of a word was short by mistake.
+ const vowel=v=>'AEIOU@'.includes(v),was=(s,a,b,first)=>{const all=[...s],D=b-a,cons=all.filter(v=>!vowel(v)).length,long=all.map((v,i)=>vowel(v)?(i?vowel(all[i-1]):first)?.45:1:0),sum=long.reduce((x,y)=>x+y,0),short=cons?Math.min(sum?.085:D/cons,(sum?.55:1)*D/cons):0,left=D-cons*short;let t=a;
+  const spans=long.map(l=>l===0?short:l<1?Math.min(.17,left*l/sum):0),rest=left-long.reduce((x,l,i)=>x+(l&&l<1?spans[i]:0),0),held=long.filter(l=>l===1).length;return all.map((v,i)=>{const d=long[i]===1?rest/held:spans[i],row={v,t,e:t+d};t+=d;return row})};
+ let same=0;for(const [w,lang] of [['you','en'],['wake','en'],['quack','en'],['good','en'],['I','en'],['yêu','vi'],['hoa','vi'],['mùa','vi'],['우유','ko'],['おはよう','ja'],['我爱你','zh'],['día','es'],['muito','pt']]){
+  const list=sung([{w,t:0,e:1.5}],lang),s=sounds(w,lang),starts=vowel(s[0]);assert.deepEqual(list.plain,was(s,0,1.5,false),w);if(!starts){same++;assert.deepEqual(list.plain,was(s,0,1.5,true),w+' is as it was')}
+  // The weights for everybody come from these times, the natural face looks at the others.
+  for(const t of [.1,.4,.9,1.4]){const mouth=shapeAt(list,t),plain=shapeAt([...list.plain],t);for(const n of names)assert.equal(mouth[n],plain[n],w);assert.equal(mouth[SAID].list,list)}
+ }
+ assert.ok(same>=5);const own=line('We make good cookies',2),row=own.plain;assert.ok(own.words.length===4&&row.length===own.length);assert.notDeepEqual(row.map(s=>s.t),own.map(s=>s.t));
+});
+test('a word that begins with a vowel holds it as long as the voice does',()=>{
+ // A long "oh" was sung with closed lips after a sixth of a second.
+ const oh=lay('OU',0,2);assert.ok(oh[0].e-oh[0].t>1.7,'oh '+(oh[0].e-oh[0].t));assert.ok(oh[1].e-oh[1].t<=.171);
+ const ah=lay('A',0,2);assert.ok(Math.abs(ah[0].e-2)<1e-9);
+ // Words that begin with another sound keep their times.
+ const row=lay('TOU',0,2).map(s=>+(s.e-s.t).toFixed(3));assert.deepEqual(row,[.085,1.745,.17]);
+ for(const list of ['OU','A','IU','UAT','TOU','T','AIA']){const all=lay(list,1,3);assert.ok(Math.abs(all.at(-1).e-3)<1e-9,list);assert.ok(all.every(s=>s.e>s.t))}
+ const song=sung([{w:'Oh',t:0,e:2}],'en');assert.ok([.3,.8,1.4].every(t=>shapeAt(song,t,.8).jawOpen>.3));
 });

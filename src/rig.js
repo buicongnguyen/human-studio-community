@@ -232,6 +232,7 @@ export async function character(src){
    if(lively&&!c.face)live(null);
    // Cheeks push up the lower lids in a wide smile. High brows open the eyes.
    const cheek=Math.max(0,smile-.3)*(1-blink),wide=Math.max(0,brow-.5)*(1-blink);
+   actor.face=c.face??null;
    if(c.face)live(c.face);else{
    for(const [a,index,channel] of drivers)if(channel>10)a[index]=0;
    for(const [a,index,channel,gain] of drivers)if(channel>10)a[index]+=gain*(channel===11?cheek:wide);else a[index]=gain*(channel===7?(c.pucker??0):channel===8?(c.round??0):channel===9?(c.spread??0):channel===10?(c.squint??0):values[channel]);
@@ -256,7 +257,7 @@ export async function character(src){
    if(actor.hasMotion?.(c.move)){
      actor.playing=true;actor.playMotion(c.move,t,c.dt,c.phase);
      const head=joints.get('Head')[0];head.rotateY((turn-.5)*.72).rotateZ((tilt-.5)*.42);
-     if(c.move==='Sing'&&!c.face)live(living({mouth:shapeAt(tune,t%4,.45),smile:Math.max(.25,smile),brow,blink}));
+     if(c.move==='Sing'&&!c.face)live(actor.face=living({mouth:shapeAt(tune,t%4,.45),smile:Math.max(.25,smile),brow,blink}));
    }
    actor.seatFit?.(c.move==='SitIdle');
  }};

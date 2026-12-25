@@ -27,12 +27,13 @@ function settle(data,times,duration){
 }
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
-export async function exportRig({src,profile,style,move,weapon,gaze,keys,animated,vrm=false,rest='Still',pack=false}){
+export async function exportRig({src,profile,style,move,weapon,gaze,feeling=null,keys,animated,vrm=false,rest='Still',pack=false}){
  if(!lookup(src)?.public||move==='Custom')throw Error('Unsupported model or action');
  const actor=await dressed(src,style);
  try{
   // The file is a whole person, also where the clothes cover the skin. Without that part it is still worth saving.
   await lined(actor,src,style,{apart:true}).catch(err=>console.error(err));
+  await actor.natural?.complete();actor.natural?.trim();
   const model=actor.model,animations=[];
   actor.fit(profile);actor.applyStyle(style);
   const springs=vrm||animated?springRig(actor):null,flight=animated&&springs?ribbonFlight(actor,springs.chains):null,loose=new Set(springs?.chains.flatMap(c=>c.bones));
@@ -51,7 +52,7 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
    for(const b of bindings)b[3]=[];
    const times=[...new Set([...Array.from({length:frames+1},(_,i)=>i*duration/frames),...keys.map(k=>k[0]*whole/4).filter(t=>t<=duration)].map(Math.fround))].sort((a,b)=>a-b);
    // Ribbons need a run-up: a motion that repeats goes round once before it is saved.
-   const show=t=>actor.pose(sample(keys,Math.min(4,t*4/whole)),t,{profile,gaze,move:act,shape:[],mode:'Studio'}),repeats=!known||known.kind==='dance';
+   const show=t=>actor.pose(sample(keys,Math.min(4,t*4/whole)),t,{profile,gaze,feeling,move:act,shape:[],mode:'Studio'}),repeats=!known||known.kind==='dance';
    if(flight){flight.rest();show(0);for(let i=0;i<20;i++)flight.follow(1/30);if(repeats)for(let i=1;i<times.length;i++){show(times[i]);flight.follow(times[i]-times[i-1])}}
    for(const [n,t] of times.entries()){
     show(t);flight?.follow(n?t-times[n-1]:1e-6);
@@ -84,6 +85,7 @@ export async function exportRig({src,profile,style,move,weapon,gaze,keys,animate
   if(actor.wearing)model.userData.outfit=actor.wearing.credits.map(c=>c.name+' by '+c.author+', '+c.license+', MakeHuman community, fitted and recolored').join('\n');
   if(actor.android)model.userData.body='Android shell adapted from Body-chan and Body-kun by vinchau, https://blendswap.com/blend/23521 (CC0)';
   if(actor.clay)model.userData.body='White Clay surface made from the MakeHuman base mesh (CC0)';
+  actor.natural?.save(vrm);
   // Hidden parts were needed for the fit and the motion. A file holds only what can be seen.
   actor.strip?.();
   // VRM always starts in a T-pose. A moving file only turns its joints: baking the surface

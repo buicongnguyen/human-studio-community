@@ -36,7 +36,7 @@ export const assets=[...new Set(Array.from(files,([src,info])=>[src,info.body,in
 assets.push('actions.moves','couples.moves','signs.hands');
 for(const c of catalog)assets.push(c.id+'.costume',c.id+'-lite.costume');
 for(const c of catalog)assets.push(c.id+'.figure');
-assets.push('under.skin');
+assets.push('under.skin','gnm.face');
 export const outfits=['hero','santa','pirate','chef','knight','space','wolf','angel','kimono','hoodie','karate','flame','brawler','commando','kungfu','swordsman','mage'];
 assets.push(...outfits.map(id=>'outfits/'+id+'.outfit'));
 assets.push(...hairs.map(id=>'hair/'+id+'.hair'));

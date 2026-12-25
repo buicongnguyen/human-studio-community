@@ -157,9 +157,12 @@ export async function adult(id,costume=''){
  pose('Still',0,{});actor.level=level(actor);
  actor.home=c.home;const move=mover(actor,await recording()),clear=clearance(actor);
  actor.pose=({list,time,face,point,glance,amount=1})=>{
-  pose('Still',time,face);move(list);clear?.apply();
-  if(point)look(actor,point,amount,glance);
+  const start=()=>pose('Still',time,face),act=()=>{move(list);clear?.apply()};if(c.natural)c.natural.around(act,start);else{start();act()}
+  const alive=c.natural?.part('face');
+  if(point){look(actor,point,amount,alive?.glance(time)??glance);alive?.follow()}
  };
+ // The foot inside the shoe needs a file, which a phone does not load for a film. The face it does.
+ actor.complete=async()=>!!await c.natural?.complete(lite?['face']:null);
  actor.dispose=()=>c.dispose();
  actor.hair=(time,running)=>secondaryMotion(c,time,{...settings,move:'Talk',bounce:'natural'},0,running?1e6:0);
  return finish(actor);
