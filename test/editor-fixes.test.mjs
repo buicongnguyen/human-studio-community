@@ -10,7 +10,7 @@ import {runInNewContext} from 'node:vm';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import * as T from 'three';
 import {onPress} from '../src/press.js';
-import {readMotion} from '../src/import-motion.js';
+import {parseFbx,openFbx} from '../src/own/fbx.js';
 import {gunzipSync} from 'node:zlib';
 import {prepare} from '../src/moves.js';
 import {editor,builds} from '../src/body.js';
@@ -43,19 +43,6 @@ test('short motions repeat over the four-second timeline and long ones over a so
  }
  const first=at('Sing',20,'RightForeArm');
  assert.ok(Math.max(...[21,22,23,24,25,26,27].map(k=>far(first,at('Sing',k,'RightForeArm'))))>.01,'Sing keeps moving through a song');
-});
-test('an imported clip that holds a single pose shows that pose at any time',async t=>{
- const old=globalThis.fetch;t.after(()=>{globalThis.fetch=old});
- globalThis.fetch=async u=>new Response(readFileSync(new URL(u,web)));
- const actor=stage('c06-lite.glb');await prepare(actor,'c06-lite.glb');actor.fit({});
- const pose=new T.Quaternion().setFromEuler(new T.Euler(.5,.1,0)).toArray();
- const bones=['LeftArm','RightArm','LeftForeArm','RightForeArm','LeftUpLeg','RightUpLeg'];
- actor.setCustom(new T.AnimationClip('Custom',-1,bones.map(b=>new T.QuaternionKeyframeTrack(b+'.quaternion',[0],pose))));
- for(const time of [0,1,3.9])for(const b of bones){
-  actor.playMotion('Custom',time);
-  const seen=actor.joints.get(b)[0].quaternion.toArray();
-  assert.ok(seen.every((v,i)=>Math.abs(v-pose[i])<1e-6),b+' at '+time+' s: '+seen);
- }
 });
 test('a slider drag that returns to its start does not corrupt the next Undo',t=>{
  const saved=Object.fromEntries(['document','localStorage','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
@@ -123,18 +110,16 @@ test('an FBX import releases only its own embedded images, even on parse errors'
   owned=URL.createObjectURL(new Blob(['embedded']));
   this.manager.resolveURL(owned);this.manager.resolveURL('blob:https://example.test/1');
   this.manager.resolveURL('data:image/png;base64,AA');
-  const root=new T.Group(),bone=new T.Bone();bone.name='mixamorigHips';root.add(bone);
-  root.animations=[new T.AnimationClip('a',1,[new T.QuaternionKeyframeTrack('mixamorigHips.quaternion',[0],[0,0,0,1])])];
+  const root=new T.Group(),bone=new T.Bone();bone.name='Hips';root.add(bone);
   return root;
  };
- const file={name:'a.fbx',size:4,arrayBuffer:async()=>new ArrayBuffer(4)};
- const tracks=await readMotion(file);
- assert.equal(tracks.length,1);assert.deepEqual(released,[owned]);assert.equal(URL.createObjectURL,create);
+ assert.equal(parseFbx(new Uint8Array(4)).children.length,1);assert.deepEqual(released,[owned]);assert.equal(URL.createObjectURL,create);
  FBXLoader.prototype.parse=function(){
   owned=URL.createObjectURL(new Blob(['unused']));
-  this.manager.getHandler('.png').load('external.png');
+  assert.ok(this.manager.getHandler('.png').load('external.png').isTexture,'a picture next to the file is not asked for');
+  this.manager.resolveURL('external.png');
  };
- await assert.rejects(readMotion(file),/self-contained/);
+ assert.throws(()=>parseFbx(new Uint8Array(4)),e=>e.code==='alone');
  assert.equal(released.length,2);assert.equal(released[1],owned);assert.equal(URL.createObjectURL,create);
 });
 test('real binary FBX parser frees unreferenced Video content before rejecting a missing clip',async t=>{
@@ -160,6 +145,6 @@ test('real binary FBX parser frees unreferenced Video content before rejecting a
  globalThis.window={URL};
  const revoke=t.mock.method(URL,'revokeObjectURL');
  const size=pos+173;
- await assert.rejects(readMotion({name:'unused.fbx',size,arrayBuffer:async()=>data.buffer.slice(0,size)}),/No skeletal rotation clip/);
+ assert.throws(()=>openFbx(new Uint8Array(data.buffer.slice(0,size))),e=>e.code==='still');
  assert.equal(revoke.mock.callCount(),1);
 });

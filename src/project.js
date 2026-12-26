@@ -69,15 +69,23 @@ export function linkedMode(id,search){
 export function savedStyle(id){
  try{return readStyle(JSON.parse(localStorage.getItem('look-'+id)),id)}catch{return {}}
 }
+/** A movement of the visitor in a project: its name, the name and the fingerprint of its file, and the part that is shown. The movement
+ *  itself is only there when somebody asked for it. */
+function readMovement(m){
+ const {name,file,print,index,from,to,loop,data}=m??{};
+ if(file!==undefined&&(typeof file!=='string'||file.length>120)||typeof name!=='string'||!name||name.length>60||!/^[0-9a-f]{16}$/.test(print)||!Number.isInteger(index)||index<0||index>59||![from,to].every(v=>Number.isFinite(v)&&v>=0&&v<=120)||from>=to||typeof loop!=='boolean'||
+  data!==undefined&&(typeof data!=='string'||data.length>5.6e6||!/^[A-Za-z0-9+/]+={0,2}$/.test(data)))throw Error('Invalid movement');
+ return {name,...(file&&{file}),print,index,from,to,loop,...(data===undefined?{}:{data})};
+}
 export function project(data){
  if(data?.format!=='hs-project/1'||!codes.includes(data.id)||
-   !routine(data.move)&&!['Still','TPose','Idle','Walk','Run','Skip','LookAround','Talk','SitIdle','Wave','Sing','Sway','Reach'].includes(data.move)||
+   (!routine(data.move)||routine(data.move).own)&&!['Still','TPose','Idle','Walk','Run','Skip','LookAround','Talk','SitIdle','Wave','Sing','Sway','Reach'].includes(data.move)||
    !Number.isFinite(data.gaze)||Math.abs(data.gaze)>.22||
    !Number.isFinite(data.time)||data.time<0||data.time>4)throw Error('Invalid project');
  if(data.contact!==undefined&&typeof data.contact!=='boolean')throw Error('Invalid contact');
  if(data.weapon!==undefined&&!weapons.includes(data.weapon))throw Error('Invalid weapon');
  const feeling=readFeeling(data.feeling);
- return {...(feeling&&{feeling}),...(data.weapon===undefined?{}:{weapon:data.weapon}),...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
+ return {...(feeling&&{feeling}),...(data.movement===undefined?{}:{movement:readMovement(data.movement)}),...(data.weapon===undefined?{}:{weapon:data.weapon}),...(data.contact===undefined?{}:{contact:data.contact}),format:data.format,id:data.id,style:readStyle(data.style,data.id),
   shape:readBuild({format:'hs-body/1',shape:data.shape},data.id),move:routine(data.move)?.id??data.move,gaze:data.gaze,time:data.time,
   keys:validate({format:'hs-motion/1',keys:data.keys}).keys};
 }

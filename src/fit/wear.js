@@ -8,15 +8,16 @@ import {shadeSmooth} from '../seams.js';
 import {releaseImage} from '../finish.js';
 import {neckHold} from '../face-shape.js';
 import {field,smooth,scaled} from './solve.js';
-import {styleHair,bangs,liftOnly} from './hair.js';
+import {lattice} from './lattice.js';
+import {styleHair,bangs,liftOnly,rideAlong} from './hair.js';
 import {applyAppearance,skinTone} from './materials.js';
-import {openFit} from './saved.js';
+import {openFit,CREDIT} from './saved.js';
 
 export const facial=/^mesh_(head|brows-|lashes-|tongue|teeth)/;
 // Move one part of the face, in place. `rest` is its shape before the fit, `basic` the
 // offsets of the simple fit in millimetres, `hold` keeps the head on the neck. Returns how far each point takes part, 0 to 1.
 export function shiftFace(name,arr,rest,eye,c,strength,basic,hold){
- const f=field(scaled(c,strength)),influence=new Float32Array(arr.length/3);
+ const {views,...simple}=scaled(c,strength),f=field(simple),free=views&&lattice(views),influence=new Float32Array(arr.length/3);
  for(let i=0;i<arr.length;i+=3){
   const x=rest[i]*1000,y=(eye-rest[i+1])*1000,z=rest[i+2]*1000;
   let [dx,dy,dz]=f(x,y,z,name);
@@ -26,6 +27,8 @@ export function shiftFace(name,arr,rest,eye,c,strength,basic,hold){
    dy+=(-strength*basic[i+1]-dy)*weight;
    dz+=(strength*basic[i+2]-dz)*weight;
   }
+  // The free shape comes last: older versions leave it away and show the rest of the same face.
+  if(free){const d=free(x,y,z);dx+=d[0];dy+=d[1];dz+=d[2]}
   if(hold){const h=hold[i/3];dx*=h;dy*=h;dz*=h}
   if(!Number.isFinite(dx+dy+dz))throw Error('Invalid displacement');
   arr[i]+=dx/1000;arr[i+1]-=dy/1000;arr[i+2]+=dz/1000;
@@ -50,7 +53,7 @@ export function blendNormals(g,normal,influence){
 // Put a saved fit on a character of the editor. The head takes its new shape before any body
 // shape, slider or outfit works on it, so all of those go on as usual.
 export function wearFit(actor,saved){
- const {c,hair:groom,ref,appearance:look}=openFit(saved),{strength}=saved;
+ const {c,hair:groom,ref,appearance:look,usual}=openFit(saved),{strength}=saved;
  const meshes=actor.model.children.filter(o=>o.isMesh),find=test=>meshes.find(o=>test.test(o.name));
  const hair=find(/^mesh_hair-/),eyes=find(/^mesh_eyes$/),faces=meshes.filter(o=>facial.test(o.name));
  const tint=material=>actor.tint(material)??material.color.clone();
@@ -75,6 +78,7 @@ export function wearFit(actor,saved){
   offsets[id]=p.map((v,i)=>v-rest[k][i]);shaded[id]=o.geometry.attributes.normal.array.slice();
  });
  actor.moveParts(offsets,shaded);
+ if(usual)actor.faceCredit=CREDIT;
  // Every layer of the character remembers its last shape. An unusual one makes all start again.
  settle({width:0,length:0,brows:0});
 
@@ -89,6 +93,10 @@ export function wearFit(actor,saved){
    styleHair(hair,at,groom,1);
    fringe=bangs(at,groom,hair.material);
   }else liftOnly(source,eye.y,groom.lift);
+ }
+ if(cut||c.views){
+  const k=faces.findIndex(o=>o.name==='mesh_head'),moved=offsets.head;
+  rideAlong(hair,source,plain,fringe,{rest:rest[k],normal:normals[k],now:rest[k].map((v,i)=>v+(moved?.[i]||0))},eye.y,c,strength);
   shift=source.attributes.position.array.map((v,i)=>v-plain[i]);
  }
  if(fringe){strands=array(fringe).slice();actor.addSurface(fringe)}
@@ -97,7 +105,7 @@ export function wearFit(actor,saved){
   const key=JSON.stringify([profile,actor.portrait]);
   if(key===last)return;
   last=key;fit(profile);
-  if(!cut)return;
+  if(!shift)return;
   const scale=1+(profile.height||0)*.00075,p=source.attributes.position;
   for(let i=0;i<shift.length;i++)p.array[i]+=shift[i]*scale;
   if(hair.trimmed)hair.trimmed.follow();

@@ -17,6 +17,8 @@ const {child}=await import('../src/story/people.js');
 const {children}=await import('../src/story/list.js');
 const {exportRig}=await import('../src/export.js');
 const {feelingButtons}=await import('../src/feeling-buttons.js');
+const {withFit}=await import('../src/fit/saved.js');
+const {SIZE,packLattice}=await import('../src/fit/lattice.js');
 const calm=[0,0,0,0,.5,.5,0],now={shape:[0,0,0,0,0],mode:'Studio',move:'Still',gaze:.2,profile:{}};
 const made=async(code='c06')=>{const a=await dressed(code+'.glb',{});await a.natural.complete(['face']);const head=a.model.getObjectByName('mesh_head');a.w=n=>head.morphTargetInfluences[head.morphTargetDictionary[n]];a.all=()=>[...head.morphTargetInfluences];return a};
 
@@ -106,6 +108,15 @@ test('GLB: the natural face and its source are in the file; without the switch t
  for(const q of g.nodes.filter(q=>q.mesh!=null&&g.meshes[q.mesh].extras?.targetNames)){const {primitives:[{targets}],extras:{targetNames}}=g.meshes[q.mesh];assert.equal(targets.length,targetNames.length,q.name);assert.ok(targetNames.every(Boolean));if(q.name==='mesh_head')assert.ok(targets.every(t=>t.NORMAL!=null))}
  const smile=g.meshes[g.nodes.find(q=>q.name==='mesh_head').mesh].primitives[0].targets[g.names('mesh_head').indexOf('mouthSmileLeft')].NORMAL,{min,max}=g.accessors[smile];if(min)assert.ok(Math.max(...max)-Math.min(...min)>.2);
  const {setNatural}=await import('../src/natural.js');setNatural(false);try{const off=await save({});assert.equal(credit(off),'');assert.ok(!off.nodes.some(q=>q.mesh!=null&&off.meshes[q.mesh].extras?.targetNames?.includes('mouthSeal')))}finally{setNatural(true)}
+});
+test('a face from one photo keeps its own credit beside that of the movements, in every file; one from three photos needs only the second',async()=>{
+ const fit=JSON.parse(readFileSync(new URL('data/fitted-f01-render.json',import.meta.url),'utf8')).fit,views={v:1,shape:packLattice(Array(SIZE).fill(0).map((_,i)=>i%3===2?.4:0))},DEPTH=/^Depth of a face fitted to one photo: from a table made from GNM Head v4, Copyright 2026 Google LLC, Apache License 2\.0/;
+ for(const [usual,want] of [[true,2],[false,1]])for(const kind of [{},{vrm:true},{animated:true}]){
+  const lines=credit(await save({style:withFit({},{...fit,look:{...fit.look,enabled:false},views:{...views,...(usual&&{usual})}}),...kind})).split('\n'),said=JSON.stringify([usual,kind])+lines;
+  assert.equal(lines.length,want,said);assert.equal(lines.some(l=>DEPTH.test(l)),usual,said);assert.equal(lines.filter(l=>/^Movements of the face: from GNM Head v4/.test(l)).length,1,said);
+ }
+ // Somebody who is saved twice has each line once.
+ const a=await dressed('c06-lite.glb',{});await a.natural.complete(['face']);a.model.userData.face='Depth';a.natural.save(false);const once=a.model.userData.face;a.natural.save(false);assert.equal(a.model.userData.face,once);assert.equal(once.split('\n')[0],'Depth');a.dispose();
 });
 test('moving GLB: the eyes live, lids and lashes go along, the feeling holds, and it ends as it began',async()=>{
  const g=await save({animated:true,feeling:{name:'laugh',size:1,at:0}}),turns=g.track('LeftEye','rotation').v,names=g.names('mesh_head'),w=g.track('mesh_head','weights'),of=n=>w.v.filter((_,i)=>i%names.length===names.indexOf(n));assert.match(credit(g),GNM);

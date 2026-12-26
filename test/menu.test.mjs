@@ -44,6 +44,11 @@ test('all fixed texts and labels of the editor are translated',()=>{
  assert.ok(!/<(?!img)[^>]+\sstyle=/.test(body));
  assert.deepEqual([...new Set(texts)].filter(t=>!own.has(t)&&!entries.has(t)),[]);
 });
+// With an old mark a browser goes on with the helper that it kept, next to a new page.
+test('the helpers of Face Fit have the same version mark as the page',()=>{
+ const mark=page.match(/app\.js\?v=(\w+)/)[1],used=['looks','measure','sums-away'].flatMap(f=>readFileSync(new URL('../src/fit/'+f+'.js',import.meta.url),'utf8').match(/\?v=\w+/g));
+ assert.deepEqual(used,Array(3).fill('?v='+mark));
+});
 test('each character has a portrait in the picture strip',()=>{
  const strip=readFileSync(new URL('../web/cast.webp',import.meta.url));
  // VP8X stores the canvas size minus one in 24-bit fields.

@@ -95,7 +95,7 @@
 
 ## 写真から顔を作る
 
-[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) は、A06をベースにした独立したツールです。顔全体に均等に光が当たった、1人の正面写真（JPEG、PNG、WebP、12 MB以下かつ2,400万画素以下）を選びます。**Fit face & hair** を押し、**Appearance** で色や質感を調整します。
+[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) は、A06をベースにした独立したツールです。顔全体に均等に光が当たった、1人の正面写真（JPEG、PNG、WebP、60 MB以下）を選びます。顔を左右に約45°向けた写真も加えると、鼻とあごがより正確になります。**顔と髪を合わせる** を押し、**見た目** で色や質感を調整します。
 
 既存のメッシュを変形し、髪型や色を推定します。写真に写っていない部分や奥行きは推定値であり、3Dスキャンではありません。画像の貼り付け、ファイルのドロップ、画像リンクのほか、短い **Video** や **Camera** も使えます。**Use in Studio** を押すと、エディターのA06に顔が反映されます。この画面から静止姿勢のモデルを書き出すこともできます。
 

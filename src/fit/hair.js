@@ -7,6 +7,8 @@ import * as T from 'three';
 import {hairMaterial} from '../studio-light.js';
 import {alignData,mean} from './measure.js';
 import {smooth,clamp} from './solve.js';
+import {lattice} from './lattice.js';
+import {over,cover} from './cover.js';
 const quant=(v,q)=>v.length?v.sort((a,b)=>a-b)[Math.floor(q*(v.length-1))]:0;
 export function hairstyle(ref){
  const {dx,dy,cx,cy}=alignData(ref.p),xScale=384/ref.canvas.width,yScale=480/ref.canvas.height;
@@ -69,6 +71,24 @@ export function liftOnly(geometry,eye,mm){
  for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+crownLift(p.getY(i)-eye,mm));
  p.needsUpdate=true;
  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+}
+// The free shape may bring the forehead forward. Hair goes along with the skin under it, down to the ears. Lower down it hangs as before,
+// only short hair and a ponytail lie on the skin down to the neck and go along there as well. `geometry`: the whole hair, `plain`: its points on the untouched head, `skin`: see cover().
+export function rideAlong(hair,geometry,plain,fringe,skin,eye,c,strength=1){
+ if(!c.views||!strength)return;
+ const shift=lattice(c.views),{snug}=over(plain,geometry.index.array,skin.rest,skin.normal,eye);
+ for(const g of [geometry,fringe?.geometry])if(g){
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=strength/1000*(snug?1:1-smooth(0,.06,eye-y));if(!k)continue;
+   const [dx,dy,dz]=shift(x*1000,(eye-y)*1000,z*1000);
+   p.setXYZ(i,x+dx*k,y-dy*k,z+dz*k);
+  }
+  p.needsUpdate=true;
+ }
+ cover(geometry.attributes.position.array,plain,geometry.index.array,skin,eye);
+ if(hair.geometry!==geometry){hair.trimmed.follow();for(const k of ['position','normal'])hair.geometry.attributes[k].needsUpdate=true}
+ for(const g of [geometry,hair.geometry,fringe?.geometry])if(g){g.computeBoundingBox();g.computeBoundingSphere()}
 }
 export function styleHair(mesh,actor,params,strength){
  const {position:p,skinIndex:joint,skinWeight:weight}=mesh.geometry.attributes;

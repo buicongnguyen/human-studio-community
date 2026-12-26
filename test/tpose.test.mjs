@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {straighten} from '../src/vrm.js';
-import {retarget} from '../src/import-motion.js';
 import {keepVisible} from '../src/neckline.js';
 import {project} from '../src/project.js';
 import {assets} from '../src/catalog.js';
@@ -54,29 +53,6 @@ test('T-pose arms are level, also when the model is turned in the view',()=>{
   for(const [side,x] of [['Left',1],['Right',-1]])for(const [a,b] of parts)
    assert.ok(way(model,side+a,side+b).angleTo(new T.Vector3(x,0,0).applyQuaternion(view.quaternion))<.001,name+' '+side+a);
   assert.ok(head.angleTo(way(model,'Neck','Head'))<1e-6);
- }
-});
-test('a motion that starts in a T-pose opens with the arms where they belong',()=>{
- const clip=pose=>{
-  const {model,joints}=rig('c06.glb');if(pose==='T')straighten(model);
-  const own=new Map([...joints].map(([n,[b]])=>[n,b.getWorldQuaternion(new T.Quaternion())]));
-  // One key: both people reach down and forward by the same whole-body directions.
-  const goal=new Map(rig('c06.glb').joints);
-  const aim=new T.Quaternion().setFromEuler(new T.Euler(-.4,.2,-.5));
-  const tracks=[...joints].filter(([n])=>!n.endsWith('Eye')).map(([n,[b]])=>{
-   const q=goal.get(n)[1].clone();if(n==='LeftArm')q.premultiply(aim);
-   const next={LeftArm:'LeftForeArm',LeftForeArm:'LeftHand',LeftHand:'LeftHandMiddle1',RightArm:'RightForeArm',RightForeArm:'RightHand',RightHand:'RightHandMiddle1'}[n];
-   return {name:n,track:{times:[0],values:Float32Array.from(q.toArray())},parent:b.parent.getWorldQuaternion(new T.Quaternion()),world:own.get(n),
-    points:next?joints.get(next)[0].position.clone().applyQuaternion(own.get(n)).normalize():null};
-  });
-  const actor=rig('c06.glb');
-  for(const t of retarget(actor,tracks).tracks)actor.joints.get(t.name.split('.')[0])[0].quaternion.fromArray(t.values);
-  actor.model.updateMatrixWorld(true);return actor.model;
- };
- const a=clip('A'),t=clip('T');
- for(const [name] of rig('c06.glb').joints){
-  const [p,q]=[a,t].map(m=>m.getObjectByName(name).getWorldPosition(new T.Vector3()));
-  assert.ok(p.distanceTo(q)<1e-4,name+' '+p.distanceTo(q));
  }
 });
 test('only hidden skin between the neckline and the arms is left out',()=>{

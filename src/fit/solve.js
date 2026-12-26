@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {mean,spline,outline,guards,mae,edgeError} from './measure.js';
+import {lattice} from './lattice.js';
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const bell=(x,y)=>Math.exp(-x*x-y*y);
@@ -72,7 +73,13 @@ export function cage(c){
   return [Math.sign(x)*dx,dz];
  };
 }
+// `c.views` is the freer second part of a fit to three photos.
 export function field(c){
+ const simple=plain(c);if(!c.views)return simple;
+ const free=lattice(c.views);
+ return (x,y,z,name)=>{const a=simple(x,y,z,name),b=free(x,y,z);return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]};
+}
+function plain(c){
  const hull=cage(c);
  return (x,y,z,name)=>{
   const a=Math.abs(x),s=Math.sign(x);

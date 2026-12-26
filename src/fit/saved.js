@@ -4,6 +4,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {readPortrait,features,tints} from '../face-measure.js';
+import {packLattice,readLattice} from './lattice.js';
+/** For GLB and VRM files of a face whose depth came from people.js. */
+export const CREDIT='Depth of a face fitted to one photo: from a table made from GNM Head v4, Copyright 2026 Google LLC, Apache License 2.0 (https://github.com/google/GNM), changed for Human Studio Community';
 
 // A fitted face as plain settings, so that the editor can build the same head again.
 // It holds measurements, colors and faint skin detail. The photo is never part of it.
@@ -34,15 +37,20 @@ function unpack(text,n){
 const round=v=>Math.round(v*1e6)/1e6;
 const rounded=v=>Array.isArray(v)?v.map(round):typeof v==='number'?round(v):v;
 export function packFit(row,strength){
- const {c,hair,appearance:a,ref}=row,basic={},shape={};
+ const {c:{views,...c},usual,hair,appearance:a,ref}=row,basic={},shape={};
  for(const k of ['width','length',...features])if(own(ref.fit,k))basic[k]=round(ref.fit[k]);
  for(const [k,v] of Object.entries(c))shape[k]=rounded(v);
  const groom=!hair.valid?{valid:false,pulled:false,lift:hair.lift}:Object.fromEntries(
   ['valid','pulled','lift','color','curtains','fringe',...Object.keys(HAIR)].map(k=>[k,rounded(hair[k])]));
- return readFit({v:1,strength,shape,basic,colors:colors(ref.colors||{},tints),hair:groom,
+ return readFit({v:1,strength,shape,...(views?{views:{v:1,shape:packLattice(views),...usual&&{usual:true}}}:{}),basic,colors:colors(ref.colors||{},tints),hair:groom,
   look:{enabled:a.enabled,amount:a.amount,detail:a.detail,makeup:a.makeup,density:round(a.density),contrast:round(a.contrast),
    hasHair:a.hasHair,hasIris:a.hasIris,palette:a.palette,overrides:a.overrides,
    patches:Object.fromEntries(Object.entries(a.patches).map(([k,{values}])=>[k,pack(values)]))}});
+}
+// The freer shape: from three photos, or `usual` from one photo and people.js. Versions of this page without it leave it away, and show the rest of the same face.
+function readViews(v){
+ if(v?.v!==1)throw Error('Invalid face fit');
+ readLattice(v.shape);return {v:1,shape:v.shape,...own(v,'usual')&&flag(v.usual)&&{usual:true}};
 }
 // Only known fields and sizes come through, also from a project file or edited storage.
 export function readFit(f){
@@ -63,12 +71,12 @@ export function readFit(f){
  look.patches={};
  for(const [k,n] of Object.entries(PATCHES))if(own(l.patches,k)){unpack(l.patches[k],n);look.patches[k]=l.patches[k]}
  const basic=readPortrait(f.basic);for(const k of tints)delete basic[k];
- return {v:1,strength:number(f.strength,0,1),shape,basic,colors:colors(f.colors||{},tints),hair,look};
+ return {v:1,strength:number(f.strength,0,1),shape,...(own(f,'views')?{views:readViews(f.views)}:{}),basic,colors:colors(f.colors||{},tints),hair,look};
 }
 // Back to what the fitting code works with.
 export function openFit(f){
  const patches=Object.fromEntries(Object.entries(f.look.patches).map(([k,text])=>[k,{n:PATCHES[k],values:unpack(text,PATCHES[k])}]));
- return {c:structuredClone(f.shape),hair:structuredClone(f.hair),ref:{fit:{...f.basic},colors:{...f.colors}},
+ return {c:{...structuredClone(f.shape),...(f.views?{views:readLattice(f.views.shape)}:{})},...f.views?.usual&&{usual:true},hair:structuredClone(f.hair),ref:{fit:{...f.basic},colors:{...f.colors}},
   appearance:{...f.look,palette:{...f.look.palette},overrides:{...f.look.overrides},patches}};
 }
 // The fitted face replaces the colors and shape set by hand. Clothes and body stay.

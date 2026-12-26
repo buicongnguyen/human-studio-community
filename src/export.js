@@ -3,7 +3,7 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-import {routine,fights,weaponFor} from './actions.js';
+import {routine,fights,weaponFor,moment} from './actions.js';
 import {arm} from './weapons.js';
 import {lookup} from './catalog.js';
 import * as T from 'three';
@@ -28,7 +28,7 @@ function settle(data,times,duration){
 // Sample a separate public rig. Never serialize the viewport, imported
 // models, user clips, lights, rig helpers or the editor's display scale.
 export async function exportRig({src,profile,style,move,weapon,gaze,feeling=null,keys,animated,vrm=false,rest='Still',pack=false}){
- if(!lookup(src)?.public||move==='Custom')throw Error('Unsupported model or action');
+ if(!lookup(src)?.public||/^my:/.test(move)&&!routine(move))throw Error('Unsupported model or action');
  const actor=await dressed(src,style);
  try{
   // The file is a whole person, also where the clothes cover the skin. Without that part it is still worth saving.
@@ -52,7 +52,7 @@ export async function exportRig({src,profile,style,move,weapon,gaze,feeling=null
    for(const b of bindings)b[3]=[];
    const times=[...new Set([...Array.from({length:frames+1},(_,i)=>i*duration/frames),...keys.map(k=>k[0]*whole/4).filter(t=>t<=duration)].map(Math.fround))].sort((a,b)=>a-b);
    // Ribbons need a run-up: a motion that repeats goes round once before it is saved.
-   const show=t=>actor.pose(sample(keys,Math.min(4,t*4/whole)),t,{profile,gaze,feeling,move:act,shape:[],mode:'Studio'}),repeats=!known||known.kind==='dance';
+   const show=t=>actor.pose(sample(keys,Math.min(4,t*4/whole)),moment(act,t),{profile,gaze,feeling,move:act,shape:[],mode:'Studio'}),repeats=!known||known.kind==='dance';
    if(flight){flight.rest();show(0);for(let i=0;i<20;i++)flight.follow(1/30);if(repeats)for(let i=1;i<times.length;i++){show(times[i]);flight.follow(times[i]-times[i-1])}}
    for(const [n,t] of times.entries()){
     show(t);flight?.follow(n?t-times[n-1]:1e-6);
@@ -66,7 +66,7 @@ export async function exportRig({src,profile,style,move,weapon,gaze,feeling=null
    // The end of a repeated motion leads back to its first picture.
    if(repeats)for(const [obj,prop,,data] of bindings)if(prop==='quaternion'&&loose.has(obj))settle(data,times,duration);
    const tracks=bindings.map(([o,p,Track,data])=>new Track(o.uuid+'.'+p,times,data));
-   animations.push(new T.AnimationClip(pack?act:'Studio '+act,duration,tracks));
+   animations.push(new T.AnimationClip(pack?act:'Studio '+(known?.own?known.label:act),duration,tracks));
    }
    model.traverse(o=>o.morphTargetInfluences?.fill(0));
    for(const [bone,q] of actor.joints.values())bone.quaternion.copy(q);
@@ -76,13 +76,14 @@ export async function exportRig({src,profile,style,move,weapon,gaze,feeling=null
   bakeSkinTint(model);
   model.removeFromParent();
   model.updateMatrixWorld(true);
-  model.userData={studio:'Human Studio Community',action:animated?pack?'Fighting':move:'Rest'};
+  model.userData={studio:'Human Studio Community',action:animated?pack?'Fighting':routine(move)?.own?'Own movement: '+routine(move).label:move:'Rest'};
   if(animated){
    const res=await fetch('motion-credits.txt');
    if(!res.ok)throw Error('Missing motion credits');
-   model.userData.credits=await res.text();
+   model.userData.credits=(routine(move)?.own&&!pack?'The movement comes from the person who saved this file. These credits are for other parts.\n\n':'')+await res.text();
   }
   if(actor.wearing)model.userData.outfit=actor.wearing.credits.map(c=>c.name+' by '+c.author+', '+c.license+', MakeHuman community, fitted and recolored').join('\n');
+  if(actor.faceCredit)model.userData.face=actor.faceCredit;
   if(actor.android)model.userData.body='Android shell adapted from Body-chan and Body-kun by vinchau, https://blendswap.com/blend/23521 (CC0)';
   if(actor.clay)model.userData.body='White Clay surface made from the MakeHuman base mesh (CC0)';
   actor.natural?.save(vrm);

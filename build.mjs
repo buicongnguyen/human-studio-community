@@ -19,6 +19,8 @@ for(const [k,keys] of Object.entries({hello,listen})){
  await writeFile('site/'+k+'.json',JSON.stringify({format:'hs-motion/1',keys}));
 }
 await writeFile('site/.nojekyll','');
+// Files with movements are read beside the page. The part for FBX is large and only comes when somebody needs it.
+await build({banner,entryPoints:{'motion-worker':'src/own/worker.js','motion-fbx':'src/own/fbx-worker.js'},outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 await build({banner,entryPoints:['src/explore.js'],outfile:'site/explore.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 await build({banner,entryPoints:{rig:'src/auto-ui.js','rig-worker':'src/rig-worker.js'},outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 // The story page and its people.
@@ -33,7 +35,7 @@ for(let i=1;i<=12;i++)for(const kind of ['pair','sheet']){
  const file=kind+'-'+String(i).padStart(2,'0')+'.webp';
  await copyFile('docs/face-fit/'+file,'site/'+file);
 }
-await build({banner,entryPoints:{fit:'src/fit/app.js','fit-worker':'src/fit/worker.js'},
+await build({banner,entryPoints:{fit:'src/fit/app.js','fit-worker':'src/fit/worker.js','fit-sums':'src/fit/sums-worker.js'},
  outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 for(const variant of ['internal','nosimd_internal'])for(const ext of ['js','wasm']){
  const name='vision_wasm_'+variant+'.'+ext;

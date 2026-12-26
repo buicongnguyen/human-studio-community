@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs';
 test('export rejects non-public rigs and local animation sources before loading',async()=>{
  for(const src of ['blob:local','private.glb','../s06.glb','s09.glb','s06.glb?alt','x/s08.glb'])
   await assert.rejects(exportRig({src,move:'Walk'}),/Unsupported/);
- await assert.rejects(exportRig({src:'s06.glb',move:'Custom'}),/Unsupported/);
+ await assert.rejects(exportRig({src:'s06.glb',move:'my:gone:1'}),/Unsupported/);
 });
 test('both editor pages expose identical license and export controls',()=>{
  const read=n=>readFileSync(new URL('../web/'+n+'.html',import.meta.url),'utf8');

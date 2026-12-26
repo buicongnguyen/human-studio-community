@@ -95,7 +95,7 @@
 
 ## 인물 사진으로 얼굴 만들기
 
-[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html)은 A06을 기반으로 하는 별도의 작업 공간입니다. 한 사람의 얼굴에 빛이 고르게 비치는 정면 사진을 선택하세요. JPEG, PNG, WebP 형식을 지원하며 12 MB 이하, 2,400만 화소 이하여야 합니다. **Fit face & hair**를 누른 뒤 **Appearance**에서 색과 질감을 조절합니다.
+[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html)은 A06을 기반으로 하는 별도의 작업 공간입니다. 한 사람의 얼굴에 빛이 고르게 비치는 정면 사진을 선택하세요. JPEG, PNG, WebP 형식을 지원하며 60 MB 이하여야 합니다. 고개를 왼쪽과 오른쪽으로 약 45° 돌린 사진을 더하면 코와 턱이 더 정확해집니다. **얼굴과 머리 맞추기**를 누른 뒤 **외모**에서 색과 질감을 조절합니다.
 
 기존 메시를 변형하고 머리 모양과 색을 추정하는 방식입니다. 사진에 가려진 부분과 깊이는 추정값이며 3D 스캔 결과가 아닙니다. 사진을 붙여 넣거나 파일을 끌어다 놓고, 사진 링크를 붙여 넣거나, 짧은 **Video** 또는 **Camera**를 쓸 수도 있습니다. **Use in Studio**를 누르면 편집기의 A06에 얼굴이 적용됩니다. 이 화면에서 기본 자세의 모델을 바로 내보낼 수도 있습니다.
 

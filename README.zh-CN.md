@@ -95,7 +95,7 @@
 
 ## 用照片调整脸型
 
-[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) 是独立的工具，使用 A06 作为基础模型。选择一张光线均匀的单人正面照（JPEG、PNG 或 WebP，最大 12 MB 且不超过 2,400 万像素），点击 **Fit face & hair**，再用 **Appearance** 调整颜色和细节。
+[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) 是独立的工具，使用 A06 作为基础模型。选择一张光线均匀的单人正面照（JPEG、PNG 或 WebP，最大 60 MB）。再加上头部向左和向右转约 45° 的照片，鼻子和下巴会更准确。点击 **拟合脸和头发**，再用 **外观** 调整颜色和细节。
 
 工具会调整现有网格的形状，并估计发型和颜色。面部深度和被遮挡的部分是根据单张照片推断的，并非 3D 扫描结果。也可以粘贴图片、拖入文件、粘贴图片链接，或使用短 **Video** 和 **Camera**。点击 **Use in Studio**，即可把脸型用到编辑器中的 A06；也可以在此页面直接导出静止姿势的角色。
 

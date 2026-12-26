@@ -117,7 +117,7 @@ input[type=number]{width:54px;background:var(--input);border:1px solid var(--lin
 /* No tint yet: the original colors show. */
 .swatches .plain:after{content:"";position:absolute;inset:auto 5px 5px;height:34px;pointer-events:none;background:linear-gradient(to top right,var(--input) calc(50% - 2px),var(--accent) calc(50% - 1px) calc(50% + 1px),var(--input) calc(50% + 2px))}
 .swatches input{display:block;width:100%;height:44px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--input);cursor:pointer}
-#clearColors,#clearFace,#village,#importClip,#contact,#portraitReset{width:100%}
+#clearColors,#clearFace,#village,#contact,#portraitReset{width:100%}
 #portraitReset{margin-top:6px}
 #village{line-height:1.25;border-color:var(--accent)}
 #bodyPanel>.row{position:sticky;bottom:-18px;z-index:1;margin:14px 0 0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}
@@ -278,3 +278,29 @@ body.focus aside,body.focus .rail{display:none}
 .shelf .kept span:after{content:" ✓"}
 .shelf [aria-busy=true] img{animation:wait 1s ease-in-out infinite alternate}
 .hint{font-size:12px;margin:8px 0 0}
+/* My movements: one card for each, with everything on it. */
+#movementDrop{padding:10px;border:1.5px dashed var(--line);border-radius:8px;text-align:center}
+#movementDrop.over{border-color:var(--accent);background:var(--select)}
+#movementDrop p{margin:6px 0 0}
+#movementPick{width:100%}
+#movementPick[aria-busy=true]{animation:wait 1s ease-in-out infinite alternate}
+.movement{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.movement:has([id^=play][aria-pressed=true]){border-color:var(--accent)}
+.movement>div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.movement>div>button{flex:1 1 60px;padding:0 6px}
+.movement>div:first-child>button{flex:none;padding:0 10px}
+.movement i{font-style:normal;font-size:11px}
+#myMovements .movement label{display:flex;flex:1 1 96px;min-width:0;margin:0;align-items:center;gap:6px;font-size:13px}
+.movement input,.movement select{height:var(--tap);background:var(--input);border:1px solid var(--line);border-radius:6px;color:inherit;font:inherit;font-size:14px}
+.movement input[type=text]{flex:1 1 120px;padding:0 9px;font-weight:600}
+.movement input[type=number]{flex:1;width:64px}
+.movement .many[hidden]{display:none}.movement .many select{flex:3 1 150px;min-width:0;padding:0 6px;text-overflow:ellipsis}.movement .many button{flex:1 1 90px}
+.movement p{margin:0}.movement p span+span:before{content:" · "}
+.gone{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.gone output,#movementErrors output,#movementMissing output{overflow-wrap:anywhere;font:inherit;font-weight:600;color:var(--text)}
+.gone output{flex:1}
+#movementErrors,#movementMissing{margin:8px 0;padding:9px 11px;border:1px solid #e2a34b;border-radius:8px;list-style:none;font-size:13px}
+#movementErrors li+li{margin-top:6px}
+#movementMissing p{color:inherit;font-size:13px;margin:0 0 6px}#movementMissing .row{margin:0}
+#withMovement{display:flex;align-items:center;gap:9px;min-height:var(--tap);font-size:13px}#withMovement input{width:19px;height:19px;flex:none}
+@media(pointer:coarse){.movement input,.movement select{font-size:16px}#movementDrop{padding:0;border:0}#movementDrop p{display:none}}

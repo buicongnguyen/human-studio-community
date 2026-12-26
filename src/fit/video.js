@@ -9,19 +9,19 @@ import {clarity,calm,problem,pick,worth,alike,progress,fuse,times,hints} from '.
 
 const COARSE=24,FINE=4,MINUTE=60,SIZE=96;
 const small=Object.assign(document.createElement('canvas'),{width:SIZE,height:SIZE});
-const unreadable='This browser cannot open this video. Try an MP4 (H.264), or use the camera.';
-const event=(el,name,ms,text)=>new Promise((ok,no)=>{
+export const unreadable='This browser cannot open this video. Try an MP4 (H.264), or use the camera.';
+export const event=(el,name,ms,text)=>new Promise((ok,no)=>{
  const done=fn=>()=>{clearTimeout(timer);el.removeEventListener(name,good);el.removeEventListener('error',bad);fn()};
  const good=done(ok),bad=done(()=>no(Error(unreadable))),timer=setTimeout(done(()=>no(Error(text||unreadable))),ms);
  el.addEventListener(name,good);el.addEventListener('error',bad);
 });
-function grab(video){
+export function grab(video){
  const {videoWidth:w,videoHeight:h}=video,scale=Math.min(1,1200/Math.max(w,h));
  const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
  c.getContext('2d',{willReadFrequently:true}).drawImage(video,0,0,c.width,c.height);
  return c;
 }
-const free=c=>{c.width=c.height=1};
+export const free=c=>{c.width=c.height=1};
 // Measure one picture. A view without one clear, open face is no error in a clip: it is skipped.
 async function look(canvas,time){
  const r=await detect(canvas).catch(e=>{if(e.view)return null;throw e});
@@ -48,14 +48,14 @@ async function join(views){
  }
  return refs.length?{refs,ref:fuse(refs)}:null;
 }
-async function seek(video,time){
+export async function seek(video,time){
  const shown=video.requestVideoFrameCallback&&new Promise(ok=>video.requestVideoFrameCallback(ok));
  const moved=event(video,'seeked',9000);
  video.currentTime=time;await moved;
  // Safari can report the seek before it has the new picture.
  if(shown)await Promise.race([shown,new Promise(ok=>setTimeout(ok,60))]);
 }
-export async function fromVideo(file,say){
+export async function fromVideo(file,say,check=()=>{}){
  const video=document.createElement('video'),url=URL.createObjectURL(file),found=[];
  video.muted=video.playsInline=true;video.preload='auto';
  try{
@@ -69,7 +69,7 @@ export async function fromVideo(file,say){
   let done=0;
   const visit=async list=>{
    for(const t of list){
-    say('Looking for good front views · '+(++done)+' / '+(COARSE+2*FINE));
+    check();say('Looking for good front views · '+(++done)+' / '+(COARSE+2*FINE),done/(COARSE+2*FINE));
     await seek(video,t);
     // Only the measurements stay. All of them decide who is in the clip, then the few chosen
     // moments are opened once more. No picture has to wait in memory.
@@ -87,12 +87,15 @@ export async function fromVideo(file,say){
   return result;
  }finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
 }
+/** The picture of the front camera, never its sound. */
+export async function openCamera(){
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('This browser gives no access to a camera. Choose a photo or a video instead.');
+ return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}}}).catch(e=>{
+  throw Error(e.name==='NotAllowedError'?'The camera is blocked. Allow it for this page, or choose a photo or a video.':'No camera is free. Choose a photo or a video instead.')});
+}
 // `open` shows the live picture, `tell` the next hint. `stopped` ends it early.
 export async function fromCamera(video,{open,tell,stopped}){
- if(!navigator.mediaDevices?.getUserMedia)throw Error('This browser gives no access to a camera. Choose a photo or a video instead.');
- const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}}}).catch(e=>{
-  throw Error(e.name==='NotAllowedError'?'The camera is blocked. Allow it for this page, or choose a photo or a video.':'No camera is free. Choose a photo or a video instead.')});
- const found=[],off=()=>stream.getTracks().forEach(t=>t.stop());
+ const stream=await openCamera(),found=[],off=()=>stream.getTracks().forEach(t=>t.stop());
  addEventListener('pagehide',off);
  try{
   if(stopped())return null;

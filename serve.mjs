@@ -20,6 +20,7 @@ routes['/good-morning-little-village.m4a']='audio/mp4';
 routes['/good-morning-little-village.mouth.json']='application/json';
 routes['/good-morning-little-village.lyrics.json']='application/json';
 for(const doc of ["LICENSE","ASSET_LICENSE.md","MUSIC_LICENSE.md","EXPORT_LICENSE.md","THIRD_PARTY_NOTICES.md","OUTFIT_CREDITS.md"])routes['/'+doc]='text/plain';
+routes['/motion-worker.js']=routes['/motion-fbx.js']='text/javascript';
 routes['/rig.html']='text/html';routes['/rig.js']=routes['/rig-worker.js']='text/javascript';
 routes['/rig-sample.glb']='model/gltf-binary';
 routes['/fit-examples.html']='text/html';
@@ -27,7 +28,7 @@ routes['/fit-examples.css']='text/css';
 for(let i=1;i<=12;i++)for(const kind of ['pair','sheet']){
  routes['/'+kind+'-'+String(i).padStart(2,'0')+'.webp']='image/webp';
 }
-Object.assign(routes,{'/fit.html':'text/html','/fit.js':'text/javascript','/fit-worker.js':'text/javascript',
+Object.assign(routes,{'/fit.html':'text/html','/fit.js':'text/javascript','/fit-worker.js':'text/javascript','/fit-sums.js':'text/javascript',
  '/fit.css':'text/css','/mediapipe-license.txt':'text/plain'});
 for(const variant of ['internal','nosimd_internal']){
  routes['/vision_wasm_'+variant+'.js']='text/javascript';

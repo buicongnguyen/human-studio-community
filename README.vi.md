@@ -95,7 +95,7 @@ Bạn cũng có thể chọn [Đất sét trắng](https://buicongnguyen.github.
 
 ## Tạo khuôn mặt từ ảnh chân dung
 
-[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) mở một trang riêng dùng nhân vật nền A06. Chọn ảnh một người nhìn thẳng, đủ sáng và không bị bóng đổ mạnh (JPEG, PNG hoặc WebP, tối đa 12 MB và 24 megapixel). Nhấn **Fit face & hair**, sau đó chỉnh màu và chi tiết trong **Appearance**.
+[Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) mở một trang riêng dùng nhân vật nền A06. Chọn ảnh một người nhìn thẳng, đủ sáng và không bị bóng đổ mạnh (JPEG, PNG hoặc WebP, tối đa 60 MB). Thêm ảnh quay đầu khoảng 45° sang trái và sang phải thì mũi và cằm đúng hơn. Nhấn **Khớp mặt và tóc**, sau đó chỉnh màu và chi tiết trong **Diện mạo**.
 
 Công cụ điều chỉnh hình dạng khuôn mặt trên mô hình có sẵn, đồng thời ước lượng kiểu tóc và màu sắc. Chiều sâu và các phần bị che khuất là kết quả suy đoán từ một ảnh, không phải dữ liệu quét 3D. Bạn cũng có thể dán ảnh, thả tệp, dán liên kết tới ảnh, chọn **Video** ngắn hoặc dùng **Camera**. Nhấn **Use in Studio** để đưa khuôn mặt lên A06 trong trình chỉnh sửa, hoặc xuất nhân vật ở tư thế nghỉ ngay tại trang này.
 

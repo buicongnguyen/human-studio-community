@@ -28,7 +28,7 @@ test('only the newest change ends the wait, and every step refreshes the control
 });
 test('saving, exporting and the Explore link all look at the change that is on its way',()=>{
  const body=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
- for(const [name,end] of [["$('saveProject').onclick=()=>{",'};'],['async function saveRig(','const id=which']])
+ for(const [name,end] of [["$('saveProject').onclick=async()=>{",'};'],['async function saveRig(','const id=which']])
   assert.match(body(name,end),/^[^\n]+\n if\(change\.now\)return message\(WAIT\);/,name);
  const tools=body('function syncTools()','\n}');
  assert.match(tools,/\$\('saveProject'\)\.disabled=[^;]*!!change\.now;/);

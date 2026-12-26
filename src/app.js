@@ -11,9 +11,11 @@ import {palettes} from './face-color.js';
 import {faceGroups,faceStarts} from './face-shape.js';
 import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
-import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,signs as signList,partOf,weaponFor,routine,strikes} from './actions.js';
+import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,signs as signList,partOf,weaponFor,routine,strikes,moment} from './actions.js';
 import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
 import {isNatural,setNatural,onNatural} from './natural.js';
+import {ownMovements} from './own/panel.js';
+import {inSong} from './own/acts.js';
 import {feelingButtons} from './feeling-buttons.js';
 import {arm,weapons} from './weapons.js';
 import {lined} from './lining.js';
@@ -105,7 +107,7 @@ function draw(){
  const pose=vocal?[.07+spread*(.23+.12*accent),Math.max(0,1-Math.abs(vocal.t%3.7-2)/.11),
    .79*vocal.open,.06+.23*vocal.open*accent,.5+.05*life.sway,.5+.07*life.sway,.3]:values;
  const face=vocal&&living({mouth:vocal.mouth,smile:.34+.2*life.brow,brow:.08+.55*life.brow+(vocal.words.length?0:.2*vocal.open*accent),blink:blinkAt(vocal.t)});
- const settings=vocal?{...realistic,move:routine(realistic.move)?realistic.move:'Sing',pucker:.58*round,round,spread,squint:spread*accent,face}:realistic;
+ const settings=vocal?{...realistic,move:routine(realistic.move)?inSong(realistic.move):'Sing',pucker:.58*round,round,spread,squint:spread*accent,face}:realistic;
  const act=routine(settings.move),length=act?.seconds??4,seconds=vocal?vocal.t:time*length/4,together=comparing&&act?.kind==='pair';second=seconds;
  characters.forEach((c,j)=>{
    c.root.visible=comparing?pair.includes(j):j===which;
@@ -113,7 +115,7 @@ function draw(){
    if(!c.root.visible)return;
    c.root.rotation.set(pitch,angle,0,'YXZ');if(j>=3)settings.profile=bodyEditor.get(j-3);
    const second=pair.indexOf(j)===1,close=together&&!vocal&&isEmbrace(settings.move)?mood(settings.move,seconds,second,pose):null;
-   c.pose(close?.values??pose,seconds,j>=3?{...settings,...(close&&{pucker:close.pucker}),move:partOf(settings.move,second)}:settings);
+   c.pose(close?.values??pose,moment(settings.move,seconds),j>=3?{...settings,...(close&&{pucker:close.pucker}),move:partOf(settings.move,second)}:settings);
    if(j>=3)arm(c,weaponFor(settings.move,settings.weapon));
  });
  if(together&&pair.every(i=>characters[i]?.touch))meet(...pair.map(i=>characters[i]),settings.move,seconds);
@@ -175,7 +177,10 @@ function stop(){
 }
 function play(t){
  if(!running)return;
- seek(((t-start)/1000*4/(routine(realistic.move)?.seconds??4)+4)%4);pending=requestAnimationFrame(play);
+ const act=routine(realistic.move),at=(t-start)/1000*4/(act?.seconds??4);
+ // A movement that plays once rests in its last picture.
+ if(act?.single&&at>=4){stop();return seek(4)}
+ seek((at+4)%4);pending=requestAnimationFrame(play);
 }
 function keep(){
  stop();
@@ -194,6 +199,7 @@ $('play').onclick=()=>{
  if(running)return stop();
  timelineMode();
  if(!keep())return;
+ if(time>=4&&routine(realistic.move)?.single)time=0;
  start=performance.now()-250*time*(routine(realistic.move)?.seconds??4);running=true;
  $('play').textContent='Pause';$('play').classList.add('on');pending=requestAnimationFrame(play);
 };
@@ -399,8 +405,9 @@ function preview(){
 }
 
 const change=changes(()=>{syncTools();if(!change.now)queueMicrotask(()=>{if(!change.now)renew()})}),WAIT='Wait until the character is ready.';
-const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),duets=choices($('duets'),perform),signs=choices($('signs'),perform);
-const actions=[poses,dances,signs,fights,flips,swords,duets];
+const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),mine=ownMovements({$,phone:lite,message,play:perform,current:()=>realistic.move,open:()=>showPanel('Motion'),busy:()=>exporting,song:()=>!!song?.active,may:()=>$('intro').hidden&&!comparing&&!files.has(which)&&!!characters[which],
+ leave(){stop();setMove(rest.value);draw()},show(id,at){if(song.active){setMove(id);return draw()}timelineMode();stop();setMove(id);seek(at)}}),duets=choices($('duets'),perform),signs=choices($('signs'),perform);
+const actions=[poses,dances,signs,fights,flips,swords,duets,mine];
 const still=[['Still','A-pose'],['TPose','T-pose']];
 poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
 // Natural movement. It is built into a person, so the people on the screen are built once more, with all they wear and do.
@@ -420,7 +427,6 @@ async function renew(){
   if(!change.latest(request)){for(const c of next)c.dispose();return}
   faceDots.release();
   for(const [k,i] of old.entries()){
-   if(i===which&&poses.get('Custom'))next[k].setCustom(custom);
    scene.remove(characters[i].root);characters[i].dispose();characters[i]=next[k];scene.add(next[k].root);fillSkin(i,looks[i-3]);
    // Colors, glasses and the face may have changed in the meantime.
    next[k].applyStyle(looks[i-3]);
@@ -522,14 +528,15 @@ async function select(i,pair=false){
   if(i>=3)bodyEditor.select(i-3);
   $('bodyPanel').hidden=files.has(i);
   $('sing').hidden=files.has(i);
-  $('motionFile').hidden=files.has(i)||pair;
+  $('myMovements').hidden=files.has(i)||pair;
   if(lite)for(let j=3;j<characters.length;j++){
     if(characters[j]&&!list.includes(j)){
       scene.remove(characters[j].root);characters[j].dispose();delete characters[j];
     }
   }
-  poses.remove('Custom');
-  setMove(files.has(i)?'Still':realistic.move==='Custom'?rest.value:realistic.move);
+  // Two people have no movement of a visitor. Then nothing plays any more.
+  const alone=pair&&routine(realistic.move)?.own;if(alone)stop();
+  setMove(files.has(i)?'Still':alone?rest.value:realistic.move);
   for(const list of actions)list.each((button,key)=>{button.disabled=files.has(i)&&!['Still','Walk','Sway','Reach'].includes(key)});
   $('anatomy').hidden=false;
   syncTools();
@@ -553,8 +560,9 @@ async function select(i,pair=false){
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
 $('rig').onclick=()=>{realistic.rig=!realistic.rig;$('rig').setAttribute('aria-pressed',realistic.rig);draw()};
-function setMove(move){realistic.move=move;for(const list of actions)list.value=move;if(standing(move))rest.value=move}
+function setMove(move){realistic.move=move;const size=routine(move)?.own?mine.size():null;$('withMovement').hidden=!size;$('movementSize').textContent=size?'Put my movement into the file, '+size+' more':'';for(const list of actions)list.value=move;if(standing(move))rest.value=move}
 async function perform(next){
+ mine.newer();
  // A dance joins the song that is playing. Any other action ends it.
  if(song.active&&routine(next)?.kind==='dance'){setMove(next);draw();return message('Dancing to the song.')}
  timelineMode();
@@ -579,21 +587,6 @@ function contact(on){
 }
 $('contact').onclick=()=>contact(!realistic.contact);
 $('gaze').oninput=e=>{realistic.gaze=e.target.value*.01;draw()};
-$('importClip').onclick=()=>$('clip').click();
-$('clip').onchange=async e=>{
- const f=e.target.files[0],id=change.id,c=characters[which];e.target.value='';
- if(!f||!c?.setCustom||comparing)return;
- try{
-   const {readMotion,retarget}=await import('./import-motion.js');
-   const tracks=await readMotion(f);
-   if(!change.latest(id)||characters[which]!==c)return message('Character changed. Choose the file again.');
-   custom=retarget(c,tracks);c.setCustom(custom);
-   if(!poses.get('Custom'))poses.add('Custom','Local clip');
-   perform('Custom');
-   message('Playing your motion. The file stays on this device.');
- }catch(err){message('Could not import. Use a self-contained GLB or FBX with Mixamo or Studio bones.')}
-};
-let custom;
 const bodyEditor=editor(draw);
 song=singer($,draw,stop,message,()=>{timelineMode();finishRecording();draw();message('Expression timeline ready.')});
 const panels=[...document.querySelectorAll('[data-panel]')],steps=document.querySelector('main');
@@ -723,11 +716,11 @@ function finishRecording(){
 }
 $('music').addEventListener('ended',finishRecording);
 $('music').addEventListener('pause',()=>{if(song.active)finishRecording()});
-const blocked=()=>files.has(which)?'Local files cannot be exported here.':comparing?'Turn off Compare to save one character.':'Choose a built-in action first. Your own motion file cannot be saved.';
+const blocked=()=>files.has(which)?'Local files cannot be exported here.':'Turn off Compare to save one character.';
 async function saveRig(animated,vrm=false,pack=false){
  if(change.now)return message(WAIT);
  if(exporting)return;
- if(which<3||comparing||files.has(which)||realistic.move==='Custom'){
+ if(which<3||comparing||files.has(which)){
   return message(blocked());
  }
  if(animated&&!keep())return;
@@ -949,11 +942,6 @@ async function changeLook(style,chosen=false){
  try{
   const next=await dressed(await bundledModel(id),style);
   if(!change.latest(request)||which!==id){next.dispose();return false}
-  // Both bodies move on the same skeleton, so an imported motion fits either.
-  if(poses.get('Custom')){
-   if(swap&&same)next.setCustom(custom);
-   else{poses.remove('Custom');if(realistic.move==='Custom')setMove(rest.value)}
-  }
   scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);fillSkin(id,style);
   if(chosen)settle(id);
   if(setStyle(style))message(swap?'Body changed.':'Look changed.');
@@ -972,14 +960,16 @@ $('clearColors').onclick=()=>{
  if(style.fit?.hair.pulled)style.haircut='ponytail01';
  changeLook(style);
 };
-$('saveProject').onclick=()=>{
+$('saveProject').onclick=async()=>{
  if(change.now)return message(WAIT);
- if(comparing||which<3||files.has(which)||realistic.move==='Custom')return message(blocked());
+ if(comparing||which<3||files.has(which))return message(blocked());
  if(dirty)time=Math.round(time*100)/100;
  if(!keep())return;
- const id=codes[which-3];
+ const id=codes[which-3],own=!!routine(realistic.move)?.own;
+ // The file names a movement of the visitor. The movement itself goes in only when it is asked for.
+ const movement=own||standing(realistic.move)?await mine.forProject($('movementInProject').checked,id).catch(()=>null):null;
  const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
-  move:realistic.move,...(feeling.value&&{feeling:feeling.value}),...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
+  move:own?rest.value:realistic.move,...(feeling.value&&{feeling:feeling.value}),...(movement?{movement}:{}),...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
  message('Project saved. Open it here to continue, or send it to a friend.');
 };
@@ -988,8 +978,10 @@ $('projectFile').onchange=async e=>{
  const f=e.target.files[0],prior=change.id;e.target.value='';
  if(!f)return;
  try{
-  if(f.size>131072)throw Error();
+  if(f.size>6e6)throw Error();
   const data=project(JSON.parse(await f.text()));
+  // Only a movement makes a project large.
+  if(f.size>131072&&!data.movement?.data)throw Error();
   const i=3+codes.indexOf(data.id);
   if(files.has(i))return message('Restore Community models before opening this project.');
   if(!change.latest(prior))return message('Character changed. Choose the file again.');
@@ -998,10 +990,13 @@ $('projectFile').onchange=async e=>{
   if(!await select(i,false)||!change.latest(selection))return;
   if(!await changeLook(data.style,true)||which!==i)return;
   bodyEditor.apply(data.shape);contact(!!data.contact);
-  setMove(data.move);setWeapon(data.weapon);feeling.value=data.feeling;
+  const own=await mine.fromProject(data.movement,data.id);if(which!==i)return;
+  setMove(own??data.move);setWeapon(data.weapon);feeling.value=data.feeling;
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
-  load(data.keys,2);seek(data.time);message('Project opened · press Play to preview.');
- }catch{message('Choose a valid .studio.json file under 128 KB.')}
+  load(data.keys,2);seek(data.time);
+  if(data.movement&&!own){showPanel('Motion');$('movementMissing').scrollIntoView({block:'center'})}
+  message(data.movement&&!own?'Project opened. Its movement is not on this device.':'Project opened · press Play to preview.');
+ }catch{message('Choose a valid .studio.json file. The limit is 128 KB, or 6 MB with a movement in it.')}
 };
 window.publicView=()=>!$('intro').hidden?'a06':comparing?(catalog[which-3]?.pair||'compare'):names[change.now?.which??which].toLowerCase();
 photoPreview($,()=>which,async(portrait,unread)=>{

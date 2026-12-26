@@ -33,6 +33,8 @@ export function pictureLink(text){
  return url.href;
 }
 
+/** All picture files of a paste or a drop. */
+export const pictures=data=>[...data?.files||[]].filter(f=>/^image\//.test(f.type));
 // What a paste or a drop holds. The picture itself comes first: a link may be blocked.
 export function incoming(data){
  const files=[...data?.files||[]],file=files.find(f=>/^image\//.test(f.type))||files.find(f=>/^video\//.test(f.type));

@@ -61,6 +61,10 @@ const old={Dance:'Salsa',ClubHarbourSalsa:'Salsa',ClubNightMarket:'IndianDance',
  ClubSwingExchange:'LindyHop',ClubDiscoRelay:'LindyHop',ClubPartyRewind:'Charleston',ClubCarnivalLights:'IndianStage',
  ClubTopRockRally:'Charleston',ClubGingaCircle:'ModernDance',ClubMidnightCrossover:'Salsa',ClubFestivalFinale:'IndianStage'};
 export const routine=id=>all.get(Object.hasOwn(old,id)?old[id]:id);
+// The movements of the visitor (own/acts.js) join the others while the page is open.
+export const addRoutine=act=>{all.set(act.id,act)},dropRoutine=id=>{all.delete(id)};
+/** A movement that plays once stays at its last picture. */
+export const moment=(id,time)=>{const act=routine(id);return act?.single?Math.min(time,act.once-.001):time};
 export function addRoutines(menu){
  for(const [label,moves] of [['Dances',dances],['Hand signs',signs],['Fighting',fights],['Flips and jumps',flips]]){
   const group=document.createElement('optgroup');group.label=label;

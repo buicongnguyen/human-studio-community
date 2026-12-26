@@ -59,19 +59,22 @@ export function soles(actor){
   const now=low(kept.list),joint=Math.min(...now.feet.map((y,i)=>y-kept.rest.feet[i])),tall=actor.home.y,above=hips.position.y-tall;
   // Somebody who lies or kneels rests on more than the feet: there the recording knows better.
   const lift=Math.max(0,(above+joint)/tall),up=T.MathUtils.smoothstep(hips.position.y/tall,.5,.75);
-  return (lift+(jump(lift)-lift)*up)*tall-(above+now.sole-kept.rest.sole);
+  // In a file of a visitor somebody can also lie or stand on the hands. The shoes say nothing about the height then.
+  return ((lift+(jump(lift)-lift)*up)*tall-(above+now.sole-kept.rest.sole))*(actor.stands??1);
  };
  // One picture alone would let the hips and feet twitch when another corner of the shoe comes first. So the pictures
  // around it have a say too. Each is measured once: first how the feet turn, then how high the turned feet stand.
  const mix=(known,time,each)=>{
-  const n=Math.max(1,Math.round(known.once*FPS)),f=time/known.once*n;
-  for(let i=Math.ceil(f-3*SOFT);i<=Math.floor(f+3*SOFT);i++)each(known.kind==='dance'?T.MathUtils.euclideanModulo(i,n):T.MathUtils.clamp(i,0,n-1),Math.exp(-.5*((i-f)/SOFT)**2),n);
+  // A file of a visitor that plays once rests in its last picture, so that one counts as well.
+  const n=Math.max(1,Math.round(known.once*FPS)),f=time/known.once*n,last=known.single?n:n-1;
+  for(let i=Math.ceil(f-3*SOFT);i<=Math.floor(f+3*SOFT);i++)each(known.kind==='dance'?T.MathUtils.euclideanModulo(i,n):T.MathUtils.clamp(i,0,last),Math.exp(-.5*((i-f)/SOFT)**2),n);
  };
+ const when=(at,n,once)=>Math.min(at/n*once,once-.001);
  const rowOf=name=>{let r=moves.get(name);if(!r)moves.set(name,r={turns:[],high:[]});return r};
  const turning=(name,known,time)=>{
   const row=rowOf(name),sum=[0,1,2,3].map(()=>new T.Quaternion(0,0,0,0));
   mix(known,time,(at,w,n)=>{
-   if(!row.turns[at]){playMotion(name,at/n*known.once);row.turns[at]=feet.wanted()}
+   if(!row.turns[at]){playMotion(name,when(at,n,known.once));row.turns[at]=feet.wanted()}
    row.turns[at].forEach((q,k)=>{const o=sum[k],s=q.w<0?-w:w;o.set(o.x+q.x*s,o.y+q.y*s,o.z+q.z*s,o.w+q.w*s)});
   });
   return sum.map(q=>q.normalize());
@@ -79,7 +82,7 @@ export function soles(actor){
  const height=(name,known,time)=>{
   const row=rowOf(name);let sum=0,all=0;
   mix(known,time,(at,w,n)=>{
-   if(row.high[at]===undefined){const t=at/n*known.once,turns=turning(name,known,t);playMotion(name,t);turnFeet(turns);row.high[at]=missing()}
+   if(row.high[at]===undefined){const t=when(at,n,known.once),turns=turning(name,known,t);playMotion(name,t);turnFeet(turns);row.high[at]=missing()}
    sum+=w*row.high[at];all+=w;
   });
   return sum/all;

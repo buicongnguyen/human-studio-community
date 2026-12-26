@@ -11,7 +11,7 @@ import {dressed} from '../wardrobe.js';
 import {releaseImage} from '../finish.js';
 import {refine,loss,scaled,zero} from './solve.js';
 import {facial,shiftFace,neckLine,blendNormals} from './wear.js';
-import {hairstyle,styleHair,bangs,liftOnly} from './hair.js';
+import {hairstyle,styleHair,bangs,liftOnly,rideAlong} from './hair.js';
 import {reference,detect,mae,edgeError,guards} from './measure.js';
 export const vector=()=>new T.Vector3();
 export function scene(){
@@ -84,7 +84,7 @@ export function before(a,row,color=false){
  a.reset();a.applyStyle({...clean,portrait:{...row.ref.fit,...color?row.ref.colors:{}}});a.fit({});
 }
 export function after(a,row,strength=1,style=true){
- a.reset();
+ a.reset();a.free=!!row.c.views;a.strength=strength;
  if(style&&!row.appearance?.enabled){
   // Older tints are for materials only; fitBody expects numeric shape fields.
   a.applyStyle({...clean,portrait:row.ref.colors});a.portrait=undefined;
@@ -102,16 +102,21 @@ export function after(a,row,strength=1,style=true){
  if(style&&row.appearance?.enabled)applyAppearance(a,row.appearance);
 }
 function groom(a,row){
- if(!row.hair.valid)return liftOnly(a.hair.geometry,a.eye,row.hair.lift);
  const hair=a.hair;
- hair.material.color.set(row.hair.color).multiplyScalar(1.15);
- styleHair(hair,a,row.hair,1);
- a.fringe=bangs(a,row.hair,hair.material);
+ if(!row.hair.valid)liftOnly(hair.geometry,a.eye,row.hair.lift);
+ else{
+  hair.material.color.set(row.hair.color).multiplyScalar(1.15);
+  styleHair(hair,a,row.hair,1);
+  a.fringe=bangs(a,row.hair,hair.material);
+ }
+ const whole=a.parts.find(p=>p.hair),scalp=a.parts.find(p=>p.o.name==='mesh_head');
+ rideAlong(hair,whole.geometry,whole.rest,a.fringe,{rest:scalp.rest,normal:scalp.normal,now:scalp.o.geometry.attributes.position.array},a.eye,row.c,a.strength);
 }
 // A new crown height changes only the hair. Follow with applyAppearance for regional colors.
 export function regroom(a,row){
  a.resetHair();groom(a,row);
 }
+/** One photo may move a point by 10 mm. A face from three photos may also come forward, so together 20. Folds and a gap at the neck are never allowed. */
 export function verify(a){
  const {o,rest,normal}=a.parts.find(p=>p.o.name==='mesh_head');
  const g=o.geometry,arr=g.attributes.position.array,indices=g.index.array;
@@ -131,7 +136,7 @@ export function verify(a){
  const body=a.parts.find(m=>m.o.name==='mesh_body');
  const finite=arr.every(Number.isFinite)&&g.attributes.normal.array.every(Number.isFinite);
  const same=body.rest.every((v,i)=>v===body.o.geometry.attributes.position.array[i]);
- return {flips,max,seam,normalError,same,finite,valid:finite&&!flips&&!seam&&!normalError&&same&&max<=10};
+ return {flips,max,seam,normalError,same,finite,valid:finite&&!flips&&!seam&&!normalError&&same&&max<=(a.free?20:10)};
 }
 // Pass the editor's renderer to measure without a second WebGL context. A separate one uploads
 // every texture again, and dispose listeners keep it in memory after it closes.

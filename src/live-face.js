@@ -216,7 +216,7 @@ export function liveFace(actor,{src,data,shape:profile={}}){
   contact(){look.contact();look.lids()},
   /** After the eyes were turned by hand: `lids` follow them, `follow` also keeps them from looking up too far. */
   lids:look.lids,follow(){look.below();look.lids()},glance:look.glance,
-  /** A saved file names the source. The light of the folds goes along: most programs do not find it themselves, and a smile looks flat. */
-  save(vrm){if(vrm)mouth?.stay();model.userData.face=CREDIT}
+  /** A saved file names the source, next to the one of a face from a photo. The light of the folds goes along: most programs do not find it themselves, and a smile looks flat. */
+  save(vrm){if(vrm)mouth?.stay();model.userData.face=[...new Set([...model.userData.face?.split('\n')??[],CREDIT])].join('\n')}
  };
 }

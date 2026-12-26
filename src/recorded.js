@@ -8,6 +8,7 @@
 import * as T from 'three';
 import {skinHelpers} from './skin-helpers.js';
 import {closedHand} from './fist.js';
+import {CONTACTS} from './contacts.js';
 const END={Arm:'ForeArm',ForeArm:'Hand',Hand:'HandMiddle1',UpLeg:'Leg',Leg:'Foot',Foot:'ToeBase'};
 const SIDES=['Left','Right'];
 const FEET=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'];
@@ -60,14 +61,24 @@ export function recorded(actor,pack){
    const own=new Map();
    rests.set(key,order.map(({bone,rest})=>{
     const start=(own.get(bone.parent)||id).clone().multiply(rest),goal=clip.next[bone.name];
-    const next=goal&&joints.get(bone.name.replace(/(Fore)?Arm$|Hand$|(Up)?Leg$|Foot$/,m=>END[m]))?.[0];
+    const next=goal&&joints.get(/Hand.+[12]$/.test(bone.name)?bone.name.slice(0,-1)+(+bone.name.at(-1)+1):bone.name.replace(/(Fore)?Arm$|Hand$|(Up)?Leg$|Foot$/,m=>END[m]))?.[0];
     if(next)start.premultiply(q.setFromUnitVectors(v.copy(next.position).applyQuaternion(start).normalize(),new T.Vector3(...goal)));
+    // Files of visitors also say where the palm looks. The forearm turns with it, not only the wrist.
+    const side=/^(Left|Right)(Fore|Hand$)/.exec(bone.name)?.[1];if(side&&clip.palm?.[side+'Hand']&&goal)roll(start,bone,side,clip);
     own.set(bone,start);return start;
    }));
   }
   return rests.get(key);
  };
+ // Turn a forearm or a hand around itself until the way from the index to the little finger is the one of the file.
+ const roll=(start,bone,side,clip)=>{
+  const hand=joints.get(side+'Hand')[0],at=n=>{const out=new T.Vector3();for(let b=joints.get(side+'Hand'+n)[0];b!==hand;b=b.parent)out.applyQuaternion(joints.get(b.name)[1]).add(b.position);return out},way=new T.Vector3(...clip.next[side+'Hand']),own=start.clone();
+  if(bone!==hand){own.multiply(still.get(bone).clone().invert()).multiply(still.get(hand));own.premultiply(q.setFromUnitVectors(v.copy(at('Middle1')).applyQuaternion(own).normalize(),way))}
+  const now=at('Pinky1').sub(at('Index1')).applyQuaternion(own).projectOnPlane(way),want=new T.Vector3(...clip.palm[side+'Hand']).projectOnPlane(way);
+  start.premultiply(q.setFromAxisAngle(bone===hand?way:v.set(...clip.next[bone.name]),Math.atan2(now.clone().cross(want).dot(way),now.dot(want))));
+ };
  // Hands before the match with our rest pose. Fingers start from here.
+ let stands=1;
  const palms={LeftHand:new T.Quaternion(),RightHand:new T.Quaternion()};
  const world=new Map(order.map(o=>[o.bone,o.now]));
  // Where a foot is below the hips. Only the leg joints are needed for that.
@@ -110,6 +121,12 @@ export function recorded(actor,pack){
   hips.position.set(home.x+mix(clip.move,row,3,0)*home.y,0,home.z+mix(clip.move,row,3,2)*home.y);
   // Legs differ in length. Set the height from the lower foot, so that nobody floats or sinks.
   let low=Infinity;for(const n of FEET)low=Math.min(low,drop(n,world)-drop(n,still));
+  // A file of a visitor can have somebody who lies, crawls or stands on the head. Then that part is on the floor. The feet
+  // carry nobody any more when they are three centimetres higher.
+  if(clip.whole){
+   const feet=low;for(const [n,size,up,ahead] of CONTACTS){const b=joints.get(n)[0];low=Math.min(low,home.y*(1-size)+(b===hips?0:drop(n,world))+(up||ahead?v.set(0,up*home.y,ahead*home.y).applyQuaternion(q.copy(still.get(b)).invert().premultiply(world.get(b))).y:0))}
+   stands=1-T.MathUtils.smoothstep(feet-low,0,.03*home.y);
+  }else stands=1;
   hips.position.y=home.y*(1+Math.max(0,mix(clip.lift,row,1,0)))-low;
  };
  // A foot that carries weight stays where it is, on every body. For each frame: how far the foot has to be
@@ -119,6 +136,8 @@ export function recorded(actor,pack){
   if(locks.has(clip))return locks.get(clip);
   const {home}=actor,size=home.y;
   const n=clip.frames,paths=[[],[]];
+  // Somebody who walks on the spot has no foot that stands still.
+  if(clip.free){const none=paths.map(()=>new Float32Array(2*n));locks.set(clip,none);return none}
   for(let i=0;i<n;i++){turn(clip,curve(n,i,0,clip.open));for(const [f,side] of SIDES.entries())paths[f].push(place(side+'ToeBase',new T.Vector3()))}
   const list=paths.map((path,f)=>{
    const floor=home.y+drop(SIDES[f]+'ToeBase',still),far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=i=>path[clip.open?T.MathUtils.clamp(i,0,n-1):((i%n)+n)%n];
@@ -200,6 +219,8 @@ export function recorded(actor,pack){
   }
   return out;
  };
+ /** How much of the weight is on the feet in the pose that was shown last: 1 for all moves of the Studio. */
+ play.stands=()=>stands;
  play.closed=name=>fists(pack.clips[name]);
  // Another body shape moves the joints: measure rest directions and steps again.
  play.refresh=()=>{rests.clear();locks.clear();closed.clear()};

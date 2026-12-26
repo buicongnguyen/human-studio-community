@@ -55,7 +55,8 @@ export async function prepare(actor,src){
  // Call this after an arm was moved by hand.
  actor.settle=helpers;
  /** Takes hands out of the hips and the thighs. The shoulders of natural.js change where a hand is. */
- actor.clear=()=>clear?.apply();
+ let calm=false;
+ actor.clear=()=>clear?.apply(calm);
  /** Turns one joint around an axis of the body. */
  actor.lean=(name,axis,angle)=>{
   const b=actor.joints.get(name)[0];b.parent.getWorldQuaternion(parent);actor.model.getWorldQuaternion(world);
@@ -72,7 +73,7 @@ export async function prepare(actor,src){
  actor.stamp=0;
  // How the head stands at rest, turned back.
  actor.headRest=actor.joints.get('Head')[0].getWorldQuaternion(new T.Quaternion()).premultiply(actor.model.getWorldQuaternion(new T.Quaternion()).invert()).invert();
- actor.refreshReach=()=>{actor.stamp++;clear?.refresh();perform.refresh();steps.refresh();grips=null};
+ actor.refreshReach=()=>{actor.stamp++;clear?.refresh();perform.refresh();own=null;steps.refresh();grips=null};
  // Use the model frame for gestures. Bone-local axes differ between arms;
  // applying mirrored angles to them can drive one wrist through the shirt.
  const parent=new T.Quaternion(),world=new T.Quaternion(),turn=new T.Quaternion();
@@ -84,7 +85,7 @@ export async function prepare(actor,src){
    dir.copy(child.position).normalize().applyQuaternion(b.quaternion);
    b.quaternion.premultiply(turn.setFromUnitVectors(dir,goal));
  }
- let active=null;
+ let active=null,own;
  // Easy standing: a little of the recorded one. It ends where it began.
  let ground;
  function standing(time,seconds){
@@ -118,12 +119,17 @@ export async function prepare(actor,src){
  }
  actor.stopMotion=reset;
  actor.playMotion=(name,time,dt,phase)=>{
-   const known=routine(name);
+   const known=routine(name);actor.stands=1;calm=!!known?.own;
    if(known){
      mixer.stopAllAction();active=null;
      if(known.kind==='sign'){
        standing(time%known.seconds,known.seconds);alive(time,known.seconds);
        sign(known.id.slice(4),time);helpers();clear?.apply();return;
+     }
+     if(known.own){
+       // Every file has its own joints, often with fingers.
+       if(own?.clip!==known.clip)own={clip:known.clip,play:recorded(actor,{joints:known.joints,clips:{[known.id]:known.clip}})};
+       own.play(known.id,time);actor.stands=own.play.stands();if(!known.fingers)alive(time,known.once);actor.clear();return;
      }
      perform(known.id,time);
      if(!perform.closed(known.id))alive(time,known.once);
@@ -159,7 +165,7 @@ export async function prepare(actor,src){
    }
    for(const [b,copy] of copies)if(!b.name.endsWith('Eye'))b.quaternion.copy(copy.quaternion);
    hips.position.copy(target.getObjectByName('Hips').position).sub(origin).multiplyScalar(actor.home.y/origin.y).add(actor.home);
-   if(name!=='Custom'&&!(name in stepping))alive(time,4,name==='SitIdle'?.5:1,name==='Wave'&&'Right');
+   if(!(name in stepping))alive(time,4,name==='SitIdle'?.5:1,name==='Wave'&&'Right');
    if(name in stepping){
      const fast=stepping[name];curl(fast);
      steps(fast,dt?phase??time/steps.cycle(fast).seconds:time/4*Math.max(1,Math.round(4/steps.cycle(fast).seconds)));
@@ -175,8 +181,7 @@ export async function prepare(actor,src){
      helpers();
    }
    if(name==='Sing')rotate('Head',.05*Math.sin(cycle),.09*Math.cos(cycle*.5),0);
-   // Imported moves keep their own arms, and do not know our extra joints.
-   if(name==='Custom')helpers();else clear?.apply();
+   clear?.apply();
    soften(name,dt);
  };
  function soften(name,dt){
@@ -203,11 +208,4 @@ export async function prepare(actor,src){
    return ()=>{for(const [b,q] of kept)b.quaternion.copy(q);actor.model.updateMatrixWorld(true)};
  };
  actor.hasMotion=name=>!!routine(name)||!!actions[name]||['Wave','Sing'].includes(name);
- actor.setCustom=clip=>{
-   reset();
-   const tracks=clip.tracks.filter(t=>t.name.endsWith('.quaternion')&&rest.has(t.name.split('.')[0]));
-   if(tracks.length<6)throw Error('A compatible rig is required');
-   if(actions.Custom)mixer.uncacheAction(actions.Custom.getClip());
-   actions.Custom=mixer.clipAction(new T.AnimationClip('Custom',-1,tracks));
- };
 }

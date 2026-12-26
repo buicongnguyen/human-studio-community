@@ -16,8 +16,8 @@ Human Studio is a small character studio on a web page. Choose a person, change 
 | [Hair and glasses](#hair-and-glasses) | 10 hairstyles for women, 7 for men, and 6 shapes of glasses |
 | [Body](#body) | Body types and sliders, or a clay or robot body |
 | [Face](#face) | 33 sliders, circles to drag on the face, natural colors, and eight feelings |
-| [A face from a photo](#a-face-from-a-photo) | Fit a face from a photo, a short video or the camera |
-| [Motion](#motion) | Dances, fights, flips, sword moves and hand signs, with natural feet, shoulders and eyes |
+| [A face from a photo](#a-face-from-a-photo) | Fit a face from one photo, three photos, a short video or the camera |
+| [Motion](#motion) | Dances, fights, flips, sword moves and hand signs, with natural feet, shoulders and eyes, or your own movement files |
 | [Moves for two](#moves-for-two) | 24 moves, from a handshake to a sword duel or a slow dance |
 | [Talking and singing](#talking-and-singing) | Lips that follow the words, in eight languages |
 | [Family Story](#family-story) | A short film with two to four people |
@@ -72,6 +72,8 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) shapes the face of A06 to match one person. Give it a front portrait, a short video or the camera. You can also paste a picture, drop a file, or use a link to a picture. **Use in Studio** then takes the face into the editor.
 
+**Three photos are better than one.** Add a photo turned to the left and one turned to the right, or turn your head slowly in front of the camera, and the page finds the three views. Then the nose and the profile come from the side views instead of a guess. The 3D face lies over each photo, and you can drag single points until they fit.
+
 **Left: basic fit. Right: Face Fit.** Select a picture for five views of the same head.
 
 | 07 · Bob | 08 · Swept back | 11 · Long · cropped |
@@ -97,8 +99,8 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 
 [Web gallery](https://buicongnguyen.github.io/human-studio-community/fit-examples.html) · [Full sheets and method](docs/face-fit/README.md)
 
-- **What to expect:** this is an estimate from the front, not a scan. Depth, side views and hidden hair are guessed.
-- **Best photo:** one person, facing the camera, open eyes, closed lips and even light.
+- **What to expect:** this is an estimate, not a scan. With one photo, the depth of the face follows what is usual for people; **Usual depth** turns that off. Hidden hair is guessed.
+- **Best photo:** one person, facing the camera, open eyes, closed lips, no glasses and even light.
 - **Privacy:** your photo, video or camera picture stays in the browser tab. The first fit downloads detection models from Google. A picture link is opened directly from its own website.
 - **Permission:** use only pictures you are allowed to use. Colors in an exported file may still reflect the portrait.
 
@@ -112,7 +114,9 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 
 **Natural movement** is on from the start. Shoes stay on the floor, shoulders rise with the arms, hands keep clear of the clothes, and the eyes look around and blink. You can switch it off at the top of the Motion step. It is for the adults; the children move as before.
 
-The dances, fights, flips and sword moves were recorded from real people ([credits](web/motion-credits.txt)). You can also preview your own FBX or GLB motion file.
+The dances, fights, flips and sword moves were recorded from real people ([credits](web/motion-credits.txt)).
+
+**My movements.** Load your own movement files: BVH, GLB, glTF, VRM animation or FBX. The Studio recognizes the skeleton, keeps the feet on the floor and shows a card for each movement, with a name, begin and end, and loop. They stay in your browser, are never uploaded, and can go into videos, projects and saved characters. Use only files you have the right to use.
 
 <img src="docs/images/signs.webp" alt="Six hand signs: thumbs up, peace sign, heart with both hands, OK, rock on and call me" width="100%">
 
@@ -161,7 +165,7 @@ Take your character for a [walk or a run](https://buicongnguyen.github.io/human-
 | Continue later | Save project | A `.studio.json` file with your settings. It is not a model. |
 | Work in a 3D program | Still / Moving character · GLB | A rigged character, with or without one motion. No sound. |
 | Make a game | Game fighter · GLB | One character with 25 fighting moves, each as its own named clip |
-| Use an avatar | Avatar · VRM | VRM 1.0 with 54 body bones and 12 expressions. Loose ribbons keep moving in programs that support it. |
+| Use an avatar | Avatar · VRM | VRM 1.0 with 54 body bones and 12 expressions, or 13 with **Natural movement**, which adds angry. Loose ribbons keep moving in programs that support it. |
 
 GLB and VRM files hold one person at a time. Read the [export terms](EXPORT_LICENSE.md) before you share them.
 
@@ -169,7 +173,7 @@ GLB and VRM files hold one person at a time. Read the [export terms](EXPORT_LICE
 
 <a href="https://buicongnguyen.github.io/human-studio-community/"><img src="docs/images/phone.webp" alt="The Studio and Family Story at phone size" width="100%"></a>
 
-The same tools, with large buttons. The Studio menu is available in English, French, Japanese, Korean, Vietnamese, Spanish, Portuguese and Chinese. Family Story, Face Fit and Auto Rig Lite are in English.
+The same tools, with large buttons. The Studio menu is available in English, French, Japanese, Korean, Vietnamese, Spanish, Portuguese and Chinese. Face Fit speaks the same languages. Family Story and Auto Rig Lite are in English.
 
 ## Your first character in six steps
 

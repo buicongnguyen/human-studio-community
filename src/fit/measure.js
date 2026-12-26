@@ -4,20 +4,22 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {measure,sampleColors} from '../face-measure.js';
-let worker,sequence=0;
+let worker,quit,sequence=0;
+/** The helper that looks for a face. looks.js asks it too. */
+export const helper=()=>worker??=new Worker('fit-worker.js?v=nat2');
 export async function detect(image,segment=false){
  const bitmap=await createImageBitmap(image),job=++sequence;
- try{worker??=new Worker('fit-worker.js?v=nat1')}catch(e){bitmap.close();throw e}
+ try{helper()}catch(e){bitmap.close();throw e}
  const current=worker;
  return new Promise((resolve,reject)=>{
   const stop=()=>{
-   clearTimeout(timer);current.terminate();if(worker===current)worker=null;
+   clearTimeout(timer);quit=null;current.terminate();if(worker===current)worker=null;
    reject(Error('Detection failed or timed out. Check your connection and try again.'));
   };
-  const timer=setTimeout(stop,45000);
+  const timer=setTimeout(stop,45000);quit=stop;
   current.onerror=current.onmessageerror=stop;
   current.onmessage=({data:r})=>{
-   if(r.job!==job)return;clearTimeout(timer);
+   if(r.job!==job)return;clearTimeout(timer);quit=null;
    // `view`: only this picture is unsuitable. In a clip the next one may be fine.
    if(r.error)return reject(Object.assign(Error(r.error),{view:!!r.view}));
    const match=measure(r.p);
@@ -28,8 +30,9 @@ export async function detect(image,segment=false){
   try{current.postMessage({image:bitmap,segment,job},[bitmap])}catch{bitmap.close();stop()}
  });
 }
+/** Ends the helper. A question that it did not answer yet fails at once, not only after its time. */
 export function finishDetection(){
- worker?.terminate();worker=null;
+ quit?.();worker?.terminate();worker=null;
 }
 export async function reference(canvas){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
