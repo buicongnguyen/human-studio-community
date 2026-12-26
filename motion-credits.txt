@@ -26,6 +26,8 @@ Walk and Run on screen are computed, not recorded: adapted from Gait Motion Lab 
 https://github.com/na-bey/gait-motion-lab
 Hand shapes and finger moves (relaxed hand, point, stop, come here, peace, OK, thumbs up, take it easy, count down, air quotes): adapted from Handcraft by Kevin Ngo, MIT License, see HANDCRAFT-LICENSE.txt.
 https://github.com/kevintngo/handcraft
+Movements of the face of grown-ups with Natural movement on: from GNM Head v4, Copyright 2026 Google LLC, Apache License 2.0, see GNM-LICENSE.txt. Changed: carried over to our heads and mixed.
+https://github.com/google/GNM
 Other hand shapes, all arm moves of the hand signs, and the moves for two called Hug, Long hug, Kiss on the cheek, Kiss on the forehead, Kiss, Hold hands, Slow dance, Twirl, Photo together, Heart together, Fist bump and Bow to each other are made by Human Studio. They are computed, not recorded.
 In all recordings, pictures with lost foot markers were replaced and the ankles kept inside a human range.
 No Mixamo clips included.

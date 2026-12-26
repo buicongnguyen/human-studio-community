@@ -26,6 +26,10 @@ Grown-ups wear real garments instead. The files in web/outfits/ hold garments th
 
 The files in web/hair/ hold ten hairstyles. `waves-long`, `curls-long`, `curls-bob` and `curls-short` are original work made by tools/hair/bake.py, and are offered as CC0. `bob01`, `bob02`, `braid01`, `afro01`, `short02` and `short03` are MakeHuman CC0 system assets, reduced and bound to the Studio skeleton. The glasses are original work built by the editor (src/glasses.js). They do not copy any brand.
 
+## Natural face
+
+The file `web/gnm.face` holds the movements of the face that grown-ups have with **Natural movement** on: smiles, the shapes of the mouth in speech, lids, brows and nose. They are made from **GNM Head v4**, Copyright 2026 Google LLC, [Apache License 2.0](web/GNM-LICENSE.txt), https://github.com/google/GNM. Changes: carried over from the GNM head to the MakeHuman heads of the Studio, mixed, smoothed, some left out, stored in whole steps. The scripts are in tools/face, so that everybody can make the file again from the public model. The model, its heads and its textures are not in this repository. The shapes of teeth, tongue and eyeballs and the closed lids of a blink stay our own; the skin around the lids follows GNM. The mixtures of the feelings in src/feelings.js are adapted from the expressions of GNM. GLB and VRM files with this face carry the credit inside. Children do not have it.
+
 ## Children in Family Story
 
 The seven files in web/kids/ are fictional children made from the MakeHuman base mesh and CC0 system assets. They are not based on any real child. Their proportions were set from published averages in Snyder and others, *Physical Characteristics of Children* (1975, 4,027 children), and head sizes from the United States NHANES survey. Height of the head is our own estimate. The script is tools/kids/bake.mjs. They are always fully clothed: skin under the clothes is removed from the files, and there are no body controls. They are part of the Family Story page only. Do not use them, or anything made from them, in sexual, violent or degrading content.
