@@ -11,36 +11,33 @@ small{color:#b9aef4;letter-spacing:.12em;font-size:11px}
 button{background:#252a34;border:1px solid #3b414f;font:inherit;font-weight:550;color:inherit;cursor:pointer;border-radius:8px;min-height:40px;padding:6px 12px}
 button:hover,button[aria-pressed=true]{background:#3c3558;color:#d6ceff;border-color:#b1a2fe}
 button:disabled{cursor:default;opacity:.5}.primary{background:#c1b4ff;color:#211a38;border-color:transparent}
-#sources{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 8px}#go{display:flex;gap:6px}.panel button{min-height:44px}#run{flex:1}
-#add{display:flex;gap:6px;margin:0 0 8px}#link{flex:1;width:0;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#1c2028;border:1px solid #3b414f;border-radius:8px;padding:6px 10px}#link::placeholder{color:#a3aec0;font-size:13px}#paste{min-width:66px}
-#photo.dropping{outline:3px solid #c1b4ff;background:#3c3558}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}.sources b{grid-column:1/-1;font-weight:550;font-size:13px;color:#d3dae6}.sources button{padding:6px 4px;font-size:13px;line-height:1.25}#chooseAll{border-color:#b1a2fe;color:#d6ceff}#go{display:flex;gap:6px}.panel button{min-height:44px}#run,#stop{flex:1}
+#add{display:flex;gap:6px;margin:12px 0 8px}#link{flex:1;width:0;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#1c2028;border:1px solid #3b414f;border-radius:8px;padding:6px 10px}#link::placeholder{color:#a3aec0;font-size:13px}#paste{min-width:66px}
 #workspace{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.9fr);gap:20px}
-#photo,#stage{overflow:hidden;border-radius:12px;position:relative}
-#photo{aspect-ratio:1;background:#232832;border:1px dashed #566073;display:grid;place-items:center;text-align:center}
+#stage{overflow:hidden;border-radius:12px;position:relative}
 #stage{aspect-ratio:8/5;background:radial-gradient(ellipse,#eeeef0,#b8c0c7)}
 canvas{display:block;position:absolute;object-fit:contain;width:100%;height:100%;inset:0;touch-action:none}
 #view{cursor:grab}#view:active{cursor:grabbing}[hidden]{display:none!important}
 #labels{position:absolute;bottom:12px;width:100%;display:grid;grid-template-columns:1fr 1fr;justify-items:center;pointer-events:none}
 #labels b{font-size:13px;font-weight:550;background:#101b20d9;padding:5px 12px;border-radius:7px;color:white}
 fieldset{margin:0;border:1px solid #353c48;min-width:0;background:#1c2028;border-radius:12px;padding:0 16px}fieldset:disabled{opacity:.6}
-p,footer,#hint{color:#b4bfd0;font-size:13px}p{margin:0}#status{margin:10px 0}
+p,footer{color:#b4bfd0;font-size:13px}p{margin:0}#status{margin:10px 0}
 footer{margin:18px 0;max-width:90ch}
 input{accent-color:#c1b4ff;margin:0;width:clamp(90px,12vw,180px)}input[type=checkbox]{width:17px;height:17px}
 output{min-width:50px;font-variant-numeric:tabular-nums;color:#d9cfff}
 @media(max-width:850px){
  #workspace{display:flex;flex-direction:column;gap:8px}
- .panel{display:grid;grid-template-columns:106px minmax(0,1fr);gap:6px 12px}
- #photo{grid-row:1/4}#hint{font-size:11px}.panel .bar{margin:0;gap:4px}#status{font-size:12px;margin:0}
+ .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#status{margin:0}
  button{font-size:13px;padding:6px 9px}.preview .bar,#settings .bar{justify-content:center;gap:8px}
  .bar{margin:10px 0}#labels{bottom:5px}#labels b{font-size:11px;padding:3px 6px}
  label{gap:6px}fieldset{padding:0 8px}header{padding-bottom:8px}
 }
 @media(max-width:480px){
  body{padding-top:10px}header{font-size:12px}.brand{font-size:14px}h1{font-size:24px}
- .group{justify-content:center}#modes{width:100%}#modes button{flex:1;white-space:nowrap;padding:5px}
- #angles button{padding:5px 7px;font-size:12px}.panel{grid-template-columns:88px minmax(0,1fr)}
- #settings .bar>label:not(:has([type=checkbox])){width:100%;justify-content:space-between}
- input[type=range]{width:44vw}
+ .group{justify-content:center}#modes{width:100%}#modes button{flex:1 1 0;min-width:0;padding:5px 3px;line-height:1.2}
+ #angles button{padding:5px 7px;font-size:12px}
+ #settings .bar>label:not(:has([type=checkbox])){width:100%;justify-content:space-between;flex-wrap:nowrap}
+ input[type=range]{width:44vw;min-width:70px;flex-shrink:1}
 }
 #appearance{border-block:1px solid #353c48;padding:10px 0}
 summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
@@ -49,7 +46,7 @@ summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
 .lookTop,.swatches{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .lookTop{justify-content:space-between;padding:0 4px}
 .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:8px 22px}
-.sliders label{display:grid;grid-template-columns:62px 1fr 47px;min-height:34px}
+.sliders label{display:grid;grid-template-columns:minmax(62px,max-content) 1fr 47px;min-height:34px}
 .sliders input[type=range]{width:100%;min-width:0}
 #swatch,#region{height:40px;border-radius:8px;background:#252a34;border:1px solid #50596c;cursor:pointer;font:inherit}
 #swatch{width:58px;padding:2px}
@@ -64,16 +61,47 @@ summary{font-weight:600;cursor:pointer;padding:4px;color:#e4defe}
  #appearance{padding:2px 0}
  #appearance summary{min-height:44px;padding:12px 4px}
  .swatches,.lookTop{gap:7px}
- #photo.picking{grid-column:1/-1;width:min(100%,340px);justify-self:center}
- #photo.picking~:not([hidden]){grid-column:1/-1}
 }
 
 #use{width:100%;min-height:48px;font-size:15px;margin-bottom:6px}
 .home{display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:850px){#next{grid-column:1/-1}}
 #frames{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px}#frames canvas{position:static;width:100%;height:auto;aspect-ratio:1;border-radius:6px}
 #camera{background:#1c2028;color:inherit;border:1px solid #3b414f;border-radius:14px;padding:14px;width:min(440px,94vw);text-align:center}#camera::backdrop{background:#0a0c10d9}
 #liveBox{position:relative;overflow:hidden;border-radius:10px;background:#0c0e12;aspect-ratio:3/4;max-height:62vh;margin:auto}
 #live{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#liveBox i{position:absolute;inset:14% 22%;border:3px solid #c1b4ffb0;border-radius:50%}
 #cameraHint{font-size:18px;font-weight:600;color:#eff2f8;margin:12px 0 8px;min-height:1.45em}#cameraBar{width:100%;height:10px;accent-color:#c1b4ff;margin-bottom:12px}#closeCamera{width:100%;min-height:44px}
-@media(max-width:850px){#photo{grid-row:1/3}#sources{margin:0;gap:4px}#go{align-self:start}#add,#frames,#status{grid-column:1/-1}#add{order:1;margin:0}#frames{order:1;grid-template-columns:repeat(5,56px);margin:0}#status{order:2}#next{order:3}}
+@media(max-width:850px){.sources,#add,#notes{margin:0}#frames{grid-template-columns:repeat(5,56px);margin:0}}
+
+/* The places for three photos */
+#rule{color:#eff2f8;margin:0 0 10px;padding:8px 10px;border-left:3px solid #c1b4ff;background:#1c2028;border-radius:0 8px 8px 0}
+#places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.place{display:grid;gap:4px;align-content:start;min-width:0;text-align:center}.place:first-child{grid-column:1/-1}
+.place>b{font-weight:620}.tip,.angle{font-size:12px;color:#b4bfd0;line-height:1.35}.angle:empty{display:none}.angle{color:#d9cfff;font-variant-numeric:tabular-nums}
+.place button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px}
+.place+.place .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.place+.place .group button:first-child{grid-column:1/-1}
+.shot{position:relative;aspect-ratio:1;overflow:hidden;border-radius:12px;background:#232832;border:1px dashed #566073}
+.how{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer}.how svg{height:86%;width:86%;fill:none;stroke:#a9b4c6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.how .way{stroke:#c1b4ff;stroke-width:2.6}.how .dots{stroke-width:5}
+.place[data-state=good] .shot{border:2px solid #5fc79a}.place[data-state=warn] .shot{border:2px solid #e0b36a}.place[data-state=stop] .shot{border:2px solid #ff8d86}
+.place.dropping .shot{outline:3px solid #c1b4ff;background:#3c3558}
+#bar{width:100%;height:10px;margin-top:10px}
+#notes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:13px}#notes:empty{display:none}
+#notes li{padding:7px 10px;border-radius:8px;background:#1c2028;border-left:3px solid #8c98ad}#notes .warn{border-color:#e0b36a}#notes .stop{border-color:#ff8d86}
+#next{margin-top:10px}#settings{margin-top:18px}
+/* The face over each photo. A point has a small dot and room for a finger. */
+#over{margin:18px 0 0}#over h2{font-size:18px;margin:0;letter-spacing:-.01em}#over .bar{margin:0 0 4px}
+#overs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}#overs figure{margin:0;min-width:0}#overs figcaption{text-align:center;margin-top:6px;font-weight:600}#overs figure:only-child{grid-column:2}
+.laid{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#232832;user-select:none}.laid canvas{touch-action:auto}
+.dot{position:absolute;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
+.dot::after{content:"";position:absolute;inset:calc(50% - 6px);border-radius:50%;background:#fff;border:2px solid #4c3fa0;box-shadow:0 0 0 1px #0008}
+.dot:hover,.dot:focus-visible{background:#c1b4ff55;outline:none}.dot.moved::after{background:#ffb347;border-color:#6b3a00}
+#language{min-height:40px;font:inherit;color:inherit;background:#252a34;border:1px solid #3b414f;border-radius:8px;padding:4px 8px}
+@media(pointer:coarse),(max-width:850px){
+ .dot{width:44px;height:44px}button:not(.dot),#language,#region,#swatch{min-height:44px;min-width:44px}.group label,.bar label,.lookTop label,.sliders label,.swatches label{min-height:44px}
+ header a,footer a,#settings p a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:850px){
+ #rule{margin:0}#places{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.place:first-child{grid-column:auto}
+ .place+.place .group{grid-template-columns:minmax(0,1fr);gap:6px}.place button{width:100%}
+ .place:has(.picking){grid-column:1/-1}#photo.picking{width:min(100%,340px);margin:auto}#bar,#next{margin-top:0}
+}
+@media(max-width:700px){#overs{grid-template-columns:minmax(0,1fr)}#overs figure:only-child{grid-column:auto}#moved button{flex:1 1 100%}}
