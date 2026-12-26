@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Human Studio · Character editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4746' rx='9'/%3E%3Cpath fill='none' stroke='%23e0febc' stroke-width='4' d='M10 7v18m12-18v18M10 16h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="editor.css?v=nat2">
+<link rel="stylesheet" href="editor.css?v=nat5">
 </head>
 <body>
 <script defer src="shell.js?v=flow1"></script>
@@ -32,7 +32,7 @@
 <div id="cast" class="cards" role="group" aria-label="Character"></div>
 <button id="kidsOpen" class="card" aria-expanded="false" aria-controls="kids"><b>Children</b></button>
 <div id="kids" hidden><div id="kidCards" class="cards"></div><p class="hint">Children live in the Family story. Choose one to open it there.</p></div>
-<div class="pair"><a class="card" href="fit.html?v=nat2" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a><a class="card" href="story.html" title="Two people talk to each other in a small film"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h11v8H8l-3 3v-3H3Zm13 4h5v8h-2v3l-3-3h-5v-2"/></svg><b>Family story</b></a></div>
+<div class="pair"><a class="card" href="fit.html?v=nat5" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><a class="card" href="rig.html" target="_blank" rel="noopener" title="Add a moving skeleton to your own GLB file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm0 4v7M4 6l4 4h8l4-4M6 21l6-7 6 7"/></svg><b>Rig your model</b></a><a class="card" href="story.html" title="Two people talk to each other in a small film"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h11v8H8l-3 3v-3H3Zm13 4h5v8h-2v3l-3-3h-5v-2"/></svg><b>Family story</b></a></div>
 </div>
 <div id="intro" hidden><h2>Rendered fallback</h2><p>The live character could not load.</p><a href="#compare" id="demo">Compare A06 and A08 →</a></div>
 <div id="editing">
@@ -82,6 +82,11 @@
 <div id="bodyPanel">
 <h2>Body type</h2>
 <div id="buildPreset" class="choices" role="group" aria-label="Body preset"></div>
+<section id="naturalBody"><h2>Natural proportions</h2>
+<div id="proportions" class="choices two" role="group" aria-label="Natural proportions"></div>
+<p>When you move a slider, others follow a little, as in real people. A slider you have moved stays where you put it, until you choose or open another body.</p>
+<div class="row"><button id="newBody">New natural body</button><button id="undoNew" disabled>Undo</button></div>
+<p>Each tap makes another body near this character. Muscle, bust, face and clothes stay as they are.</p></section>
 <div id="regions"></div>
 <div id="bustRow"><h2>Bust volume</h2><div id="bustPreset" class="choices volumes" role="group" aria-label="Bust volume"></div>
 <div id="supportRow"><h2>Support</h2><div id="support" class="choices two" role="group" aria-label="Support"></div></div>
@@ -96,7 +101,7 @@
 <div data-tool="Motion" hidden>
 <h2>Natural movement</h2>
 <div id="natural" class="choices two" role="group" aria-label="Natural movement"></div>
-<p>Adults stand flat on their feet, with relaxed shoulders, a natural face and living eyes. Off shows them as before.</p>
+<p>Adults stand flat on their feet, with relaxed shoulders and a living face. Off shows them as before. Hair, skin and clothes: see Scene, Detail.</p>
 <h2>Actions</h2>
 <div id="pose" class="choices" role="group" aria-label="Actions"></div>
 <h2>Dances</h2>
@@ -138,7 +143,7 @@
 <p>Your song stays on this device. Choose its lyrics too (.lyrics.json, .lrc or .txt), or add the words while it plays.</p></section>
 <p><a href="motion-credits.txt">Motion credits ↗</a> · <a href="support.html#donate" target="_blank" rel="noopener">Support the studio ↗</a></p></div>
 <div data-tool="Face" hidden>
-<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=nat2" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
+<div id="photoShape"><div class="pair"><a class="card" href="fit.html?v=nat5" title="Turn one portrait into a 3D head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 12 5-5 4 4 3-3 4 4M15 8h.01"/></svg><b>Face from a photo</b></a><button class="card" id="portraitPick" title="Mark five points on a portrait to adjust this face"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 16 0v3c0 4-5 9-8 9s-8-5-8-9ZM8.5 10h.01M15.5 10h.01M7 15h.01M17 15h.01M12 19h.01"/></svg><b>Match face shape</b></button></div>
 <button id="portraitReset" hidden>Reset face fit</button>
 <input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <dialog id="portraitBox" aria-label="Photo preview · 5 points">
@@ -156,6 +161,7 @@
 <p class="hint">For grown-ups, also while they move, talk or sing. Press again, and the time bar leads the face.</p></div>
 <div id="faceLook">
 <h2>Skin color <span id="name-skin"></span></h2><div id="tone-skin" class="tones" role="group" aria-label="Skin color"></div>
+<div id="skinSliders" role="group" aria-label="Fine skin"></div>
 <h2>Eye color <span id="name-iris"></span></h2><div id="tone-iris" class="tones" role="group" aria-label="Eye color"></div>
 <h2>Lip color <span id="name-lips"></span></h2><div id="tone-lips" class="tones" role="group" aria-label="Lip color"></div>
 <h2>Cheek color <span id="name-blush"></span></h2><div id="tone-blush" class="tones" role="group" aria-label="Cheek color"></div>
@@ -195,6 +201,7 @@
 <p>Keeps the character, look, body, motion and face in one small file. Audio is not included. A movement of your own is only named, unless you put it in.</p>
 <section id="rigExport"><h2>3D model</h2>
 <h3>Starting pose</h3><div id="rest" class="choices two" role="group" aria-label="Starting pose"></div>
+<div id="fileDetailRow" hidden><h3>Detail in the file</h3><div id="fileDetail" class="choices two" role="group" aria-label="Detail in the file"></div><p id="fileSize"></p></div>
 <button id="glb" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 9h14M12 9v6m-3 7 1-7V9m5 13-1-7V9"/></svg><span><b>Still character · GLB</b><small>With a skeleton, for Blender, Unity and games.</small></span></button>
 <button id="animated" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM4 11l4-4 5 2 3 4h5m-9-4-3 6 6 2 1 5m-7-7-3 5H2"/></svg><span><b>Moving character · GLB</b><small>Adds the chosen action and face animation.</small></span></button>
 <button id="fightPack" class="card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm2 4v6l-4 7m4-7 4 7M11 10l5 1 4-3m-9 2-5 1V7"/></svg><span><b>Game fighter · GLB</b><small>All fighting moves in one file, each as its own clip.</small></span></button>
@@ -205,6 +212,9 @@
 <h2>About</h2>
 <details><summary>Originals · local R26 files</summary><button id="open">Open rigs</button> <button id="restoreCommunity" hidden>Restore Community</button><input id="models" hidden multiple type="file" accept=".glb"></details><p>Fictional Studio &amp; Community editions · <a href="https://www.makehumancommunity.org/about/license.html">MakeHuman CC0</a> · <a href="GNM-LICENSE.txt">Google GNM</a></p><p>Created by Bui Cong Nguyen · <a href="https://solluxlabs.com/">SolluxLabs.com</a></p><div class="links"><a href="support.html">Licenses &amp; support</a><a href="https://github.com/buicongnguyen/human-studio-community">GitHub ↗</a></div></div>
 <div data-tool="Scene" hidden>
+<h2>Detail</h2><div id="detail" class="choices" role="group" aria-label="Detail"></div>
+<p id="detailNote"></p>
+<div id="detailParts" class="choices two" role="group" aria-label="Detail"></div>
 <h2>Backdrop</h2><div id="backdrop" class="choices" role="group" aria-label="Backdrop"></div>
 <h2>Lighting</h2><div id="lights" class="choices two" role="group" aria-label="Lighting"></div>
 <div id="finish"><h2>Surface</h2><div id="surface" class="choices" role="group" aria-label="Surface"></div></div>
@@ -240,4 +250,4 @@
 <button id="record"><span>Record video</span></button>
 </div>
 </section>
-</main><script src="app.js?v=nat2"></script></body></html>
+</main><script src="app.js?v=nat5"></script></body></html>
