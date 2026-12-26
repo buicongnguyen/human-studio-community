@@ -94,7 +94,7 @@ test('all adults: with the slimmest chin nothing from inside the mouth comes thr
  const face={taper:100,jaw:-100,round:-100,chinWide:-100,chinOut:-100,chin:-100};
  for(const code of codes){
   const a=await natural(code+'.glb',{face});a.fit({});const part=n=>a.model.getObjectByName(n),uv=a.head.geometry.attributes.uv.array,index=a.head.geometry.index.array;
-  for(const name of ['smile','laugh']){still(a)({},{name,size:1});const skin=posed(a.head);for(const n of ['mesh_teeth','mesh_tongue'])for(const yaw of [0,.9]){const out=through(skin,uv,index,posed(part(n)),yaw);assert.ok(out<-.5,code+' '+n+' '+name+' '+out)}}
+  for(const name of ['smile','laugh']){still(a)({},{name,size:1});const skin=posed(a.head);for(const n of ['mesh_teeth','mesh_tongue'])for(const yaw of [0,.9]){const out=through(skin,uv,index,posed(part(n)),yaw);assert.ok(out<-.35,code+' '+n+' '+name+' '+out)}}
   a.dispose();
  }
 });

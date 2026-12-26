@@ -7,6 +7,7 @@ import {supported,blend,bounds} from './body.js';
 import {shade} from './garments.js';
 import {wholeBody,drawnParts} from './lining.js';
 import {studioMaterial} from './studio-light.js';
+import {hangs} from './weights.js';
 
 // From here to there above the floor, for someone of the usual height, how far in front of the joint, and how deep below the skin.
 export const TOP=.19,LOW=.03,TOES=.075,DEEP=.004;
@@ -36,10 +37,10 @@ export function lowerPart({index,owner,uv,bone,weight},{base,deltas,stride},rows
  return {skin,base:few(base),deltas:less,stride:wide};
 }
 const from=(o,end,start)=>{const p=o.geometry.attributes.position;let y=start;for(let i=0;i<p.count;i++)y=end(y,p.getY(i));return y};
-/** A foot shows only between a low shoe and a hem. A boot hides it, and so does a gown that reaches the floor. */
+/** A foot shows only between a low shoe and a hem. A boot hides it, and so does a gown that reaches the floor and never leaves it. One that hangs is lifted by the legs. */
 export function showing(model){
  const shoe=shoeOf(model);if(!shoe||from(shoe,Math.max,0)>TOP)return false;
- const floor=from(shoe,Math.min,1);return !model.children.some(o=>o!==shoe&&o.isMesh&&o.visible&&/^mesh_(wear|costume|jeans|leggings|cloth|own)/.test(o.name)&&from(o,Math.min,9)<floor+.04);
+ const floor=from(shoe,Math.min,1);return !model.children.some(o=>o!==shoe&&o.isMesh&&o.visible&&!hangs(o.geometry)&&/^mesh_(wear|costume|jeans|leggings|cloth|own)/.test(o.name)&&from(o,Math.min,9)<floor+.04);
 }
 /** Only a character whose ankles show needs the file. */
 export const ankleData=async(kit,actor)=>actor.sliders&&showing(actor.model)?wholeBody(kit,actor.sliders):null;
@@ -53,7 +54,8 @@ export function ankles(actor,{data}){
  const seen=drawnParts(skin,stride/3,body.geometry.attributes.uv.array,body.geometry.index.array),index=ankleFaces(skin,base,seen.faces,ankle,legs);if(!index.length)return;
  // Is the leg above it bare?
  let bare=0,all=0;for(let i=0;i<skin.owner.length;i++){const y=base[3*skin.owner[i]+1];if(legs[i]&&y>.2&&y<.3){all++;if(seen.point[skin.owner[i]]>=0)bare++}}
- const naked=bare>.6*all,used=[...new Set(index)],slot=new Map(used.map((v,i)=>[v,i])),geometry=new T.BufferGeometry(),pick=(a,size)=>{const o=new a.constructor(size*used.length);used.forEach((v,i)=>{for(let k=0;k<size;k++)o[size*i+k]=a[size*v+k]});return o};
+ // Below a gown that hangs nobody wears trousers. There the skin goes on a little deeper, and this ends below it.
+ const gown=model.children.some(o=>o.visible&&hangs(o.geometry)),naked=gown||bare>.6*all,under=v=>gown?.008*T.MathUtils.smoothstep(base[3*v+1],.11,TOP-.02):0,used=[...new Set(index)],slot=new Map(used.map((v,i)=>[v,i])),geometry=new T.BufferGeometry(),pick=(a,size)=>{const o=new a.constructor(size*used.length);used.forEach((v,i)=>{for(let k=0;k<size;k++)o[size*i+k]=a[size*v+k]});return o};
  geometry.setIndex(new T.BufferAttribute(Uint16Array.from(index,v=>slot.get(v)),1));
  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(3*used.length),3));geometry.setAttribute('normal',new T.BufferAttribute(new Float32Array(3*used.length),3));
  geometry.setAttribute('uv',new T.BufferAttribute(pick(skin.uv,2),2));geometry.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(pick(skin.bone,4)),4));geometry.setAttribute('skinWeight',new T.BufferAttribute(pick(skin.weight,4),4,true));
@@ -73,7 +75,7 @@ export function ankles(actor,{data}){
   blend(now,base,deltas,0,active,scale);shade(now,skin.owner,skin.index,light,sums);
   const p=geometry.attributes.position,m=geometry.attributes.normal;
   // Where the bare leg goes on, the two meet without a step.
-  used.forEach((v,i)=>{const deep=naked&&seen.point[skin.owner[v]]>=0?0:DEEP;for(let k=0;k<3;k++){m.array[3*i+k]=light[3*v+k];p.array[3*i+k]=now[3*skin.owner[v]+k]-deep*light[3*v+k]}});
+  used.forEach((v,i)=>{const deep=naked&&seen.point[skin.owner[v]]>=0?0:DEEP+under(skin.owner[v]);for(let k=0;k<3;k++){m.array[3*i+k]=light[3*v+k];p.array[3*i+k]=now[3*skin.owner[v]+k]-deep*light[3*v+k]}});
   p.needsUpdate=m.needsUpdate=true;bounds(geometry);
  }};
 }

@@ -18,6 +18,10 @@ await copyFile('node_modules/three/LICENSE','site/THREE-LICENSE.txt');
 for(const [k,keys] of Object.entries({hello,listen})){
  await writeFile('site/'+k+'.json',JSON.stringify({format:'hs-motion/1',keys}));
 }
+// Grows the fine hair beside the page.
+await build({banner,entryPoints:['src/hair-worker.js'],outfile:'site/hair-worker.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
+// Works out the fine skin beside the page.
+await build({banner,entryPoints:['src/skin-worker.js'],outfile:'site/skin-worker.js',bundle:true,minify:true,legalComments:'inline',target:'es2022'});
 await writeFile('site/.nojekyll','');
 // Files with movements are read beside the page. The part for FBX is large and only comes when somebody needs it.
 await build({banner,entryPoints:{'motion-worker':'src/own/worker.js','motion-fbx':'src/own/fbx-worker.js'},outdir:'site',bundle:true,minify:true,legalComments:'inline',target:'es2022'});

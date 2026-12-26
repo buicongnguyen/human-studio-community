@@ -5,7 +5,7 @@ import './canvas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {middle,still,posed,toLip,edge} from './mouth-line.mjs';
+import {middle,hole,still,posed,toLip,edge} from './mouth-line.mjs';
 import {line,sung,shapeAt,mix,listener,living,shapes,names,SAID} from '../src/mouth.js';
 import {speak,ruled,corners,row,visemes,SOUNDS,SPEECH,TONGUE,STICK} from '../src/live-speech.js';
 import {mouthOf} from '../src/story/script.js';
@@ -63,7 +63,8 @@ test('all adults: lips meet, the lower lip reaches the upper teeth, the tongue g
   // The tongue under the palate, in its three places.
   const was=posed(tongue);
   for(const v of 'TKD'){say(v);const p=posed(tongue);let top=-9;for(let i=0;i<p.length;i+=3){const y=above(p[i],p[i+2]),y0=above(was[i],was[i+2]);if(y===null||y0===null||was[i+1]>y0-3e-4)continue;top=Math.max(top,p[i+1]-y)}assert.ok(top<.0012,code+' '+v+' in the palate '+top);if(v!=='D')assert.ok(top>-.0022,code+' '+v+' does not touch '+top)}
-  say('A');assert.ok(is(teeth,'jawOpen')>is(head,'jawOpen'));assert.ok(is(tongue,'tongueTip')<.05);
+  // The teeth of GNM have a way of their own for each head, so they get the same number.
+  say('A');assert.equal(is(teeth,'jawOpen'),is(head,'jawOpen'));assert.ok(is(tongue,'tongueTip')<.05);
   // The singing move makes its own face, and that one is changed too.
   if(code==='c06'){let any=0;for(let t=0;t<2;t+=.1){a.pose([0,0,0,0,.5,.5,0],t,{shape:[0,0,0,0,0],mode:'Studio',move:'Sing',gaze:0,profile:{}});any=Math.max(any,is(tongue,'tongueTip'))}assert.ok(any>.5,'la la la '+any)}
   pose({});pose(living({}));for(const o of [head,teeth,tongue])assert.ok(o.morphTargetInfluences.every(v=>v===0),code+': calm again');
@@ -82,9 +83,9 @@ test('all adults: for m, b, p, f and v the lower lip stays to be seen and the ch
    // O and U are round: narrower than A, with full lips.
    for(const v of 'OU')assert.ok(say(v).low>1.05*calm.low,why(v+' lower lip',say(v).low/calm.low));
    // The corners come in; an O is a round hole with the tongue as low as in an A, an U a small opening. The gap is measured between points
-   // inside the lips: one sees 10 to 12 mm of an O and 2 to 4 mm of an U.
+   // inside the lips: one sees 9 to 10 mm of an O and 2 to 3 mm of an U.
    const corner=()=>1e3*Math.abs(posed(head)[3*2673]),tongue=a.model.getObjectByName('mesh_tongue'),low=()=>tongue.morphTargetInfluences[tongue.morphTargetDictionary.jawOpen];see({});const wide=corner();say('A');const flat=low(),o=say('O');
-   assert.ok(o.gap>12&&o.gap<17,why('o open',o.gap));assert.ok(corner()<wide-5.5,why('o wide',corner()-wide));assert.ok(low()>flat-.05,why('o tongue',low()-flat));const u=say('U');assert.ok(u.gap>4.5&&u.gap<7.5,why('u open',u.gap));assert.ok(corner()<wide-4.5,why('u wide',corner()-wide));
+   assert.ok(o.gap>10.5&&o.gap<14,why('o open',o.gap));assert.ok(corner()<wide-(smile?2.2:3.5),why('o wide',corner()-wide));assert.ok(low()>flat-.05,why('o tongue',low()-flat));const u=say('U');assert.ok(u.gap>3.5&&u.gap<6.5,why('u open',u.gap));assert.ok(corner()<wide-(smile?2.2:3.4),why('u wide',corner()-wide));
    // Running speech: the lip neither goes away nor jumps.
    for(const [lang,text,seconds] of lines){const list=line(text,seconds,lang),low=[];for(let t=-.1;t<seconds+.2;t+=1/30)low.push(see({mouth:shapeAt(list,t),smile}).low/calm.low);
     low.forEach((v,i)=>{assert.ok(v>.65,why(lang+' lower lip',v));for(let k=1;k<=3&&i+k<low.length;k++)assert.ok(Math.abs(low[i+k]-v)<.45,why(lang+' jumps',low[i+k]-v))})}
@@ -92,8 +93,32 @@ test('all adults: for m, b, p, f and v the lower lip stays to be seen and the ch
   a.dispose();
  }
 });
+// Two faces with a narrow mouth, as Face Fit makes them: only their shape.
+const narrow=[{arc:[-.1,-.1,-.1,1.06,.96,.65,.13,-.35,-2.31,-6,-6,-5.09,-.12],chin:7.2,lipY:4.2,noseY:2.6,nose:-1.1,mouth:-3.4,lips:.54,eye:.04,lid:0,tilt:-.16,brow:0,arch:.36,tip:-.19},{arc:[0,-.02,-.75,-2.23,-.96,-.45,-.26,.79,.34,-.32,-.3,.07,-.01],chin:4.24,lipY:-.28,noseY:-.3,nose:-.13,mouth:-1.4,lips:-.28,eye:.35,lid:.04,tilt:.05,brow:-1.04,arch:.03,tip:-.06}]
+ .map(shape=>({fit:{v:1,strength:1,shape,basic:{jaw:-.49,nose:-.61,mouth:-.93,lips:.48},colors:{},hair:{valid:false,pulled:false,lift:0},look:{enabled:false,palette:{},overrides:{},patches:{}}}}));
+test('go, more, you: an O is a round hole and the lower lip stays a lip, spoken and sung, on all adults and two narrow mouths',async()=>{
+ // With all of the funnel and the pucker of GNM at once the red of the lower lip grew to 1.4 times its height and hung over the chin like a tongue.
+ // Google's own head does the same with these weights: 1.7 times. Nobody speaks with a mouth that is posed twice.
+ for(const [src,style] of [...codes.map(c=>[c+'.glb',{}]),...narrow.map(f=>['c06.glb',f])]){
+  const a=await dressed(src,style);await a.natural.complete(['face']);const head=a.model.getObjectByName('mesh_head'),pose=still(a),see=mouth=>{pose(living({mouth}));return hole(head)},calm=see({}).low,name=style.fit?'narrow '+style.fit.shape.mouth:src;
+  const lip=(h,what)=>assert.ok(h.low>.85*calm&&h.low<1.25*calm,`${name} ${what}: lower lip ${(h.low/calm).toFixed(2)}`);
+  for(const [what,list,t,loud] of [['spoken',[{v:'O',t:0,e:.6}],.3,.55],['loud',[{v:'O',t:0,e:.6}],.3,1],['sung',sung([{w:'oh',t:0,e:1.4}]),.8,.6],['sung loud',sung([{w:'oh',t:0,e:1.4}]),.8,1]]){
+   const h=see(shapeAt(list,t,loud));lip(h,'O '+what);assert.ok(h.high>=8&&h.high<=11&&h.round>.76&&h.wide>1.8*h.high&&h.wide<4.5*h.high,name+' O '+what+' '+JSON.stringify(h));
+  }
+  for(const [what,list,t,loud] of [['spoken',[{v:'U',t:0,e:.6}],.3,.55],['sung loud',sung([{w:'you',t:0,e:1.4}]),.8,1]]){const h=see(shapeAt(list,t,loud));lip(h,'U '+what);assert.ok(h.high>1&&h.high<4.5,name+' U '+what+' '+JSON.stringify(h))}
+  for(const word of ['go','more','you']){const list=line(word,.6);for(let t=0;t<.6;t+=.04)lip(see(shapeAt(list,t)),word+' '+t.toFixed(2))}
+  a.dispose();
+ }
+});
+test('a long sung note keeps the mouth open to its end, on light heads too, also before the file of the face is there',async()=>{
+ for(const [src,file] of [['c06.glb',true],['c06-lite.glb',true],['m02-lite.glb',true],['s08-lite.glb',false]]){
+  const a=await dressed(src,{});if(file)await a.natural.complete(['face']);const head=a.model.getObjectByName('mesh_head'),pose=still(a),jaw=(list,t)=>{pose(living({mouth:shapeAt(list,t,.8)}));return is(head,'jawOpen')};
+  for(const [w,lang,least] of [['ah','en',.6],['oh','en',.3],['go','en',.3],['day','en',.35],['사랑','ko',.4]]){const list=sung([{w,t:0,e:2}],lang);for(let t=.3;t<1.7;t+=.1)assert.ok(jaw(list,t)>least,src+' '+w+' closes at '+t.toFixed(1)+': '+jaw(list,t));assert.ok(jaw(list,2.5)<.02,'and closes after it')}
+  a.dispose();
+ }
+});
 test('a saved VRM figure gets these mouths; one with the plain face keeps its own',()=>{
  const file=names=>({meshes:[{extras:{targetNames:names}}],nodes:[{name:'mesh_head',mesh:0}]}),all={aa:'old'};
- assert.equal(visemes(file(['jawOpen','mouthFunnel','mouthOpenLips',STICK]),all),true);assert.ok(all.oh.morphTargetBinds.some(b=>b.index===1&&b.weight>.6));assert.ok(all.aa.morphTargetBinds.find(b=>b.index===0).weight>.4);
+ assert.equal(visemes(file(['jawOpen','mouthFunnel','mouthOpenLips',STICK]),all),true);for(const [i,n] of ['jawOpen','mouthFunnel'].entries())assert.ok(Math.abs(all.oh.morphTargetBinds.find(b=>b.index===i).weight-SOUNDS.O[1][n])<1e-9,'oh is the O of speech');assert.ok(all.aa.morphTargetBinds.find(b=>b.index===0).weight>.4);
  const old={aa:'old'};assert.equal(visemes(file(['jawOpen']),old),false);assert.equal(old.aa,'old');assert.ok(TONGUE.length===3);
 });

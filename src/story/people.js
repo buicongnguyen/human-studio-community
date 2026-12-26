@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: MPL-2.0 */
 // The people of a story. Children come from tools/kids and always wear their clothes. They have no body
 // controls here and are not part of the character editor.
+import {level as detailLevel} from '../detail.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {studioMaterial,hairMaterial,shadeTeeth} from '../studio-light.js';
@@ -152,18 +153,17 @@ export async function adult(id,costume=''){
  const actor={root:new T.Group(),model:c.model,joints:c.joints,studio:c};actor.root.add(root);
  const settings={mode:'Studio',rig:false,shape:[0,0,0,0,0],gaze:0,profile:{}};
  const pose=(move,time,face)=>{
-  c.pose([0,0,0,0,.5,.5,.3],time,{...settings,move,face});
+  c.pose([0,0,0,0,.5,.5,.3],time,{...settings,move,face,told:true});
  };
  pose('Still',0,{});actor.level=level(actor);
  actor.home=c.home;const move=mover(actor,await recording()),clear=clearance(actor);
  actor.pose=({list,time,face,point,glance,amount=1})=>{
-  const start=()=>pose('Still',time,face),act=()=>{move(list);clear?.apply()};if(c.natural)c.natural.around(act,start);else{start();act()}
-  const alive=c.natural?.part('face');
-  if(point){look(actor,point,amount,alive?.glance(time)??glance);alive?.follow()}
+  const start=()=>pose('Still',time,face),act=()=>{move(list);clear?.apply()},n=c.natural;if(n)n.around(act,time,start);else{start();act()}
+  if(point){look(actor,point,amount,n?.part('face')?.glance(time)??glance);n?.follow()}
  };
- // The foot inside the shoe needs a file, which a phone does not load for a film. The face it does.
- actor.complete=async()=>!!await c.natural?.complete(lite?['face']:null);
+ // The foot inside the shoe needs a file, which a phone does not load for a film. The face it does, and who asks for detail gets everything.
+ actor.complete=async()=>!!await c.natural?.complete(lite&&detailLevel()!=='fine'?['face']:null);
  actor.dispose=()=>c.dispose();
- actor.hair=(time,running)=>secondaryMotion(c,time,{...settings,move:'Talk',bounce:'natural'},0,running?1e6:0);
+ actor.hair=(time,running)=>{secondaryMotion(c,time,{...settings,move:'Talk',bounce:'natural'},0,running?1e6:0)};
  return finish(actor);
 }

@@ -6,6 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {languages,entries,preferred,translate} from '../src/languages.js';
+import {builds,maleBuilds} from '../src/body.js';
+test('every body type has a name in all languages',()=>{for(const name of [...Object.keys(builds),...Object.keys(maleBuilds)])assert.ok(entries.has(name),name)});
 test('All languages retain parameters and support regional defaults',()=>{
  assert.equal(preferred('vi','en-US'),'vi');
  assert.equal(preferred(null,'pt-BR'),'pt');

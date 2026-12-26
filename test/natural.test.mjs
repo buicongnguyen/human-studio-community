@@ -53,7 +53,7 @@ test('parts work in their order, a late one too, and one that fails harms nobody
   assert.equal(did(()=>actor.applyStyle({})),'one open, two open, style, one fit, two fit');
   assert.equal(did(()=>actor.settle()),'settle, one settle, two settle');
   assert.equal(did(()=>n.around(say('own'))),'two undo, one undo, own, one pose, two pose');
-  assert.equal(did(()=>n.around(say('own'),()=>actor.pose())),'two undo, one undo, pose, one pose, two undo, one undo, own, one pose, two pose','only the parts that look at values work twice');
+  assert.equal(did(()=>n.around(say('own'),0,()=>actor.pose())),'two undo, one undo, pose, one pose, two undo, one undo, own, one pose, two pose','only the parts that look at values work twice');
   assert.equal(await n.complete(),false,'without a connection');assert.equal(n.has('late'),false);
   const [a,b]=await Promise.all([n.complete(),n.complete()]);assert.ok(a&&b&&n.has('late'),'the next try');assert.equal(await n.complete(),false,'only once');
   assert.equal(did(()=>actor.pose()),'two undo, one undo, late undo, pose, late pose, one pose, two pose');
@@ -65,8 +65,8 @@ test('parts work in their order, a late one too, and one that fails harms nobody
  }finally{console.error=error}
 });
 test('every part finds its place, and other bodies get only what fits them',async()=>{
- const a=await dressed('c06.glb',{});await a.natural.complete();assert.deepEqual(parts.filter(p=>!a.natural.has(p.name)),[]);a.dispose();
- for(const bodyMode of ['white-clay','android']){const b=await dressed('m01-lite.glb',{bodyMode});await b.natural.complete();for(const p of parts)assert.equal(b.natural.has(p.name),!p.human,bodyMode+' '+p.name);look(b,'Salsa',1);b.dispose()}
+ const a=await dressed('c06.glb',{});await a.natural.complete();assert.deepEqual(parts.filter(p=>a.natural.has(p.name)!==!p.wants),[]);a.dispose();
+ for(const bodyMode of ['white-clay','android']){const b=await dressed('m01-lite.glb',{bodyMode});await b.natural.complete();for(const p of parts)assert.equal(b.natural.has(p.name),!p.human&&!p.wants,bodyMode+' '+p.name);look(b,'Salsa',1);b.dispose()}
 });
 test('off is the character as it was, also after somebody natural was there',async()=>{
  const moves=[['Still',0],['Walk',.4],['Salsa',2],['Talk',1]],run=async()=>{const a=await plain('m01-lite.glb',{});assert.equal(a.natural,undefined);const out=moves.map(([m,t])=>{look(a,m,t);return numbers(a)});a.dispose();return out};

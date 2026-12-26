@@ -10,7 +10,7 @@ import {studioMaterial} from './studio-light.js';
 import {lookup} from './catalog.js';
 import {bodyOf} from './bodies.js';
 import {followCloth} from './secondary-motion.js';
-import {firstWeights} from './shoulders.js';
+import {firstWeights,coverOf} from './weights.js';
 
 const SMOOTH=[1786,8458],{smoothstep:ramp}=T.MathUtils;
 /** Cut triangles along the line where `value` is 0. New points lie between two old ones: [a,b,share of b]. */
@@ -93,7 +93,7 @@ function clothOver(actor){
  const cells=new Map(),id=(a,b,c)=>(a+500)+1000*(b+500)+1e6*(c+500),cell=v=>Math.floor(v/CELL),faces=[],ray=new T.Ray(),from=new T.Vector3(),to=new T.Vector3(),spot=new T.Vector3();
  for(const mesh of actor.model.children){
   if(!mesh.isSkinnedMesh||!mesh.visible||/^mesh_(head|hair|body|under|neck|fringe|eyes|cornea|teeth|tongue|brows|lashes|glasses)/.test(mesh.name))continue;
-  const {index,attributes:{position}}=mesh.geometry;if(!index)continue;
+  const {position}=mesh.geometry.attributes,index=coverOf(mesh.geometry);if(!index)continue;
   for(let t=0;t<index.count;t+=3){
    const on=[0,1,2].map(k=>index.getX(t+k)),v=on.map(i=>new T.Vector3().fromBufferAttribute(position,i)),[low,high]=[Math.min,Math.max].map(f=>['x','y','z'].map(k=>cell(f(v[0][k],v[1][k],v[2][k]))));
    for(let a=low[0];a<=high[0];a++)for(let b=low[1];b<=high[1];b++)for(let c=low[2];c<=high[2];c++){const key=id(a,b,c);(cells.get(key)??cells.set(key,[]).get(key)).push(faces.length)}

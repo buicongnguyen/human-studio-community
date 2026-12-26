@@ -5,8 +5,9 @@ import './canvas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readFeeling,buttons,FEELINGS,winking} from '../src/feelings.js';
-import {living,shapes,shapeAt} from '../src/mouth.js';
+import {posed,middle} from './mouth-line.mjs';
+import {readFeeling,buttons,FEELINGS,winking,feel} from '../src/feelings.js';
+import {living,shapes,shapeAt,line} from '../src/mouth.js';
 import {hello} from '../src/motion.js';
 import {languages,translate} from '../src/languages.js';
 import {project} from '../src/project.js';
@@ -38,7 +39,7 @@ test('the eight buttons: one is pressed, again lets the time bar lead; the slide
  }finally{globalThis.document=own}
 });
 test('both pages have the feelings first in the step Face, large enough for a finger',()=>{
- const css=readFileSync(new URL('../web/editor.css',import.meta.url),'utf8');assert.match(css,/#feeling button\{[^}]*min-height:44px/);
+ const css=readFileSync(new URL('../web/editor.css',import.meta.url),'utf8');assert.match(css,/#feeling button[,{][^}]*min-height:44px/);
  for(const name of ['index','playground']){const html=readFileSync(new URL('../web/'+name+'.html',import.meta.url),'utf8'),at=html.indexOf('id="feelings"');assert.ok(at>0&&at<html.indexOf('id="faceLook"')&&at<html.indexOf('id="expressions"'),name);for(const id of ['feeling','feelingSize','feelingShown'])assert.ok(html.includes('id="'+id+'"'),id)}
 });
 test('a feeling goes with a project; an old project opens as before',()=>{
@@ -55,6 +56,28 @@ test('the face holds it: over the time bar, larger when asked, away without a tr
  see(calm,1,f('smile'));const full=a.w('mouthSmileLeft');see(calm,1,f('smile',1.3));assert.ok(full>.99&&full<1.01&&a.w('mouthSmileLeft')>1.05&&a.w('mouthSmileLeft')<1.2);
  see(calm,1,{face:living({mouth:shapeAt([{v:'P',t:0,e:.6}],.3)}),...f('laugh',1.3)});assert.ok(a.w('mouthSeal')>.95&&a.w('jawOpen')<.05&&a.w('mouthOpenLips')<.02&&a.w('mouthSmileLeft')>.4,'m, b and p close');
  assert.deepEqual(see(calm,1,{move:'Kiss~2',...f('anger')}),see(calm,1,{move:'Kiss~2'}));assert.deepEqual(see(),before);assert.deepEqual(see(bar),smiling);a.dispose();
+});
+test('130 % is more than 100 %: brows, nose, upper lip and the corners go beyond a full movement, all else stops there; the three hard ones are told apart',()=>{
+ for(const [name,parts] of Object.entries(FEELINGS)){const w=feel({},parts,1.3);for(const n in w){assert.ok(w[n]<=(/^(brow|noseSneer|mouthUpperUp|mouthFrown)/.test(n)?1.3:1)+1e-9,name+' '+n);assert.ok(w[n]>=Math.min(1,parts[n])-1e-9)}assert.ok(Object.values(feel({},parts,9)).every(v=>v<=1.3))}
+ const {anger,sad,disgust}=FEELINGS;assert.ok(feel({},anger,1.3).browDownLeft>1.25);
+ // Sorrow: the inner ends of the brows up, the corners of the mouth down. Anger: brows down and slanting, open eyes, firm lips. Disgust: nose and upper lip up.
+ assert.ok(sad.browInnerUp>.8&&sad.mouthFrownLeft>.7&&!sad.mouthShrugLower);assert.ok(anger.browDownLeft>.9&&anger.browOuterUpLeft>.4&&anger.eyeWideLeft>anger.eyeSquintLeft&&anger.mouthPress>.5);assert.ok(disgust.noseSneerLeft>1.4*anger.noseSneerLeft&&disgust.mouthUpperUp>.5&&!disgust.mouthOpenLips);
+ // Whoever speaks keeps the corners of the lips nearly level, or m, b and p would shorten the chin.
+ assert.ok(feel({},sad,1,.34).mouthFrownLeft<.25*sad.mouthFrownLeft&&feel({},sad,1,.34).browInnerUp===sad.browInnerUp);
+});
+test('all adults, also the light ones: sorrow, anger and disgust do not shorten the face, held or in running speech, and one sees them grow to 130 %',async()=>{
+ const list=line('My mother bought fifty muffins before the movie.',3,'en');
+ for(const code of ['c06','c08','s06','s08','m01','m02','m03','f01'].flatMap(c=>[c,c+'-lite'])){
+  const a=await made(code),head=a.model.getObjectByName('mesh_head'),full=!code.endsWith('-lite'),pose=(feeling,face,t=0)=>a.pose(calm,t,{...now,gaze:0,feeling,face});
+  // On a light head other points stand for the nose and the chin: the lowest one that moves with the jaw is its chin.
+  const rest=(pose(null),posed(head)),low=p=>{let y=9;for(let i=0;i<p.length;i+=3)if(Math.abs(rest[i])<.012&&rest[i+2]>.06&&rest[i+1]>chinY-.004&&rest[i+1]<chinY+.004)y=Math.min(y,p[i+1]);return 1e3*y},jaw=head.geometry.morphAttributes.position[head.morphTargetDictionary.jawOpen].array;
+  let chinY=9;for(let i=0;i<rest.length;i+=3)if(Math.abs(rest[i])<.004&&jaw[i+1]<-.012)chinY=Math.min(chinY,rest[i+1]);
+  const chin=()=>full?-middle(head).tip:low(posed(head)),start=(pose(null),chin());assert.ok(full||start>1e3*(chinY-.005)&&start<1e3*(chinY+.005),code+" chin "+start);
+  for(const name of ['sad','anger','disgust']){const feeling={name,size:1,at:0};let up=-9;for(let t=-.1;t<3.2;t+=1/(full?30:10)){pose(feeling,living({mouth:shapeAt(list,t)}),t);up=Math.max(up,chin()-start)}pose(feeling);up=Math.max(up,chin()-start);assert.ok(up<1,code+' '+name+' shorter by '+up);
+   // The mean way of all points.
+   const far=size=>{pose({name,size,at:0});const p=posed(head);let sum=0;for(let i=0;i<p.length;i+=3)sum+=Math.hypot(p[i]-rest[i],p[i+1]-rest[i+1],p[i+2]-rest[i+2]);return sum};assert.ok(far(1.3)>1.24*far(1),code+' '+name+' 130 % '+far(1.3)/far(1))}
+  a.dispose();
+ }
 });
 test('a wink is a moment: it comes when it is asked for, goes, and fits into a movement that repeats',async()=>{
  const a=await made(),see=(t,size)=>a.pose(calm,t,{...now,feeling:{name:'wink',size,at:2.5}});see(2.5,.6);assert.equal(a.w('eyeBlinkLeft'),1);assert.equal(a.w('eyeBlinkRight'),0);assert.ok(a.w('faceWinkLeft')>.5);
@@ -128,7 +151,7 @@ test('moving GLB: the eyes live, lids and lashes go along, the feeling holds, an
 });
 test('VRM: its mouths and feelings are those of the screen',async()=>{
  const g=await save({vrm:true}),names=g.names('mesh_head'),node=g.nodes.findIndex(q=>q.name==='mesh_head'),{preset}=g.extensions.VRMC_vrm.expressions,at=(key,n)=>preset[key].morphTargetBinds.find(b=>b.node===node&&b.index===names.indexOf(n))?.weight??0;assert.match(credit(g),GNM);
- assert.ok(at('happy','mouthSmileLeft')>.99&&at('happy','mouthOpenLips')>.99&&at('happy','eyeSquintLeft')>.45);assert.ok(at('relaxed','mouthSmileLeft')>.4&&at('relaxed','mouthOpenLips')<.2);assert.ok(at('surprised','eyeWideLeft')>.2&&at('sad','mouthFrownLeft')>.5&&at('angry','browDownLeft')>.5);assert.ok(at('aa','jawOpen')>.4&&at('oh','mouthFunnel')>.6&&at('blink','eyeBlinkLeft')===1);
+ assert.ok(at('happy','mouthSmileLeft')>.99&&at('happy','mouthOpenLips')>.99&&at('happy','eyeSquintLeft')>.45);assert.ok(at('relaxed','mouthSmileLeft')>.4&&at('relaxed','mouthOpenLips')<.2);assert.ok(at('surprised','eyeWideLeft')>.2&&at('sad','mouthFrownLeft')>.5&&at('angry','browDownLeft')>.5);assert.ok(at('aa','jawOpen')>.4&&at('oh','mouthFunnel')>.4&&at('blink','eyeBlinkLeft')===1);
  // Programs add a feeling and a sound up. The upper teeth have their place for good, or they would come out of the mouth.
  const teeth=g.nodes.findIndex(q=>q.name==='mesh_teeth'),place=g.names('mesh_teeth').indexOf('teethPlace');for(const [key,{morphTargetBinds=[]}] of Object.entries(preset))assert.ok(!morphTargetBinds.some(b=>b.node===teeth&&b.index===place),key);
  for(const [key,{morphTargetBinds=[]}] of Object.entries(preset))for(const b of morphTargetBinds){assert.ok(b.weight>0&&b.weight<=1,key);assert.ok(b.index<g.meshes[g.nodes[b.node].mesh].primitives[0].targets.length)}

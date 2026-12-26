@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: MPL-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {skinLift,legMask,softenHair} from '../src/finish.js';
+import {skinLift,legMask} from '../src/finish.js';
+import {softenHair} from '../src/hair-map.js';
 import {catalog} from '../src/catalog.js';
 import {dressed} from './actor.mjs';
 

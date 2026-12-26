@@ -367,7 +367,11 @@ async function save(ext,level=false){
 }
 
 // Back to the editor, where clothes, body, colors and motion are. The face goes along.
+import {catalog} from '../catalog.js';
 const studio='./?from=fit#a06';
+const previous=new URLSearchParams(location.search).get('back');
+const back='./#'+(catalog.find(c=>c.route===previous)?.route||'a06');
+for(const a of document.querySelectorAll('a.home'))a.href=back;
 function keep(){
  const style=withFit(savedStyle('c06'),packFit(row,+$('strength').value/100));
  try{localStorage.setItem('look-c06',JSON.stringify(style))}
@@ -419,7 +423,7 @@ async function start(){
   e.preventDefault();
   if(unsaved&&confirm(said('Use this face in the Studio?')+'\n\n'+said('Cancel goes back without it.')))return $('use').click();
   if(busy)return;
-  const kept=!unsaved;unsaved=false;location.href=kept?studio:'./#a06';
+  const kept=!unsaved;unsaved=false;location.href=kept?studio:back;
  };
  // The browser's own back button, or a closed tab.
  addEventListener('beforeunload',e=>{if(unsaved)e.preventDefault()});

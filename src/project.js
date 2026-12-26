@@ -17,6 +17,7 @@ import {readPortrait} from './face-measure.js';
 import {readFace} from './face-shape.js';
 import {readFit} from './fit/saved.js';
 import {readFeeling} from './feelings.js';
+import {readComplexion} from './fine-skin.js';
 
 export function readStyle(style,id){
  if(!style||typeof style!=='object'||Array.isArray(style))throw Error('Invalid style');
@@ -28,6 +29,11 @@ export function readStyle(style,id){
   if(key==='face'){
    const face=readFace(color);
    if(Object.keys(face).length)result.face=face;
+   continue;
+  }
+  if(key==='complexion'){
+   const skin=readComplexion(color);
+   if(Object.keys(skin).length)result.complexion=skin;
    continue;
   }
   if(key==='fit'&&id==='c06'){result.fit=readFit(color);continue}

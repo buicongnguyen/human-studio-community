@@ -13,7 +13,10 @@ import {faceCircles} from './face-circles.js';
 import {travelled,along} from './recorded.js';
 import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,signs as signList,partOf,weaponFor,routine,strikes,moment} from './actions.js';
 import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
-import {isNatural,setNatural,onNatural} from './natural.js';
+import {isNatural,setNatural,onNatural,builtWith,parts as naturalParts} from './natural.js';
+import {detail,setDetail,setPart,partOn,wants,level,labels as detailLabels,onDetail,judge,trial as trialStep,unmeasured} from './detail.js';
+import {skinPanel,withSkin} from './skin-panel.js';
+import {forget} from './fine-skin.js';
 import {ownMovements} from './own/panel.js';
 import {inSong} from './own/acts.js';
 import {feelingButtons} from './feeling-buttons.js';
@@ -31,10 +34,10 @@ import {secondaryMotion,bounce,setBounce} from './secondary-motion.js';
 import {dressed} from './wardrobe.js';
 import {WEAK} from './android.js';
 import {bodyOf} from './bodies.js';
-import {exportRig,download} from './export.js';
+import {exportRig,clipsOf,download} from './export.js';
 let song,recording,exporting=false,faceDots;
 import './language-ui.js';
-import {createRenderer} from './renderer.js';
+import {createRenderer,drawn,ready} from './renderer.js';
 import {project,savedStyle,linkedMode,withMode} from './project.js';
 import {codes,editor} from './body.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -135,15 +138,15 @@ function draw(){
    if(j>=3&&realistic.contact&&!together)c.contact(cam);
  });
  const dancer=characters[which];
- if(!comparing&&dancer?.home&&routine(settings.move)&&!shaping())along(travelled(dancer,follow));else if(together){
+ if(!comparing&&dancer?.home&&routine(settings.move))along(travelled(dancer,follow));else if(together){
   // The camera goes with the middle between two people.
   travelled(characters[pair[0]],follow);follow.add(travelled(characters[pair[1]],new T.Vector3())).multiplyScalar(.5);
  }else follow.set(0,0,0);
  if(recording)faceDots?.clean();
  cam.position.add(follow);cam.updateMatrixWorld();
  renderer.render(scene,cam);
+ faceDots?.update(); // Where this picture shows the face.
  cam.position.sub(follow);cam.updateMatrixWorld();
- faceDots?.update();
  recordFrame();
  controls.forEach(([input,out],i)=>{input.value=Math.round(values[i]*100);if(document.activeElement!==out)out.value=input.value});
  $('time').value=Math.round(time*100);
@@ -182,14 +185,15 @@ function play(t){
  if(act?.single&&at>=4){stop();return seek(4)}
  seek((at+4)%4);pending=requestAnimationFrame(play);
 }
-function keep(){
- stop();
+let undoTarget='timeline';
+function keep(pause=true){
+ if(pause)stop();
  if(!dirty)return true;
  const next=structuredClone(keys);
  put(next,time,values);
  if(next.length>241){message('Maximum 241 frames. Edit an existing key.');return false}
  redo=[];undo.push(keys);if(undo.length>40)undo.shift();
- keys=next;persist();dirty=false;ticks();draw();message('Keyframe saved at '+time.toFixed(2)+' s.');return true;
+ undoTarget='timeline';keys=next;persist();dirty=false;ticks();draw();message('Keyframe saved at '+time.toFixed(2)+' s.');return true;
 }
 $('key').onclick=()=>{time=Math.round(time*100)/100;dirty=true;keep()};
 $('play').onclick=()=>{
@@ -204,24 +208,49 @@ $('play').onclick=()=>{
  $('play').textContent='Pause';$('play').classList.add('on');pending=requestAnimationFrame(play);
 };
 $('undo').onclick=()=>{stop();if(!undo.length)return;redo.push(keys);keys=undo.pop();persist();ticks();seek(time);message('Undid last edit.')};
+// Keep the previous session recoverable until its take is opened, even across reloads.
+let firstWrite=true;
 function persist(){
- try{localStorage.setItem('studio-take',JSON.stringify({format:'hs-motion/1',keys}))}catch{message('Cannot save on this device. Changes last until you close the page.')}
+ try{
+  if(firstWrite){
+   const previous=localStorage.getItem('studio-take');
+   if(previous&&!localStorage.getItem('studio-take-backup'))localStorage.setItem('studio-take-backup',previous);
+   firstWrite=false;
+  }
+  localStorage.setItem('studio-take',JSON.stringify({format:'hs-motion/1',keys}));
+ }catch{message('Cannot save on this device. Changes last until you close the page.')}
 }
 $('restore').onclick=()=>{
- try{load(validate(JSON.parse(localStorage.getItem('studio-take'))).keys,2);lead()}
+ try{
+  const previous=localStorage.getItem('studio-take-backup'),current=localStorage.getItem('studio-take');
+  const recovered=validate(JSON.parse(previous||current));
+  load(recovered.keys,2);lead();
+  if(previous){
+   localStorage.setItem('studio-take',previous);
+   if(current&&current!==previous)localStorage.setItem('studio-take-backup',current);
+   else localStorage.removeItem('studio-take-backup');
+  }
+  firstWrite=false;
+ }
  catch{message('No saved motion on this device.')}
 };
 $('redo').onclick=()=>{stop();if(!redo.length)return;undo.push(keys);keys=redo.pop();persist();ticks();seek(time)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
-  if(e.target.closest('#bodyPanel')){
-   if(!e.shiftKey){e.preventDefault();$('undoBody').click()}
-   return;
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.target.isContentEditable||e.target.closest('textarea,select,input:not([type=range])'))return;
+  const step=steps.dataset.step,action=e.shiftKey?'redo':'undo';
+  if(step==='Body'){
+   if(!e.shiftKey&&!$('undoBody').disabled){e.preventDefault();$('undoBody').click()}
+  }else if(step==='Face'){
+   if(undoTarget==='shape'){
+    if(!$(action+'Face').disabled){e.preventDefault();$(action+'Face').click()}
+   }else if(!song.active&&(e.shiftKey?redo:undo).length){e.preventDefault();$(action).click()}
   }
-  e.preventDefault();$(e.shiftKey?'redo':'undo').click()
  }
 });
 $('time').oninput=e=>{timelineMode();stop();seek(+e.target.value/100)};
+// Let go of the bar: hair and clothes that hang come to the place that they have in the middle of the move.
+$('time').onchange=()=>{if(!running&&characters.filter(c=>c?.root.visible&&c.natural?.land()).length)draw()};
 function load(data,n){
  timelineMode();
  stop();base=structuredClone(data);keys=structuredClone(base);preset=n;undo=[];redo=[];
@@ -404,26 +433,68 @@ function preview(){
  message('Load both R26 files together for synchronized comparison.');
 }
 
-const change=changes(()=>{syncTools();if(!change.now)queueMicrotask(()=>{if(!change.now)renew()})}),WAIT='Wait until the character is ready.';
+// `refused`: what people could not be built with. That is not tried again until somebody asks for it.
+let refused=null;
+const change=changes(()=>{syncTools();if(!change.now)queueMicrotask(()=>{if(!change.now)renew(true)})}),WAIT='Wait until the character is ready.';
 const poses=choices($('pose'),perform),dances=choices($('dances'),perform),fights=choices($('fights'),perform),flips=choices($('flips'),perform),swords=choices($('swords'),perform),mine=ownMovements({$,phone:lite,message,play:perform,current:()=>realistic.move,open:()=>showPanel('Motion'),busy:()=>exporting,song:()=>!!song?.active,may:()=>$('intro').hidden&&!comparing&&!files.has(which)&&!!characters[which],
  leave(){stop();setMove(rest.value);draw()},show(id,at){if(song.active){setMove(id);return draw()}timelineMode();stop();setMove(id);seek(at)}}),duets=choices($('duets'),perform),signs=choices($('signs'),perform);
 const actions=[poses,dances,signs,fights,flips,swords,duets,mine];
 const still=[['Still','A-pose'],['TPose','T-pose']];
 poses.fill(still.concat(Object.entries({Idle:'Idle',Walk:'Walk',Run:'Run',Skip:'Skip',LookAround:'Look around',Talk:'Talk',SitIdle:'Sit',Wave:'Wave',Sway:'Sway',Reach:'Reach',Sing:'Sing gesture'})));
 // Natural movement. It is built into a person, so the people on the screen are built once more, with all they wear and do.
-const nature=choices($('natural'),name=>{if((name==='on')===isNatural())return;setNatural(name==='on');renew()});
+const nature=choices($('natural'),name=>{if((name==='on')===isNatural())return;setNatural(name==='on');asked='movement';renew()});
 nature.fill([['on','On'],['off','Off']]);nature.value=isNatural()?'on':'off';
-const outdated=i=>i>=3&&!!characters[i]&&!files.has(i)&&!!characters[i].natural!==isNatural();
-async function renew(){
- const on=isNatural(),list=comparing?pairs[which]:[which];nature.value=on?'on':'off';
+// How much detail they have is built in as well. Each costly part has a switch of its own.
+const levels=choices($('detail'),name=>{asked='detail';setDetail(name);renew()}),costly=[...new Set(naturalParts.flatMap(p=>p.wants||[]))],inFile=choices($('fileDetail'),()=>{});
+levels.fill([['light','Light'],['fine','Detailed'],['auto','Automatic']]);inFile.fill([['fine','Detailed'],['light','Light']]);inFile.value='fine';
+for(const list of [levels,inFile])list.get('light').dataset.word='Light (detail)';
+const switches=costly.map(part=>{
+ const button=document.createElement('button');button.textContent=detailLabels[part];button.onclick=()=>{asked='detail';setPart(part,!partOn(part));renew()};$('detailParts').append(button);
+ return ()=>{button.setAttribute('aria-pressed',partOn(part));button.disabled=level()==='light'};
+});
+function syncDetail(){
+ levels.value=detail();for(const show of switches)show();
+ const fine=level()==='fine';$('detailNote').textContent=unmeasured()?'Automatic is still finding out how quick this device is.':detail()==='auto'?fine?'Automatic chose Detailed for this device.':'Automatic chose Light for this device.':fine?'Every hair by itself. Long hair, the kimono and long coats hang and swing. Fine skin and nails. For quick devices.':'Quick on every device.';
+ syncFile();
+}
+// A detailed file is larger, and most of all one with many moves. People see by how much, and can save the light one.
+function syncFile(){
+ const natural=characters[which]?.natural,more=pack=>{const clips=clipsOf(realistic.move,pack);return natural?.bytes({clips:clips.length,pictures:clips.reduce((n,c)=>n+c.frames+1,0)})||0},size=n=>Math.max(.1,n/1e6).toFixed(n<1e7?1:0),one=more();
+ $('fileDetailRow').hidden=!one;$('fileSize').hidden=one<=0;if(one>0)$('fileSize').textContent=`Detailed adds about ${size(one)} MB, or ${size(more(true))} MB with all fighting moves.`;
+}
+// What was asked for last, for the words at the bottom.
+let asked='movement';
+const said={movement:['Changing the movement…',()=>isNatural()?'Natural movement is on.':'Natural movement is off.','Could not change the movement. Please retry.'],
+ detail:['Changing the detail…',()=>'Detail changed.','Could not change the detail. Please retry.'],
+ slow:['Changing the detail…',()=>'People are shown lighter, so that they move smoothly here.','Could not change the detail. Please retry.']};
+// Somebody who takes the place of the person on the screen: that one stays there until the fine parts are ready, if this takes a
+// moment only. Then everything changes in one step. What takes longer comes later, as with a person who has just opened.
+async function soon(c,most=1200){
+ if(level()!=='fine'||!c.natural)return;
+ await Promise.race([c.natural.complete(),new Promise(f=>setTimeout(f,most))]);await ready(c,scene);
+}
+// People who need no change are measured at once, the others when they have come.
+onDetail(()=>{if(level()==='light')forget();syncDetail();renew();if(!change.now)tryOut()});
+const outdated=i=>i>=3&&!!characters[i]&&!files.has(i)&&characters[i].builtWith!==builtWith();
+// Automatic looks once whether this device is quick enough: the first person dances for a moment that nobody sees.
+function trial(){
+ const c=characters[which];if(change.now||comparing||exporting||recording||song?.active||which<3||!c?.natural)return false;
+ if(running)draw();else{
+  const t=(trial.step=(trial.step||0)+1)/30,now=trialStep(realistic,bodyEditor.get(which-3));c.pose(values,t,now);secondaryMotion(c,t,now,0,0);renderer.render(scene,cam);
+ }
+ drawn(renderer);
+}
+const tryOut=()=>judge(trial,{after(){if(!running)draw()},slow(){asked='slow'}});
+async function renew(again=false){
+ const on=isNatural(),list=comparing?pairs[which]:[which],[doing,done,failed]=said[asked];nature.value=on?'on':'off';
  // A change that is still loading needs the people who are there, and comes back here at its end.
  if(change.now)return;
  // Who is not on the screen opens again when needed.
  for(let i=3;i<characters.length;i++)if(outdated(i)&&!list.includes(i)){scene.remove(characters[i].root);characters[i].dispose();delete characters[i]}
- const old=list.filter(outdated);if(!old.length)return;
- const request=change.begin({kind:'natural'});message('Changing the movement…');
+ const old=list.filter(outdated);if(!old.length||again&&refused===builtWith())return;
+ const request=change.begin({kind:'natural'});message(doing);
  try{
-  const next=await Promise.all(old.map(async i=>dressed(await bundledModel(i),looks[i-3])));
+  const next=await Promise.all(old.map(async i=>{const c=await dressed(await bundledModel(i),looks[i-3]);await soon(c);return c}));
   if(!change.latest(request)){for(const c of next)c.dispose();return}
   faceDots.release();
   for(const [k,i] of old.entries()){
@@ -431,13 +502,14 @@ async function renew(){
    // Colors, glasses and the face may have changed in the meantime.
    next[k].applyStyle(looks[i-3]);
   }
-  syncStyle();draw();message(on?'Natural movement is on.':'Natural movement is off.');
+  refused=null;syncStyle();draw();message(done());
  }catch(err){
   console.error(err);if(!change.latest(request))return;
-  setNatural(!on);nature.value=on?'off':'on';message('Could not change the movement. Please retry.');
+  refused=builtWith();if(asked==='movement'){setNatural(!on);nature.value=on?'off':'on'}message(failed);
  }finally{change.end(request)}
 }
-onNatural(()=>renew());
+onNatural(()=>{asked='movement';renew()});
+syncDetail();
 const feeling=feelingButtons($,()=>second,held=>{
  realistic.feeling=held;draw();
  // The face needs a file. If that did not come with the character, this is the next try.
@@ -454,7 +526,8 @@ const air=choices($('strikes'),name=>{setStrikes(name==='on');draw()});air.fill(
 for(const a of duetList)duets.add(a.id,a.label);
 for(const a of signList)signs.add(a.id,a.label);
 // The second person of the moves for two. Everybody can be with everybody.
-const partner=choices($('partner'),id=>{pairs[which]=[which,+id];select(which,true)});
+// The camera and the pose keep the loaded pair until both replacements are ready.
+const partner=choices($('partner'),id=>{if(+id!==which)select(which,true,[which,+id])});
 for(const [i,c] of catalog.entries()){const face=document.createElement('i');face.style.setProperty('--n',i);partner.add(i+3,c.label,face)}
 function with2(i){
  partner.value=pairs[i].find(id=>id!==i);
@@ -476,20 +549,32 @@ function fillSkin(id,style){
  const actor=characters[id];
  setTimeout(async()=>{
   if(characters[id]!==actor)return;
-  const parts=actor.natural?.complete();
+  const fine=detailed(id,actor);
   try{if(await lined(actor,await bundledModel(id),style)&&characters[id]===actor&&!running)draw()}catch(err){console.error(err)}
-  if(await parts&&characters[id]===actor&&!running)draw();
+  await fine;syncFile();
  },600);
 }
-async function select(i,pair=false){
+// The parts that need a file or the worker. What did not come is asked for once more, and then the page says so.
+async function detailed(id,actor,again=false){
+ const came=await actor.natural?.complete();if(characters[id]!==actor)return;
+ if(came){if(!running)draw();syncFile()}
+ if(!actor.natural?.missing())tryOut();else if(again)message('Some details could not be loaded. The usual form is shown.');else setTimeout(()=>{if(characters[id]===actor)detailed(id,actor,true)},4000);
+}
+// While a slider moves, only what is quick goes along with it. The rest is worked out when it stands still for a moment.
+let resting;
+addEventListener('input',e=>{
+ const c=characters[which];if(e.target.type!=='range'||!c?.natural)return;
+ c.sliding=true;clearTimeout(resting);resting=setTimeout(()=>{for(const c of characters)if(c)c.sliding=false;if(!running&&characters[which])draw()},150);
+},true);
+let lately=[];
+async function select(i,pair=false,requested=pairs[i]){
  faceDots?.release();
  const nonce=change.begin({kind:'cast',which:i});
  if(pair||files.has(i))timelineMode();
  $('play').disabled=!characters[which];
  stop();
  try{
-  const list=pair?pairs[i]:[i];
-  with2(i);
+  const list=pair?requested:[i];
   let plain=false,lost=false;
   cast.value=i;
   for(const id of list){
@@ -520,7 +605,9 @@ async function select(i,pair=false){
   $('shot').classList.remove('preview');
   $('editing').hidden=$('play').parentElement.hidden=false;
   $('intro').hidden=$('watch').hidden=true;
-  which=i;comparing=pair;
+  if(pair)pairs[i]=list;
+  if(i!==which){undoTarget='timeline';faceFrom=null;skinBars.cancel()}
+  which=i;comparing=pair;with2(i);
   for(const id of list)if(id>=3&&!files.has(id))characters[id].applyStyle(looks[id-3]);
   if(i>=3)for(const [key,options] of Object.entries(wardrobe[catalog[i-3].family]))clothes[key].fill(Object.entries(options));
   syncStyle();
@@ -529,8 +616,10 @@ async function select(i,pair=false){
   $('bodyPanel').hidden=files.has(i);
   $('sing').hidden=files.has(i);
   $('myMovements').hidden=files.has(i)||pair;
-  if(lite)for(let j=3;j<characters.length;j++){
-    if(characters[j]&&!list.includes(j)){
+  // A phone keeps nobody else ready. With all details a person takes some hundred megabytes, so there the last three stay.
+  lately=[...list,...lately.filter(j=>!list.includes(j))];const stay=lite?list:level()==='fine'?lately.slice(0,3):null;
+  if(stay)for(let j=3;j<characters.length;j++){
+    if(characters[j]&&!stay.includes(j)){
       scene.remove(characters[j].root);characters[j].dispose();delete characters[j];
     }
   }
@@ -545,10 +634,10 @@ async function select(i,pair=false){
   $('shot').classList.remove('waiting');
   message(plain?NO_BODY[plain]:lost?'The outfit could not load. Open the page again to try once more.':pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
   for(const id of list)if(id>=3&&!files.has(id))fillSkin(id,looks[id-3]);
-  size();show(views.value??'0');return true;
+  size();show(views.value??'0');rememberPerson();return true;
  }catch(err){
   if(!change.latest(nonce))return;
-  cast.value=which;syncStyle(); // A haircut that this load cancelled is no longer marked.
+  cast.value=which;with2(which);syncStyle(); // A haircut that this load cancelled is no longer marked.
   $('shot').classList.remove('waiting');
   if(!characters.slice(3).some(Boolean))preview();message('Could not load. Check your connection and try again.');
   console.error(err);
@@ -560,7 +649,7 @@ async function select(i,pair=false){
 }
 $('compare').onclick=()=>$('intro').hidden?select(which,!comparing):$('models').click();
 $('rig').onclick=()=>{realistic.rig=!realistic.rig;$('rig').setAttribute('aria-pressed',realistic.rig);draw()};
-function setMove(move){realistic.move=move;const size=routine(move)?.own?mine.size():null;$('withMovement').hidden=!size;$('movementSize').textContent=size?'Put my movement into the file, '+size+' more':'';for(const list of actions)list.value=move;if(standing(move))rest.value=move}
+function setMove(move){realistic.move=move;const size=routine(move)?.own?mine.size():null;$('withMovement').hidden=!size;$('movementSize').textContent=size?'Put my movement into the file, '+size+' more':'';for(const list of actions)list.value=move;if(standing(move))rest.value=move;syncFile()}
 async function perform(next){
  mine.newer();
  // A dance joins the song that is playing. Any other action ends it.
@@ -593,6 +682,7 @@ const panels=[...document.querySelectorAll('[data-panel]')],steps=document.query
 let away=null; // the camera to go back to after working on the face
 function showPanel(name){
  const last=steps.dataset.step;
+ if(last==='Body'&&name!=='Body')bodyEditor.endPreview();
  steps.dataset.step=name;
  // Facial keys need the time bar. Other panels keep the song on Play until something is edited.
  if(!song.active)offerSong(welcome&&name!=='Face');
@@ -606,7 +696,7 @@ function showPanel(name){
  if(name==='Face'&&last!=='Face'){
   away={view:views.value,position:cam.position.clone(),target:orbit.target.clone(),zoom:cam.zoom};
   show('Head');
-  if(shaping())message('Drag a circle to shape the face.');
+  if(shaping()&&!running&&!song.active&&!recording)message('Drag a circle to shape the face.');
  }else if(name!=='Face'&&last==='Face'){
   // Restore only when the close-up was left as it was.
   if(away&&views.value==='Head'){
@@ -623,6 +713,8 @@ function showPanel(name){
 const following=name=>panels.slice(panels.findIndex(b=>b.dataset.panel===name)+1).find(b=>!b.disabled);
 $('next').onclick=()=>showPanel(following(steps.dataset.step).dataset.panel);
 function syncTools(){
+ // A cancelled download can finish much later. Only the active selection is busy.
+ cast.each((button,key)=>{if(change.now?.kind!=='cast'||+key!==change.now.which)button.removeAttribute('aria-busy')});
  $('stylePanel').hidden=files.has(which);
  const local=files.has(which);
  $('saveProject').disabled=which<3||local||comparing||!!change.now;
@@ -725,15 +817,15 @@ async function saveRig(animated,vrm=false,pack=false){
  }
  if(animated&&!keep())return;
  const id=which;
- const style={...looks[id-3]},profile={...bodyEditor.get(id-3)},move=partOf(realistic.move,cast2(id,realistic.move).indexOf(id)===1),weapon=realistic.weapon,gaze=realistic.contact?0:realistic.gaze;
+ const style={...looks[id-3]},profile={...bodyEditor.edited(id-3)},move=partOf(realistic.move,cast2(id,realistic.move).indexOf(id)===1),weapon=realistic.weapon,gaze=realistic.contact?0:realistic.gaze;
  const track=structuredClone(keys),start=rest.value;
  exporting=true;syncTools();
  message('Preparing your file…');
  try{
   const src=await bundledModel(id);
-  const blob=await exportRig({src,profile,style,move,weapon,gaze,feeling:feeling.value,keys:track,animated,vrm,rest:start,pack});
+  const blob=await exportRig({src,profile,style,move,weapon,gaze,feeling:feeling.value,keys:track,animated,vrm,rest:start,pack,fine:inFile.value==='fine'});
   download(blob,names[id]+(style.bodyMode?'-'+style.bodyMode:'')+(vrm?'.vrm':(pack?'-fighting':animated?'-motion':'-rig')+(start==='TPose'?'-tpose':'')+'.glb'));
-  message('3D file saved · '+(vrm?'VRM':'GLB'));
+  message('3D file saved · '+(vrm?'VRM':'GLB')+' · '+(blob.size/1e6).toFixed(1)+' MB');
  }catch(err){console.error(err);message('Could not save. Choose the character again and retry.')}
  finally{exporting=false;syncTools()}
 }
@@ -744,7 +836,7 @@ $('fightPack').onclick=()=>saveRig(true,false,true);
 const looks=codes.map(savedStyle);
 // Body mode. A mode that came from a link, or that replaced one that could not load, is not saved.
 const visiting=new Set(),NO_BODY={android:'Could not load the Android body. Choose it again in Body.','white-clay':'Could not load the White Clay body. Choose it again in Body.'};
-const modes=choices($('bodyMode'),mode=>changeLook(withMode(looks[which-3],mode),true));
+const modes=choices($('bodyMode'),mode=>{if(mode==='human'||bodies[codes[which-3]]?.includes(mode))changeLook(withMode(looks[which-3],mode),true)});
 modes.fill([['human','Human'],['white-clay','White Clay'],['android','Android']]);
 // The other body on screen, or nothing for the person.
 const worn=()=>files.has(which)?undefined:looks[which-3]?.bodyMode;
@@ -755,7 +847,7 @@ function syncBody(){
  modes.value=change.now?.mode??on??'human';
  modes.each((button,key)=>button.setAttribute('aria-busy',key===change.now?.mode));
  $('clothesNote').hidden=!on;$('modeNote').hidden=$('plateNote').hidden=on!=='android';$('clayNote').hidden=on!=='white-clay';
- bodyEditor.limit(on==='android'?WEAK[code]:[]);
+ bodyEditor.limit(on==='android'?(WEAK[code]??[]):[]);
  $('supportRow').hidden=!!on;
  lookControls(change.now?.kind!=='look');faceDots.update();
  exploreLink();
@@ -819,6 +911,14 @@ for(const [key,palette] of Object.entries(named)){
   button.title=name;if(value)button.style.setProperty('--tone',value);
  }
 }
+// Fine skin is worked out beside the page. Until it is ready the person keeps the skin of before.
+const skinBars=skinPanel($('skinSliders'),async(values,last)=>{
+ const id=which,actor=characters[id];if(!last){looks[id-3]=withSkin(looks[id-3],values);syncStyle()}else if(setStyle(withSkin(looks[id-3],values))===undefined)return;
+ message('Changing the skin…');
+ // The second call is for what was chosen while the first one was ending.
+ const first=await actor?.natural?.complete(),more=await actor?.natural?.complete();if(!actor||characters[id]!==actor)return;
+ if((first||more)&&!running)draw();syncFile();if(id===which)message(actor.skinFault?'Could not change the skin. Please retry.':'Skin changed.');
+});
 const faceSliders=new Map(),facePanels=new Map();let faceFrame;
 const faceParts=choices($('faceParts'),name=>facePanels.get(name).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 for(const [group,controls] of Object.entries(faceGroups)){
@@ -838,6 +938,7 @@ faceParts.value='Face';
 const faceHistory=new Map();let faceFrom=null;
 const stepsOf=()=>{if(!faceHistory.has(which))faceHistory.set(which,{undo:[],redo:[]});return faceHistory.get(which)};
 function keepFace(face,to='undo'){
+ undoTarget='shape';
  const steps=stepsOf()[to];
  const was=faceFrom||looks[which-3]?.face||{};faceFrom=null;
  if(JSON.stringify(was)!==JSON.stringify(face)){steps.push(was);if(steps.length>60)steps.shift()}
@@ -898,7 +999,7 @@ function syncStyle(){
   // A color from an older version or a changed file may have no name.
   $('name-'+key).textContent=colors[key]?Object.keys(palette).find(n=>palette[n]===colors[key])||'':'Original';
  }
- faceButtons();
+ faceButtons();skinBars.show(colors);
  for(const [key,input] of faceSliders){input.value=colors.face?.[key]||0;input.nextElementSibling.textContent=input.value+'%'}
  $('clearFace').hidden=!colors.face;
  $('portraitReset').hidden=!colors.portrait&&!colors.fit;
@@ -907,6 +1008,7 @@ function syncStyle(){
 function setStyle(colors){
  if(which<3||files.has(which))return;
  const code=codes[which-3];
+ if(colors.bodyMode&&!bodies[code]?.includes(colors.bodyMode))return;
  looks[which-3]=colors;
  const kept=visiting.has(which)?withMode(colors,savedStyle(code).bodyMode):colors;
  let saved=true;
@@ -920,27 +1022,29 @@ for(const key of channelsStyle)$('color-'+key).oninput=e=>setStyle({...looks[whi
 function lookControls(on){
  for(const el of document.querySelectorAll('#stylePanel input,#stylePanel button,#photoShape button,#faceLook button,#faceLook input'))
   el.disabled=!on||worn()&&(!!el.closest('#outfit,#costume,#variant,#library,#ideas,#myOutfits,#designer')||['color-shirt','color-bottom'].includes(el.id))||inCostume(looks[which-3])&&['color-shirt','color-bottom'].includes(el.id);
- outfits.sync();faceButtons();
+ outfits.sync();faceButtons();if(which>2&&looks[which-3])skinBars.show(looks[which-3],on);
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
 async function changeLook(style,chosen=false){
  faceDots.release();
  const id=which,prior=characters[id],current=looks[id-3];
- if(id<3||files.has(id)||!prior)return false;
+ if(id<3||files.has(id)||!prior||style.bodyMode&&!bodies[codes[id-3]]?.includes(style.bodyMode))return false;
  const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear&&current.variant===style.variant&&
   (current.fit===style.fit||JSON.stringify(current.fit)===JSON.stringify(style.fit));
  const before=change.now; // A character or look that is still loading is cancelled here.
  const request=change.begin({kind:'look',mode:swap&&same?style.bodyMode||'human':undefined});
- cast.value=id;
+ cast.value=id;with2(id);
  if(same&&!swap){
   if(chosen)settle(id);
   change.end(request);
   if(setStyle(style)&&before)message(chosen?'Stopped. The body stays as it was.':'Look changed.');
+  // Fine skin that was changed in another tab or by a project.
+  detailed(id,prior);
   return true;
  }
  message(swap?'Changing the body…':'Changing the look…');
  try{
-  const next=await dressed(await bundledModel(id),style);
+  const next=await dressed(await bundledModel(id),style);await soon(next,current.haircut===style.haircut?1200:500);
   if(!change.latest(request)||which!==id){next.dispose();return false}
   scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);fillSkin(id,style);
   if(chosen)settle(id);
@@ -954,7 +1058,7 @@ async function changeLook(style,chosen=false){
 }
 $('clearColors').onclick=()=>{
  // The face keeps its shape and colors.
- const kept=Object.entries(looks[which-3]).filter(([key])=>['portrait','face','fit','bodyMode',...Object.keys(palettes)].includes(key));
+ const kept=Object.entries(looks[which-3]).filter(([key])=>['portrait','face','fit','bodyMode','complexion',...Object.keys(palettes)].includes(key));
  const style=Object.fromEntries(kept);
  // Hair that was fitted as a ponytail belongs to the face.
  if(style.fit?.hair.pulled)style.haircut='ponytail01';
@@ -964,12 +1068,13 @@ $('saveProject').onclick=async()=>{
  if(change.now)return message(WAIT);
  if(comparing||which<3||files.has(which))return message(blocked());
  if(dirty)time=Math.round(time*100)/100;
- if(!keep())return;
+ if(!keep(false))return;
  const id=codes[which-3],own=!!routine(realistic.move)?.own;
- // The file names a movement of the visitor. The movement itself goes in only when it is asked for.
+ // Snapshot the same person and time even if a movement file takes a while.
+ const snapshot=structuredClone({format:'hs-project/1',id,shape:bodyEditor.edited(which-3),style:looks[which-3],
+  move:own?rest.value:realistic.move,...(feeling.value&&{feeling:feeling.value}),...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
  const movement=own||standing(realistic.move)?await mine.forProject($('movementInProject').checked,id).catch(()=>null):null;
- const data=project({format:'hs-project/1',id,shape:bodyEditor.get(which-3),style:looks[which-3],
-  move:own?rest.value:realistic.move,...(feeling.value&&{feeling:feeling.value}),...(movement?{movement}:{}),...(weapon.value==='none'?{}:{weapon:weapon.value}),contact:!!realistic.contact,gaze:realistic.gaze,time,keys});
+ const data=project({...snapshot,...(movement?{movement}:{})});
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),id+'.studio.json');
  message('Project saved. Open it here to continue, or send it to a friend.');
 };
@@ -994,11 +1099,31 @@ $('projectFile').onchange=async e=>{
   setMove(own??data.move);setWeapon(data.weapon);feeling.value=data.feeling;
   realistic.gaze=data.gaze;$('gaze').value=Math.round(data.gaze*100);
   load(data.keys,2);seek(data.time);
+  // A dance may have gone a long way already. The near views look for the person again.
+  if(['Head','Hips'].includes(views.value))show(views.value);
   if(data.movement&&!own){showPanel('Motion');$('movementMissing').scrollIntoView({block:'center'})}
   message(data.movement&&!own?'Project opened. Its movement is not on this device.':'Project opened · press Play to preview.');
  }catch{message('Choose a valid .studio.json file. The limit is 128 KB, or 6 MB with a movement in it.')}
 };
-window.publicView=()=>!$('intro').hidden?'a06':comparing?(catalog[which-3]?.pair||'compare'):names[change.now?.which??which].toLowerCase();
+const routeFor=i=>catalog[i-3]?.route||'a06';
+window.publicView=()=>{
+ if(!$('intro').hidden)return 'a06';
+ if(!comparing)return routeFor(which);
+ const people=pairs[which],second=people.find(i=>i!==which);
+ const group=catalog[which-3].pair;
+ return catalog.findIndex(c=>c.pair===group)+3===which&&pairFor(which).includes(second)?group:'pair-'+routeFor(which)+'-'+routeFor(second);
+};
+let firstVisit=true;
+function rememberPerson(){
+ const view=window.publicView(),url=new URL(location.href);
+ if(!(firstVisit&&['','sing','club','compare'].includes(route)))url.hash=view;
+ firstVisit=false;
+ if(comparing||!visiting.has(which))url.searchParams.delete('body');
+ if(url.href!==location.href)try{history.replaceState(null,'',url)}catch{}
+ for(const a of document.querySelectorAll('a[href*="fit.html?"]')){
+  const fit=new URL(a.href);fit.searchParams.set('back',routeFor(which));a.href=fit.href;
+ }
+}
 photoPreview($,()=>which,async(portrait,unread)=>{
  const style={...looks[which-3]};
  if(portrait){
@@ -1020,7 +1145,9 @@ if(route==='club')setMove(danceList[0].id);
 showPanel(route==='sing'||route==='club'?'Motion':'Character');
 const initial=route==='club'?3+codes.indexOf('f01'):route==='sing'?5:catalog.findIndex(c=>c.route===route)+3;
 const group=catalog.findIndex(c=>c.pair===route);
-const first=route==='compare'?3:group>=0?group+3:Math.max(3,initial),both=route==='compare'||group>=0;
+const requested=route.startsWith('pair-')?route.slice(5).split('-').map(name=>catalog.findIndex(c=>c.route===name)+3):[];
+const duo=requested.length===2&&requested.every(i=>i>=3)&&requested[0]!==requested[1];
+const first=duo?requested[0]:route==='compare'?3:group>=0?group+3:Math.max(3,initial),both=duo||route==='compare'||group>=0;
 const linked=both?null:linkedMode(codes[first-3],location.search);
 if(linked&&linked!==(looks[first-3].bodyMode||'human')){
  looks[first-3]=withMode(looks[first-3],linked);visiting.add(first);
@@ -1033,7 +1160,7 @@ if(returned){
 // A link from the outfit library puts one of its outfits on.
 const wanted=new URLSearchParams(location.search).get('outfit'),order=!both&&wanted&&libraryId('library:'+wanted)?'library:'+wanted:null;
 if(wanted!=null){const url=new URL(location.href);url.searchParams.delete('outfit');history.replaceState(null,'',url)}
-select(first,both).then(done=>{
+select(first,both,duo?requested:undefined).then(done=>{
  if(done&&order){const {footwear,outfit,variant,...style}=looks[first-3];message('Getting the outfit…');changeLook(withMode({...style,outfit:order},'human'),true)}
  if(done&&returned){show('Head');message('Your photo face is on A06. Now change anything you like.')}});
 // Another tab changed a look, for example Face Fit. Take it over, or the next change here would undo it.

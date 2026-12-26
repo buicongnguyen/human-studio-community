@@ -100,13 +100,15 @@ export function wearFit(actor,saved){
   shift=source.attributes.position.array.map((v,i)=>v-plain[i]);
  }
  if(fringe){strands=array(fringe).slice();actor.addSurface(fringe)}
- const fit=actor.fit;let last;
+ const fit=actor.fit;let last,on=1;
  actor.fit=profile=>{
   const key=JSON.stringify([profile,actor.portrait]);
   if(key===last)return;
-  last=key;fit(profile);
+  // The body does nothing when it has this shape already. Then the hair would get its own shape a second time: take it off first.
+  last=key;const p=source.attributes.position;if(shift)for(let i=0;i<shift.length;i++)p.array[i]-=shift[i]*on;
+  fit(profile);
   if(!shift)return;
-  const scale=1+(profile.height||0)*.00075,p=source.attributes.position;
+  const scale=on=1+(profile.height||0)*.00075;
   for(let i=0;i<shift.length;i++)p.array[i]+=shift[i]*scale;
   if(hair.trimmed)hair.trimmed.follow();
   const g=hair.geometry;

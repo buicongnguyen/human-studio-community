@@ -6,9 +6,12 @@
 // behind the lip, the tongue goes down with the jaw, and a laugh with an open mouth lifts the upper lip.
 import * as T from 'three';
 import {releaseImage} from './finish.js';
-import {mouthLight} from './mouth-light.js';
+import {mouthLight,folding} from './mouth-light.js';
+import {redLining} from './mouth-lining.js';
 
 const {smoothstep:ramp,clamp}=T.MathUtils;
+/** So many points has the full head of a grown-up. The light ones of phones and those of children have fewer. */
+export const FULL=4420;
 /** The front of the teeth, half the width of the row and how far the jaw takes them. */
 export const depths=(position,jaw)=>{let front=-Infinity,wide=0,far=0;for(let i=0;i<position.length;i+=3){front=Math.max(front,position[i+2]);wide=Math.max(wide,Math.abs(position[i]));far=Math.max(far,Math.abs(jaw[i+1]))}return {front,wide,far}};
 /** How far each point of the teeth comes down, in metres: the upper row, which does not go with the jaw, most at the front.
@@ -58,29 +61,6 @@ export function whiten(data){
  }
  return data;
 }
-/** How dark the lining of the cheeks is, for each point of the head: 0 at the lips and outside, 1 deep inside. It has its own
- *  place in the picture of the skin, where it is painted bright red. */
-export function depth(position,uv){
- const out=new Float32Array(position.length/3),inside=[];let front=-Infinity;
- for(let i=0;i<out.length;i++)if(uv[2*i]>.755&&uv[2*i]<.925&&uv[2*i+1]>.855){inside.push(i);front=Math.max(front,position[3*i+2])}
- for(const i of inside)out[i]=ramp(front-position[3*i+2],.003,.012);
- return out;
-}
-// Light hardly gets there. The picture belongs to this character alone, so it is darkened in place, before it is drawn first.
-function darken(head,map){
- if(!map?.image||map.flipY||typeof document==='undefined')return;
- let canvas=map.image;
- if(!canvas.getContext){const old=canvas;canvas=document.createElement('canvas');canvas.width=old.width;canvas.height=old.height;canvas.getContext('2d',{willReadFrequently:true})?.drawImage(old,0,0);map.image=canvas;releaseImage(old)}
- const {position,uv}=head.geometry.attributes,index=head.geometry.index.array,at=new Float32Array(2*uv.count);for(let i=0;i<uv.count;i++){at[2*i]=uv.getX(i);at[2*i+1]=uv.getY(i)}
- const deep=depth(position.array,at),{width:w,height:h}=canvas,x0=Math.floor(.75*w),y0=Math.floor(.85*h),shade=document.createElement('canvas');shade.width=w-x0;shade.height=h-y0;
- const pen=shade.getContext('2d'),skin=canvas.getContext('2d');if(!pen||!skin)return;
- pen.fillStyle='#fff';pen.fillRect(0,0,w,h);pen.lineWidth=w/512;pen.lineJoin='round';
- for(let t=0;t<index.length;t+=3){
-  const on=[index[t],index[t+1],index[t+2]],d=(deep[on[0]]+deep[on[1]]+deep[on[2]])/3;if(d<.02)continue;
-  const v=Math.round(255*(1-.8*d)),red=Math.round(v*(1-.4*d));pen.fillStyle=pen.strokeStyle=`rgb(${v},${red},${red})`;pen.beginPath();for(const i of on)pen.lineTo(at[2*i]*w-x0,at[2*i+1]*h-y0);pen.closePath();pen.fill();pen.stroke();
- }
- skin.save();skin.globalCompositeOperation='multiply';skin.drawImage(shade,x0,y0);skin.restore();shade.width=shade.height=1;map.needsUpdate=true;
-}
 function lighter(map){
  if(!map?.image||typeof document==='undefined')return map;
  const {width:w,height:h}=map.image,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -99,7 +79,13 @@ export function fineMouth(actor){
   const material=actor.materialOf(mesh);material.vertexColors=true;material.roughness=mesh===teeth?.5:.6;material.needsUpdate=true;
   if(mesh===teeth){const old=material.map;material.map=lighter(old);if(material.map!==old){old.dispose();releaseImage(old.image)}}
  }
- darken(head,actor.materialOf(head).map);mouthLight(actor.materialOf(head));
+ const frown={value:0},lit=m=>mouthLight(m,'mouth',frown);redLining(head,actor.materialOf(head).map);lit(actor.materialOf(head));
+ // The natural face says how far the brows are down.
+ actor.frown=down=>{frown.value=folding(down)};
+ // A full head gets the teeth of GNM as soon as their file is there. Their light is made now, or the page would stand still for it later.
+ if(head.geometry.attributes.position.count===FULL)mouthLight(actor.materialOf(teeth),'teeth');
+ // Another part may give the head a material of its own later, see fine-hair.js.
+ {const {likeSkin}=actor;actor.likeSkin=m=>lit(likeSkin?.(m)??m)}
  let version=-1,more=0,gone=false;
  const at=n=>head.morphTargetInfluences[head.morphTargetDictionary[n]]||0,lips=model.children.filter(o=>o.morphTargetDictionary?.mouthUpperUp!=null).map(o=>[o.morphTargetInfluences,o.morphTargetDictionary.mouthUpperUp]);
  return {

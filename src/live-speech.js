@@ -7,6 +7,8 @@
 import * as T from 'three';
 import {isSong,names} from './mouth.js';
 const {smoothstep:ramp,clamp}=T.MathUtils,vowel=v=>'AEIOU@'.includes(v);
+/** How round the lips are, from 0 to 1. The O and the U of speech are all of it, and a little, as in surprise, counts as it is. */
+export const rounded=(pucker=0,funnel=0)=>{const both=pucker+funnel;return clamp(both+.56*Math.max(0,both-.3),0,1)};
 /** The upper teeth stand a little farther to the front, as in GNM. That is a movement of its own, all of it as soon as the lips do
  *  anything: the calm face stays as it was, also what one sees between its slightly open lips. */
 export const PLACE='teethPlace';
@@ -25,14 +27,16 @@ export const SOUNDS={
  A:[[1,1,1],{jawOpen:.55,mouthOpenLips:.14,mouthUpperUp:.28}],
  E:[[1,1,1],{jawOpen:.36,mouthOpenLips:.32,mouthStretch:.4,mouthSmile:.1,mouthUpperUp:.05}],
  I:[[1,1,1],{jawOpen:.12,mouthOpenLips:.46,mouthStretch:.45,mouthSmile:.36,tongueBack:.35}],
- O:[[1,1,1],{jawOpen:.3,mouthFunnel:.85,mouthPucker:.7}],
- U:[[1,1,1],{jawOpen:.07,mouthPucker:.9,mouthFunnel:.35,mouthStick:.3,tongueBack:.3}],
+ O:[[1,1,1],{jawOpen:.34,mouthFunnel:.45,mouthPucker:.3}],
+ U:[[1,1,1],{jawOpen:.08,mouthPucker:.5,mouthFunnel:.25,mouthStick:.3,tongueBack:.3}],
  '@':[[1,1,1],{jawOpen:.26,mouthOpenLips:.22,mouthUpperUp:.14}],
  _:[[0,0,0],{}]
 };
 /** Every name that speech may set. */
 export const SPEECH=[...new Set([...Object.values(SOUNDS).flatMap(([,s])=>Object.keys(s)),STICK])];
 const part=n=>n==='jawOpen'?0:n.startsWith('tongue')?2:1,PARTS=SPEECH.map(part),LEAD=[.02,.045,.015],SONG=1.35;
+/** A round mouth does not open much more when it gets loud or sings. The lower lip would hang down, and an O is a round hole at any strength. */
+const opens=(k,funnel)=>1+(k-1)*(1-.75*ramp(funnel,.15,.4)),FUNNEL=SPEECH.indexOf('mouthFunnel');
 const none=()=>Object.fromEntries(SPEECH.map(n=>[n,0])),smooth=v=>ramp(v,0,1);
 // A sum that never gets below `least`, without a corner in its curve: far from any sound the mouth goes to rest.
 const floor=(v,least)=>(v**4+least**4)**.25;
@@ -67,7 +71,7 @@ export function speak(list,t,loud=.55){
   if(kind==='P')press+=w*shut;else bite+=w*shut;for(let n=0;n<3;n++)lifted[n]+=w*touch[n];
  }
  // Loudness opens the jaw more or less. In silence the mouth rests.
- const song=isSong(list),gate=ramp(loud,0,.1),open=gate*(song?SONG*(.55+.45*clamp(loud,0,1)):.75+.45*clamp(loud,0,1)),wide=gate*(.9+.2*clamp(loud,0,1)),closed=Math.min(1,press+bite),[,P]=SOUNDS.P,[,F]=SOUNDS.F;
+ const song=isSong(list),gate=ramp(loud,0,.1),open=gate*opens(song?SONG*(.55+.45*clamp(loud,0,1)):.75+.45*clamp(loud,0,1),total[FUNNEL]),wide=gate*(.9+.2*clamp(loud,0,1)),closed=Math.min(1,press+bite),[,P]=SOUNDS.P,[,F]=SOUNDS.F;
  for(let k=0;k<total.length;k++){
   const n=SPEECH[k],free=total[k]*(PARTS[k]?PARTS[k]===1?wide:gate:open);
   out[n]=clamp(PARTS[k]===2?Math.max(free,lifted[TIP.indexOf(k)]*gate):free*(1-closed)+press*(P[n]||0)+bite*(F[n]||0),0,1);
@@ -77,8 +81,9 @@ export function speak(list,t,loud=.55){
  return ruled(out);
 }
 /** Known only as a mixture of sounds, for example from a microphone. */
-export function mixed(parts){
- const out=none();for(const [v,w] of Object.entries(parts))for(const [n,x] of Object.entries(SOUNDS[v][1]))out[n]+=x*w*(n==='jawOpen'?SONG:1);
+export function mixed(parts,song=SONG){
+ const out=none();for(const [v,w] of Object.entries(parts))for(const [n,x] of Object.entries(SOUNDS[v][1]))out[n]+=x*w;
+ out.jawOpen*=opens(song,out.mouthFunnel);
  for(const n of SPEECH)out[n]=clamp(out[n],0,1);return ruled(out);
 }
 /** The tongue needs room, as in the rules of GNM: between the teeth only when they are far enough apart, and one place at a time. */
@@ -91,7 +96,7 @@ export const LEAST=.12;
 const BOTH=[...new Set([...SPEECH,...names])].flatMap(n=>/Smile|Stretch/.test(n)?[[n,n+'Left'],[n,n+'Right']]:[[n,n]]);
 /** What the grown-up says, in new weights. `had` are the weights of everybody, of which the mouth of mouth.js is taken away again. */
 export function spoken(had,said,out={}){
- const now=said.list?speak(said.list,said.t,said.loud):mixed(said.parts),old=said.mouth;
+ const now=said.list?speak(said.list,said.t,said.loud):mixed(said.parts,said.song),old=said.mouth;
  for(const [n,m] of BOTH)out[m]=clamp((had[m]||0)-(old[n]||0)+(now[n]||0),0,1);
  return out;
 }
@@ -99,8 +104,8 @@ export function spoken(had,said,out={}){
 export function visemes(file,all){
  let found=false;
  for(const [key,v] of Object.entries({aa:'A',ih:'I',ou:'U',ee:'E',oh:'O'})){
-  const w=spoken({},{mouth:{},parts:{[v]:1}}),binds=[];w.jawOpen=clamp(w.jawOpen/SONG,0,1);
-  file.nodes.forEach((n,node)=>{const names=file.meshes[n.mesh]?.extras?.targetNames;if(!names)return;const own=names.includes(TONGUE[0])?lies(w)/(w.jawOpen||1):n.name?.startsWith('mesh_teeth')?BEHIND:1;
+  const w=spoken({},{mouth:{},parts:{[v]:1},song:1}),binds=[];
+  file.nodes.forEach((n,node)=>{const names=file.meshes[n.mesh]?.extras?.targetNames;if(!names)return;const own=names.includes(TONGUE[0])?lies(w)/(w.jawOpen||1):n.name?.startsWith('mesh_teeth')&&!n.extras?.from?BEHIND:1;
    if(names.includes(TONGUE[0])||names.includes(STICK))found=true;names.forEach((slot,index)=>{const weight=(w[slot]||0)*(slot==='jawOpen'?own:1);if(weight>0)binds.push({node,index,weight})})});
   if(!found)return false;all[key]={morphTargetBinds:binds};
  }
@@ -146,7 +151,7 @@ export function tongues(tongue,teeth){
  if(slots?.tongueTip==null||!jaw)return;const g=tongue.geometry,t=teeth.geometry,own=t.morphAttributes.position[teeth.morphTargetDictionary[PLACE]]?.array,made=places(g.attributes.position.array,t.attributes.position.array.map((v,i)=>v+(own?.[i]??0)),t.index.array,jaw.array);
  for(const n in made)g.morphAttributes.position[slots[n]].array.set(made[n]);g.dispose();
 }
-/** While somebody speaks the lower teeth stay behind the lip, so they go down a little more than in a laugh. */
+/** While somebody speaks our own lower teeth stay behind the lip, so they go down a little more than in a laugh. Those of GNM stand deep enough. */
 export const BEHIND=1.4;
 /** While the tongue touches something above, it does not go down with the jaw. */
 const held=w=>1-.92*Math.max(w.tongueTip||0,.9*(w.tongueBack||0),.75*(w.tongueTeeth||0));

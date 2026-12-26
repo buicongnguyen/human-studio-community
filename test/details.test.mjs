@@ -7,7 +7,8 @@ import * as T from 'three';
 import {dressed,pose} from './actor.mjs';
 import {secondaryMotion} from '../src/secondary-motion.js';
 import {builds,bustLevels,choose,clean} from '../src/body.js';
-import {finishLook,releaseImage,spreadHair} from '../src/finish.js';
+import {finishLook,releaseImage} from '../src/finish.js';
+import {spreadHair} from '../src/hair-map.js';
 import {joinNormals,levelSeams,smoothJoins} from '../src/seams.js';
 import {hairMaterial} from '../src/studio-light.js';
 

@@ -3,6 +3,7 @@
 // Cuts a costume for whoever wears it. The design is painted on the sweater and the trousers, and skirts,
 // belts, fur, capes and hats are measured on the clothes and the hair of this person, so they fit every
 // character, every body setting and also the children of a story.
+import {firstWeights} from './weights.js';
 import * as T from 'three';
 import {studioMaterial} from './studio-light.js';
 import {shadeSmooth} from './seams.js';
@@ -20,7 +21,7 @@ function measureOn(actor,parts){
  const joint=n=>new T.Vector3().setFromMatrixPosition(boneInverses[index.get(n)].clone().invert());
  // Helper joints of the arm hang below it, whatever their names are.
  const side=bones.map(b=>{for(let p=b;p;p=p.parent)if(ARM.test(p.name))return p.name.startsWith('Left')?1:-1;return 0});
- const armOf=(g,i)=>{let s=0;for(let k=0;k<4;k++)s+=side[g.skinIndex.getComponent(i,k)]*g.skinWeight.getComponent(i,k);return s};
+ const armOf=(g,i)=>{const {skinIndex:b,skinWeight:w}=firstWeights(g);let s=0;for(let k=0;k<4;k++)s+=side[b.getComponent(i,k)]*w.getComponent(i,k);return s};
  const reach=joint('LeftArm').x,hips=joint('Hips');
  let top=-Infinity,hem=Infinity;
  {const g=parts.top.geometry.attributes,p=g.position;for(let i=0;i<p.count;i++)if(Math.abs(armOf(g,i))<.3){top=Math.max(top,p.getY(i));hem=Math.min(hem,p.getY(i))}}

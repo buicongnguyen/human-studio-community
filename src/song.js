@@ -82,6 +82,13 @@ function melody(){
  }
  return new Blob([bytes],{type:'audio/wav'});
 }
+// A local lookup key, never the recording. Bound memory even for a long audio file.
+async function wordsKey(file){
+ const spans=[0,.25,.5,.75,1].map(t=>Math.floor(t*Math.max(0,file.size-16384)));
+ const bytes=await new Blob(spans.map(i=>file.slice(i,i+16384))).arrayBuffer();
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return 'studio-words-'+file.size+'-'+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+}
 export function singer($,draw,stop,message,restore){
  const audio=$('music'),showLyrics=karaoke($('lyrics'));
  // `own` holds the words of somebody's own song, `tap` the taps while they get their times.
@@ -118,9 +125,19 @@ export function singer($,draw,stop,message,restore){
   $('songTap').hidden=!at;$('songTapText').textContent=at?at.text:'';
   if(!at)finish();
  }
+ let localKey=null;
+ function saveTimes(lyrics){
+  const id=serial;
+  localKey?.then(key=>{
+   try{
+    if(!key)throw Error();
+    localStorage.setItem(key,JSON.stringify({language:lyrics.language,lines:lyrics.lines}));
+   }catch{if(id===serial)message('Cannot keep the times on this device. Use Save lyrics.')}
+  });
+ }
  function finish(){
   const {lyrics,times}=tap;tap=null;$('songTapBox').hidden=true;
-  if(times.length){wear(tapped(lyrics,times));$('songKeep').hidden=false;message('Your words have their times. Save them to use them again.')}
+  if(times.length){wear(tapped(lyrics,times));saveTimes(own.lyrics);$('songKeep').hidden=false;message('Lyrics and times stay on this device. Save lyrics for a copy.')}
  }
  function words_(source){
   const lyrics=readLyrics(source,document.documentElement.lang?.slice(0,2)||'en');
@@ -129,7 +146,8 @@ export function singer($,draw,stop,message,restore){
   message('Tap the button at the start of each line.');
  }
  function close(){
-  ++serial;own=tap=null;title='';for(const id of ['songTapBox','songKeep','songWordsBox'])$(id).hidden=true;$('songWords').hidden=true;
+  if(tap?.times.length)saveTimes(tapped(tap.lyrics,tap.times));
+  ++serial;own=tap=localKey=null;title='';$('songText').value='';for(const id of ['songTapBox','songKeep','songWordsBox'])$(id).hidden=true;$('songWords').hidden=true;
   active=false;audio.pause();cancelAnimationFrame(frame);
   $('songBar').hidden=true;$('play').parentElement.hidden=false;
   showLyrics(-1);
@@ -144,7 +162,20 @@ export function singer($,draw,stop,message,restore){
    if(id!==serial)return;
    track=validateTrack(JSON.parse(s));if(own)wear(own.lyrics);message('Exact lip timing is on.');
   }).catch(()=>{if(id===serial)message('The lip timing file is not valid. Lips follow the sound instead.')});
-  if(file){title=file.name.replace(/\.[^.]+$/,'');$('songWords').hidden=false}
+  if(file){
+   title=file.name.replace(/\.[^.]+$/,'');$('songWords').hidden=false;
+   localKey=wordsKey(file).catch(()=>null);
+   if(!wordsFile)localKey.then(key=>{
+    if(!key||id!==serial||own||tap||$('songText').value)return;
+    try{
+     const stored=localStorage.getItem(key);if(!stored)return;
+     const lyrics=readLyrics(stored);if(!lyrics.timed)return;
+     wear(lyrics);$('songKeep').hidden=false;
+     $('songText').value=lyrics.lines.map(l=>l.text).join('\n');
+     message('Lyrics and times restored from this device.');
+    }catch{}
+   });
+  }
   if(wordsFile&&wordsFile.size<300000)wordsFile.text().then(s=>{if(id===serial)words_(s)}).catch(()=>{if(id===serial)message('The lyrics file could not be read. Lips follow the sound instead.')});
   try{
    if(!ctx){

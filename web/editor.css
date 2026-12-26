@@ -55,7 +55,8 @@ aside{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1
 .choices,.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
 .choices button{min-width:0;padding:4px 5px;line-height:1.2;text-align:center;overflow-wrap:break-word;hyphens:auto}
 .choices span{min-width:0}
-#natural button,#feeling button{min-height:44px}
+#natural button,#feeling button,#detail button,#detailParts button,#fileDetail button,#proportions button,#naturalBody .row button{min-height:44px}
+#detailParts button:disabled{opacity:.5}
 #feelings label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:13px;margin:8px 0 0}
 #feelings input{grid-column:1/-1;height:44px}
 .two{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
@@ -90,9 +91,9 @@ aside{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1
 .row>*{flex:1 1 84px;min-width:0;padding:4px 6px;line-height:1.2}
 #faceParts,#faceSliders{margin-top:10px}
 #faceSliders h3{margin:18px 0 6px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;scroll-margin-top:8px}
-#regions label,#anatomy label,#faceSliders label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:13px;margin:8px 0}
-#regions input,#partSliders input,#faceSliders input,#lengths input,#hairSwing input,#gazeRow input{grid-column:1/-1}
-#regions output,#partSliders output,#faceSliders output,#lengths output,#hairSwing output{color:var(--accent);grid-column:2;grid-row:1}
+#regions label,#anatomy label,#faceSliders label,#skinSliders label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:13px;margin:8px 0}
+#regions input,#partSliders input,#faceSliders input,#skinSliders input,#lengths input,#hairSwing input,#gazeRow input{grid-column:1/-1}
+#regions output,#partSliders output,#faceSliders output,#skinSliders output,#lengths output,#hairSwing output{color:var(--accent);grid-column:2;grid-row:1}
 #regions{margin-top:14px}
 input{accent-color:var(--accent);min-width:0}
 label:has(input:disabled){opacity:.45}
@@ -121,6 +122,9 @@ input[type=number]{width:54px;background:var(--input);border:1px solid var(--lin
 #portraitReset{margin-top:6px}
 #village{line-height:1.25;border-color:var(--accent)}
 #bodyPanel>.row{position:sticky;bottom:-18px;z-index:1;margin:14px 0 0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}
+/* On large screens the Undo of the panel is always in view. On phones it is far below, so this one stands beside the button. */
+#newBody{flex:2 1 84px}#undoNew{display:none}
+@media(max-width:880px) and (orientation:portrait),(max-width:550px),(max-height:520px) and (orientation:landscape){#undoNew{display:inline-flex}}
 summary{cursor:pointer;padding:8px 0;font-size:13px}
 .links{gap:16px}
 #next{width:100%;margin-top:22px;color:var(--accent);background:transparent}

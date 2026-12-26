@@ -166,6 +166,12 @@ test('shaved hair at the temple goes away on a lighter tone, and only there',()=
  assert.ok(Math.abs(clean(88,-86)-old(88,-86))<6);
  const own=paint(palettes.skin.Deepest,kit);assert.ok(own(130,-134)<luma(rgb(palettes.skin.Deepest))*.85);
 });
+for(const [src,haircut] of [['s06.glb','bob01'],['f01-lite.glb','bob02'],['c06.glb','bob02'],['c08.glb','long01']])test('the brow stays whole under '+haircut+': '+src,async()=>{
+ const a=await dressed(src,{haircut}),plain=await character(src),g=n=>a.model.children.find(m=>m.name.startsWith(n)).geometry,p=g('mesh_head').attributes.position.array,q=plain.model.getObjectByName('mesh_head').geometry.attributes.position.array;
+ const box=g('mesh_eyes').boundingBox,y=(box.min.y+box.max.y)/2;let worst=0;
+ for(let i=0;i<p.length;i+=3){const d=Math.hypot(p[i]-q[i],p[i+1]-q[i+1],p[i+2]-q[i+2]);if(q[i+2]>box.max.z-.035&&q[i+1]<y+.045)worst=Math.max(worst,d)}
+ assert.ok(worst<.003,(worst*1000).toFixed(1)+' mm at the brow');
+});
 for(const [src,style] of [['m02-lite.glb',{}],['m01-lite.glb',{haircut:'short04'}],['m03-lite.glb',{haircut:'short01'}],['c06.glb',{}],['c06-lite.glb',{}],['s06-lite.glb',{haircut:'ponytail01'}]])test('hair lies over the skull: '+src+' '+(style.haircut||''),async()=>{
  const a=await dressed(src,style);pose(a);
  const g=n=>a.model.children.find(m=>m.name.startsWith(n)).geometry,head=g('mesh_head'),hair=g('mesh_hair');

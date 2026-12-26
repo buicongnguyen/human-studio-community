@@ -16,7 +16,8 @@ function localize(node){
  if(!el||el.closest('script,style,svg,#language,#languageCode,#lyrics,#take,textarea,output'))return;
  const text=node.data.trim(),key=originals.get(node)??text;
  if(!key)return;
- const label=translate(key,picker.value);
+ // One English word can have two meanings. Such a place says with data-word which row it takes.
+ const word=el.closest('[data-word]')?.dataset.word,label=word&&picker.value!=='en'?translate(word,picker.value):translate(key,picker.value);
  if(text===label)return;
  if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.value=key;
  originals.set(node,key);

@@ -8,7 +8,9 @@ import {freeView} from './view.js';
 import {room} from './room.js';
 import {FEEL,between,smooth,timeline,moment,soundsOf,mouthOf,glances,loudness,readStory,attention,PLACES,MOST,LEAST} from './script.js';
 import {living,blinkAt,accentAt} from '../mouth.js';
-import {onNatural} from '../natural.js';
+import {onNatural,builtWith} from '../natural.js';
+import {onDetail,judge} from '../detail.js';
+import {drawn,drawsWith} from '../renderer.js';
 
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view');
 const STORY={people:[{id:'c06',dress:''},{id:'k04f',dress:''}],lines:[
@@ -24,7 +26,7 @@ const people=story.people;for(const l of story.lines)l.who=people[l.who];
 const keep=()=>{try{localStorage.setItem('hs-story',JSON.stringify({people:people.map(({id,dress})=>({id,dress})),lines:story.lines.map(({who,text,feel})=>({who:people.indexOf(who),text,feel}))}))}catch{}};
 const say=text=>{$('status').textContent=text};
 
-const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const renderer=drawsWith(new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.NoToneMapping;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,16/9,.05,40);scene.background=new T.Color(0xe9dfd0);scene.add(room());
 let plan=timeline(story.lines),t=0,playing=false,recorder=null,voice=null,last=0,hold=0;
@@ -40,12 +42,14 @@ async function cast(p){
   const next=await (isChild(p.id)?child:adult)(p.id,p.dress);
   if(p.wanted!==mine||!people.includes(p)){next.dispose();return}
   leave(p);p.actor=next;p.eye??=new T.Vector3();scene.add(next.root);say('');
-  next.complete?.().then(some=>{if(some&&p.actor===next&&!playing)draw()});
+  next.complete?.().then(some=>{if(!some||p.actor!==next)return;if(!playing)draw();
+   // How long one of them takes on this device. The room is drawn with everybody in it.
+   judge(()=>{if(p.actor!==next||!whole()||recorder)return false;t+=1/30;draw();t-=1/30;drawn(renderer)},{after(){if(!playing)draw()}})});
  }catch(e){console.error(e);if(p.wanted===mine)say('This person could not load. Check the connection and choose again.')}
  finally{if(p.wanted===mine)p.wanted=null;settle()}
 }
-// The switch for natural movement is in the Studio. If that is open beside this page, the grown-ups follow.
-onNatural(()=>{for(const p of people)if(!isChild(p.id))cast(p)});
+// The switches for natural movement and for detail are in the Studio. If that is open beside this page, the grown-ups follow.
+const again=()=>{for(const p of people)if(p.actor?.studio&&p.actor.studio.builtWith!==builtWith())cast(p)};onNatural(again);onDetail(again);
 function leave(p){if(!p.actor)return;p.actor.root.removeFromParent();p.actor.dispose();p.actor=null}
 // Ready when everybody is there.
 function settle(){

@@ -72,5 +72,10 @@ try{
  check('no errors',!p.errs.length&&!park.errs.length&&!story.errs.length,[p.errs,park.errs,story.errs]);await p.context().close()}
 {const p=await fresh({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('blocked')};Storage.prototype.getItem=()=>{throw Error('blocked')}});await p.goto(URL0+'#a06');await loaded(p);
  await turn(p,false);await said(p,'Natural movement is off.');check('works without storage, on a small screen',await pressed(p,'#natural')==='Off'&&!p.errs.length,p.errs);await p.context().close()}
+{const p=await fresh();await p.goto(URL0+'#a06');await loaded(p);await step(p,'Save');const data=JSON.parse(await file(p,'#saveProject'));p.on('dialog',d=>d.accept());await step(p,'Face');
+ // A dance that has gone two metres already, opened while the face is near.
+ await p.setInputFiles('#projectFile',{name:'a.studio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...data,id:'s06',style:{},shape:{},move:'Salsa',time:2.67}))});await said(p,'Project opened · press Play to preview.');await p.waitForTimeout(300);
+ const seen=()=>p.evaluate(()=>{const r=document.querySelector('#shot canvas').getBoundingClientRect(),l=[...document.querySelectorAll('#circles i')].filter(i=>!i.hidden).map(i=>{const b=i.getBoundingClientRect();return [(b.x+b.width/2-r.x)/r.width,(b.y+b.height/2-r.y)/r.height]});return [l.length,...[0,1].map(k=>+(l.reduce((s,q)=>s+q[k],0)/l.length).toFixed(2))]}),[n,x,y]=await seen();
+ check('a project with a dance that travels opens with the face in sight',n>5&&Math.abs(x-.5)<.12&&Math.abs(y-.5)<.2,[n,x,y]);check('no errors',!p.errs.length,p.errs);await p.context().close()}
 }catch(e){failed++;console.log('FAIL '+e.message.split('\n')[0])}
 await browser.close();process.exitCode=failed?1:0;

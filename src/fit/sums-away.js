@@ -9,7 +9,7 @@ import * as here from './sums.js';
 export function sums(){
  let worker,id=0,stop;const wait=new Map(),fail=text=>{for(const [,no] of wait.values())no(Error(text));wait.clear()};
  try{
-  worker=new Worker('fit-sums.js?v=nat2');
+  worker=new Worker('fit-sums.js?v=nat5');
   worker.onmessage=({data:[id,error,out]})=>{const [ok,no]=wait.get(id)||[];wait.delete(id);if(error)no?.(Error(error));else ok?.(out)};
   // A browser that cannot start it does the sums on the page. That is slower, with the same result.
   worker.onerror=e=>{e.preventDefault?.();worker.terminate();worker=null;for(const [ok,no,job,args] of wait.values())Promise.resolve().then(()=>here[job](...args)).then(ok,no);wait.clear()};

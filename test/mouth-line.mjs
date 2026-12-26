@@ -9,6 +9,19 @@ export function middle(head){
  const p=head.geometry.attributes.position.array,M=head.geometry.morphAttributes.position,y=i=>{let v=p[3*i+1];head.morphTargetInfluences.forEach((w,k)=>{if(w)v+=w*M[k].array[3*i+1]});return 1e3*v};
  const low=Math.max(...LOW.map(y)),up=Math.min(...UP.map(y));return {low:Math.min(low,up)-y(RED[1]),up:y(RED[0])-up,gap:up-low,tip:y(NOSE)-y(TIP),under:y(NOSE)-y(UNDER),chin:y(TIP)};
 }
+/** The hole between the lips as one sees it from the front, in mm: its height on the middle line, its width, how much of an ellipse it fills,
+ *  and the red of the lower lip below it. The front of the lips lies farther back toward their corners. */
+export function hole(head){
+ const p=posed(head),I=head.geometry.index.array,P=(i,k)=>1e3*p[3*i+k],S=.25,W=280,H=200,x0=P(RED[1],0)-W*S/2,y0=(P(RED[0],1)+P(RED[1],1)-H*S)/2,z=new Float64Array(W*H).fill(-999);
+ for(let t=0;t<I.length;t+=3){const [a,b,c]=[I[t],I[t+1],I[t+2]].map(i=>[(P(i,0)-x0)/S,(P(i,1)-y0)/S,P(i,2)]),D=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);if(D<=1e-9)continue;
+  for(let y=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])));y<=Math.min(H-1,Math.max(a[1],b[1],c[1]));y++)for(let x=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])));x<=Math.min(W-1,Math.max(a[0],b[0],c[0]));x++){
+   const u=((x-a[0])*(c[1]-a[1])-(c[0]-a[0])*(y-a[1]))/D,v=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/D;if(u>=-1e-9&&v>=-1e-9&&u+v<=1+1e-9)z[y*W+x]=Math.max(z[y*W+x],a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]))}}
+ const front=Math.min(P(RED[0],2),P(RED[1],2))-6,from=Math.ceil((P(RED[1],1)-y0)/S),to=(P(RED[0],1)-y0)/S,dark=i=>{const x=i%W,y=(i-x)/W;return y>=from&&y<to&&z[i]>-900&&z[i]<front-.012*((x-W/2)*S)**2},seen=new Set(),next=[];
+ for(let y=from;y<to;y++)for(const d of [-4,0,4])next.push(y*W+W/2+d);while(next.length){const i=next.pop();if(seen.has(i)||!dark(i))continue;seen.add(i);next.push(i-1,i+1,i-W,i+W)}
+ if(!seen.size)return {high:0,wide:0,round:0,low:middle(head).low};
+ const all=[...seen],xs=all.map(i=>i%W),mid=all.filter(i=>Math.abs(i%W-W/2)<=1).map(i=>Math.floor(i/W)),low=Math.min(...mid),high=(Math.max(...mid)-low+1)*S,wide=(Math.max(...xs)-Math.min(...xs)+1)*S;
+ return {high,wide,round:all.length*S*S/(Math.PI/4*high*wide),low:y0+low*S-P(RED[1],1)};
+}
 /** One pose without a body or a gaze of its own. */
 export const still=a=>(face,feeling)=>a.pose([0,0,0,0,.5,.5,0],0,{shape:[0,0,0,0,0],mode:'Studio',move:'Still',gaze:0,profile:{},face,feeling});
 /** How far a point is from the skin of the lower lip, in mm: + in front of it, - inside it. `head` and `rest` are the points now and at rest. */

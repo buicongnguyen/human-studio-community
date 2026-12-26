@@ -375,6 +375,7 @@ function dress(actor,shell){
    geometry.computeBoundingBox();geometry.computeBoundingSphere();
   }
  }
+ const {moveParts}=actor;if(moveParts)actor.moveParts=(...all)=>{moveParts(...all);last=undefined}; // Fine hair moves the skin later.
  actor.fit=profile=>{
   const key=JSON.stringify([profile,actor.portrait]);
   if(key===last)return;

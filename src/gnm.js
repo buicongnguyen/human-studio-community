@@ -4,11 +4,20 @@
 // https://github.com/google/GNM), changed: tools/face carried them over to the heads of the Studio and mixed them. The licence is
 // in web/GNM-LICENSE.txt. The file is loaded once, for the first grown-up that is on the screen.
 import {unpack} from './body.js';
+import {teethData} from './gnm-teeth.js';
 
 /** For saved files. */
 export const CREDIT='Movements of the face: from GNM Head v4, Copyright 2026 Google LLC, Apache License 2.0 (https://github.com/google/GNM), changed for Human Studio Community';
 let once=null;
-export const faceData=()=>once??=unpack('gnm.face').then(readFace).catch(err=>{once=null;throw err});
+const movements=()=>once??=unpack('gnm.face').then(readFace).catch(err=>{once=null;throw err});
+/** So long a face waits for its teeth, in milliseconds. */
+const PATIENCE=1500;
+/** `kit` is the entry of a character. A full one also gets the teeth of GNM, in a file of their own. Without that file, or when it comes much later
+ *  than the face, this person keeps its teeth. */
+export async function faceData(kit){
+ const row=kit?.suffix===''?teethData().catch(err=>{console.error('teeth',err);return null}):null,face=await movements(),teeth=row&&await Promise.race([row,new Promise(f=>setTimeout(f,PATIENCE,null))]);
+ return teeth?{...face,teeth}:face;
+}
 /** The form of the file is described in tools/face/mix.py. */
 export function readFace(bytes){
  const line=bytes.indexOf(10),{step,points,light,shapes}=JSON.parse(new TextDecoder().decode(bytes.subarray(0,line))),n=(bytes.length-line-1)/2,low=bytes.subarray(line+1,line+1+n),high=bytes.subarray(line+1+n);

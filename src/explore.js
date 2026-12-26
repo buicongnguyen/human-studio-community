@@ -5,9 +5,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {travelled,along} from './recorded.js';
 import * as T from 'three';
-import {createRenderer} from './renderer.js';
+import {createRenderer,drawn} from './renderer.js';
 import {lined} from './lining.js';
-import {onNatural} from './natural.js';
+import {onNatural,builtWith} from './natural.js';
+import {onDetail,judge} from './detail.js';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle,linkedMode,withMode} from './project.js';
@@ -98,13 +99,14 @@ async function load(id){
    tip.textContent=note||(lite?'Left stick to move · Drag to look':'WASD to move  /  Shift to run  /  Drag to look');
    setTimeout(()=>{if(token===t)tip.hidden=true},5500);
    // The body under the clothes comes when the walk has begun.
-   setTimeout(()=>{if(actor!==next)return;next.natural?.complete();lined(next,src,look).catch(err=>console.error(err))},900);
+   setTimeout(()=>{if(actor!==next)return;const parts=next.natural?.complete();lined(next,src,look).catch(err=>console.error(err));
+    parts?.then(()=>judge(()=>{if(actor!==next||next.builtWith!==builtWith())return false;frame(performance.now());drawn(renderer)}))},900);
  }catch(err){if(t===token){who.value=current||id;tip.textContent='Could not load. Choose another walker.'}console.error(err)}
 }
 who.replaceChildren(...catalog.map(c=>new Option(c.label,c.id)));
 who.onchange=()=>load(who.value);
-// The switch is in the Studio. If that is open beside this page, the walker follows.
-onNatural(()=>{if(current)load(current)});
+// The switches are in the Studio. If that is open beside this page, the walker follows. So does a device that turns out to be slow.
+const again=()=>{if(current&&actor?.builtWith!==builtWith())load(current)};onNatural(again);onDetail(again);
 canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent='Graphics interrupted. Reload to restart.'});
 import {addRoutines,routine} from './actions.js';
 import {onPress} from './press.js';

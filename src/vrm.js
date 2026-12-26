@@ -8,6 +8,7 @@ import {faces} from './live-face.js';
 import * as T from 'three';
 import {springExtension} from './springs.js';
 import {joinNormals,smoothJoins} from './seams.js';
+import {hairSprings} from './hair-springs.js';
 
 // Turn both arms level with the palms down. The model itself may be turned in the view.
 export function straighten(model){
@@ -115,6 +116,7 @@ export function vrmBlob(bytes,name,springs){
  (json.extensionsUsed??=[]).push('VRMC_vrm');
  (json.extensions??={}).VRMC_vrm=metadata(json,name);
  if(springs){json.extensionsUsed.push('VRMC_springBone');json.extensions.VRMC_springBone=springExtension(json,springs)}
+ hairSprings(json);
  const payload=new TextEncoder().encode(JSON.stringify(json));
  const padded=new Uint8Array(Math.ceil(payload.length/4)*4).fill(32);
  padded.set(payload);

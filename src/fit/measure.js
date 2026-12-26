@@ -6,7 +6,7 @@
 import {measure,sampleColors} from '../face-measure.js';
 let worker,quit,sequence=0;
 /** The helper that looks for a face. looks.js asks it too. */
-export const helper=()=>worker??=new Worker('fit-worker.js?v=nat2');
+export const helper=()=>worker??=new Worker('fit-worker.js?v=nat5');
 export async function detect(image,segment=false){
  const bitmap=await createImageBitmap(image),job=++sequence;
  try{helper()}catch(e){bitmap.close();throw e}

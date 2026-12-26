@@ -1,6 +1,7 @@
 /* Human Studio Community · © 2026 Bui Cong Nguyen · SolluxLabs.com
  * SPDX-License-Identifier: MPL-2.0 */
 import * as T from 'three';
+import {bodyWeights} from './weights.js';
 
 // The everyday moves were recorded on one slim body. Wider hips, shorts and a
 // loose hem reach into the hands. Measure what this figure wears around the
@@ -37,7 +38,7 @@ export function clearance(actor){
   }
   for(const mesh of model.children){
    if(!mesh.isSkinnedMesh||!mesh.visible||/^mesh_(hair|head|eyes|brows|lashes|teeth|tongue|sneakers)/.test(mesh.name))continue;
-   const {position,skinIndex,skinWeight}=mesh.geometry.attributes,{bones,boneInverses}=mesh.skeleton;
+   const {position}=mesh.geometry.attributes,{skinIndex,skinWeight}=bodyWeights(mesh.geometry),{bones,boneInverses}=mesh.skeleton;
    if(!skinIndex||!skinWeight)continue;
    const owner=bones.map(b=>zones.findIndex(z=>z.own.test(b.name)));
    const place=zones.map(z=>m.clone().multiplyMatrices(boneInverses[bones.indexOf(z.bone)],mesh.bindMatrix));

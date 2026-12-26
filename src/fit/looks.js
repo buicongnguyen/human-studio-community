@@ -16,7 +16,7 @@ const drop=worker=>{const i=more.indexOf(worker);if(i<0)return finishDetection()
 export function look(image){
  const n=++sequence,job='look '+n,spot=small()?0:load.indexOf(Math.min(...load));open++;load[spot]++;clearTimeout(idle);
  return createImageBitmap(image).then(bitmap=>new Promise((ok,no)=>{
-  const worker=spot?more[spot-1]??=new Worker('fit-worker.js?v=nat2'):helper();
+  const worker=spot?more[spot-1]??=new Worker('fit-worker.js?v=nat5'):helper();
   const end=fn=>{waiting.delete(quit);clearTimeout(timer);worker.removeEventListener('message',hear);worker.removeEventListener('error',broken);fn()};
   const quit=()=>end(()=>no(stopped())),broken=()=>end(()=>{drop(worker);no(stopped())}),hear=({data})=>data.job===job&&end(()=>data.error?no(Error(data.error)):ok(data.faces));
   const timer=setTimeout(broken,45000);

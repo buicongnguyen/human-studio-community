@@ -16,14 +16,18 @@ import {gown} from './dress.js';
 import {costumesFor,extrasOf} from './costumes.js';
 import {garmented,readOutfit} from './garments.js';
 import {unpack} from './body.js';
+import {withTrousers} from './trousers.js';
+import {plan} from './detail.js';
 import {fetchOutfit,libraryId} from './library.js';
 import {shadeSmooth} from './seams.js';
-import {finishLook,releaseImage} from './finish.js';
+import {finishLook,finishHair,releaseImage} from './finish.js';
+import {beside} from './away.js';
 import {settleHair} from './scalp.js';
 import {hairPainter} from './streaks.js';
 import {wearGlasses} from './glasses.js';
 import {wearFit} from './fit/wear.js';
-import {naturalize} from './natural.js';
+import {naturalize,grownUp,isNatural} from './natural.js';
+import {closedLids} from './lids.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
 // heads share vertex order, even when the outfit hides different skin.
@@ -44,15 +48,20 @@ export function unload(hidden,visible){
   tex.dispose();releaseImage(tex.image);material[slot]=null;
  }
 }
+// The costly parts are made in a turn of their own, so that the page can answer in between.
+const breath=()=>new Promise(go=>setTimeout(go));
 // Every view and every download builds its character here.
 const others={'white-clay':clay,android};
-export async function dressed(src,style={}){
+export async function dressed(src,style={},how){
  // A fitted face brings its own hair. The other bodies look at the head as it is in the file.
- const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},human):human(src,style));
- try{finishLook(actor);if(style.fit)wearFit(actor,style.fit);
+ const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},human):human(src,style,how));
+ try{if(plan())await finishHair(actor,beside);finishLook(actor);
+  // Before the fine skin, the make-up of a fitted face and any color, which all lie on top. Face Fit measures the plain head.
+  const kit=grownUp(src);if(kit&&!style.raw&&(how?.on??isNatural()))closedLids(actor,kit.family==='male');
+  if(style.fit)wearFit(actor,style.fit);
   // The coarse hair of a light head lies in the scalp in some places. The scalp goes in there under a fitted face too, or it shows above the forehead.
   if(style.fit?lookup(src)?.suffix:other)settleHair(actor,lookup(src));
-  actor.finished=true;colorHair(actor);wearGlasses(actor);naturalize(actor,src,style);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+  actor.finished=true;colorHair(actor);wearGlasses(actor);if(plan())await breath();naturalize(actor,src,style,how);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 // A second colour in the hair, and how freely it swings. The wig may come from another character.
 function colorHair(actor){
@@ -66,7 +75,7 @@ function colorHair(actor){
  };
  actor.dispose=()=>{painter?.paint();dispose()};
 }
-async function human(src,style){
+async function human(src,style,how){
  const {suffix,family}=lookup(src);
  if(family==='female'&&style.outfit==='tank'){
   const {outfit,footwear,...look}=style;
@@ -83,7 +92,7 @@ async function human(src,style){
  if(more){
   const {outfit,footwear,shirt,bottom,...look}=style,ready=fetchOutfit(more,family);ready.catch(()=>{});
   const actor=await human(src,look);
-  try{return await garmented(actor,lookup(src),await ready)}catch(e){actor.dispose();throw e}
+  try{return await garmented(actor,lookup(src),await withTrousers(await ready,how))}catch(e){actor.dispose();throw e}
  }
  if(Object.hasOwn(worn,style.outfit||'')){
   const {outfit,footwear,shirt,bottom,coat,variant,...look}=style,{colors}=worn[outfit],dress=colors?.[variant]?.dress??worn[outfit].dress;
@@ -93,7 +102,7 @@ async function human(src,style){
    try{return gown(actor,dress,{small:!!suffix})}catch(e){actor.dispose();throw e}
   }
   const actor=await human(src,look);
-  try{return await garmented(actor,lookup(src),readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),extrasOf(outfit),worn[outfit])}catch(e){actor.dispose();throw e}
+  try{return await garmented(actor,lookup(src),await withTrousers(readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),how),extrasOf(outfit),worn[outfit])}catch(e){actor.dispose();throw e}
  }
  // Clothes and hats are measured on the finished head.
  const actor=await plain(src,style);
@@ -156,6 +165,8 @@ async function plain(src,style){
   unload([...removed,...Array.from(donors.values(),d=>d.model.children).flat()],actor.model.children);
   const fit=actor.fit,apply=actor.applyStyle;
   let last;
+  // A change of the head itself asks for a new fit, also in the same shape. Then the borrowed parts begin again from their own form, too.
+  const {moveParts}=actor;if(moveParts)actor.moveParts=(...all)=>{moveParts(...all);for(const d of donors.values())d.moveParts?.({});last=undefined};
   actor.fit=profile=>{
    const key=JSON.stringify([profile,actor.portrait]);
    if(last===key)return;

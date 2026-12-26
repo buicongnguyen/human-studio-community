@@ -75,11 +75,13 @@ function spring(limit){
   return x;
  }};
 }
-const springs=new WeakMap(),chests=new WeakMap();
+const springs=new WeakMap(),chests=new WeakMap(),locksOf=new WeakMap();
 /** Let a layer under the top move with it. */
 export function followCloth(actor,material){const c=chests.get(actor);if(c)bind(material,'cloth',c.uniform,c.range)}
+/** Fine hair in the place of the plain one sways like it, as long as it has no joints of its own. */
+export function followLocks(actor,material){const l=locksOf.get(actor);if(l)bind(material,'locks',l.uniform,l.range)}
 /** A gust of wind against the hair. */
-export function blow(actor,way,speed){springs.get(actor)?.push(way,speed)}
+export function blow(actor,way,speed){if(actor.strings)actor.strings.blow(way,speed);else springs.get(actor)?.push(way,speed)}
 // Explore walks, runs and stops without a break, and always supplies a step phase.
 const stride=new Set(['Walk','Run','Idle']);
 function create(a){
@@ -94,7 +96,7 @@ function create(a){
  springs.set(a,locks);
  const range=new T.Vector2();
  const pony=hair.name.endsWith('ponytail01');
- bind(hair.material,'locks',locks.uniform,range);
+ bind(hair.material,'locks',locks.uniform,range);locksOf.set(a,{uniform:locks.uniform,range});
  // Loose strands from a fitted photo swing with the rest.
  const loose=a.model.getObjectByName('mesh_fringe');
  if(loose)bind(loose.material,'locks',locks.uniform,range);
@@ -158,6 +160,8 @@ function create(a){
   tail.set(0,.074,-.115).applyQuaternion(rotation).add(position);
   // Explore heading is an actual body turn, unlike the inspector's orbit.
   const turnSpeed=reset?0:-.11*Math.sin(heading-turn)/dt;
+  // Hair with joints of its own only has to know that the whole person turns.
+  if(!reset)a.strings?.turn(Math.sin(heading-turn));
   turn=heading;
   // More volume moves further and more slowly. A sports bra shortens the travel, but keeps the momentum.
   const size=(profile?.cupsize||0)/100,held=profile?.support ? 1 : 0;
@@ -167,13 +171,13 @@ function create(a){
   // Long hair swings slowly and runs on. A bob is quick and short.
   const long=T.MathUtils.clamp(size0/h/.5,.3,1);
   // The style of a character can make its hair stiffer or freer than usual.
-  const free=(settings.swing??50)/50,l=locks.advance(tail,reset?0:dt,(17-7*long)*(1.25-.25*free),.36+.12*(1-free),turnSpeed),more=amounts[bounce(settings.bounce)];
+  const free=(settings.swing??50)/50,l=locks.advance(tail,reset?0:dt,(17-7*long)*(1.25-.25*free),.36+.12*(1-free),turnSpeed),more=amounts[bounce(settings.bounce)],sways=Number(!a.strings);
   offset.set(c.x*.32*k*more,c.y*.62*k*more,c.z*.16*k*more).applyQuaternion(back(clothTurn));
   cloth.uniform.set(offset.x,offset.y,offset.z,1/h);
   const start=a.eye-(pony?.032*h:Math.min(.094*h,.3*size0));
   range.set(start,1/Math.max(.06,start-end));
-  const sway=(pony?.9:.75)*(pony?1:.35+.65*long)*(more>2?1.75:Math.min(1.35,more))*free;
-  offset.set(l.x*sway,l.y*.14*more*free,Math.min(.003,l.z*.45*more*free)-.1*Math.abs(l.x)).applyQuaternion(back(lockTurn));
+  const sway=sways*(pony?.9:.75)*(pony?1:.35+.65*long)*(more>2?1.75:Math.min(1.35,more))*free;
+  offset.set(l.x*sway,l.y*.14*more*free,Math.min(.003,l.z*.45*more*free)-.1*Math.abs(l.x)).multiplyScalar(sways).applyQuaternion(back(lockTurn));
   locks.uniform.set(offset.x,offset.y,offset.z,1);
  };
 }

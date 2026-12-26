@@ -184,6 +184,17 @@ Red|Rouge|赤|빨강|Đỏ|Rojo|Vermelho|红色
 Berry|Baie|ベリー|베리|Mận chín|Baya|Frutas vermelhas|浆果色
 Pink|Rose|ピンク|핑크|Hồng|Rosa|Rosa|粉色
 Peach|Pêche|ピーチ|복숭아색|Đào|Melocotón|Pêssego|桃色
+Smooth|Lisse|なめらかさ|매끄러움|Mịn màng|Suavidad|Suavidade|光滑
+Even tone|Teint uniforme|均一な肌色|고른 피부톤|Đều màu|Tono uniforme|Tom uniforme|均匀肤色
+Glow|Éclat|つや|윤기|Rạng rỡ|Luminosidad|Brilho|光泽
+Reset skin|Réinitialiser la peau|肌をリセット|피부 초기화|Đặt lại da|Restablecer piel|Redefinir pele|重置皮肤
+Fine skin|Peau détaillée|細かい肌|세밀한 피부|Da chi tiết|Piel detallada|Pele detalhada|精细皮肤
+Fine nails|Ongles détaillés|細かい爪|세밀한 손톱|Móng tay chi tiết|Uñas detalladas|Unhas detalhadas|精细指甲
+For fine skin, set Detail to Detailed.|Pour une peau détaillée, réglez le niveau de détail sur Détaillé.|肌を細かく表示するには、「細かさ」を「細かい」にしてください。|피부를 세밀하게 보려면 세밀도를 ‘세밀하게’로 바꾸세요.|Để có làn da chi tiết, hãy đặt Độ chi tiết thành Chi tiết.|Para una piel detallada, pon el nivel de detalle en Detallado.|Para uma pele detalhada, defina o nível de detalhe como Detalhado.|想要精细皮肤，请将精细度设为“精细”。
+Fine skin is switched off under Detail.|La peau détaillée est désactivée dans le niveau de détail.|「細かさ」で「細かい肌」がオフになっています。|세밀도에서 ‘세밀한 피부’가 꺼져 있습니다.|Da chi tiết đang tắt trong mục Độ chi tiết.|La piel detallada está desactivada en el nivel de detalle.|A pele detalhada está desativada no nível de detalhe.|“精细皮肤”已在精细度中关闭。
+Changing the skin…|Changement de la peau…|肌を変更中…|피부를 바꾸는 중…|Đang đổi da…|Cambiando la piel…|Trocando a pele…|正在更换皮肤…
+Skin changed.|Peau modifiée.|肌を変更しました。|피부를 바꿨습니다.|Đã đổi da.|Piel cambiada.|Pele alterada.|皮肤已更换。
+Could not change the skin. Please retry.|Changement impossible. Réessayez.|肌を変更できませんでした。もう一度お試しください。|피부를 바꾸지 못했습니다. 다시 시도하세요.|Không đổi được da. Hãy thử lại.|No se pudo cambiar la piel. Inténtalo de nuevo.|Não foi possível alterar a pele. Tente de novo.|无法更换皮肤，请重试。
 Reset face shape|Réinitialiser la forme|顔の形をリセット|얼굴형 초기화|Đặt lại dáng mặt|Restablecer la forma|Redefinir formato|重置脸型调整
 Nose|Nez|鼻|코|Mũi|Nariz|Nariz|鼻子
 Mouth|Bouche|口|입|Miệng|Boca|Boca|嘴
@@ -337,6 +348,8 @@ Muscle|Muscles|筋肉|근육|Cơ bắp|Músculo|Músculos|肌肉
 Proportions|Proportions|比率|비율|Tỷ lệ|Proporciones|Proporções|比例
 Balanced|Équilibré|標準|균형|Cân đối|Equilibrado|Equilibrado|均衡
 Athletic|Sportif|スポーツ|운동형|Thể thao|Atlético|Atlético|运动型
+Petite|Menue|小柄|아담한 체형|Nhỏ nhắn|Menuda|Mignon|娇小
+Long torso|Buste long|胴長|긴 상체|Thân dài|Torso largo|Tronco longo|长躯干
 Lean|Mince|細身|슬림|Mảnh mai|Delgado|Magro|纤瘦
 Fuller|Rond|ふくよか|통통|Đầy đặn|Robusto|Robusto|丰满
 Long legs|Jambes longues|脚長|긴 다리|Chân dài|Piernas largas|Pernas longas|长腿
@@ -560,7 +573,7 @@ Bow to each other|Se saluer en s’inclinant|お辞儀し合う|서로 인사|C�
 Strike effects|Effets de frappe|打撃エフェクト|타격 효과|Hiệu ứng ra đòn|Efectos de golpe|Efeitos de golpe|打击特效
 Hair and chest bounce|Mouvement des cheveux et de la poitrine|髪と胸の揺れ|머리카락과 가슴 흔들림|Độ nảy của tóc và ngực|Movimiento del pelo y el pecho|Movimento do cabelo e do peito|头发与胸部摆动
 Natural movement|Mouvement naturel|自然な動き|자연스러운 움직임|Chuyển động tự nhiên|Movimiento natural|Movimento natural|自然动作
-Adults stand flat on their feet, with relaxed shoulders, a natural face and living eyes. Off shows them as before.|Les adultes posent bien les pieds, avec des épaules détendues, un visage naturel et un regard vivant. Non : comme avant.|大人は足の裏を床につけて立ち、肩の力が抜け、表情も目の動きも自然になります。オフにすると以前の表示です。|어른이 발바닥을 바닥에 붙이고 서며, 어깨의 힘이 빠지고 표정과 눈빛이 자연스러워집니다. 끄면 이전 모습입니다.|Người lớn đặt cả bàn chân xuống sàn, vai thả lỏng, nét mặt tự nhiên và đôi mắt có hồn. Tắt để xem như trước.|Los adultos apoyan bien los pies, con los hombros relajados, una cara natural y ojos vivos. No: como antes.|Os adultos apoiam bem os pés, com os ombros relaxados, um rosto natural e olhos vivos. Não: como antes.|成年人脚掌平放地面，肩膀放松，表情自然，眼神灵动。关闭后与以前一样。
+Adults stand flat on their feet, with relaxed shoulders and a living face. Off shows them as before. Hair, skin and clothes: see Scene, Detail.|Les adultes posent bien les pieds, épaules détendues, visage vivant. Non : comme avant. Cheveux, peau et vêtements : voir Scène, Niveau de détail.|大人は足の裏を床につけて立ち、肩の力が抜け、表情も生き生きします。オフにすると以前の表示です。髪、肌、服は「シーン」の「細かさ」で切り替えます。|어른이 발바닥을 바닥에 붙이고 서며, 어깨의 힘이 빠지고 표정이 살아납니다. 끄면 이전 모습입니다. 머리카락, 피부, 옷은 장면의 세밀도에서 바꿉니다.|Người lớn đặt cả bàn chân xuống sàn, vai thả lỏng, nét mặt có hồn. Tắt để xem như trước. Tóc, da và quần áo: xem Cảnh, Độ chi tiết.|Los adultos apoyan bien los pies, con los hombros relajados y una cara viva. No: como antes. Pelo, piel y ropa: en Escena, Nivel de detalle.|Os adultos apoiam bem os pés, com os ombros relaxados e um rosto vivo. Não: como antes. Cabelo, pele e roupa: em Cena, Nível de detalhe.|成年人脚掌平放地面，肩膀放松，表情生动。关闭后与以前一样。头发、皮肤和衣服请看“场景”的“精细度”。
 Feeling|Émotion|感情|감정|Cảm xúc|Emoción|Emoção|情绪
 Calm|Calme|穏やか|차분함|Bình thản|Calma|Calma|平静
 Laugh|Rire|大笑い|웃음|Cười lớn|Risa|Risada|大笑
@@ -573,10 +586,36 @@ Keyframes of the time bar|Images clés de la barre de temps|時間バーのキ�
 The face at one moment of the time bar. Moving a slider here ends the feeling at the top.|Le visage à un instant de la barre de temps. Bouger un curseur ici met fin à l’émotion choisie en haut.|時間バーの一瞬の表情です。ここのスライダーを動かすと、上で選んだ感情は終わります。|시간 막대의 한 순간을 위한 표정입니다. 여기 슬라이더를 움직이면 위에서 고른 감정이 끝납니다.|Nét mặt tại một thời điểm trên thanh thời gian. Kéo thanh trượt ở đây thì cảm xúc đã chọn ở trên sẽ kết thúc.|La cara en un momento de la barra de tiempo. Al mover un control aquí termina la emoción elegida arriba.|O rosto em um momento da barra de tempo. Mover um controle aqui encerra a emoção escolhida no topo.|时间条上某一刻的表情。拖动这里的滑块会结束上方选择的情绪。
 How strong|Intensité|強さ|세기|Mức độ|Intensidad|Intensidade|强度
 For grown-ups, also while they move, talk or sing. Press again, and the time bar leads the face.|Pour les adultes, même en mouvement, en parlant ou en chantant. Appuyez encore pour rendre le visage à la chronologie.|大人の顔に表示され、動き・会話・歌の間も続きます。もう一度押すとタイムラインの表情に戻ります。|어른 얼굴에 나타나며 움직이거나 말하거나 노래할 때도 유지됩니다. 다시 누르면 타임라인의 표정으로 돌아갑니다.|Dành cho người lớn, cả khi cử động, nói hoặc hát. Bấm lại để khuôn mặt theo dòng thời gian.|Para adultos, también al moverse, hablar o cantar. Pulsa otra vez y la línea de tiempo guiará la cara.|Para adultos, também ao se mover, falar ou cantar. Toque de novo para a linha do tempo guiar o rosto.|用于成人，动作、说话或唱歌时也会保持。再按一次，表情交还给时间轴。
+Detail|Niveau de détail|細かさ|세밀도|Độ chi tiết|Nivel de detalle|Nível de detalhe|精细度
+Light (detail)|Léger|軽い|가볍게|Nhẹ|Ligero|Leve|轻量
+Detailed|Détaillé|細かい|세밀하게|Chi tiết|Detallado|Detalhado|精细
+Automatic|Automatique|自動|자동|Tự động|Automático|Automático|自动
+Fine hair|Cheveux détaillés|細かい髪|세밀한 머리카락|Tóc chi tiết|Pelo detallado|Cabelo detalhado|精细头发
+Fine brows and lashes|Sourcils et cils détaillés|細かい眉とまつ毛|세밀한 눈썹과 속눈썹|Lông mày và lông mi chi tiết|Cejas y pestañas detalladas|Sobrancelhas e cílios detalhados|精细眉毛和睫毛
+Swinging hair|Cheveux en mouvement|揺れる髪|흔들리는 머리카락|Tóc đung đưa|Pelo con movimiento|Cabelo com movimento|会摆动的头发
+Kimono and long coats hang|Kimono et longs manteaux qui tombent|着物と長いコートが垂れる|기모노와 긴 코트가 늘어짐|Kimono và áo khoác dài rủ xuống|Kimono y abrigos largos con caída|Quimono e casacos longos com caimento|和服和长外套自然垂坠
+Soft body|Corps souple|やわらかな体|부드러운 몸|Cơ thể mềm mại|Cuerpo suave|Corpo macio|柔软的身体
+Quick on every device.|Rapide sur tous les appareils.|どの端末でも速く動きます。|모든 기기에서 빠르게 움직입니다.|Chạy nhanh trên mọi thiết bị.|Rápido en cualquier dispositivo.|Rápido em qualquer aparelho.|在任何设备上都流畅。
+Every hair by itself. Long hair, the kimono and long coats hang and swing. Fine skin and nails. For quick devices.|Chaque cheveu est dessiné. Les cheveux longs, le kimono et les longs manteaux tombent et se balancent. La peau et les ongles sont détaillés. Pour les appareils rapides.|髪を一本ずつ表示します。長い髪、着物、長いコートは垂れて揺れます。肌と爪も細かくなります。速い端末向けです。|머리카락을 한 올씩 보여 줍니다. 긴 머리, 기모노, 긴 코트는 늘어져 흔들립니다. 피부와 손톱도 세밀해집니다. 빠른 기기에 알맞습니다.|Hiện từng sợi tóc. Tóc dài, kimono và áo khoác dài rủ xuống và đung đưa. Da và móng tay cũng chi tiết hơn. Dành cho thiết bị nhanh.|Cada pelo por separado. El pelo largo, el kimono y los abrigos largos caen y se mueven. La piel y las uñas son detalladas. Para dispositivos rápidos.|Cada fio por si. O cabelo longo, o quimono e os casacos longos caem e balançam. A pele e as unhas são detalhadas. Para aparelhos rápidos.|逐根显示头发。长发、和服和长外套会下垂和摆动。皮肤和指甲也更精细。适合较快的设备。
+Automatic chose Detailed for this device.|Le mode automatique a choisi Détaillé pour cet appareil.|自動で、この端末には「細かい」を選びました。|자동으로 이 기기에 ‘세밀하게’를 골랐습니다.|Chế độ tự động đã chọn Chi tiết cho thiết bị này.|El modo automático eligió Detallado para este dispositivo.|O modo automático escolheu Detalhado para este aparelho.|自动模式为此设备选择了“精细”。
+Automatic chose Light for this device.|Le mode automatique a choisi Léger pour cet appareil.|自動で、この端末には「軽い」を選びました。|자동으로 이 기기에 ‘가볍게’를 골랐습니다.|Chế độ tự động đã chọn Nhẹ cho thiết bị này.|El modo automático eligió Ligero para este dispositivo.|O modo automático escolheu Leve para este aparelho.|自动模式为此设备选择了“轻量”。
+Automatic is still finding out how quick this device is.|Le mode automatique mesure la rapidité de cet appareil.|自動で、この端末の速さを調べています。|자동으로 이 기기의 속도를 확인하고 있습니다.|Chế độ tự động đang đo tốc độ của thiết bị này.|El modo automático está midiendo la rapidez de este dispositivo.|O modo automático está medindo a rapidez deste aparelho.|自动模式正在检测此设备的速度。
+Some details could not be loaded. The usual form is shown.|Certains détails n’ont pas pu être chargés. La forme habituelle est affichée.|一部の細かい表示を読み込めませんでした。通常の表示になっています。|일부 세밀한 표시를 불러오지 못했습니다. 기본 모습으로 보여 줍니다.|Không tải được một số chi tiết. Đang hiện dạng thường.|No se pudieron cargar algunos detalles. Se muestra la forma habitual.|Alguns detalhes não puderam ser carregados. A forma habitual é mostrada.|部分细节无法加载，正在显示普通外观。
+Changing the detail…|Changement du niveau de détail…|細かさを切り替え中…|세밀도를 바꾸는 중…|Đang đổi độ chi tiết…|Cambiando el nivel de detalle…|Trocando o nível de detalhe…|正在切换精细度…
+Detail changed.|Niveau de détail changé.|細かさを切り替えました。|세밀도를 바꿨습니다.|Đã đổi độ chi tiết.|Nivel de detalle cambiado.|Nível de detalhe trocado.|精细度已切换。
+Could not change the detail. Please retry.|Changement impossible. Veuillez réessayer.|細かさを切り替えできませんでした。もう一度お試しください。|세밀도를 바꾸지 못했습니다. 다시 시도하세요.|Không đổi được độ chi tiết. Hãy thử lại.|No se pudo cambiar el nivel de detalle. Inténtalo de nuevo.|Não foi possível trocar o nível de detalhe. Tente de novo.|无法切换精细度，请重试。
+People are shown lighter, so that they move smoothly here.|Les personnages sont allégés pour bouger de façon fluide ici.|この端末でなめらかに動くように、軽い表示にしました。|이 기기에서 부드럽게 움직이도록 가볍게 보여 줍니다.|Nhân vật được hiện nhẹ hơn để chuyển động mượt trên máy này.|Las personas se muestran más ligeras para moverse con fluidez aquí.|As pessoas aparecem mais leves para se moverem com fluidez aqui.|为了在此设备上流畅运行，人物已改为轻量显示。
+Detail in the file|Détail dans le fichier|ファイルの細かさ|파일의 세밀도|Độ chi tiết trong tệp|Detalle en el archivo|Detalhe no arquivo|文件的精细度
+Detailed adds about {0} MB, or {1} MB with all fighting moves.|Détaillé ajoute environ {0} Mo, ou {1} Mo avec tous les mouvements de combat.|「細かい」は約 {0} MB、すべての格闘の動き入りでは約 {1} MB 大きくなります。|‘세밀하게’는 약 {0}MB, 모든 격투 동작을 넣으면 약 {1}MB 더 큽니다.|Chi tiết thêm khoảng {0} MB, hoặc {1} MB khi có mọi động tác chiến đấu.|Detallado añade unos {0} MB, o {1} MB con todos los movimientos de lucha.|Detalhado acrescenta cerca de {0} MB, ou {1} MB com todos os golpes de luta.|“精细”会增加约 {0} MB，包含全部格斗动作时约 {1} MB。
 Changing the movement…|Changement du mouvement…|動きを切り替え中…|움직임을 바꾸는 중…|Đang đổi chuyển động…|Cambiando el movimiento…|Trocando o movimento…|正在切换动作…
 Natural movement is on.|Le mouvement naturel est activé.|自然な動きをオンにしました。|자연스러운 움직임을 켰습니다.|Đã bật chuyển động tự nhiên.|Movimiento natural activado.|Movimento natural ativado.|已开启自然动作。
 Natural movement is off.|Le mouvement naturel est désactivé.|自然な動きをオフにしました。|자연스러운 움직임을 껐습니다.|Đã tắt chuyển động tự nhiên.|Movimiento natural desactivado.|Movimento natural desativado.|已关闭自然动作。
 Could not change the movement. Please retry.|Changement impossible. Réessayez.|切り替えできませんでした。もう一度お試しください。|움직임을 바꾸지 못했습니다. 다시 시도하세요.|Không đổi được chuyển động. Hãy thử lại.|No se pudo cambiar el movimiento. Inténtalo de nuevo.|Não foi possível trocar o movimento. Tente de novo.|无法切换动作，请重试。
+Natural proportions|Proportions naturelles|自然なバランス|자연스러운 비율|Tỷ lệ tự nhiên|Proporciones naturales|Proporções naturais|自然比例
+When you move a slider, others follow a little, as in real people. A slider you have moved stays where you put it, until you choose or open another body.|Quand vous déplacez un curseur, d’autres suivent un peu, comme chez de vraies personnes. Un curseur que vous avez déplacé reste où vous l’avez mis, jusqu’à ce que vous choisissiez ou ouvriez un autre corps.|スライダーを動かすと、実際の人のようにほかのスライダーも少し動きます。自分で動かしたスライダーは、別の体型を選ぶか開くまでその位置に残ります。|슬라이더를 움직이면 실제 사람처럼 다른 슬라이더도 조금 따라 움직입니다. 직접 움직인 슬라이더는 다른 체형을 고르거나 열 때까지 그 자리에 있습니다.|Khi bạn kéo một thanh trượt, các thanh khác đổi theo một chút, như ở người thật. Thanh bạn đã kéo sẽ giữ nguyên vị trí cho đến khi bạn chọn hoặc mở một cơ thể khác.|Al mover un control, otros lo siguen un poco, como en las personas reales. El control que ya moviste se queda donde lo pusiste, hasta que elijas o abras otro cuerpo.|Ao mover um controle, outros acompanham um pouco, como em pessoas reais. O controle que você já moveu fica onde você o deixou, até você escolher ou abrir outro corpo.|移动一个滑块时，其他滑块会像真人一样稍微跟着变化。您移动过的滑块会留在原处，直到您选择或打开另一种体型。
+New natural body|Nouveau corps naturel|新しい自然な体型|새로운 자연스러운 체형|Tạo cơ thể tự nhiên mới|Nuevo cuerpo natural|Novo corpo natural|新的自然体型
+Each tap makes another body near this character. Muscle, bust, face and clothes stay as they are.|Chaque appui crée un autre corps proche de ce personnage. Les muscles, la poitrine, le visage et les vêtements ne changent pas.|押すたびに、このキャラクターに近い別の体型になります。筋肉、胸、顔、服はそのままです。|누를 때마다 이 캐릭터와 비슷한 다른 체형을 만듭니다. 근육, 가슴, 얼굴, 옷은 그대로입니다.|Mỗi lần nhấn tạo một cơ thể khác gần với nhân vật này. Cơ bắp, ngực, khuôn mặt và quần áo giữ nguyên.|Cada toque crea otro cuerpo parecido al de este personaje. Los músculos, el pecho, la cara y la ropa no cambian.|Cada toque cria outro corpo próximo ao deste personagem. Músculos, busto, rosto e roupas continuam iguais.|每按一次都会生成与该角色相近的另一种体型。肌肉、胸部、脸和衣服保持不变。
+New body. Undo brings back the previous one.|Nouveau corps. Annuler rétablit le précédent.|新しい体型です。元に戻すで前の体型に戻ります。|새 체형입니다. 실행 취소로 이전 체형으로 돌아갑니다.|Cơ thể mới. Hoàn tác để trở về cơ thể trước.|Cuerpo nuevo. Deshacer recupera el anterior.|Corpo novo. Desfazer traz o anterior de volta.|新体型。撤销可恢复之前的体型。
 On|Oui|オン|켬|Bật|Sí|Sim|开
 Off|Non|オフ|끔|Tắt|No|Não|关
 Extra|Plus fort|強め|강하게|Mạnh hơn|Más|Mais|加强
@@ -653,6 +692,9 @@ Paste the lyrics|Collez les paroles|歌詞を貼り付け|가사 붙여넣기|D�
 Use these words|Utiliser ces paroles|この歌詞を使う|이 가사 사용|Dùng lời này|Usar esta letra|Usar esta letra|使用这些歌词
 Tap when this line starts|Touchez quand cette ligne commence|この行が始まったらタップ|이 줄이 시작될 때 누르기|Chạm khi câu này bắt đầu|Toca cuando empiece esta línea|Toque quando esta linha começar|此行开始时点按
 One line back|Ligne précédente|1行戻る|한 줄 뒤로|Lùi một câu|Una línea atrás|Voltar uma linha|返回一行
+Lyrics and times stay on this device. Save lyrics for a copy.|Les paroles et leur minutage restent ici. Enregistrez-les pour en garder une copie.|歌詞とタイミングはこの端末に残ります。「歌詞を保存」でコピーを作れます。|가사와 시간은 이 기기에 남습니다. 가사 저장으로 복사본을 만드세요.|Lời và thời gian được giữ trên thiết bị này. Chọn Lưu lời để tạo bản sao.|La letra y los tiempos se guardan aquí. Guarda la letra para tener una copia.|A letra e os tempos ficam aqui. Salve a letra para ter uma cópia.|歌词和时间保存在此设备上。点按保存歌词以备份。
+Lyrics and times restored from this device.|Paroles et minutage récupérés sur cet appareil.|この端末から歌詞とタイミングを復元しました。|이 기기에서 가사와 시간을 불러왔습니다.|Đã khôi phục lời và thời gian từ thiết bị này.|Letra y tiempos recuperados de este dispositivo.|Letra e tempos recuperados deste dispositivo.|已从此设备恢复歌词和时间。
+Cannot keep the times on this device. Use Save lyrics.|Impossible de garder le minutage ici. Enregistrez les paroles.|端末に記録できません。「歌詞を保存」を使ってください。|이 기기에 시간을 보관할 수 없습니다. 가사 저장을 누르세요.|Không thể giữ thời gian trên thiết bị này. Hãy chọn Lưu lời.|No se pueden guardar los tiempos aquí. Usa Guardar letra.|Não foi possível guardar os tempos aqui. Use Salvar letra.|无法在此设备保存时间。请点按保存歌词。
 Tap the button at the start of each line.|Touchez le bouton au début de chaque ligne.|各行の始まりでボタンをタップします。|각 줄이 시작될 때 버튼을 누르세요.|Chạm nút khi mỗi câu bắt đầu.|Toca el botón al empezar cada línea.|Toque no botão no início de cada linha.|每行开始时点按按钮。
 The lips follow your words.|Les lèvres suivent vos paroles.|唇が歌詞に合わせて動きます。|입술이 가사를 따라 움직입니다.|Môi chuyển động theo lời của bạn.|Los labios siguen tu letra.|Os lábios seguem sua letra.|嘴唇跟随您的歌词。
 Your words have their times. Save them to use them again.|Vos paroles sont calées. Enregistrez-les pour les réutiliser.|歌詞のタイミングが決まりました。保存すると次も使えます。|가사 시간이 정해졌습니다. 저장하면 다시 쓸 수 있습니다.|Lời đã khớp thời gian. Hãy lưu để dùng lại.|Tu letra ya tiene sus tiempos. Guárdala para usarla otra vez.|Sua letra já tem os tempos. Salve para usar de novo.|歌词已有时间。保存后可再次使用。
@@ -817,6 +859,7 @@ const patterns=[
  [/^Keyframe saved at ([\d.]+) s\.$/,'Keyframe saved at {0} s.'],
  [/^Loaded (\d+) keyframes\.$/,'Loaded {0} keyframes.'],
  [/^Video saved · (.+)$/,'Video saved · {0}'],
+ [/^Detailed adds about (.+) MB, or (.+) MB with all fighting moves\.$/,'Detailed adds about {0} MB, or {1} MB with all fighting moves.'],
  [/^3D file saved · (.+)$/,'3D file saved · {0}'],
  [/^BVH, GLB, glTF, VRMA and FBX files with one person, up to (\d+) MB\. The first 2 minutes are used\.$/,'BVH, GLB, glTF, VRMA and FBX files with one person, up to {0} MB. The first 2 minutes are used.'],
  [/^Reading (.+)…$/,'Reading {0}…'],

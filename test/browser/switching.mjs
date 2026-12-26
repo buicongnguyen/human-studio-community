@@ -76,7 +76,8 @@ const pick=(p,t)=>p.click(`#cast button:has-text("${t}")`),body=(p,t)=>p.click(`
  await p.unroute('**/m01.clay');await step(p,'Body');await body(p,'White Clay');await settled(p);check('and works on the next try',(await project(p))==='m01 white-clay');await p.context().close()}
 {const p=await fresh();await p.goto(URL0+'#a06');await loaded(p);
  // A06 is chosen again while Compare still waits for A08.
- const go=await hold(p,'**/c08.glb');await p.click('#compare');await p.waitForTimeout(150);await step(p,'Body');await body(p,'White Clay');await p.waitForFunction(()=>document.getElementById('status').textContent==='Body changed.');go();await p.waitForTimeout(700);
+ const go=await hold(p,'**/c08.glb');await p.click('#compare');await p.waitForTimeout(150);await step(p,'Body');await body(p,'White Clay');await p.waitForFunction(()=>document.getElementById('status').textContent==='Body changed.');
+ check('cancelled Compare unlocks before the late request returns',await p.evaluate(()=>!document.querySelector('[aria-busy=true]')));go();await p.waitForTimeout(700);
  check('nothing stays busy after a cancelled Compare',await p.evaluate(()=>!document.querySelector('[aria-busy=true]')));await p.context().close()}
 {const p=await fresh();await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('blocked')};Storage.prototype.getItem=()=>{throw Error('blocked')}});await p.goto(URL0+'#a06');await loaded(p);
  await step(p,'Body');await body(p,'White Clay');await settled(p);await p.waitForTimeout(100);

@@ -7,6 +7,7 @@
 import * as T from 'three';
 import {reach} from './arms.js';
 import {palm,hold,rotate} from './duet.js';
+import {bodyWeights} from './weights.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),RAD=Math.PI/180,UP=V(0,1,0),ease=T.MathUtils.smoothstep;
 /** Goes up between the first two moments and down between the last two. */
 export const during=(t,[a,b,c,d])=>a===b?1:ease(t,a,b)*(1-ease(t,c,d));
@@ -67,7 +68,7 @@ function surface(a){
  const top=map.places.get('Neck').y;
  a.model.traverse(mesh=>{
   if(!mesh.isSkinnedMesh||!mesh.visible||NOT.test(mesh.name))return;
-  const {position:p,skinIndex,skinWeight}=mesh.geometry.attributes,ix=mesh.geometry.index,hair=/hair/.test(mesh.name),names=mesh.skeleton.bones.map(b=>TORSO.test(b.name));
+  mesh=mesh.plain??mesh;const {position:p}=mesh.geometry.attributes,{skinIndex,skinWeight}=bodyWeights(mesh.geometry),ix=mesh.geometry.index,hair=/hair/.test(mesh.name),names=mesh.skeleton.bones.map(b=>TORSO.test(b.name));
   const count=ix?ix.count:p.count,mine=new Uint8Array(p.count),seen=new Set(),corner=n=>V().fromBufferAttribute(p,n);
   for(let i=0;i<p.count;i++){let w=0;for(let k=0;k<4;k++)if(names[skinIndex.getComponent(i,k)])w+=skinWeight.getComponent(i,k);mine[i]=hair?p.getY(i)<top&&p.getZ(i)<0:w>.5}
   for(let t=0;t<count;t+=3){
@@ -151,9 +152,9 @@ function further(a,on,way,length){
 }
 const carry=new T.Matrix4(),base=new T.Vector3(),part=new T.Vector3();
 // Where a place is in the scene, from the joints as they stand now. The mesh itself learns that only when a picture
-// is drawn.
+// is drawn, and so do the joints of what swings and hangs, see LateBone. So here everything goes with the body alone.
 function where({mesh,at,w},out){
- out.set(0,0,0);const {skinIndex,skinWeight}=mesh.geometry.attributes,{bones,boneInverses}=mesh.skeleton;
+ out.set(0,0,0);const {skinIndex,skinWeight}=bodyWeights(mesh.geometry),{bones,boneInverses}=mesh.skeleton;
  at.forEach((i,n)=>{
   if(!w[n])return;
   T.Mesh.prototype.getVertexAttribute.call(mesh,'position',i,base).applyMatrix4(mesh.bindMatrix);
@@ -163,7 +164,7 @@ function where({mesh,at,w},out){
 }
 /** A place on the skin or the clothes as it is now: the point, and the way out. */
 export function spot(a,on){
- const s=look(a,on),{mesh}=s,i=s.at[s.w.indexOf(Math.max(...s.w))],out=V(),{skinIndex,skinWeight}=mesh.geometry.attributes;
+ const s=look(a,on),{mesh}=s,i=s.at[s.w.indexOf(Math.max(...s.w))],out=V(),{skinIndex,skinWeight}=bodyWeights(mesh.geometry);
  for(let k=0;k<4;k++){const w=skinWeight.getComponent(i,k),b=skinIndex.getComponent(i,k);if(w)out.addScaledVector(part.copy(s.out).transformDirection(carry.multiplyMatrices(mesh.skeleton.bones[b].matrixWorld,mesh.skeleton.boneInverses[b])),w)}
  return {point:where(s,V()),out:out.normalize()};
 }

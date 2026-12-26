@@ -3,7 +3,7 @@
 """How web/gnm.face is made, the natural face of the grown-ups.
 
 Its movements come from GNM Head v4 (Generative aNthropometric Model), Copyright 2026 Google LLC, Apache License 2.0,
-https://github.com/google/GNM. The licence text is web/GNM-LICENSE.txt. We take no skin and no points of GNM, only how far each place
+https://github.com/google/GNM. The licence text is web/GNM-LICENSE.txt. Here we take no skin and no points of GNM, only how far each place
 of a face goes, carry it over to the heads of the Studio and mix it into our own channels. So web/gnm.face is a changed work.
 
 Everybody can make it again. Needed: Node, Python with numpy and scipy, and in one work folder
@@ -14,6 +14,7 @@ Then
     python tools/face/whole.py <work folder>       the whole expressions of GNM; needs its package and tensorflow
     python tools/face/carry.py <work folder>       this file: carried.npz, every movement on our 4420 points, in metres
     python tools/face/mix.py <work folder>         web/gnm.face and test/data/happy.json
+The teeth and gums have a file of their own, web/gnm.teeth: see teeth.py. It needs only whole.py before it.
 """
 import json,sys,re,numpy as np
 from pathlib import Path

@@ -17,7 +17,7 @@ globalThis.fetch=async from=>{
  const edit=page.change.get(name),data=readFileSync(new URL('../web/'+name,import.meta.url));
  return edit?edit(data):new Response(data);
 };
-globalThis.createImageBitmap=async()=>{page.images++;let open=true;return {width:2,height:2,close(){if(open)page.images--;open=false}}};
+globalThis.createImageBitmap=async()=>{page.images++;let open=true;return {width:2,height:2,close(){if(open)page.images--;open=false;this.width=this.height=0}}};
 // The jersey is drawn on a canvas. Its strokes do not matter here.
 globalThis.document??={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
 export const {dressed}=await import('../src/wardrobe.js');

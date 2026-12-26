@@ -161,6 +161,7 @@ export const clay=(src,style,human)=>wear(src,style,human,'clay',(actor,data,kit
  };
  const fit=actor.fit;
  let last;
+ const {moveParts}=actor;if(moveParts)actor.moveParts=(...all)=>{moveParts(...all);last=undefined}; // Fine hair moves the skin later.
  actor.fit=profile=>{
   const key=JSON.stringify([profile,actor.portrait]);
   if(key===last)return;

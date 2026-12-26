@@ -68,6 +68,12 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 - **Feeling:** press Calm, Smile, Laugh, Surprise, Sad, Angry, Disgust or Wink, and choose how strong it is. The feeling stays while the character moves, talks or sings.
 - **Timeline:** or set your own smile, blink and head turn, moment by moment.
 
+## Detail
+
+**Scene → Detail** lets you choose Light, Detailed or Automatic. Automatic starts with Light on phones. Detailed adds finer hair, brows, lashes, skin and nails, plus movement for long hair and some clothes. Turn individual effects off if a scene slows down. Choose the level for saved models separately.
+
+In **Body**, Natural proportions links related sliders. Try **New natural body** and use Undo to go back. **Show original** is only a preview: saved builds, projects, GLB and VRM files keep your edits.
+
 ## A face from a photo
 
 [Face Fit](https://buicongnguyen.github.io/human-studio-community/fit.html) shapes the face of A06 to match one person. Give it a front portrait, a short video or the camera. You can also paste a picture, drop a file, or use a link to a picture. **Use in Studio** then takes the face into the editor.
@@ -131,6 +137,8 @@ Choose a move under **Motion → Two people**, and a second person appears. **Pa
 ## Talking and singing
 
 Select **Play song** on the opening screen to hear A06 sing *Good Morning, Little Village*. [Your own song](https://buicongnguyen.github.io/human-studio-community/#sing) works too: add its lyrics, and the lips follow the words. Without lyrics, the mouth listens to the sound and makes an estimate. The faces of the adults move with shapes adapted from [GNM Head](https://github.com/google/GNM), the open face model of Google, so a smile lifts the cheeks and the lips close for an m, a b or a p. A character can sing and dance at the same time. Your song stays on your device.
+
+When you tap lyric times for a local song, the words and times stay in this browser. Open the same audio file to reuse them. **Save lyrics** keeps a separate copy. The project does not include your recording or lyrics.
 
 ## Family Story
 

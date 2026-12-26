@@ -17,6 +17,7 @@ export const groups={
 };
 export const fields=Object.values(groups).join(' ').split(' ');
 import {choices} from './choices.js';
+import {naturalPanel} from './natural-panel.js';
 import {codes,row,catalog} from './catalog.js';
 export {codes};
 const extra=['pectoral','dorsi','vShape'];
@@ -443,6 +444,7 @@ export function editor(redraw){
  const support=choices($('support'),key=>update({...profiles[index],support:Number(key)}));
  support.fill([['0','Natural'],['1','Sports bra fit']]);
  const picker=choices($('buildPreset'),name=>update(choose(shapes[name],profiles[index])));
+ const natural=naturalPanel({id:()=>codes[index],shape:()=>profiles[index],still:()=>[...inputs.keys()].filter(k=>inputs.get(k).disabled),apply:update});
  let shapes,allowed;
  function configure(){
    shapes=presets(codes[index]);
@@ -460,11 +462,12 @@ export function editor(redraw){
    picker.value=Object.keys(shapes).find(name=>allowed.every(k=>k==='support'||(shapes[name][k]||0)===(data[k]||0)));
    for(const [k,input] of inputs){input.value=data[k]||0;input.nextElementSibling.textContent=input.value+'%'}
    inputs.get('height').nextElementSibling.textContent=Math.round(catalog[index].height*(1+(data.height||0)*.00075))+' cm';
-   $('undoBody').disabled=!history.length;
+   $('undoBody').disabled=!history.length;natural.show(data,history.length);
    $('beforeBody').setAttribute('aria-pressed',before);$('beforeBody').textContent=before?'Show edits':'Show original';
  };
  const commit=()=>{
    try{localStorage.setItem('body62-'+codes[index],JSON.stringify(profiles[index]))}catch{$('status').textContent='Cannot save on this device. Changes last until you close the page.'}
+   natural.keep();
  };
  function update(next){
    baseline=null; // A slider released where it started sends no change event.
@@ -478,7 +481,7 @@ export function editor(redraw){
    const input=label.querySelector('input');input.id='fit-'+k;
    input.max=maxFor(k);
    input.oninput=()=>{
-     baseline??=profiles[index];before=false;profiles[index]=clean({...profiles[index],[k]:+input.value});
+     baseline??=profiles[index];before=false;profiles[index]=clean(natural.slide(profiles[index],k,+input.value));
      show();cancelAnimationFrame(job);job=requestAnimationFrame(redraw);
    };
    input.onchange=()=>{if(baseline){const v=profiles[index];profiles[index]=baseline;baseline=null;update(v)}};
@@ -497,7 +500,7 @@ export function editor(redraw){
  parts.value='Build';
  $('exportBuild').onclick=()=>{
    const link=document.createElement('a');
-   const shape=before?{}:profiles[index];
+   const shape=profiles[index];
    const blob=new Blob([JSON.stringify({format:'hs-body/1',shape})],{type:'application/json'});
    link.href=URL.createObjectURL(blob);
    link.download=codes[index]+'-build.json';link.click();
@@ -527,5 +530,5 @@ export function editor(redraw){
  configure();show();
  // Some sliders do nothing useful under a hard shell. They keep their values.
  const limit=list=>{for(const [k,input] of inputs)input.disabled=list.includes(k)};
- return {limit,apply:update,select(i){index=i;configure();history.length=0;baseline=null;before=false;show()},get(i){return before&&i===index?{}:profiles[i]}};
+ return {limit,apply:update,select(i){index=i;configure();history.length=0;baseline=null;before=false;show()},endPreview(){if(before){before=false;show();redraw()}},edited(i){return profiles[i]},get(i){return before&&i===index?{}:profiles[i]}};
 }

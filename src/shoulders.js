@@ -7,6 +7,7 @@
 import * as T from 'three';
 import {skinHelpers} from './skin-helpers.js';
 import {reach} from './arms.js';
+import {asMade,asWorn,change,isKnown} from './weights.js';
 
 const DEEP=.006,{smoothstep:ramp,clamp}=T.MathUtils,arm=/^(Left|Right)Arm(Joint|Root|Twist)?$/,SIDES=['Left','Right'],R=Math.PI/180;
 /** The part of the arm's share that stays. `out` is how far outside the joint a point lies, `up` how far above it, in metres for someone of 1.7 m. */
@@ -43,19 +44,49 @@ export function under(cloths,p,own,size=1){
  }
  const far=Math.sqrt(best)/size;return {loose:own+(loose-own)*(1-ramp(far,.02,.04)),far};
 }
+/** The part of a garment around the neck: its faces there, and the edges where it ends. Points in one place are one point. */
+export function collarOf(places,faces,neck,far){
+ const near=[],balls=[],ends=new Map(),key=i=>[0,1,2].map(k=>Math.round(places[3*i+k]*1e5)).join();
+ for(let t=0;t<faces.length;t+=3){
+  const i=[faces[t],faces[t+1],faces[t+2]];if(i.some(j=>Math.hypot(...neck.map((c,k)=>places[3*j+k]-c))>far))continue;near.push(...i);
+  // A ball around each triangle: most of them are too far away from a point of the skin.
+  const mid=[0,1,2].map(k=>(places[3*i[0]+k]+places[3*i[1]+k]+places[3*i[2]+k])/3);balls.push(...mid,1e-6+Math.max(...i.map(j=>Math.hypot(...mid.map((m,k)=>places[3*j+k]-m)))));
+  i.forEach((a,k)=>{const b=i[(k+1)%3],one=key(a),two=key(b),id=one<two?one+'|'+two:two+'|'+one;ends.set(id,ends.has(id)?null:[a,b])});
+ }
+ return {places,near,balls,high:near.reduce((h,i)=>Math.max(h,places[3*i+1]),-Infinity),rim:[...ends.values()].filter(Boolean).flatMap(([a,b])=>[0,1,2,3,4,5].map(k=>k<3?places[3*a+k]:places[3*b+k-3]-places[3*a+k-3]))};
+}
+/** The skin below a collar and right beside its edge goes along with the cloth. With joints of its own it came out over the collar when a
+ *  shoulder rose. Head and body meet there, and both get the same by their place alone. `cloths` come from collarOf(), with `bone` and
+ *  `share` in the joints of the skin. */
+export function cling(places,bone,share,cloths,neck,size=1){
+ const p=new T.Vector3(),most=(.035*size)**2;let changed=0;
+ for(let i=0;i<places.length/3;i++){
+  p.fromArray(places,3*i);const far=Math.hypot(p.x-neck[0],p.y-neck[1],p.z-neck[2])/size;if(far>.2)continue;
+  let best=most,on=null,rim=1;const mix=new Map(),add=(b,s)=>{if(s)mix.set(b,(mix.get(b)||0)+s)};
+  for(const c of cloths)if(p.y<c.high+.035*size)for(let t=0,q=c.places;t<c.near.length;t+=3){
+   const b=c.balls,a=4*t/3,x=b[a]-p.x,y=b[a+1]-p.y,z=b[a+2]-p.z,reach=b[a+3]+Math.sqrt(best);if(x*x+y*y+z*z>reach*reach)continue;
+   for(let k=0;k<3;k++)corner[k].fromArray(q,3*c.near[t+k]);flat.set(...corner).closestPointToPoint(p,spot);const d=spot.distanceToSquared(p);if(d<best&&flat.getBarycoord(spot,part)){best=d;on={c,t,w:part.toArray()}}
+  }
+  if(!on)continue;
+  for(let e=0,r=on.c.rim;e<r.length;e+=6){
+   const x=p.x-r[e],y=p.y-r[e+1],z=p.z-r[e+2],a=r[e+3],b=r[e+4],c=r[e+5],f=clamp((x*a+y*b+z*c)/(a*a+b*b+c*c||1),0,1);rim=Math.min(rim,(x-f*a)**2+(y-f*b)**2+(z-f*c)**2)
+  }
+  const k=Math.max(ramp(Math.sqrt(Math.max(0,rim-best))/size,0,.015),1-ramp(Math.sqrt(best)/size,.012,.035))*(1-ramp(far,.15,.2));if(!k)continue;
+  for(let n=4*i;n<4*i+4;n++)add(bone[n],(1-k)*share[n]);
+  on.w.forEach((w,c)=>{const j=4*on.c.near[on.t+c];for(let n=j;n<j+4;n++)add(on.c.bone[n],k*w*on.c.share[n])});
+  const four=[...mix].sort((a,b)=>b[1]-a[1]).slice(0,4),sum=four.reduce((s,[,w])=>s+w,0);for(let n=0;n<4;n++){bone[4*i+n]=four[n]?.[0]??0;share[4*i+n]=(four[n]?.[1]??0)/sum}changed++;
+ }
+ return changed;
+}
 const corner=[0,1,2].map(()=>new T.Vector3()),flat=new T.Triangle(),spot=new T.Vector3(),part=new T.Vector3();
-const changed=new WeakMap();
-/** The joints and weights that a mesh came with. The body under the clothes borrows them, and gets the rule by its own place. */
-export const firstWeights=geometry=>changed.get(geometry)?.first??geometry.attributes;
-const wear=(g,{skinIndex,skinWeight})=>{if(g.attributes.skinWeight!==skinWeight){g.setAttribute('skinIndex',skinIndex);g.setAttribute('skinWeight',skinWeight)}};
 
 export function shoulders(actor){
  const {model}=actor,body=model.getObjectByName('mesh_body');if(!body)return;
  const {bones,boneInverses}=body.skeleton,names=bones.map(b=>b.name),at=n=>new T.Matrix4().copy(boneInverses[names.indexOf(n)]).invert().elements.slice(12,15);
- let size,sides;const done=new WeakSet(),v=new T.Vector3(),p3=new T.Vector3(),cloths={Left:[],Right:[]},sunk=[],skin=/^mesh_(body|under-)/;
+ let size,sides;const done=new WeakSet(),v=new T.Vector3(),p3=new T.Vector3(),cloths={Left:[],Right:[]},collars=[],sunk=[],skin=/^mesh_(body|under-)/,last=o=>skin.test(o.name)||o.name==='mesh_head';
  const along=(s,p)=>{const [a,b]=[sides[s].at,sides[s].elbow],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);return ((p.x-a[0])*(b[0]-a[0])+(p.y-a[1])*(b[1]-a[1])+(p.z-a[2])*(b[2]-a[2]))/L};
  // The tailor and the body sliders measure the clothes as they came.
- const open=()=>{for(const o of model.children){const own=changed.get(o.geometry);if(own)wear(o.geometry,own.first)}dip(false)};
+ const open=()=>{asMade(model);dip(false)};
  const dip=on=>{
   const {position:p,normal:n}=body.geometry.attributes;let some=false;
   for(const s of sunk){
@@ -88,20 +119,22 @@ export function shoulders(actor){
  const tend=()=>{
   sides=null;
   // The clothes first: the skin under them looks at them.
-  for(const o of [...model.children].sort((a,b)=>skin.test(a.name)-skin.test(b.name))){
-   const known=changed.get(o.geometry);if(known){wear(o.geometry,known.now);continue}
-   if(!o.isSkinnedMesh||done.has(o.geometry)||/^mesh_(hair|brows|lashes|teeth|tongue|eyes|cornea|sneakers|glasses)/.test(o.name))continue;
+  for(const o of [...model.children].sort((a,b)=>last(a)-last(b))){
+   if(!o.isSkinnedMesh||done.has(o.geometry)||isKnown(o.geometry)||/^mesh_(hair|brows|lashes|teeth|tongue|eyes|cornea|sneakers|glasses)/.test(o.name))continue;
    const g=o.geometry,{position,skinIndex,skinWeight}=g.attributes;done.add(g);if(!position||!skinIndex||!skinWeight)continue;
    const own=o.skeleton.bones.map(b=>b.name),n=position.count,places=new Float32Array(3*n),index=new Uint16Array(4*n),weight=new Float32Array(4*n);
    for(let i=0;i<n;i++){v.fromBufferAttribute(position,i).applyMatrix4(o.bindMatrix).toArray(places,3*i);for(let k=0;k<4;k++){index[4*i+k]=skinIndex.getComponent(i,k);weight[4*i+k]=skinWeight.getComponent(i,k)}}
    // The joints are where the body sliders have them now, like the points.
    if(!sides){size=(at('Head')[1]-Math.min(at('LeftToeBase')[1],at('RightToeBase')[1]))/1.5;sides={};for(const s of SIDES){const j=at(s+'Arm');sides[s]={at:j,elbow:at(s+'ForeArm'),way:Math.sign(j[0])}}}
    for(const s of SIDES)sides[s].to=own.indexOf(s+'Shoulder');if(SIDES.some(s=>sides[s].to<0))continue;
-   const next=reweigh(places,index,weight,own,sides,size,each(o,places));if(!next)continue;
-   const now={skinIndex:new T.BufferAttribute(next.bone,4),skinWeight:new T.BufferAttribute(next.share,4)};changed.set(g,{first:{skinIndex,skinWeight},now});wear(g,now);
+   let next=reweigh(places,index,weight,own,sides,size,each(o,places));const now=next||{bone:index,share:weight},neck=at('Neck');
+   if(!last(o)){const to=own.map(n=>names.indexOf(n)),c=collarOf(places,g.index.array,neck,.3*size);if(c.near.length&&!to.includes(-1))collars.push({...c,bone:now.bone.map(b=>to[b]),share:now.share})}
+   else if(o===body||o.name==='mesh_head'){if(cling(places,now.bone,now.share,collars,neck,size))next=now}
+   if(!next)continue;
+   change(g,{skinIndex:new T.BufferAttribute(next.bone,4),skinWeight:new T.BufferAttribute(next.share,4)},true);
   }
  };
- const fit=()=>{tend();dip(true)};
+ const fit=()=>{asWorn(model);tend();dip(true)};
  const joint=n=>actor.joints.get(n)[0],place=(b,out)=>out.setFromMatrixPosition(b.matrixWorld),helpers=skinHelpers(actor),still={},q=new T.Quaternion(),p=new T.Quaternion(),turn=new T.Quaternion();
  {// Up and the way of each collarbone at rest, seen from the chest.
   const up=new T.Vector3(...at('Neck')).sub(new T.Vector3(...at('Spine2'))).setX(0).normalize(),chest=new T.Matrix4().copy(boneInverses[names.indexOf('Spine2')]);still.up=up.set(0,1,0).transformDirection(chest);

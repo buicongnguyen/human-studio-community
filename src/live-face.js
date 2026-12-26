@@ -8,10 +8,12 @@ import * as T from 'three';
 import {CREDIT} from './gnm.js';
 import {liveEyes,lidsFit,lidsFor,eyeball,seedOf,WAYS} from './live-eyes.js';
 import {liveMouth} from './live-mouth.js';
+import {gnmTeeth,remember} from './gnm-teeth.js';
 import {SAID,WIDE,living} from './mouth.js';
 import {hold,bar,astonished,feel,FEELINGS} from './feelings.js';
-import {TONGUE,STICK,PLACE,corners,spoken,visemes,lies,BEHIND} from './live-speech.js';
+import {TONGUE,STICK,PLACE,corners,spoken,visemes,lies,rounded,BEHIND} from './live-speech.js';
 import {APART} from './face-shape.js';
+import {depthsOf,turnedOut,keptOut} from './mouth-lining.js';
 const {smoothstep:ramp,clamp}=T.MathUtils,SIDES=['Left','Right'];
 
 /** Hairs of the brows go with the skin they stand on: the mean of the three nearest points of the head. `far` says how near the nearest is. */
@@ -88,7 +90,7 @@ export const grown=m=>1-(1-Math.min(1,m/.78))**1.8+.5*Math.max(0,m-.78);
 /** What else a face does. `w` are the weights by name, `out` gets the changed ones and `extra` what comes on top. `told`: how much
  *  of the smile only belongs to a sound. */
 export function alive(w,out={},extra={},told=0){
- const v=n=>w[n]||0,open=v('jawOpen'),round=clamp(v('mouthPucker')+v('mouthFunnel'),0,1),shut=ramp(v('mouthPress'),0,.3),sad=(v('mouthFrownLeft')+v('mouthFrownRight'))/2,full=m=>grown(m)*(1-.45*round);let smile=0,glad=0,wish=0;
+ const v=n=>w[n]||0,open=v('jawOpen'),round=rounded(v('mouthPucker'),v('mouthFunnel')),shut=ramp(v('mouthPress'),0,.3),sad=(v('mouthFrownLeft')+v('mouthFrownRight'))/2,full=m=>grown(m)*(1-.45*round);let smile=0,glad=0,wish=0;
  // The full smile is "happy" of GNM as it is, and a smaller one is a smaller "happy", as in people. The channel mouthSmile has what is
  // left of it without the numbers here: dimples .3, lids .5, lips 1, upper lip .2, jaw .06 (WITH_SMILE in tools/face/mix.py).
  for(const s of SIDES){
@@ -98,7 +100,7 @@ export function alive(w,out={},extra={},told=0){
  }
  // Up to a third the lips stay closed, which looks friendly and leaves them to speech. Then they part and show the upper teeth, but never
  // while they close for m, b and p or the lower lip goes to the teeth for f. The chin goes down with the smile from the start.
- const bite=ramp(v('mouthRaise'),.1,.5),free=glad*(1-round)*(1-shut)*(1-bite),apart=ramp(wish,.23,.47),part=free*apart;out.mouthOpenLips=Math.min(1,v('mouthOpenLips')+part);out.mouthUpperUp=Math.min(1,v('mouthUpperUp')+.2*part);
+ const bite=ramp(v('mouthRaise'),.1,.5),free=glad*(1-round)*(1-shut)*(1-bite),apart=ramp(wish,.23,.47),part=free*apart;out.mouthOpenLips=Math.min(1,v('mouthOpenLips')+part);out.mouthUpperUp=Math.min(Math.max(1,v('mouthUpperUp')),v('mouthUpperUp')+.2*part);
  // In a small smile, in sorrow and for m, b and p the lips meet.
  const meet=(1-apart)*(1-ramp(open+v('mouthOpenLips')+v('mouthUpperUp')+v('mouthLowerDown'),0,.15))*(1-round)*(1-ramp(v('mouthRaise'),.1,.35));extra.mouthSeal=Math.max(ramp(Math.max(smile,sad),.03,.2)*meet,shut);
  out.jawOpen=open*(1-.12*smile)+.06*free*(1-open);extra.mouthClose=.06*free*meet;
@@ -111,6 +113,7 @@ export function alive(w,out={},extra={},told=0){
 export const ROOM={head:47,teeth:31,tongue:33,brows:39,lashes:41};
 const empty=new WeakSet(),vacant=list=>list.findIndex(a=>empty.has(a));
 export function room({model}){
+ remember(model.getObjectByName('mesh_head'));
  for(const o of model.children){
   const {position,normal}=o.morphTargetDictionary&&o.geometry.morphAttributes||{},most=ROOM[o.name.match(/^mesh_([a-z]+)/)?.[1]];if(!position||!most)continue;
   const none=new T.BufferAttribute(new Float32Array(3*o.geometry.attributes.position.count),3);empty.add(none);
@@ -144,7 +147,7 @@ export function liveFace(actor,{src,data,shape:profile={}}){
  const place=g.attributes.position,at=place.array,light=g.attributes.normal,index=g.index.array,globes=['mesh_cornea','mesh_eyes'].map(n=>model.getObjectByName(n)?.geometry).filter(Boolean),balls=globes[0]?.attributes.position.array;
  // The calm face, with what is better in GNM: the lips meet and the eyes look straight ahead, with lids that fit. The Studio makes the
  // calm face anew after each change of a slider, so this is done again each time.
- const close=movement('lipsClosed'),edges=EDGES.map(list=>data.spots(list,count)),iris=globes.at(-1),pupil=iris&&pupils(iris.attributes.position.array,iris.attributes.uv,iris.index.array),looks=SIDES.map(s=>WAYS.map(k=>fresh['eyeLook'+k+s].slice())),turn=new T.Matrix3(),spot=new T.Vector3(),done=new Float32Array(at.length);let made=-1;
+ const close=movement('lipsClosed'),edges=EDGES.map(list=>data.spots(list,count)),iris=globes.at(-1),pupil=iris&&pupils(iris.attributes.position.array,iris.attributes.uv,iris.index.array),looks=SIDES.map(s=>WAYS.map(k=>fresh['eyeLook'+k+s].slice())),turn=new T.Matrix3(),spot=new T.Vector3(),done=new Float32Array(at.length),deep=depthsOf(g);let made=-1;
  const settle=()=>{
   if(place.version===made)return;if(made>=0&&at.every((v,i)=>v===done[i])){made=place.version;return}
   const k=closing(at,size,edges),before=at.slice();for(let i=0;i<at.length;i++)at[i]+=k*close[i];
@@ -154,7 +157,7 @@ export function liveFace(actor,{src,data,shape:profile={}}){
    turn.setFromMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(down*Math.PI/180,left*Math.PI/180,0,'YXZ')));
    for(const {attributes:{position:p,normal:n}} of globes)for(let i=0;i<p.count;i++)if(p.array[3*i]>0===!s){spot.fromArray(p.array,3*i);for(let c=0;c<3;c++)spot.setComponent(c,spot.getComponent(c)-middle[c]);spot.applyMatrix3(turn);for(let c=0;c<3;c++)p.array[3*i+c]=spot.getComponent(c)+middle[c];spot.fromBufferAttribute(n,i).applyMatrix3(turn);n.setXYZ(i,spot.x,spot.y,spot.z)}
   });
-  const bent=turned(before,light.array,index)(at.map((v,i)=>v-before[i]));for(let i=0;i<bent.length;i++)light.array[i]+=bent[i];
+  const bent=turned(before,light.array,index)(at.map((v,i)=>v-before[i]));for(let i=0;i<bent.length;i++)light.array[i]+=bent[i];turnedOut(light.array,deep);
   for(const {attributes:{position:p,normal:n}} of globes)p.needsUpdate=n.needsUpdate=true;place.needsUpdate=light.needsUpdate=true;made=place.version;done.set(at);
  };
  settle();
@@ -181,23 +184,24 @@ export function liveFace(actor,{src,data,shape:profile={}}){
    const blink=blinks.find(b=>b.n===n),own=blink&&lash?morphAttributes.position[o.morphTargetDictionary[n]]:null,make=own?()=>{const more=lash.base(blink.more);return own.array.map((v,k)=>v+more[k])}:()=>go(fresh[n]),a=make();blink?.hairs.push([a,make,o.geometry]);if(o.morphTargetDictionary[n]!=null)replace(o,n,a);else if(a.some(v=>Math.abs(v)>5e-5))add(o,n,a)
   }
  }
- const mouth=liveMouth(actor,head,{add,replace,size});
+ const row=gnmTeeth(actor,head,data.teeth);if(row)room(actor);
+ const mouth=liveMouth(actor,head,{add,replace,size,row});
  // The light must see the shapes too, or a fold stays flat.
- {const bend=turned(at,light.array,index);g.morphAttributes.normal=shapes.map(s=>new T.BufferAttribute(bend(s.array),3))}
+ {const bend=turned(at,light.array,index);g.morphAttributes.normal=shapes.map(s=>new T.BufferAttribute(keptOut(bend(s.array),deep),3))}
  // The shapes are in a picture on the graphics card. It is made anew.
  const parts=model.children.filter(o=>o.morphTargetDictionary&&o.geometry);for(const o of parts)o.geometry.dispose();
  // ---- What the face does in each pose. The weights of the last one are kept: somebody may move only the joints after it.
- const names=[...new Set([...Object.keys(slots),...added])],own=[...added],last=new Float32Array(names.length),w={},extra={},spots=names.map(n=>parts.flatMap(o=>{const i=o.morphTargetDictionary[n];return i==null?[]:[[o.morphTargetInfluences,i,n!=='jawOpen'?0:o.name==='mesh_teeth'?1:o.name==='mesh_tongue'?2:0]]}));
- const where=new Map(names.map((n,k)=>[n,spots[k]])),weights=head.morphTargetInfluences;let out={},drop=1,low=0;
+ const names=[...new Set([...Object.keys(slots),...added])],own=[...added],last=new Float32Array(names.length),w={},extra={},spots=names.map(n=>parts.flatMap(o=>{const i=o.morphTargetDictionary[n];return i==null?[]:[[o.morphTargetInfluences,i,n!=='jawOpen'?0:o.name==='mesh_teeth'&&!row?1:o.name==='mesh_tongue'?2:0]]}));
+ const where=new Map(names.map((n,k)=>[n,spots[k]])),weights=head.morphTargetInfluences;let out={},drop=1,low=0,frown=0;
  const look=liveEyes(actor,head,seedOf(src),(n,v)=>{for(const [a,i] of where.get(n))a[i]=v},n=>weights[slots[n]]);
- const show=()=>{for(let k=0;k<names.length;k++){const v=last[k];for(const [a,i,kind] of spots[k])a[i]=kind===1?v*drop:kind===2?low:v}mouth?.pose();look.lids()};
+ const show=()=>{for(let k=0;k<names.length;k++){const v=last[k];for(const [a,i,kind] of spots[k])a[i]=kind===1?v*drop:kind===2?low:v}mouth?.pose();look.lids();actor.frown?.(frown)};
  return {
   fit(){
    settle();
    for(const b of blinks)if(b.version!==b.from.version){b.version=b.from.version;const a=fresh[b.n];for(let k=0;k<a.length;k++)a[k]=b.from.array[k]+b.more[k];for(const [hair,make,geometry] of b.hairs){hair.set(make());geometry.dispose()}}
    mouth?.fit();
   },
-  undo(){mouth?.undo();for(const list of spots)for(const [a,i] of list)a[i]=0},
+  undo(){actor.frown?.(0);mouth?.undo();for(const list of spots)for(const [a,i] of list)a[i]=0},
   pose(values,t,c){
    // Somebody has moved the joints after the pose. The face is the same.
    if(!c)return show();
@@ -209,14 +213,14 @@ export function liveFace(actor,{src,data,shape:profile={}}){
    }
    const talk=said?Math.min(1,2*Math.max(0,...Object.values(said.mouth))):0;
    if(wide)astonished(w,wide,talk);if(c.feeling)hold(w,c.feeling,t,c.move,talk,told,bar(c.face,face));
-   look.start(t,c);look.blink(w,out);alive(w,out,extra,told);for(const n of own)out[n]=Math.min(1,w[n]+(extra[n]??0));
+   look.start(t,c);look.blink(w,out);alive(w,out,extra,told);for(const n of own)out[n]=Math.min(Math.max(1,w[n]),w[n]+(extra[n]??0));
    for(let k=0;k<names.length;k++)last[k]=out[names[k]]??w[names[k]]??0;
-   low=lies(Object.assign(w,out));look.turn();show();
+   low=lies(Object.assign(w,out));frown=(w.browDownLeft+w.browDownRight)/2;look.turn();show();
   },
   contact(){look.contact();look.lids()},
   /** After the eyes were turned by hand: `lids` follow them, `follow` also keeps them from looking up too far. */
   lids:look.lids,follow(){look.below();look.lids()},glance:look.glance,
   /** A saved file names the source, next to the one of a face from a photo. The light of the folds goes along: most programs do not find it themselves, and a smile looks flat. */
-  save(vrm){if(vrm)mouth?.stay();model.userData.face=[...new Set([...model.userData.face?.split('\n')??[],CREDIT])].join('\n')}
+  save(vrm){mouth?.save(vrm);model.userData.face=[...new Set([...model.userData.face?.split('\n')??[],CREDIT])].join('\n')}
  };
 }

@@ -44,6 +44,11 @@ for(const [name,change] of Object.entries(variants))test('the editor builds the 
  assert.ok(apart(n,m)/1000<1e-3,'shading '+apart(n,m)/1000);
  page.dispose();a.dispose();
 });
+test('a fitted person comes with the hair in its shape once, not twice',async()=>{
+ // Fine hair grows on the person as it is then. Raised two times, it had a bald strip along the parting.
+ setNatural(true);const style=withFit({},readFit(sample()));
+ try{const a=await dressed('c06.glb',style),fresh=place(a,'hair-').slice();a.applyStyle(style);a.fit({height:20});a.fit({});assert.ok(apart(place(a,'hair-'),fresh)<.001,apart(place(a,'hair-'),fresh)+' mm');a.dispose()}finally{setNatural(false)}
+});
 test('body, face sliders and height work on top, and nothing adds up',async()=>{
  const style=withFit({},readFit(bangs(sample()))),a=await dressed('c06.glb',style);
  a.fit({});const start=['head','hair-','fringe'].map(id=>place(a,id).slice());

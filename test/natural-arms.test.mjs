@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 const {dressed,plain,pose}=await import('./actor.mjs');
 const {codes}=await import('../src/catalog.js');
-const {kept,sink,reweigh,under,firstWeights}=await import('../src/shoulders.js');
+const {kept,sink,reweigh,under}=await import('../src/shoulders.js');
+const {firstWeights}=await import('../src/weights.js');
 const {around,SHARES}=await import('../src/twists.js');
 const {partOf}=await import('../src/actions.js');
 const {meet,palm}=await import('../src/duet.js');
@@ -46,6 +47,19 @@ test('skin under a sleeve lies a little deeper, once, and is back for whoever me
  const a=await dressed('m01-lite.glb',{}),b=await plain('m01-lite.glb',{}),p=o=>o.model.getObjectByName('mesh_body').geometry.attributes.position,deep=()=>{const x=p(a),y=p(b);let most=0,n=0;for(let i=0;i<x.count;i++){const d=Math.hypot(x.getX(i)-y.getX(i),x.getY(i)-y.getY(i),x.getZ(i)-y.getZ(i));if(d>1e-5)n++;most=Math.max(most,d)}return [n,most]};
  for(const profile of [{},{weight:80,height:50},{}]){for(const who of [a,b])for(let i=0;i<3;i++)pose(who,'Studio',profile,{move:'Walk',t:i});const [n,most]=deep();assert.ok(n>20&&n<600&&most<.0065&&most>.004,n+' '+most)}
  const v=p(a).version;show(a,'Walk',1);show(a,'Salsa',1);assert.equal(p(a).version,v,'nothing is sent to the graphics card in each picture');a.dispose();b.dispose();
+});
+test('the skin below a collar stays there when a shoulder rises, on everybody',async()=>{
+ const v=new V(),face=new T.Triangle(),spot=new V(),out=new V(),posed=o=>{const p=new Float32Array(3*o.geometry.attributes.position.count);for(let i=0;i<p.length/3;i++)o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld).toArray(p,3*i);return p},corners=(p,f)=>face.set(...f.map(i=>new V().fromArray(p,3*i)));
+ for(const id of codes){
+  const heights=async build=>{
+   const a=await build(id+'.glb',{}),skin=a.model.getObjectByName('mesh_body'),tee=a.model.children.find(o=>/^mesh_tee-/.test(o.name)),faces=tee.geometry.index.array;let u;
+   show(a,partOf('Still'),0);a.root.updateMatrixWorld(true);u=(at(a,'Head').y-at(a,'LeftToeBase').y)/1.5;const p=posed(skin),q=posed(tee),neck=at(a,'Neck'),near=[];
+   for(let i=0;i<p.length/3;i++){const s=v.fromArray(p,3*i).clone();if(s.distanceTo(neck)>.09*u)continue;let best=.014*u,on=null;for(let t=0;t<faces.length;t+=3){if(Math.abs(q[3*faces[t]]-s.x)>.05*u||Math.abs(q[3*faces[t]+2]-s.z)>.05*u)continue;const f=[faces[t],faces[t+1],faces[t+2]],d=corners(q,f).closestPointToPoint(s,spot).distanceTo(s);if(d<best){best=d;on=f}}if(on&&corners(q,on).getNormal(out).dot(face.a.clone().sub(s))>0)near.push([i,on])}
+   let low=1;for(const t of [0,.15,2.9,5.6]){show(a,partOf('Salsa'),t);a.root.updateMatrixWorld(true);const p=posed(skin),q=posed(tee);for(const [i,f] of near){corners(q,f).getNormal(out);low=Math.min(low,out.dot(face.a.clone().sub(v.fromArray(p,3*i)))/u)}}
+   a.dispose();return [near.length,low];
+  },[n,low]=await heights(dressed),[,before]=await heights(plain);
+  assert.ok(n>20&&low>-.001,id+' '+n+' '+low+' '+before);assert.ok(before<-.0015,id+' '+before);
+ }
 });
 test('a hand with a bent arm stays where it was, and nothing twitches',async()=>{
  const old=await plain('m01-lite.glb',{}),a=await dressed('m01-lite.glb',{}),spots=who=>{who.root.updateMatrixWorld(true);return ['LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'].map(n=>at(who,n))};let most=0,seen=0;
