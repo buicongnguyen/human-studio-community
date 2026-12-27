@@ -10,7 +10,9 @@ import {FEEL,between,smooth,timeline,moment,soundsOf,mouthOf,glances,loudness,re
 import {living,blinkAt,accentAt} from '../mouth.js';
 import {onNatural,builtWith} from '../natural.js';
 import {onDetail,judge} from '../detail.js';
-import {drawn,drawsWith} from '../renderer.js';
+import {Stopped} from '../change.js';
+import {whenLeft,unload} from '../leave.js';
+import {drawn,drawsWith,ready} from '../renderer.js';
 
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view');
 const STORY={people:[{id:'c06',dress:''},{id:'k04f',dress:''}],lines:[
@@ -27,6 +29,9 @@ const keep=()=>{try{localStorage.setItem('hs-story',JSON.stringify({people:peopl
 const say=text=>{$('status').textContent=text};
 
 const renderer=drawsWith(new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}));
+const STOPPED='The 3D view stopped. Reload the page.';
+// Own voices are nowhere else, so the story stays in the page, and only the people go.
+whenLeft(renderer,{free(){if(recorder)stop.cancel=true;stop();for(const p of people){p.wanted=null;leave(p)}unload(scene)},again(){for(const p of people)cast(p)},failed(){say(STOPPED)}});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.NoToneMapping;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,16/9,.05,40);scene.background=new T.Color(0xe9dfd0);scene.add(room());
 let plan=timeline(story.lines),t=0,playing=false,recorder=null,voice=null,last=0,hold=0;
@@ -39,17 +44,22 @@ function arrange(){for(const [i,p] of people.entries()){const [x,z,turn]=PLACES[
 async function cast(p){
  const mine=p.wanted=Symbol();stage.dataset.busy='';$('play').disabled=$('save').disabled=true;
  try{
-  const next=await (isChild(p.id)?child:adult)(p.id,p.dress);
+  const next=await (isChild(p.id)?child:adult)(p.id,p.dress,{wanted:()=>p.wanted===mine});
+  if(p.wanted===mine)await ready(next,scene);
   if(p.wanted!==mine||!people.includes(p)){next.dispose();return}
-  leave(p);p.actor=next;p.eye??=new T.Vector3();scene.add(next.root);say('');
+  leave(p);p.actor=next;p.eye??=new T.Vector3();scene.add(next.root);
+  // Somebody else may be missing, and the page still has to say so.
+  if(people.every(q=>q.actor||q.wanted))say('');
   next.complete?.().then(some=>{if(!some||p.actor!==next)return;if(!playing)draw();
    // How long one of them takes on this device. The room is drawn with everybody in it.
    judge(()=>{if(p.actor!==next||!whole()||recorder)return false;t+=1/30;draw();t-=1/30;drawn(renderer)},{after(){if(!playing)draw()}})});
- }catch(e){console.error(e);if(p.wanted===mine)say('This person could not load. Check the connection and choose again.')}
+ }catch(e){if(!(e instanceof Stopped))console.error(e);if(p.wanted===mine)say('This person could not load. Check the connection and choose again.')}
  finally{if(p.wanted===mine)p.wanted=null;settle()}
 }
 // The switches for natural movement and for detail are in the Studio. If that is open beside this page, the grown-ups follow.
 const again=()=>{for(const p of people)if(p.actor?.studio&&p.actor.studio.builtWith!==builtWith())cast(p)};onNatural(again);onDetail(again);
+// Who could not come without a connection.
+addEventListener('online',()=>{for(const p of people)if(!p.actor&&!p.wanted)cast(p)});
 function leave(p){if(!p.actor)return;p.actor.root.removeFromParent();p.actor.dispose();p.actor=null}
 // Ready when everybody is there.
 function settle(){
@@ -274,7 +284,8 @@ function lineRow(line,i){
 }
 $('reset').onclick=()=>{stop();try{localStorage.removeItem('hs-story')}catch{}location.reload()};
 $('voices').parentElement.hidden=!speech;
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();say('The 3D view stopped. Reload the page.')});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();say(STOPPED)});
+canvas.addEventListener('webglcontextrestored',()=>{say('');draw()});
 // For checks: put the film at one moment.
 window.story={at(time){stop();t=time;now.to.copy(goal.to);draw();draw()},plan:()=>plan,people};
 showPeople();showLines();await Promise.all(people.map(cast));size();draw();window.story.ready=true;

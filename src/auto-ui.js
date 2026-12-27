@@ -5,6 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {createRenderer} from './renderer.js';
+import {whenLeft,unload} from './leave.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -19,6 +20,7 @@ const key=new T.DirectionalLight(0xffe7d8,1.9);
 key.position.set(3,6,4);scene.add(key);
 const model=new T.Group();scene.add(model);
 let dirty=true;
+whenLeft(renderer,{free(){unload(scene)},again(){dirty=true}});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{dirty=true});
 let helper,rig,mixer,clip;
 const resize=()=>{

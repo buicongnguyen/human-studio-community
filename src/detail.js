@@ -2,13 +2,17 @@
  * SPDX-License-Identifier: MPL-2.0 */
 // How much detail the grown-ups are shown with. `light` is the character as it always was, and nothing more is loaded or
 // worked out for it. `fine` adds the costly parts: single hairs, hair and clothes that hang and swing. `auto` is the usual
-// setting: phones stay light, and any other device is measured once, with the first person on its screen.
+// setting: phones and computers with little memory stay light, and any other device is measured once, with the first person on its screen.
 // The setting belongs to this device, not to a saved project.
 const KEY='detail',settings=['light','fine','auto'];
 /** The costly parts, and what each switch is called on the page. */
 export const labels={hair:'Fine hair',brows:'Fine brows and lashes',swing:'Swinging hair',cloth:'Kimono and long coats hang',soft:'Soft body',skin:'Fine skin',nails:'Fine nails',body:'Fine body'};
 // The same question as for the light files. It is asked once, so that a turned or resized window changes nothing.
 export const small=!globalThis.matchMedia||matchMedia('(max-width:900px), (pointer:coarse)').matches;
+// In gigabytes. Not every browser tells it. A page with everything takes more than one, and so do its programs for the graphics.
+const memory=globalThis.navigator?.deviceMemory,little=memory<=4;
+/** How many people stay ready when somebody else takes their place. Each of them holds some hundred megabytes. */
+export const spare=()=>small||memory<=8?0:1;
 
 /** What was kept, without anything unknown. `slow` is the result of measuring: undefined until then. */
 export function readDetail(kept){
@@ -25,17 +29,19 @@ function change(next){
 }
 /** The setting: light, fine or auto. */
 export const detail=()=>get().set;
-export const level=()=>{const {set,slow}=get();return set==='auto'?small||slow?'light':'fine':set};
+export const level=()=>{const {set,slow}=get();return set==='auto'?small||little||slow?'light':'fine':set};
 /** Is this part to be made? */
 export const wants=part=>level()==='fine'&&!get().off.includes(part);
 /** Automatic does not know yet how quick this device is. */
-export const unmeasured=()=>get().set==='auto'&&get().slow===undefined&&!small;
+export const unmeasured=()=>get().set==='auto'&&get().slow===undefined&&!small&&!little;
 /** The own switch of a part, also while everything is light. */
 export const partOn=part=>!get().off.includes(part);
 /** All parts that are made now, in one word. A person that was built with another word is out of date. */
 export const plan=()=>level()==='fine'?Object.keys(labels).filter(wants).join():'';
 // Choosing Automatic again measures again.
 export function setDetail(set){change({set,...set==='auto'&&{slow:undefined}})}
+/** The graphics gave up more than once. Automatic takes that as a slow device. Gives true if that changes anything. */
+export function tooMuch(){if(get().set!=='auto'||level()==='light')return false;change({slow:true});return true}
 export function setPart(part,on){change({off:[...get().off.filter(k=>k!==part),...on?[]:[part]]})}
 /** Calls back after each change, also of the measured result and of another page of the Studio. */
 export function onDetail(act){

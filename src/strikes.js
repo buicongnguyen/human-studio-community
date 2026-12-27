@@ -63,8 +63,11 @@ function restore(air){
  if(air.head){const {bone,was,now}=air.head;if(bone.quaternion.equals(now))bone.quaternion.copy(was);air.head=null}
 }
 const local=(actor,name,out)=>out.setFromMatrixPosition(actor.joints.get(name)[0].matrixWorld).applyMatrix4(inverse);
-/** Forget the air of a person who leaves the picture. */
-export function still(actor){const air=airs.get(actor);if(!air)return;restore(air);clear(air);air.last=NaN;air.group.removeFromParent()}
+/** Forget the air of a person who leaves the picture, or the whole Studio with `forGood`. */
+export function still(actor,forGood=false){
+ const air=airs.get(actor);if(!air)return;restore(air);clear(air);air.last=NaN;air.group.removeFromParent();
+ if(forGood){airs.delete(actor);air.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
+}
 /** Call for each person after the pose, before the hair moves. `foe` is the other person of a move for two. */
 export function strike(actor,{time,move,period=0,foe,scene,camera,size=1}){
  let air=airs.get(actor);if(!air)airs.set(actor,air=create());

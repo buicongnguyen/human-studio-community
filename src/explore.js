@@ -5,10 +5,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import {travelled,along} from './recorded.js';
 import * as T from 'three';
-import {createRenderer,drawn} from './renderer.js';
+import {createRenderer,drawn,ready} from './renderer.js';
 import {lined} from './lining.js';
 import {onNatural,builtWith} from './natural.js';
 import {onDetail,judge} from './detail.js';
+import {Stopped} from './change.js';
+import {whenLeft,unload} from './leave.js';
 import {dressed} from './wardrobe.js';
 import {park} from './park.js';
 import {savedStyle,linkedMode,withMode} from './project.js';
@@ -18,7 +20,12 @@ import {saved} from './body.js';
 import {advance} from './stride.js';
 import {secondaryMotion} from './secondary-motion.js';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),who=$('who'),tip=$('tip');
-const renderer=createRenderer({canvas,antialias:true});
+const renderer=createRenderer({canvas,antialias:true}),INTERRUPTED='Graphics interrupted. Reload to restart.';
+whenLeft(renderer,{
+ free(){token++;if(actor){scene.remove(actor.root);actor.dispose();actor=null}unload(scene)},
+ again(){load(asked||who.value)},
+ failed(){tip.hidden=false;tip.textContent=INTERRUPTED}
+});
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.04,110);
 scene.background=new T.Color(0xc2e3ef);scene.fog=new T.FogExp2(0xc2e3ef,.035);
 scene.add(new T.HemisphereLight(0xfffaf2,0xffdbbc,1.66));
@@ -29,7 +36,7 @@ const shadow=new T.Mesh(new T.CircleGeometry(.43,32),new T.MeshBasicMaterial({co
 shadow.rotation.x=-Math.PI/2;shadow.scale.y=.57;scene.add(shadow);
 const lite=matchMedia('(pointer:coarse),(max-width:900px)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.2:1.65));
-let current,actor,walk,token=0,yaw=0,pitch=.19,phase=0,blend=0,heading=0,zoom=3.6,last=0;
+let current,asked,actor,walk,token=0,yaw=0,pitch=.19,phase=0,blend=0,heading=0,zoom=3.6,last=0;
 const run=$('run'),pad=$('pad'),keys=new Set();
 let stick,look,sx=0,sz=0;
 function clear(){
@@ -78,17 +85,19 @@ window.onkeyup=e=>keys.delete(e.code);
 const cancelRun=onPress(run,()=>run.setAttribute('aria-pressed',run.getAttribute('aria-pressed')!=='true'));
 $('reset').onclick=()=>{clear();seated=false;activity.value='Idle';pos.set(0,0,0);phase=yaw=heading=blend=0;pitch=.19;zoom=3.6};
 async function load(id){
- const t=++token;tip.hidden=false;tip.textContent='Opening character…';
+ const t=++token;asked=id;tip.hidden=false;tip.textContent='Opening character…';
  try{
    const src=id+(lite?'-lite':'')+'.glb',mode=visit[id];
    let look=savedStyle(id),note='';
    if(mode)look=withMode(look,mode);
-   const next=await dressed(src,look).catch(err=>{
-    if(bodyOf(src,look)==='human')throw err;
+   const how={wanted:()=>t===token},next=await dressed(src,look,how).catch(err=>{
+    if(err instanceof Stopped||bodyOf(src,look)==='human')throw err;
     console.error(err);note=look.bodyMode==='android'?'Could not load the Android body. Walking as Human.':'Could not load the White Clay body. Walking as Human.';
     look=withMode(look,'human');
-    return dressed(src,look);
+    return dressed(src,look,how);
    });
+   // The park goes on while the graphics learn this person.
+   if(t===token)await ready(next,scene);
    if(t!==token){next.dispose();return}
    pose.profile=saved(id);next.fit(pose.profile);next.applyStyle(look);
    const step=grounding(next);
@@ -101,13 +110,16 @@ async function load(id){
    // The body under the clothes comes when the walk has begun.
    setTimeout(()=>{if(actor!==next)return;const parts=next.natural?.complete();lined(next,src,look).catch(err=>console.error(err));
     parts?.then(()=>judge(()=>{if(actor!==next||next.builtWith!==builtWith())return false;frame(performance.now());drawn(renderer)}))},900);
- }catch(err){if(t===token){who.value=current||id;tip.textContent='Could not load. Choose another walker.'}console.error(err)}
+ }catch(err){if(t===token){asked=who.value=current||id;tip.textContent='Could not load. Choose another walker.'}if(!(err instanceof Stopped))console.error(err)}
 }
 who.replaceChildren(...catalog.map(c=>new Option(c.label,c.id)));
 who.onchange=()=>load(who.value);
+// Somebody came back to this page while there was no connection.
+addEventListener('online',()=>{if(!actor)load(asked||who.value)});
 // The switches are in the Studio. If that is open beside this page, the walker follows. So does a device that turns out to be slow.
 const again=()=>{if(current&&actor?.builtWith!==builtWith())load(current)};onNatural(again);onDetail(again);
-canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent='Graphics interrupted. Reload to restart.'});
+canvas.addEventListener('webglcontextlost',()=>{clear();tip.hidden=false;tip.textContent=INTERRUPTED});
+canvas.addEventListener('webglcontextrestored',()=>{tip.hidden=true});
 import {addRoutines,routine} from './actions.js';
 import {onPress} from './press.js';
 const activity=$('activity');addRoutines(activity);

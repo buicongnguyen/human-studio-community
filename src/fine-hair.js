@@ -12,6 +12,7 @@ import {ramp} from './hair-flow.js';
 import {studioMaterial} from './studio-light.js';
 import {followLocks} from './secondary-motion.js';
 import {learn} from './renderer.js';
+import {forgetWith} from './leave.js';
 import {untuck,forehead} from './scalp.js';
 /** Triangles for one head of hair, and for the light files of phones, if somebody wants fine hair there. */
 export const budget={full:140000,lite:70000};
@@ -58,7 +59,8 @@ function scalpTint(actor,kit,head,share,material){
 }
 // Growing takes a second or two. The last results stay in memory: a new shirt or colour builds the person again with the same hair.
 // (A hat cuts triangles away and leaves the points, so they count too.)
-const KEPT=3,kept=[],print=list=>{let h=7;for(const [a,step] of list){const w=a instanceof Uint8Array||a instanceof Uint8ClampedArray?a:new Uint32Array(a.buffer,a.byteOffset,a.length);for(let i=0;i<w.length;i+=step)h=Math.imul(h^w[i],16777619)}return h>>>0};
+const KEPT=3,kept=[];forgetWith(()=>{kept.length=0});
+export const print=list=>{let h=7;for(const [a,step] of list){const w=a instanceof Uint8Array||a instanceof Uint8ClampedArray?a:new Uint32Array(a.buffer,a.byteOffset,a.length);for(let i=0;i<w.length;i+=step)h=Math.imul(h^w[i],16777619)}return h>>>0};
 function grow(name,hair,head,options){
  const key=[name,options.triangles,...options.eye,print([[hair.position,1],[Uint32Array.from(hair.index),1],[hair.uv,1],[hair.picture.data,101],[head.position,1]])].join(),at=kept.findIndex(k=>k.key===key);
  const own=at<0?{key,grown:away(options.form?'growForm':'growStrands',hair,head,options).then(tied)}:kept.splice(at,1)[0];kept.unshift(own);kept.length=Math.min(KEPT,kept.length);

@@ -16,3 +16,8 @@ export function changes(sync){
   end(request){if(now?.id!==request)return false;now=null;sync();return true}
  };
 }
+/** Why a person was not built to the end: somebody has chosen another one in the meantime. */
+export class Stopped extends Error{constructor(){super('Nobody waits for this person any more')}}
+/** Between two steps of building a person. `how.wanted()` says whether somebody still waits for this one. Eight quick presses would
+ *  otherwise build eight people at the same time, and throw seven of them away. */
+export const goOn=how=>{if(how?.wanted&&!how.wanted())throw new Stopped()};

@@ -6,8 +6,9 @@ import * as T from 'three';
 import {hairMaterial} from './studio-light.js';
 import {living} from './brow-hairs.js';
 import {away} from './away.js';
-import {picture,numbers,plainBytes} from './fine-hair.js';
+import {picture,numbers,plainBytes,print} from './fine-hair.js';
 import {learn} from './renderer.js';
+import {forgetWith} from './leave.js';
 import {untuck,forehead} from './scalp.js';
 const view=new T.Vector4(),spare=new T.Color();
 /** From two metres a lash is a tenth of a point of the screen wide and would break into dots. So no hair is drawn thinner than
@@ -60,8 +61,16 @@ export function browStart(actor,{style,fit,applyStyle}){
  return {tucked,eye,image:brows.material.map.image,eyes:eyes.geometry.attributes.position.array.slice(),brow:{position:b.attributes.position.array.slice(),index:b.index.array,uv:numbers(b.attributes.uv)},
   head:{position:skin,normal:a.normal.array.slice(),index:index.array,skinIndex:a.skinIndex.array,skinWeight:numbers(a.skinWeight),blink:[slot('eyeBlinkLeft'),slot('eyeBlinkRight')]}};
 }
+// The same head grows the same hairs, also under another shirt. So the last results stay, as with the hair. Each person gets a copy:
+// the hairs move with the face from then on.
+const KEPT=3,kept=[];forgetWith(()=>{kept.length=0});
+async function grow(head,eyes,brow,options){
+ const key=[...Object.values(options),head.index.length,print([[head.position,1],[head.blink[0],1],[head.blink[1],1],[eyes,1],[brow.position,1],[brow.uv,1],[brow.picture.data,7]])].join(),at=kept.findIndex(k=>k.key===key);
+ const own=at<0?{key,grown:away('growFace',head,eyes,brow,options)}:kept.splice(at,1)[0];kept.unshift(own);kept.length=Math.min(KEPT,kept.length);
+ own.grown.catch(()=>{const i=kept.indexOf(own);if(i>=0)kept.splice(i,1)});return structuredClone(await own.grown);
+}
 export async function browData(kit,actor,style,{image,eyes,brow,head},face){
- const hairs=await away('growFace',head,eyes,{...brow,picture:picture(image)},{level:kit.suffix?'lite':'full',male:kit.family==='male'});
+ const hairs=await grow(head,eyes,{...brow,picture:picture(image)},{level:kit.suffix?'lite':'full',male:kit.family==='male'});
  if(!hairs.lashes.index.length||!hairs.brows.index.length)throw Object.assign(Error('No place for brows or lashes'),{final:true});
  // The natural face brings movements of its own. The hairs take part in all that the old parts have.
  await face;

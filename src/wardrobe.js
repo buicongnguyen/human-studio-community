@@ -27,6 +27,7 @@ import {hairPainter} from './streaks.js';
 import {wearGlasses} from './glasses.js';
 import {wearFit} from './fit/wear.js';
 import {naturalize,grownUp,isNatural} from './natural.js';
+import {goOn} from './change.js';
 import {closedLids} from './lids.js';
 
 // Match the shared neck edge before deforming either mesh. Same-detail
@@ -52,16 +53,17 @@ export function unload(hidden,visible){
 const breath=()=>new Promise(go=>setTimeout(go));
 // Every view and every download builds its character here.
 const others={'white-clay':clay,android};
+// `how.wanted`: see goOn. The rest of `how` is for the natural parts.
 export async function dressed(src,style={},how){
  // A fitted face brings its own hair. The other bodies look at the head as it is in the file.
- const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},human):human(src,style,how));
- try{if(plan())await finishHair(actor,beside);finishLook(actor);
+ const other=others[bodyOf(src,style)],actor=await (other?other(src,{...style,raw:true},(from,look)=>human(from,look,how)):human(src,style,how));
+ try{goOn(how);if(plan()){await finishHair(actor,beside);goOn(how)}finishLook(actor);
   // Before the fine skin, the make-up of a fitted face and any color, which all lie on top. Face Fit measures the plain head.
   const kit=grownUp(src);if(kit&&!style.raw&&(how?.on??isNatural()))closedLids(actor,kit.family==='male');
   if(style.fit)wearFit(actor,style.fit);
   // The coarse hair of a light head lies in the scalp in some places. The scalp goes in there under a fitted face too, or it shows above the forehead.
   if(style.fit?lookup(src)?.suffix:other)settleHair(actor,lookup(src));
-  actor.finished=true;colorHair(actor);wearGlasses(actor);if(plan())await breath();naturalize(actor,src,style,how);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
+  actor.finished=true;colorHair(actor);wearGlasses(actor);if(plan()){await breath();goOn(how)}naturalize(actor,src,style,how);actor.applyStyle(style);return actor}catch(err){actor.dispose();throw err}
 }
 // A second colour in the hair, and how freely it swings. The wig may come from another character.
 function colorHair(actor){
@@ -79,56 +81,56 @@ async function human(src,style,how){
  const {suffix,family}=lookup(src);
  if(family==='female'&&style.outfit==='tank'){
   const {outfit,footwear,...look}=style;
-  const actor=await human(src,look);
-  try{return await tank(actor,lookup(src),style)}catch(e){actor.dispose();throw e}
+  const actor=await human(src,look,how);
+  try{goOn(how);return await tank(actor,lookup(src),style)}catch(e){actor.dispose();throw e}
  }
  if(style.outfit==='mine'&&style.design){
   // Start from the clothes with the most skin: a cut sleeve or a short skirt shows it.
   const {footwear,shirt,bottom,design,...look}=style;
-  const actor=await human(src,{...look,outfit:Object.keys(wardrobe[family].outfit)[1]});
-  try{return await costumed(actor,lookup(src),null,design)}catch(e){actor.dispose();throw e}
+  const actor=await human(src,{...look,outfit:Object.keys(wardrobe[family].outfit)[1]},how);
+  try{goOn(how);return await costumed(actor,lookup(src),null,design)}catch(e){actor.dispose();throw e}
  }
  const worn=costumesFor(family),more=libraryId(style.outfit);
  if(more){
   const {outfit,footwear,shirt,bottom,...look}=style,ready=fetchOutfit(more,family);ready.catch(()=>{});
-  const actor=await human(src,look);
-  try{return await garmented(actor,lookup(src),await withTrousers(await ready,how))}catch(e){actor.dispose();throw e}
+  const actor=await human(src,look,how);
+  try{const clothes=await withTrousers(await ready,how);goOn(how);return await garmented(actor,lookup(src),clothes)}catch(e){actor.dispose();throw e}
  }
  if(Object.hasOwn(worn,style.outfit||'')){
   const {outfit,footwear,shirt,bottom,coat,variant,...look}=style,{colors}=worn[outfit],dress=colors?.[variant]?.dress??worn[outfit].dress;
   // Some costumes are a dress for women. A family story asks for the warm coat.
   if(dress&&family==='female'&&!coat){
-   const actor=await human(src,{...look,outfit:'tank'});
-   try{return gown(actor,dress,{small:!!suffix})}catch(e){actor.dispose();throw e}
+   const actor=await human(src,{...look,outfit:'tank'},how);
+   try{goOn(how);return gown(actor,dress,{small:!!suffix})}catch(e){actor.dispose();throw e}
   }
-  const actor=await human(src,look);
-  try{return await garmented(actor,lookup(src),await withTrousers(readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),how),extrasOf(outfit),worn[outfit])}catch(e){actor.dispose();throw e}
+  const actor=await human(src,look,how);
+  try{const clothes=await withTrousers(readOutfit(await unpack('outfits/'+outfit+'.outfit'),outfit),how);goOn(how);return await garmented(actor,lookup(src),clothes,extrasOf(outfit),worn[outfit])}catch(e){actor.dispose();throw e}
  }
  // Clothes and hats are measured on the finished head.
- const actor=await plain(src,style);
+ const actor=await plain(src,style,how);
  try{if(!style.fit&&!style.raw)settleHair(actor,lookup(src));return actor}catch(e){actor.dispose();throw e}
 }
 // A character with its hair and one of the built-in kits.
-async function plain(src,style){
+async function plain(src,style,how){
  if(hairs.includes(style.haircut)){
-  const {haircut,...look}=style,actor=await plain(src,look);
-  try{await combed(actor,lookup(src),haircut);actor.applyStyle(style);return actor}catch(e){actor.dispose();throw e}
+  const {haircut,...look}=style,actor=await plain(src,look,how);
+  try{goOn(how);await combed(actor,lookup(src),haircut);actor.applyStyle(style);return actor}catch(e){actor.dispose();throw e}
  }
  const {id,suffix,alt,kit:defaultKit,family,hair:defaultHair}=lookup(src);
  // Dedicated variants are baked from identical definitions except for their wardrobe.
  // When both parts change, load only the other variant.
  if((family==='male'||id==='f01')&&style.outfit&&style.outfit!==defaultKit&&style.haircut&&style.haircut!==defaultHair){
-  const alternate=await character(alt+suffix+'.glb');
+  const alternate=await character(alt+suffix+'.glb',how);
   alternate.applyStyle(style);return alternate;
  }
- const actor=await character(src);
+ const actor=await character(src,how);
  const suit=style.outfit||defaultKit;
  const hair=style.haircut||actor.model.children.find(m=>m.name.startsWith('mesh_hair-')).name.slice(10);
  if(suit===defaultKit&&actor.model.getObjectByName('mesh_hair-'+hair)){actor.applyStyle(style);return actor}
  const donors=new Map(),swaps=[];
  async function get(code){
   if(code===id)return actor;
-  if(!donors.has(code))donors.set(code,await character(code+suffix+'.glb'));
+  if(!donors.has(code))donors.set(code,await character(code+suffix+'.glb',how));
   return donors.get(code);
  }
  const dispose=actor.dispose;

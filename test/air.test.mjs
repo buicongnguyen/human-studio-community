@@ -57,3 +57,8 @@ test('only fights have strike effects, they can be switched off, and the words a
  setStrikes(false);assert.equal(strikesOn(),false);setStrikes(true);assert.equal(strikesOn(),true);
  for(const w of ['Strike effects','On','Off'])assert.ok(entries.has(w),w);
 });
+test('who leaves for good gives the air back, and who only stops keeps it',async()=>{
+ const a=await dressed('c06-lite.glb'),scene=new T.Scene(),blow=()=>{pose(a,'Studio',{},{move:'Jab',t:.2});strike(a,{time:.2,move:'Jab',scene,camera});return air(scene)[0]},first=blow(),all=new Set(),given=new Set();
+ first.traverse(o=>{for(const v of [o.geometry,o.material])if(v){all.add(v);v.addEventListener('dispose',()=>given.add(v))}});assert.ok(all.size>8);
+ still(a);assert.equal(given.size,0);assert.equal(blow(),first);still(a,true);assert.equal(given.size,all.size);assert.notEqual(blow(),first);a.dispose();
+});

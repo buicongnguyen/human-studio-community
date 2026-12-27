@@ -11,6 +11,7 @@ import {readLayout,sharp,page as leaf,moved,MAP,FACE} from '../src/skin-layout.j
 import {openSkin,lipPart,faceDetail,strengths,calm,relief,fineFace,headPage,outlines,flatten,DETAIL} from '../src/skin-map.js';
 import {handsOf,nailMarks,paintNails} from '../src/nails.js';
 import {usual,complexion,readComplexion,forget} from '../src/fine-skin.js';
+import {forgetAll} from '../src/leave.js';
 import {withSkin} from '../src/skin-panel.js';
 import {skinLight,ready} from '../src/skin-light.js';
 import {setDetail,setPart,plan} from '../src/detail.js';
@@ -160,6 +161,6 @@ test('new clothes for the same person: the skin is copied, not worked out again'
   const e=await dressed('f01-lite.glb',look);log.length=0;await e.natural.complete();assert.ok(!log.some(([n])=>n==='skin'));for(const k of ['image','shown'])assert.ok(e.skinPicture[k].width,'a picture that is closed: '+k);
   // Somebody who switches to Light leaves nothing here.
   setDetail('light');e.dispose();await new Promise(f=>setTimeout(f,20));
-  const kept=page.images;setDetail('fine');const f=await dressed('c06-lite.glb',look);await f.natural.complete();f.dispose();await new Promise(f=>setTimeout(f,20));assert.ok(page.images>=kept);assert.ok(page.images>images);forget();assert.equal(page.images,images,'pictures that stay');
+  const kept=page.images;setDetail('fine');const f=await dressed('c06-lite.glb',look);await f.natural.complete();f.dispose();await new Promise(f=>setTimeout(f,20));assert.ok(page.images>=kept);assert.ok(page.images>images);forgetAll();assert.equal(page.images,images,'pictures that stay');
  }finally{setDetail('light');console.error=error;if(!had)delete globalThis.ImageData}
 });

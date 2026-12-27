@@ -77,19 +77,26 @@ export function growLashes(head,ball,look,male,random){
  *  lashes turn a little further than the lid: the upper ones hang over the cheek, the lower ones lie down below them. */
 export function standLashes(sets,I,P,eyes,rest=null,out=null){
  const result=rest?null:[];
- let n=0;const total=sets.reduce((s,e)=>s+e.hairs.reduce((m,h)=>m+(h.rows.length-1)*h.sides+1,0),0);out??={position:new Float32Array(3*total),normal:new Float32Array(3*total),tangent:new Float32Array(4*total)};
+ let n=0;const total=sets.reduce((s,e)=>s+e.hairs.reduce((m,h)=>m+(h.rows.length-1)*h.sides+1,0),0);out??={position:new Float32Array(3*total),normal:new Float32Array(3*total),tangent:new Float32Array(4*total)};const {position,normal,tangent}=out;
  for(const [e,set] of sets.entries()){
   if(!set.hairs.length){result?.push(null);continue}
   const {c,side}=eyes[set.ball],up=smoothLine(I,P,set.up),low=smoothLine(I,P,set.low),along=less(up(.95),up(.05)),wide=Math.hypot(...along),memory=rest?.[e],now={wide:memory?.wide??wide,hairs:[]},size=now.wide/(set.wide??=now.wide);
   for(const [i,h] of set.hairs.entries()){
    const p=(h.upper?up:low)(h.u),q=(h.upper?low:up)(h.u),R=norm(less(p,c)),high=Math.atan2(R[1],Math.hypot(R[0],R[2])),gap=Math.hypot(...less(p,q)),was=memory?.hairs[i];now.hairs.push([high,gap]);
    const s=dot(along,R),X=norm(plus(along,R,-s)),U=cross(R,X).map(v=>v*side),turn=!was?0:h.upper?(high<was[0]?1.4:.2)*(high-was[0]):-.55*clamp(1-gap/was[1],0,1),co=Math.cos(turn),si=Math.sin(turn);
-   const Y=R.map((v,k)=>co*v+si*U[k]),Z=U.map((v,k)=>co*v-si*R[k]);
-   for(const [k,{q:l,d,r}] of h.rows.entries()){
-    const m=plus(plus(plus(p,X,l[0]*size),Y,l[1]*size),Z,l[2]*size),D=plus(plus(X.map(v=>v*d[0]),Y,d[1]),Z,d[2]);
-    if(k===h.rows.length-1){out.position.set(m,3*n);out.normal.set(D,3*n);out.tangent.set([...D,0],4*n);n++;break}
-    const A=norm(cross(D,X)),B=cross(D,A);
-    for(let j=0;j<h.sides;j++){const w=2*Math.PI*j/h.sides,N=plus(A.map(v=>v*Math.cos(w)),B,Math.sin(w));out.position.set(plus(m,N,r*size),3*n);out.normal.set(N,3*n);out.tangent.set([...D,r*size],4*n);n++}
+   const Y=R.map((v,k)=>co*v+si*U[k]),Z=U.map((v,k)=>co*v-si*R[k]),{rows,sides}=h,last=rows.length-1;
+   // This runs for every point of every lash and for each face shape, so it works without lists.
+   for(let k=0;k<=last;k++){
+    const {q:l,d,r}=rows[k],a=l[0]*size,b=l[1]*size,g=l[2]*size,wide=k===last?0:r*size,mx=p[0]+a*X[0]+b*Y[0]+g*Z[0],my=p[1]+a*X[1]+b*Y[1]+g*Z[1],mz=p[2]+a*X[2]+b*Y[2]+g*Z[2];
+    const dx=X[0]*d[0]+d[1]*Y[0]+d[2]*Z[0],dy=X[1]*d[0]+d[1]*Y[1]+d[2]*Z[1],dz=X[2]*d[0]+d[1]*Y[2]+d[2]*Z[2];
+    if(k===last){position[3*n]=mx;position[3*n+1]=my;position[3*n+2]=mz;normal[3*n]=dx;normal[3*n+1]=dy;normal[3*n+2]=dz}
+    let ax=dy*X[2]-dz*X[1],ay=dz*X[0]-dx*X[2],az=dx*X[1]-dy*X[0];const long=Math.hypot(ax,ay,az)||1;ax/=long;ay/=long;az/=long;
+    const bx=dy*az-dz*ay,by=dz*ax-dx*az,bz=dx*ay-dy*ax,many=k===last?1:sides;
+    for(let j=0;j<many;j++,n++){
+     tangent[4*n]=dx;tangent[4*n+1]=dy;tangent[4*n+2]=dz;tangent[4*n+3]=wide;if(k===last)continue;
+     const w=2*Math.PI*j/sides,co=Math.cos(w),si=Math.sin(w),nx=ax*co+si*bx,ny=ay*co+si*by,nz=az*co+si*bz;
+     position[3*n]=mx+wide*nx;position[3*n+1]=my+wide*ny;position[3*n+2]=mz+wide*nz;normal[3*n]=nx;normal[3*n+1]=ny;normal[3*n+2]=nz;
+    }
    }
   }
   result?.push(now);

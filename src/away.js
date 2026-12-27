@@ -7,7 +7,7 @@ const MOST=2,queue=[];let open=0,direct=null;
 /** Node has no workers. A test gives the function that does the work in its place. */
 export const workBy=f=>{direct=f};
 const start=(job,args,most=3e4)=>new Promise((yes,no)=>{
- const worker=new Worker('hair-worker.js?v=nat5'),end=()=>{clearTimeout(late);worker.terminate()},late=setTimeout(()=>{end();no(Error('The worker does not answer'))},most);
+ const worker=new Worker('hair-worker.js?v=nat6'),end=()=>{clearTimeout(late);worker.terminate()},late=setTimeout(()=>{end();no(Error('The worker does not answer'))},most);
  worker.onmessage=({data:[error,out]})=>{end();error?no(Object.assign(Error(error),{final:true})):yes(out)};
  worker.onerror=e=>{e.preventDefault?.();end();no(Error('The worker stopped'))};worker.postMessage([job,args]);
 });

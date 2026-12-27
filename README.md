@@ -70,7 +70,7 @@ Pick a body type such as Athletic, Petite or Fuller, then fine-tune height, shou
 
 ## Detail
 
-**Scene → Detail** lets you choose Light, Detailed or Automatic. Automatic starts with Light on phones. Detailed adds finer hair, brows, lashes, skin and nails, plus movement for long hair and some clothes. Turn individual effects off if a scene slows down. Choose the level for saved models separately.
+**Scene → Detail** lets you choose Light, Detailed or Automatic. Automatic starts with Light on phones and on computers with little memory. Detailed adds finer hair, brows, lashes, skin and nails, plus movement for long hair and some clothes. Turn individual effects off if a scene slows down. Choose the level for saved models separately.
 
 In **Body**, Natural proportions links related sliders. Try **New natural body** and use Undo to go back. **Show original** is only a preview: saved builds, projects, GLB and VRM files keep your edits.
 

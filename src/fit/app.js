@@ -5,6 +5,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import * as T from 'three';
 import {createRenderer} from '../renderer.js';
+import {whenLeft,unload} from '../leave.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {make,solver,solve,after,before,regroom,scene,reopen} from './engine.js';
 import {mae,finishDetection} from './measure.js';
@@ -29,6 +30,22 @@ const $=id=>document.getElementById(id);
 
 const render=createRenderer({alpha:true,antialias:true,canvas:$('view')});
 const camera=new T.PerspectiveCamera(23,.8,.01,10),orbit=new OrbitControls(camera,$('view'));
+// A photo and a face that is not saved yet stay in the page. What is running stops, as with the Stop button. Without a photo the heads
+// go, too, and are made again, with the saved face on them.
+whenLeft(render,{
+ free(){
+  if(busy)halt=true;finishLooks();
+  if(!busy&&!photo&&!unsaved){for(const a of actors.filter(Boolean)){a.model.removeFromParent();a.dispose()}actors=selected=null}
+  unload(left,right,...actors?.filter(Boolean).map(a=>a.model)||[]);
+ },
+ again(){resize();if(!actors&&(!busy||missing))come()},
+ failed(){say(LOST)}
+});
+let missing=false;
+function come(){missing=false;busy=true;sync();heads().then(first).catch(err=>{console.error(err);missing=true;say(FAILED)})}
+addEventListener('online',()=>{if(missing)come()});
+const FAILED='Could not load A06. Check your connection and reload.';
+const LOST='The 3D picture stopped. If it does not come back, reload the page.';
 orbit.minDistance=.42;orbit.maxDistance=2.8;orbit.enablePan=false;
 const left=scene(),right=scene(),clay=new T.MeshStandardMaterial({color:0xd0cabc,roughness:.85,side:T.DoubleSide});
 const wire=new T.MeshBasicMaterial({color:0x194b4a,wireframe:true});
@@ -389,13 +406,20 @@ async function reopenSaved(){
  appearance.bind(row.appearance,null);
  show();say('Your saved face is open. Change it here, or choose another photo.');
 }
+async function heads(){const two=await Promise.all([make(),make()]);left.add(two[0].model);actors=two}
+// Stay busy until the saved face is there. Otherwise it could replace a photo chosen meanwhile.
+async function first(){
+ reset();
+ await reopenSaved().catch(e=>{console.error(e);reset()});
+ busy=false;sync();
+}
 async function start(){
  translatePage();sync();
- actors=await Promise.all([make(),make()]);
- left.add(actors[0].model);
+ await heads();
  new ResizeObserver(resize).observe($('stage'));
  // A phone may drop the graphics context in the background. Redraw when it comes back.
- $('view').addEventListener('webglcontextrestored',later);
+ $('view').addEventListener('webglcontextlost',()=>{if(!busy)say(LOST)});
+ $('view').addEventListener('webglcontextrestored',()=>{if(!busy)say('The 3D picture is back.');later()});
  orbit.addEventListener('change',later);
  orbit.addEventListener('start',()=>active('angles','yaw','none'));
  for(const b of $('angles').children)b.onclick=()=>turn(+b.dataset.yaw);
@@ -422,7 +446,8 @@ async function start(){
   if(e.ctrlKey||e.metaKey||e.shiftKey||!row)return;
   e.preventDefault();
   if(unsaved&&confirm(said('Use this face in the Studio?')+'\n\n'+said('Cancel goes back without it.')))return $('use').click();
-  if(busy)return;
+  // Without the heads nothing is open that could be lost.
+  if(busy&&actors)return;
   const kept=!unsaved;unsaved=false;location.href=kept?studio:back;
  };
  // The browser's own back button, or a closed tab.
@@ -447,9 +472,6 @@ async function start(){
  receive();
  $('run').onclick=()=>task(()=>run());
  $('clear').onclick=()=>{trio.clear();reset()};
- // Stay busy until the saved face is there. Otherwise it could replace a photo chosen meanwhile.
- reset();
- await reopenSaved().catch(e=>{console.error(e);reset()});
- busy=false;sync();
+ await first();
 }
-start().catch(()=>say('Could not load A06. Check your connection and reload.'));
+start().catch(()=>say(FAILED));

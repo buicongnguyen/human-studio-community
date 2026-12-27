@@ -3,6 +3,7 @@
 // The setting for detail, how a device is measured, and grown-ups that are built with all of it.
 import './canvas.mjs';
 import test from 'node:test';
+import {forgetAll} from '../src/leave.js';
 import assert from 'node:assert/strict';
 import {dressed,pose,page} from './actor.mjs';
 import {readDetail,setDetail,setPart,level,wants,plan,trial} from '../src/detail.js';
@@ -120,8 +121,13 @@ test('borrowed fine hair stays where the plain hair is, also when the head is fi
   a.moveParts?.({});b.moveParts?.({});const [p,q]=[box(a),box(b)];assert.ok(Math.abs(p.max.y-q.max.y)<.015,src+' '+(100*(p.max.y-q.max.y)).toFixed(1)+' cm higher');assert.ok(Math.abs(p.min.y-q.min.y)<.03);a.dispose();b.dispose();
  }
 });
-test('the hair grows once for the same head, and a shirt does not change it',async()=>{
- const a=await make('s08.glb');asked=[];const b=await make('s08.glb',{shirt:'#ff0000'});assert.deepEqual(asked,['growFace']);a.dispose();b.dispose();
+test('hair, brows and lashes grow once for the same head, and a shirt does not change it',async()=>{
+ const a=await make('s08.glb'),find=(c,n)=>c.model.children.find(o=>o.name.startsWith('mesh_'+n)).geometry.attributes.position.array;asked=[];const b=await make('s08.glb',{shirt:'#ff0000'});assert.deepEqual(asked,[]);
+ for(const n of ['brows','lashes']){assert.notEqual(find(a,n),find(b,n),'each has numbers of its own');assert.deepEqual(find(a,n),find(b,n))}
+ // A slider of the face grows the hair again. Brows and lashes grow on the face without its sliders.
+ const c=await make('s08.glb',{face:{open:40}});assert.deepEqual(asked,['growStrands']);
+ // A page that is left keeps none of it.
+ forgetAll();asked=[];const d=await make('s08.glb');assert.deepEqual(asked.sort(),['growFace','growStrands']);for(const x of [a,b,c,d])x.dispose();
 });
 test('if the growing fails, the person keeps the plain hair, which still swings; the next try helps',async()=>{
  setDetail('fine');const {error}=console;console.error=()=>{};let works=false;workBy(async(...all)=>{if(!works)throw Error('no worker');return jobs[all[0]](all[1].picture?{...all[1],picture:strands}:all[1],all[2],all[0]==='growFace'?{...all[3],picture:strands}:{...all[3],triangles:20000},all[4])});

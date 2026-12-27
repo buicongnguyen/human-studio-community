@@ -20,6 +20,7 @@ import {clamp} from './script.js';
 import {children as list} from './list.js';
 import {catalog} from '../catalog.js';
 import {clearEyes} from '../hair.js';
+import {releaseImage} from '../finish.js';
 
 export const children=list.map(([id,label])=>({id,label,girl:id.endsWith('f')}));
 export const adults=catalog.map(c=>({id:c.id,label:c.label,man:c.family==='male'}));
@@ -67,6 +68,8 @@ export async function child(id,costume=''){
  const model=(await new GLTFLoader().loadAsync('kids/'+id+(costume&&id==='k04f'?'-costume':'')+'.glb')).scene;
  const bones=model.getObjectByName('mesh_body').skeleton.bones,joints=new Map(bones.map(b=>[b.name,[b,b.quaternion.clone()]]));
  const faces=[],root=new T.Group();root.add(model);
+ // The pictures of the file. The graphics let go of them with the textures, and the page only when they are closed.
+ const pictures=new Set();model.traverse(o=>{if(o.isMesh)for(const v of [o.material].flat().flatMap(m=>Object.values(m)))if(v?.isTexture)pictures.add(v)});
  model.traverse(o=>{
   if(!o.isMesh)return;
   studioMaterial(o.material);
@@ -93,7 +96,7 @@ export async function child(id,costume=''){
   for(const f of faces)for(const [n,a,i] of f)a[i]=face[n]??0;
  };
  actor.hair=(time,running)=>worn?.play(time,running?1e6:0,running);
- actor.dispose=()=>{worn?.dispose();release(model)};
+ actor.dispose=()=>{worn?.dispose();release(model);for(const t of pictures){t.dispose();releaseImage(t.image)}};
  return finish(actor);
 }
 function release(model){
@@ -146,8 +149,8 @@ function upright(actor){
 }
 
 /** A grown-up is a character of the Studio, shown in metres. */
-export async function adult(id,costume=''){
- const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches,c=await dressed(id+(lite?'-lite':'')+'.glb',{face:{brows:45,open:18},...costume&&{outfit:costume,coat:true}}),root=new T.Group();
+export async function adult(id,costume='',how){
+ const lite=matchMedia('(max-width:900px), (pointer:coarse)').matches,c=await dressed(id+(lite?'-lite':'')+'.glb',{face:{brows:45,open:18},...costume&&{outfit:costume,coat:true}},how),root=new T.Group();
  // The Studio draws people 2.4 times as large, and their floor lies lower.
  c.root.position.y=.86*2.4-.25;root.add(c.root);root.scale.setScalar(1/2.4);
  const actor={root:new T.Group(),model:c.model,joints:c.joints,studio:c};actor.root.add(root);

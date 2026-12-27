@@ -17,6 +17,7 @@ import {another} from '../src/natural-body.js';
 import {drawsWith} from '../src/renderer.js';
 import {workBy as growBy,away,beside} from '../src/away.js';
 import {jobs as growing} from '../src/hair-worker.js';
+import {forgetAll} from '../src/leave.js';
 import {workBy as paintBy,work,jobs as painting} from '../src/skin-work.js';
 
 // Pictures are missing in Node: this one shows strands that run down everywhere.
@@ -130,6 +131,6 @@ test('nothing stays in memory, also when the person leaves in the middle',async(
  const a=await make('c06-lite.glb',{...cut,skin:'#4a3126'});pose(a,'Studio',{},{move:'Walk',t:1});a.model.traverse(o=>{if(!o.isMesh)return;for(const m of [o,o.plain])if(m){watch(m.geometry);watch(m.material);watch(m.material.map)}});for(const m of skins(a))watch(m.normalMap);
  a.dispose();await moment();assert.deepEqual([...open].map(x=>x.name||x.type),[]);assert.equal(page.images,pictures);
  for(const when of ['growFace','relief']){
-  log.length=0;const b=await dressed('c06-lite.glb',cut),job=b.natural.complete();while(!log.includes(when))await new Promise(f=>setTimeout(f,1));b.dispose();assert.equal(await job,false,'nobody is there to be drawn');await moment();assert.equal(page.images,pictures,when);
+  log.length=0;forgetAll();const b=await dressed('c06-lite.glb',cut),job=b.natural.complete(),end=Date.now()+2e4;while(!log.includes(when)){assert.ok(Date.now()<end,when+' starts');await new Promise(f=>setTimeout(f,1))}b.dispose();assert.equal(await job,false,'nobody is there to be drawn');await moment();assert.equal(page.images,pictures,when);
  }
 });

@@ -59,3 +59,15 @@ test('a shape that is far from the hairs is told apart without working it out',a
  const h=await head('c06'),g=grow(h);assert.ok(g.reaches(h.shape('eyeBlinkLeft'))&&g.reaches(h.shape('browInnerUp')));
  const chin=h.shape('eyeBlinkLeft').map((v,i)=>h.head.position[i-i%3+1]<h.eyes[1]-.05?.01:0);assert.equal(g.reaches(chin),false);
 });
+test('each lash is a round tube that is seen from outside, and tells how thick it is',async()=>{
+ for(const id of ['c06','m02']){
+  const {lashes:{position:P,normal:N,tangent:D,index:I},sets}=grow(await head(id)),v=(A,s,i)=>[0,1,2].map(k=>A[s*i+k]),dot=(a,b)=>a.reduce((s,x,k)=>s+x*b[k],0),less=(a,b)=>a.map((x,k)=>x-b[k]);let n=0;
+  for(const {rows,sides} of sets.flatMap(s=>s.hairs))for(const [k] of rows.entries()){
+   if(k===rows.length-1){assert.equal(D[4*n+3],0);n++;continue}
+   const ring=Array.from({length:sides},(_,j)=>v(P,3,n+j)),mid=[0,1,2].map(k=>ring.reduce((s,p)=>s+p[k],0)/sides);
+   for(const p of ring){const r=D[4*n+3],out=less(p,mid),m=v(N,3,n);assert.ok(r>1e-6&&Math.abs(Math.hypot(...out)-r)<1e-6,'thick by '+r);assert.ok(Math.abs(dot(out,m)/r-1)<.01,'the light comes from outside');assert.ok(Math.abs(dot(m,v(D,4,n)))<1e-3);n++}
+  }
+  assert.equal(3*n,P.length);
+  for(let t=0;t<I.length;t+=3){const [a,b,c]=[0,1,2].map(k=>v(P,3,I[t+k])),[x,y]=[less(b,a),less(c,a)],face=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];assert.ok(dot(face,v(N,3,I[t]))>0,'inside out')}
+ }
+});

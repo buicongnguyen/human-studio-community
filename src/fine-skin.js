@@ -7,6 +7,7 @@
 import {CanvasTexture,DataTexture,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,NoColorSpace} from 'three';
 import {unpack} from './body.js';
 import {releaseImage} from './finish.js';
+import {forgetWith} from './leave.js';
 import {wants} from './detail.js';
 import {readLayout,sharp,page,moved} from './skin-layout.js';
 import {handsOf} from './nails.js';
@@ -49,6 +50,7 @@ const wearers=new Set(),KEPT=2,kept=[];
 const leave=k=>{releaseImage(k.start);releaseImage(k.ready)};
 /** Nobody needs fine skin any more, so nothing is kept for the next one. */
 export const forget=()=>{for(const k of kept.splice(0))leave(k)};
+forgetWith(forget);
 const mark=a=>{let h=7;for(let i=0;i<a.length;i+=388)h=Math.imul(h^(a[i]|a[i+1]<<8|a[i+2]<<16),16777619);return h>>>0};
 const same=image=>createImageBitmap(image,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
 async function copied(name){

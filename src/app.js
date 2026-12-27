@@ -14,7 +14,7 @@ import {travelled,along} from './recorded.js';
 import {dances as danceList,fights as fightList,flips as flipList,swords as swordList,pairs as duetList,signs as signList,partOf,weaponFor,routine,strikes,moment} from './actions.js';
 import {strike,react,still as calm,strikesOn,setStrikes} from './strikes.js';
 import {isNatural,setNatural,onNatural,builtWith,parts as naturalParts} from './natural.js';
-import {detail,setDetail,setPart,partOn,wants,level,labels as detailLabels,onDetail,judge,trial as trialStep,unmeasured} from './detail.js';
+import {detail,setDetail,setPart,partOn,wants,level,labels as detailLabels,onDetail,judge,trial as trialStep,unmeasured,spare,tooMuch} from './detail.js';
 import {skinPanel,withSkin} from './skin-panel.js';
 import {forget} from './fine-skin.js';
 import {ownMovements} from './own/panel.js';
@@ -24,7 +24,8 @@ import {arm,weapons} from './weapons.js';
 import {lined} from './lining.js';
 import {meet} from './duet.js';
 import {choices} from './choices.js';
-import {changes} from './change.js';
+import {changes,Stopped} from './change.js';
+import {whenLeft,unload} from './leave.js';
 import {catalog,pairFor,wardrobe,bodies} from './catalog.js';
 import {costumesFor} from './costumes.js';
 import {libraryId,libraryPanel} from './library.js';
@@ -63,6 +64,10 @@ for(const [color,power,x,y,z] of [[0xfff1d8,2.29,-4,5,5],[0xd6ecff,.92,3,2,4],[0
 const labels=catalog.map(c=>c.label);
 const pairs=Object.fromEntries(labels.map((_,i)=>[i+3,pairFor(i+3)]));
 const characters=[];
+/** Lets one of them go, with everything that this person holds in the memory. */
+function drop(i){const c=characters[i];if(!c)return;calm(c,true);scene.remove(c.root);c.dispose();delete characters[i]}
+/** Lets everybody go but these. */
+const only=list=>{for(let i=3;i<characters.length;i++)if(!list.includes(i))drop(i)};
 // In a hug the taller one has another part than the smaller one. The height slider counts, too.
 const tall=i=>catalog[i-3].height*(1+(bodyEditor.get(i-3)?.height||0)*.00075),cast2=(i,move)=>roles(pairs[i],move,tall);
 let inspection=null,comparing=false,redo=[],which=3, time=1.22, angle=0, pitch=0, drag, running=false, start=0, preset=0, pending=0;
@@ -102,6 +107,8 @@ const follow=new T.Vector3(),airSize=new T.Vector3();
 function draw(){
  if($('shot').classList.contains('preview'))return;
  const pair=cast2(which,realistic.move);
+ // Two people who have to come again, after somebody has been on another page.
+ if(comparing&&pair.some(i=>!characters[i]))return;
  $('take').textContent=comparing?pair.map(i=>labels[i-3].split(' ')[0]).join('  /  '):labels[which-3];
  const vocal=song?.active?song.sample():null;
  const round=vocal?Math.min(vocal.open,vocal.round):0;
@@ -279,7 +286,44 @@ const orbit=new OrbitControls(cam,canvas);
 orbit.minZoom=.45;orbit.maxZoom=9;
 orbit.target.set(0,.28,0);cam.position.set(0,.28,7);orbit.update();
 orbit.addEventListener('change',draw);
-canvas.addEventListener('webglcontextrestored',()=>draw());
+// Who goes to another page of the Studio leaves nobody behind in the memory. On the way back everything is as it was.
+// `gone`: the people of the screen went in this way, and are not back yet. `open`: what was still loading then.
+let visit,gone=false,open=null;
+const desk=document.querySelectorAll('.rail,aside,.tools,#dock,.bar');
+/** While nobody is there, nobody can be changed: only the camera and the links work, and a press anywhere asks for the people again. */
+function vacant(on){gone=on;for(const e of desk)e.inert=on;$('play').disabled=on||!characters[which]}
+function retry(){if(gone&&!change.now){refused=null;renew()}}
+/** The people of the screen are there again. A near view had nobody to look at in the meantime. A camera that was turned by hand stays. */
+function arrived(list){
+ vacant(false);size();if(views.value)show(views.value);
+ for(const i of list)if(!files.has(i))fillSkin(i,looks[i-3]);
+}
+whenLeft(renderer,{
+ free(){
+  if(song?.active){finishRecording();song.pause()}else stop();
+  // Who is still loading stops, too.
+  if(change.now?.again)open=change.now;
+  visit=change.begin({kind:'away'});faceDots?.release();if(characters[which])vacant(true);only([]);unload(scene);
+ },
+ again(){
+  change.end(visit);
+  // Somebody else had been chosen, or nobody had come yet. New clothes need the person first.
+  if(open?.kind==='cast')return open.again();
+  // Whoever has come since then was in no picture yet.
+  refused=null;draw();renew();
+ },
+ failed(){message(LOST)}
+});
+// Somebody came back while there was no connection.
+addEventListener('online',retry);addEventListener('click',retry);
+// The graphics can stop, when they have too much to do or no memory left. Most browsers start them again.
+const LOST='The 3D picture stopped. If it does not come back, reload the page.';let losses=0,lastLoss=-Infinity;
+// Two losses on two days say nothing about the device.
+canvas.addEventListener('webglcontextlost',()=>{const t=Date.now();losses=t-lastLoss<3e5?losses+1:1;lastLoss=t;message(LOST)});
+canvas.addEventListener('webglcontextrestored',()=>{
+ draw();message(losses>1&&level()==='fine'&&detail()!=='auto'?'The 3D picture is back. If it stops again, choose Light under Detail.':'The 3D picture is back.');
+ if(losses>1){const before=asked;asked='slow';if(!tooMuch())asked=before}
+});
 function view(degrees=0,height=.28,zoom=1){
  inspection=null;
  const a=degrees*Math.PI/180;
@@ -293,7 +337,7 @@ function inspect(region){
  cam.position.set(0,.28,7);orbit.target.set(0,.28,0);orbit.update();draw();
  const target=new T.Vector3();
  const actor=characters[which];
- if(!actor)return;
+ if(!actor||comparing&&pairs[which].some(i=>!characters[i]))return;
  const head=region==='Head';
  const bone=actor.joints.get(head?'Head':'Hips')[0];
  bone.getWorldPosition(target);
@@ -389,11 +433,7 @@ function markEditions(){
  $('restoreCommunity').hidden=!files.size;
 }
 $('restoreCommunity').onclick=()=>{
- for(const id of files.keys()){
-   if(characters[id]){
-     scene.remove(characters[id].root);characters[id].dispose();delete characters[id];
-   }
- }
+ for(const id of files.keys())drop(id);
  files.clear();markEditions();select(which>=3?which:3,which>=3&&comparing);
 };
 markEditions();
@@ -410,9 +450,7 @@ $('models').onchange=async e=>{
     ready.set(id,file);
   }
   for(const [id,file] of ready){
-   if(files.get(id)!==file&&characters[id]){
-     characters[id].dispose();scene.remove(characters[id].root);delete characters[id];
-   }
+   if(files.get(id)!==file)drop(id);
    files.set(id,file);pairs[id]=pairFor(id);
   }
   markEditions();
@@ -470,8 +508,8 @@ const said={movement:['Changing the movement…',()=>isNatural()?'Natural moveme
 // Somebody who takes the place of the person on the screen: that one stays there until the fine parts are ready, if this takes a
 // moment only. Then everything changes in one step. What takes longer comes later, as with a person who has just opened.
 async function soon(c,most=1200){
- if(level()!=='fine'||!c.natural)return;
- await Promise.race([c.natural.complete(),new Promise(f=>setTimeout(f,most))]);await ready(c,scene);
+ if(level()==='fine'&&c.natural)await Promise.race([c.natural.complete(),new Promise(f=>setTimeout(f,most))]);
+ await ready(c,scene);
 }
 // People who need no change are measured at once, the others when they have come.
 onDetail(()=>{if(level()==='light')forget();syncDetail();renew();if(!change.now)tryOut()});
@@ -486,27 +524,35 @@ function trial(){
 }
 const tryOut=()=>judge(trial,{after(){if(!running)draw()},slow(){asked='slow'}});
 async function renew(again=false){
- const on=isNatural(),list=comparing?pairs[which]:[which],[doing,done,failed]=said[asked];nature.value=on?'on':'off';
+ const back=gone,on=isNatural(),list=comparing?pairs[which]:[which],[doing,done,failed]=back?['Opening '+names[which]+'…',()=>'','Could not load. Check your connection and try again.']:said[asked];nature.value=on?'on':'off';
  // A change that is still loading needs the people who are there, and comes back here at its end.
  if(change.now)return;
  // Who is not on the screen opens again when needed.
- for(let i=3;i<characters.length;i++)if(outdated(i)&&!list.includes(i)){scene.remove(characters[i].root);characters[i].dispose();delete characters[i]}
- const old=list.filter(outdated);if(!old.length||again&&refused===builtWith())return;
+ for(let i=3;i<characters.length;i++)if(outdated(i)&&!list.includes(i))drop(i);
+ const old=list.filter(i=>outdated(i)||back&&!characters[i]);
+ // They may also have come with a choice that could not be carried out to the end.
+ if(!old.length){if(back)arrived(list);return}
+ if(again&&refused===builtWith())return;
  const request=change.begin({kind:'natural'});message(doing);
  try{
-  const next=await Promise.all(old.map(async i=>{const c=await dressed(await bundledModel(i),looks[i-3]);await soon(c);return c}));
-  if(!change.latest(request)){for(const c of next)c.dispose();return}
+  let note='';
+  const came=await Promise.allSettled(old.map(async i=>{const c=await (back?person(i,request,text=>{note=text}):dressed(await bundledModel(i),looks[i-3],waits(request)));if(change.latest(request))await soon(c);return c})),next=came.map(r=>r.value),bad=came.find(r=>r.reason);
+  if(bad||!change.latest(request)){for(const c of next)c?.dispose();if(bad)throw bad.reason;return}
   faceDots.release();
   for(const [k,i] of old.entries()){
-   scene.remove(characters[i].root);characters[i].dispose();characters[i]=next[k];scene.add(next[k].root);fillSkin(i,looks[i-3]);
+   drop(i);characters[i]=next[k];scene.add(next[k].root);if(files.has(i))continue;if(!back)fillSkin(i,looks[i-3]);
    // Colors, glasses and the face may have changed in the meantime.
    next[k].applyStyle(looks[i-3]);
   }
-  refused=null;syncStyle();draw();message(done());
+  refused=null;syncStyle();
+  if(back)arrived(list);else draw();
+  message(note||done());
  }catch(err){
-  console.error(err);if(!change.latest(request))return;
-  refused=builtWith();if(asked==='movement'){setNatural(!on);nature.value=on?'off':'on'}message(failed);
+  if(!change.latest(request))return;
+  console.error(err);refused=builtWith();if(asked==='movement'&&!back){setNatural(!on);nature.value=on?'off':'on'}message(failed);
  }finally{change.end(request)}
+ // The look that was on its way when the page was left, or that was chosen since.
+ if(back&&!gone&&open&&!change.now){const next=open;open=null;next.again()}
 }
 onNatural(()=>{asked='movement';renew()});
 syncDetail();
@@ -542,6 +588,8 @@ const rest=choices($('rest'),v=>{if(standing(realistic.move)){setMove(v);draw()}
 rest.fill(still);rest.value='Still';
 const standing=move=>still.some(([key])=>key===move);
 
+// A build stops at its next step when somebody has chosen something else.
+const waits=request=>({wanted:()=>change.latest(request)});
 async function bundledModel(id){return codes[id-3]+(lite?'-lite':'')+'.glb'}
 $('demo').onclick=e=>{e.preventDefault();select(3,true)};
 // The body under the clothes comes a moment later, so that a person opens as fast as before.
@@ -566,38 +614,41 @@ addEventListener('input',e=>{
  const c=characters[which];if(e.target.type!=='range'||!c?.natural)return;
  c.sliding=true;clearTimeout(resting);resting=setTimeout(()=>{for(const c of characters)if(c)c.sliding=false;if(!running&&characters[which])draw()},150);
 },true);
+// Builds somebody in the saved look. What of it is out of reach is left out, and `note` hears about it. The choice stays saved for
+// the next visit.
+async function person(id,request,note){
+ if(files.has(id))return character(await files.get(id).arrayBuffer());
+ const src=await bundledModel(id),look=looks[id-3];
+ try{return await dressed(src,look,waits(request))}
+ catch(err){
+  const library=libraryId(look.outfit);if(!change.latest(request)||!library&&bodyOf(src,look)==='human')throw err;
+  console.error(err);
+  const {outfit,...plain}=look,other=library?plain:withMode(look,'human'),c=await dressed(src,other,waits(request));
+  if(change.latest(request)){looks[id-3]=other;visiting.add(id);note(library?'The outfit could not load. Open the page again to try once more.':NO_BODY[look.bodyMode])}
+  return c;
+ }
+}
 let lately=[];
-async function select(i,pair=false,requested=pairs[i]){
- faceDots?.release();
- const nonce=change.begin({kind:'cast',which:i});
+// `again`: how this choice starts once more, if somebody leaves the page while it is loading.
+async function select(i,pair=false,requested=pairs[i],again=()=>select(i,pair,requested)){
+ faceDots?.release();open=null;
+ const nonce=change.begin({kind:'cast',which:i,again});
  if(pair||files.has(i))timelineMode();
  $('play').disabled=!characters[which];
  stop();
  try{
   const list=pair?requested:[i];
-  let plain=false,lost=false;
+  let note='';
   cast.value=i;
+  // The new ones need the room of those who would go now anyway.
+  only([...list,...comparing?pairs[which]:[which]]);
   for(const id of list){
    if(characters[id])continue;
    cast.get(i).setAttribute('aria-busy',true);
    message('Opening '+names[id]+'…');
-   let c;
-   if(files.has(id))c=await character(await files.get(id).arrayBuffer());
-   else{
-    const src=await bundledModel(id),look=looks[id-3];
-    try{c=await dressed(src,look)}
-    catch(err){
-     if(!change.latest(nonce))throw err;
-     // An outfit from the library may be out of reach. The person opens in other clothes, and the choice stays saved.
-     if(libraryId(look.outfit)){console.error(err);const {outfit,...rest}=look;c=await dressed(src,rest);if(change.latest(nonce)){looks[id-3]=rest;visiting.add(id);lost=true}}
-     else{
-     if(bodyOf(src,look)==='human')throw err;
-     // The person still opens. The saved choice stays for the next visit.
-     console.error(err);c=await dressed(src,withMode(look,'human'));
-     if(change.latest(nonce)){plain=look.bodyMode;looks[id-3]=withMode(look,'human');visiting.add(id)}
-     }
-    }
-   }
+   const c=await person(id,nonce,text=>{note=text});
+   // The graphics get what they need of this person bit by bit. Asked for all of it in one picture, the page would stand still.
+   if(change.latest(nonce))await ready(c,scene);
    if(!change.latest(nonce)){c.dispose();return}
    characters[id]=c;c.root.visible=false;scene.add(c.root);
   }
@@ -607,7 +658,7 @@ async function select(i,pair=false,requested=pairs[i]){
   $('intro').hidden=$('watch').hidden=true;
   if(pair)pairs[i]=list;
   if(i!==which){undoTarget='timeline';faceFrom=null;skinBars.cancel()}
-  which=i;comparing=pair;with2(i);
+  which=i;comparing=pair;vacant(false);with2(i);
   for(const id of list)if(id>=3&&!files.has(id))characters[id].applyStyle(looks[id-3]);
   if(i>=3)for(const [key,options] of Object.entries(wardrobe[catalog[i-3].family]))clothes[key].fill(Object.entries(options));
   syncStyle();
@@ -616,13 +667,8 @@ async function select(i,pair=false,requested=pairs[i]){
   $('bodyPanel').hidden=files.has(i);
   $('sing').hidden=files.has(i);
   $('myMovements').hidden=files.has(i)||pair;
-  // A phone keeps nobody else ready. With all details a person takes some hundred megabytes, so there the last three stay.
-  lately=[...list,...lately.filter(j=>!list.includes(j))];const stay=lite?list:level()==='fine'?lately.slice(0,3):null;
-  if(stay)for(let j=3;j<characters.length;j++){
-    if(characters[j]&&!stay.includes(j)){
-      scene.remove(characters[j].root);characters[j].dispose();delete characters[j];
-    }
-  }
+  // The person of before stays ready, if there is room. A phone keeps nobody else.
+  lately=[...list,...lately.filter(j=>!list.includes(j))];only(lately.slice(0,Math.max(list.length,1+spare())));
   // Two people have no movement of a visitor. Then nothing plays any more.
   const alone=pair&&routine(realistic.move)?.own;if(alone)stop();
   setMove(files.has(i)?'Still':alone?rest.value:realistic.move);
@@ -632,14 +678,14 @@ async function select(i,pair=false,requested=pairs[i]){
   $('compare').setAttribute('aria-pressed',pair);
   $('shot').classList.toggle('alt',true);
   $('shot').classList.remove('waiting');
-  message(plain?NO_BODY[plain]:lost?'The outfit could not load. Open the page again to try once more.':pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.');
+  message(note||(pair?routine(realistic.move)?.kind==='pair'?'Two people together.':'Same pose, time and view.':matchMedia('(pointer:coarse)').matches?'Drag to turn · Pinch to zoom.':'Drag to turn · Space plays.'));
   for(const id of list)if(id>=3&&!files.has(id))fillSkin(id,looks[id-3]);
   size();show(views.value??'0');rememberPerson();return true;
  }catch(err){
   if(!change.latest(nonce))return;
   cast.value=which;with2(which);syncStyle(); // A haircut that this load cancelled is no longer marked.
   $('shot').classList.remove('waiting');
-  if(!characters.slice(3).some(Boolean))preview();message('Could not load. Check your connection and try again.');
+  if(!gone&&!characters.slice(3).some(Boolean))preview();message('Could not load. Check your connection and try again.');
   console.error(err);
  }finally{
   if(change.latest(nonce))$('play').disabled=!characters[which];
@@ -660,7 +706,9 @@ async function perform(next){
  // A move for two needs the second person.
  if(kind==='pair'&&!comparing&&!files.has(which)){
   const before=realistic.move;setMove(next);
-  if(!await select(which,true)){if(realistic.move===next)setMove(before);return}
+  // Who leaves the page while the second person is loading gets both on return, and the move.
+  let left=false;const again=()=>{left=true;setMove(before);return perform(next)};
+  if(!await select(which,true,undefined,again)){if(!left&&realistic.move===next)setMove(before);return}
   if(realistic.move!==next)return;
  }
  setMove(next);seek(0);
@@ -736,6 +784,7 @@ function syncTools(){
 for(const button of panels)button.onclick=()=>showPanel(button.dataset.panel);
 $('grid').onclick=()=>$('grid').setAttribute('aria-pressed',$('shot').classList.toggle('showGrid'));
 $('capture').onclick=$('savePicture').onclick=()=>{
+ if(gone||change.now&&!characters[which])return message(WAIT);
  const out=document.createElement('canvas');
  out.width=canvas.width;out.height=canvas.height;faceDots.clean();
  const ctx=out.getContext('2d'),bg=backdrop;
@@ -893,7 +942,7 @@ const own=key=>key==='footwear'?'shoes':catalog[which-3][key==='haircut'?'hair':
 let outfitFrame;
 const outfits=outfitPanel({look:()=>looks[which-3],wear:style=>changeLook(style),message,
  keep(style){cancelAnimationFrame(outfitFrame);if(characters[which])characters[which].draft=false;setStyle(style)},
- live(style){looks[which-3]=style;characters[which].draft=true;cancelAnimationFrame(outfitFrame);outfitFrame=requestAnimationFrame(()=>{syncStyle();draw()})}});
+ live(style){looks[which-3]=style;if(characters[which])characters[which].draft=true;cancelAnimationFrame(outfitFrame);outfitFrame=requestAnimationFrame(()=>{syncStyle();draw()})}});
 const glassKinds=choices($('glasses'),v=>{const {glasses:_,...style}=looks[which-3];setStyle(v==='none'?style:{...style,glasses:v})});
 glassKinds.fill([['none','None'],...Object.entries(glasses)]);
 const frameTones=choices($('frame'),v=>setStyle({...looks[which-3],frame:v}));
@@ -914,6 +963,7 @@ for(const [key,palette] of Object.entries(named)){
 // Fine skin is worked out beside the page. Until it is ready the person keeps the skin of before.
 const skinBars=skinPanel($('skinSliders'),async(values,last)=>{
  const id=which,actor=characters[id];if(!last){looks[id-3]=withSkin(looks[id-3],values);syncStyle()}else if(setStyle(withSkin(looks[id-3],values))===undefined)return;
+ if(!actor)return;
  message('Changing the skin…');
  // The second call is for what was chosen while the first one was ending.
  const first=await actor?.natural?.complete(),more=await actor?.natural?.complete();if(!actor||characters[id]!==actor)return;
@@ -1025,14 +1075,18 @@ function lookControls(on){
  outfits.sync();faceButtons();if(which>2&&looks[which-3])skinBars.show(looks[which-3],on);
 }
 // `chosen`: the body mode was picked by a person or a project, so it is saved from now on.
-async function changeLook(style,chosen=false){
+// `job`: all that has to start once more, if somebody leaves the page while it is loading.
+async function changeLook(style,chosen=false,job=null){
  faceDots.release();
  const id=which,prior=characters[id],current=looks[id-3];
- if(id<3||files.has(id)||!prior||style.bodyMode&&!bodies[codes[id-3]]?.includes(style.bodyMode))return false;
+ if(id<3||files.has(id)||style.bodyMode&&!bodies[codes[id-3]]?.includes(style.bodyMode))return false;
+ const again=job??(()=>which===id&&changeLook(style,chosen));
+ // A photo can be ready just when this person comes back to the page. Then the look follows at once.
+ if(!prior){if(gone&&change.now?.kind!=='cast'&&open?.kind!=='cast'){open={kind:'look',again};retry()}return false}
  const swap=current.bodyMode!==style.bodyMode,same=current.haircut===style.haircut&&current.outfit===style.outfit&&current.footwear===style.footwear&&current.variant===style.variant&&
   (current.fit===style.fit||JSON.stringify(current.fit)===JSON.stringify(style.fit));
  const before=change.now; // A character or look that is still loading is cancelled here.
- const request=change.begin({kind:'look',mode:swap&&same?style.bodyMode||'human':undefined});
+ const request=change.begin({kind:'look',mode:swap&&same?style.bodyMode||'human':undefined,again});
  cast.value=id;with2(id);
  if(same&&!swap){
   if(chosen)settle(id);
@@ -1044,15 +1098,15 @@ async function changeLook(style,chosen=false){
  }
  message(swap?'Changing the body…':'Changing the look…');
  try{
-  const next=await dressed(await bundledModel(id),style);await soon(next,current.haircut===style.haircut?1200:500);
+  const next=await dressed(await bundledModel(id),style,waits(request));if(change.latest(request))await soon(next,current.haircut===style.haircut?1200:500);
   if(!change.latest(request)||which!==id){next.dispose();return false}
-  scene.remove(prior.root);prior.dispose();characters[id]=next;scene.add(next.root);fillSkin(id,style);
+  drop(id);characters[id]=next;scene.add(next.root);fillSkin(id,style);
   if(chosen)settle(id);
   if(setStyle(style))message(swap?'Body changed.':'Look changed.');
   return true;
  }catch(e){
   if(change.latest(request)){syncStyle();message(swap&&NO_BODY[style.bodyMode]||'Could not change the look. Please retry.')}
-  console.error(e);return false;
+  if(!(e instanceof Stopped))console.error(e);return false;
  }
  finally{change.end(request)}
 }
@@ -1091,9 +1145,11 @@ $('projectFile').onchange=async e=>{
   if(files.has(i))return message('Restore Community models before opening this project.');
   if(!change.latest(prior))return message('Character changed. Choose the file again.');
   if(!confirm('Replace the expression timeline and saved build and colors for '+names[i]+'?'))return;
+  // All of it starts once more, if somebody leaves the page while it is loading.
+  const put=async()=>{
   const selection=change.id+1;
-  if(!await select(i,false)||!change.latest(selection))return;
-  if(!await changeLook(data.style,true)||which!==i)return;
+  if(!await select(i,false,undefined,put)||!change.latest(selection))return;
+  if(!await changeLook(data.style,true,put)||which!==i)return;
   bodyEditor.apply(data.shape);contact(!!data.contact);
   const own=await mine.fromProject(data.movement,data.id);if(which!==i)return;
   setMove(own??data.move);setWeapon(data.weapon);feeling.value=data.feeling;
@@ -1103,6 +1159,8 @@ $('projectFile').onchange=async e=>{
   if(['Head','Hips'].includes(views.value))show(views.value);
   if(data.movement&&!own){showPanel('Motion');$('movementMissing').scrollIntoView({block:'center'})}
   message(data.movement&&!own?'Project opened. Its movement is not on this device.':'Project opened · press Play to preview.');
+  };
+  await put();
  }catch{message('Choose a valid .studio.json file. The limit is 128 KB, or 6 MB with a movement in it.')}
 };
 const routeFor=i=>catalog[i-3]?.route||'a06';
@@ -1160,15 +1218,18 @@ if(returned){
 // A link from the outfit library puts one of its outfits on.
 const wanted=new URLSearchParams(location.search).get('outfit'),order=!both&&wanted&&libraryId('library:'+wanted)?'library:'+wanted:null;
 if(wanted!=null){const url=new URL(location.href);url.searchParams.delete('outfit');history.replaceState(null,'',url)}
-select(first,both,duo?requested:undefined).then(done=>{
+const opening=()=>select(first,both,duo?requested:undefined,opening).then(done=>{
  if(done&&order){const {footwear,outfit,variant,...style}=looks[first-3];message('Getting the outfit…');changeLook(withMode({...style,outfit:order},'human'),true)}
  if(done&&returned){show('Head');message('Your photo face is on A06. Now change anything you like.')}});
+opening();
 // Another tab changed a look, for example Face Fit. Take it over, or the next change here would undo it.
 addEventListener('storage',e=>{
  const i=codes.findIndex(id=>e.key==='look-'+id);if(i<0)return;
  const id=i+3,style=savedStyle(codes[i]);
  if(id===which&&characters[id]&&!files.has(id))return changeLook(style,true);
  looks[i]=style;
- if(characters[id]&&!files.has(id)&&!comparing){scene.remove(characters[id].root);characters[id].dispose();delete characters[id]}
+ // Somebody who is just coming back to the page is being built in the look of before, so that starts once more.
+ if(gone&&id===which&&change.now&&change.now.kind!=='away'){const next=change.now.again??renew;change.end(change.now.id);return void next()}
+ if(!files.has(id)&&!comparing)drop(id);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishRecording();if(document.hidden)song.active?song.pause():stop()});

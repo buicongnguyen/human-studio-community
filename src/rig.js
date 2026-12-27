@@ -12,6 +12,7 @@ import {prepare} from './moves.js';
 import {straighten} from './vrm.js';
 import {FACE,living,line,shapeAt} from './mouth.js';
 import {trimNeck} from './neckline.js';
+import {goOn} from './change.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {studioMaterial,hairMaterial,shadeTeeth} from './studio-light.js';
@@ -39,9 +40,11 @@ export function skinRatio(color,base){
  for(const c of 'rgb')color[c]=T.MathUtils.clamp(color[c]/own[c],.12,2.4);
  return color;
 }
-export async function character(src){
+export async function character(src,how){
  const loader=new GLTFLoader(),kit=lookup(src);
- const file=typeof src==='string'?await loader.loadAsync(src):await loader.parseAsync(src,'');
+ // The file comes first and is unpacked afterwards. Who is not wanted any more by then costs no memory.
+ const bytes=typeof src==='string'?await new T.FileLoader().setResponseType('arraybuffer').loadAsync(src):src;goOn(how);
+ const file=await loader.parseAsync(bytes,'');
  const model=file.scene, root=new T.Group(),pivot=new T.Group();
  if(kit)trimNeck(model);
  root.add(pivot);pivot.add(model);

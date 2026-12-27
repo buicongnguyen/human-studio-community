@@ -94,7 +94,7 @@ The main editor has six steps: **Character**, **Body**, **Face**, **Motion**, **
 
 ## Detail
 
-**Scene → Detail** sets the level for the eight adults on this device. It is not stored in a project. Automatic uses Light on small or touch screens and tests performance on larger screens. Detailed offers separate controls for hair, brows and lashes, skin, nails, hanging clothes, soft body movement and hair movement. The person appears before the detail finishes loading. A few haircuts keep their original look. Kimonos and long coats can hang; not all costumes simulate cloth. Children keep their original models.
+**Scene → Detail** sets the level for the eight adults on this device. It is not stored in a project. Automatic uses Light on small or touch screens and on computers that report 4 GB of memory or less. It tests performance on the others, and changes to Light when the 3D picture stops twice within a few minutes. Detailed offers separate controls for hair, brows and lashes, skin, nails, hanging clothes, soft body movement and hair movement. The person appears before the detail finishes loading. A few haircuts keep their original look. Kimonos and long coats can hang; not all costumes simulate cloth. Children keep their original models.
 
 **Detail in the file** controls the extra detail included in a saved model. The editor shows an estimate of the additional size. On supported heads, the detailed natural face includes teeth and gums adapted from GNM Head v4. Light heads keep the lightweight teeth.
 

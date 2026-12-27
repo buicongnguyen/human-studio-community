@@ -24,7 +24,7 @@ const most=small?1:Math.min(3,Math.max(1,(globalThis.navigator?.hardwareConcurre
 /** Node has no workers. A test gives the function that does the work in its place. */
 export const workBy=f=>{direct=f};
 const start=(job,data,move)=>new Promise((yes,no)=>{
- const worker=new Worker('skin-worker.js?v=nat5'),end=()=>{clearTimeout(late);worker.terminate()},late=setTimeout(()=>{end();no(Error('The worker does not answer'))},3e4);
+ const worker=new Worker('skin-worker.js?v=nat6'),end=()=>{clearTimeout(late);worker.terminate()},late=setTimeout(()=>{end();no(Error('The worker does not answer'))},3e4);
  worker.onmessage=({data:[error,out]})=>{end();error?no(Error(error)):yes(out)};
  worker.onerror=e=>{e.preventDefault?.();end();no(Error('The worker stopped'))};worker.postMessage([job,data],move);
 });
