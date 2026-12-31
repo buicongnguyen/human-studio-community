@@ -16,6 +16,12 @@ F01 is an original adult female preset using the MakeHuman system assets listed 
 
 The ten `.sport` files (c06, c08, s06, s08 and f01, each full and lite, in web/ in source) hold the tank top, denim shorts, white sneakers and matching body surface. They are made from the same MakeHuman character definitions and CC0 system assets as the women above. The script is tools/sport/bake.mjs.
 
+## Plain shoes
+
+The white and blue sneakers of the MakeHuman system assets were painted from photographs of real shoes, and still showed marks of real makers. They are not part of the Studio. Every picture of these shoes was changed: the dark stripes on both sides, the signs and names on the soles, the raised letters on a band, the badge and the printed label on the tongue and the sign on the toe are gone, and leather, holes, cloth or rubber from the same picture go on there. The pale band along the sides of the blue pair, which hooked round at the heel, is blue like the leather beside it. This concerns all characters, the children and the Hoodie outfit. The script is tools/shoes/plain.py, with its list of places in tools/shoes/plain.json. Run it after every script that writes characters, children or outfits; test/plain-shoes.test.mjs finds a file that was forgotten. The shoes keep the CC0 status of their source.
+
+The back pockets of one pair of jeans, by punkduck, had a sewn double arc that recalls the jeans of a real maker. The Studio took it off the color and the relief picture in the hoodie and the wolf outfit.
+
 ## Costumes
 
 The sixteen `.costume` files (one full and one lite per character, in web/ in source) hold a long sweater, straight jeans and sneakers from the same MakeHuman CC0 system assets, with the matching body surface. The script is tools/costume/bake.mjs. The ten designs, and the hats, capes, belts, wings and other extra parts, are original work drawn and built by the editor (src/costumes.js and src/tailor.js). They do not depict any existing film, comic or game character. These files serve **Design your own**, and the children in Family Story.

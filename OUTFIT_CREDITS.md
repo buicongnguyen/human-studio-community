@@ -2,7 +2,7 @@
 
 Every garment was made by members of the MakeHuman community and shared under the license named here.
 
-**Changes:** each one was joined with others into an outfit, bound to the Human Studio skeleton, reduced where it was very detailed, and parts that another layer covers were left out. Pictures were resized, and some were recolored. The packs name CC-BY without a version; the link shows version 4.0.
+**Changes:** each one was joined with others into an outfit, bound to the Human Studio skeleton, reduced where it was very detailed, and parts that another layer covers were left out. Pictures were resized, and some were recolored. The marks of real makers were taken off the sneakers. The packs name CC-BY without a version; the link shows version 4.0.
 
 | Garment | Author | License | Source | Used in |
 |---|---|---|---|---|

@@ -85,6 +85,7 @@ The main editor has six steps: **Character**, **Body**, **Face**, **Motion**, **
 - The choice is saved with the character and in project files, and appears in Explore. Top and bottom colors are switched off meanwhile. White Clay and Android wear no costume.
 - In a fast run, feet can show through the front of the long kimono.
 - To add an outfit, write one entry in `tools/costume/outfits.json`: its garments from the inside to the outside, with their author, license and source. `tools/costume/outfits.py` makes the file, and refuses a garment unless its page and the file itself both name CC0 or CC-BY. It needs the MakeHuman base mesh and the garments, which are not in this repository. `tools/costume/library.mjs` writes the list and the credits.
+- The sneakers of MakeHuman were painted from photographs of real shoes. After making characters, children or outfits anew, run `python tools/shoes/plain.py web` (needs numpy, scipy, opencv and Pillow). It takes the marks of real makers off the pictures, changes nothing the second time, and stops at a picture that nobody has looked at. `tools/shoes/plain.json` lists the places and the checksums. `test/community.test.mjs` and `test/male.test.mjs` keep the checksum of each whole character file; renew them only when nothing but the picture has changed. `python tools/costume/pockets.py web/outfits` does the same for the sewn arc on the back pockets of one pair of jeans.
 
 ## Hair and glasses
 

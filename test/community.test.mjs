@@ -10,14 +10,14 @@ import { createHash } from 'node:crypto'
 
 // Only the approved procedural Community exports, never the fitted research rigs.
 const approved = {
-  "s06.glb": "a8cd0bdbea8066fb89aaf4f91d5deb5e806df7d3b7acd83125a311c638591b2a",
-  "s08.glb": "2691709a3eee26e0bf5cd8c9193f66e2839e811d9f6345c5af1e9dd76f9deb26",
-  "s06-lite.glb": "8ebfdccc581f6065928839657537b6e8c59f61b9bd42e752b04fa46577b96d71",
-  "s08-lite.glb": "7c3718af7d4c09570e0a553b9f5e875ca21c8c98377a9fd634cf7056486ff9cf",
-  "c06-lite.glb": "7a4ac4c318d55186a5538974feb3fa4cdf3fc2f89d7fd61eeacdc9f1a9f91b6a",
-  "c06.glb": "f0af2a2936f0c801ea849694ebe81407c215bae6de985f18b7307106546d2b27",
-  "c08-lite.glb": "55e5678159cc7c888c72b683269c0a2831faa75475fbbd2b7335728c08ff4fd7",
-  "c08.glb": "c5fcb5709b2e182514229ae43a07f65d9788baba3720354a870be1b6d44da018"
+  "s06.glb": "47202684ff19b3f482bf5b4da62350f59de9e6f53f42cee7253387409c3d56bb",
+  "s08.glb": "36d614d2ea2965fe74477eee14b8d2ab3d7282199cae924d27c44843b729b248",
+  "s06-lite.glb": "eb566d7e992ba4e387705243e4fbe38fee891b783e966a3c4cf5c62dc29109ae",
+  "s08-lite.glb": "ee4d9bc90ea34f9dda9dd2f7032d8bdbfaae73b183b8a3b170dcbcdd8928f1d0",
+  "c06-lite.glb": "27a5b0465cbfe46d1bb9a085a4495e9404e88a8a8de3cdb623363c061263316d",
+  "c06.glb": "ff773ced60645f28423acda6717d194366ed540636e6097e6d1e25d098774aa8",
+  "c08-lite.glb": "b0a01d1a01e88302f0ca7c7047acbf840707688236cb515f4bdd9357663f200e",
+  "c08.glb": "44d4fb96f8b19d85fa1d1df08afd5aeaed83cc88b9d0c3b508fed30909f57db6"
 }
 for (const [file, digest] of Object.entries(approved)) {
   test(file + ' is self-contained and matches the reviewed rig', () => {

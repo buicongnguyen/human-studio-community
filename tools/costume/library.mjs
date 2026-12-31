@@ -3,6 +3,8 @@
 // Offline only. Writes library.json and CREDITS.md of the outfit library from its files, and OUTFIT_CREDITS.md for the
 // costumes and the MakeHuman hairstyles that come with the editor.
 //   node tools/costume/library.mjs <library folder>
+// First run tools/shoes/plain.py for this folder and for web, so that no shoe carries the marks of a real maker,
+// and tools/costume/pockets.py for the jeans.
 import {readFileSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
@@ -25,6 +27,6 @@ if(readList(list).length!==rows.length)throw Error('The editor would not show al
 writeFileSync(root+'library.json',JSON.stringify(list,null,1)+'\n');
 const link={CC0:'https://creativecommons.org/publicdomain/zero/1.0/','CC-BY':'https://creativecommons.org/licenses/by/4.0/'};
 const page=c=>c.pack==='makehuman_system_assets'?'https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html':`https://static.makehumancommunity.org/assets/assetpacks/${c.pack}.html`;
-const text=credits=>`# Who made these garments\n\nEvery garment was made by members of the MakeHuman community and shared under the license named here.\n\n**Changes:** each one was joined with others into an outfit, bound to the Human Studio skeleton, reduced where it was very detailed, and parts that another layer covers were left out. Pictures were resized, and some were recolored. The packs name CC-BY without a version; the link shows version 4.0.\n\n| Garment | Author | License | Source | Used in |\n|---|---|---|---|---|\n${[...credits.values()].sort((a,b)=>a.author.localeCompare(b.author)||a.name.localeCompare(b.name)).map(c=>`| ${c.name} | ${c.author} | [${c.license}](${link[c.license]}) | [${c.pack}](${page(c)}) | ${[...new Set(c.in)].join(', ')} |`).join('\n')}\n`;
+const text=credits=>`# Who made these garments\n\nEvery garment was made by members of the MakeHuman community and shared under the license named here.\n\n**Changes:** each one was joined with others into an outfit, bound to the Human Studio skeleton, reduced where it was very detailed, and parts that another layer covers were left out. Pictures were resized, and some were recolored. The marks of real makers were taken off the sneakers. The packs name CC-BY without a version; the link shows version 4.0.\n\n| Garment | Author | License | Source | Used in |\n|---|---|---|---|---|\n${[...credits.values()].sort((a,b)=>a.author.localeCompare(b.author)||a.name.localeCompare(b.name)).map(c=>`| ${c.name} | ${c.author} | [${c.license}](${link[c.license]}) | [${c.pack}](${page(c)}) | ${[...new Set(c.in)].join(', ')} |`).join('\n')}\n`;
 writeFileSync(root+'CREDITS.md',text(shelves.library));writeFileSync(new URL('../../OUTFIT_CREDITS.md',import.meta.url),text(shelves.app));
 console.log(rows.length,'outfits',Math.round(rows.reduce((s,r)=>s+r.bytes,0)/1e5)/10,'MB',shelves.library.size,'garments, and',shelves.app.size,'in the editor');

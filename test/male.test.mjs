@@ -12,18 +12,18 @@ import {readBuild,controlsFor,maleBuilds} from '../src/body.js';
 import {readStyle} from '../src/project.js';
 import {createHash} from 'node:crypto';
 const approved={
-  "m03-lite.glb": "53e54361b185236c7338937596320e275daf51cdd7bbb5bcee920b6d490aceed",
-  "m03.glb": "2df8fd0dc2d5b2595cfa718fef59a26db674c3900d3ba30414677be152c4eb0e",
-  "m03alt-lite.glb": "870d6ce541eca79c138a08a31a59ab42fc074c2fe12a76373414f84c6b1eb3d4",
-  "m03alt.glb": "1fa383be81fd71e1d7759db3de37bbb68cb99f6f4ccadade76213bb230827698",
-  "m01-lite.glb": "5744d3e4de9ecaa47e3574b060003eee32aac2029eb735183e595b312b1f75af",
-  "m01.glb": "11a1fb6dad9664d228f6d69f50ba446c85960bdf0a6bfe0abbc15114f0ef7e05",
-  "m01alt-lite.glb": "84ad91b0d3c1f556e3767a8b884f16b27a5309f3e95ea5c506077c1a3f899dc5",
-  "m01alt.glb": "19e33212497403a42276d4f3bdfca7ef689a5b927e7a8533cb60841988985732",
-  "m02-lite.glb": "440c8d8c9e47bebe2ac7d0e0566a877eb74983ff8d0de008f0c1884cea388f49",
-  "m02.glb": "0ae7a8b173376181e8d2e6d207ae4f707806b4db88a32cd952b15328a504b580",
-  "m02alt-lite.glb": "ffb1ef9256d356b312bf1d43352a7513d9317fa4654176615f89ddbd381a3312",
-  "m02alt.glb": "b3648cb9ed8286f2dec7780194ab72b0d7b629638bf508e657b18733f61fd7f8"
+  "m03-lite.glb": "259c19a3b5bae7e769323a943a3fa1771ab509829cb03b9da225df27226633b7",
+  "m03.glb": "d1b1d88b01a547144e9de96c069528778f0a8e6b2bff55c8b75011d29edd172f",
+  "m03alt-lite.glb": "0415b2d4cb9ccac5182b471bdaef6ecbceb2eebd4cdf7d882d70835d531b2331",
+  "m03alt.glb": "a7265869d09231f1eaf29a2545c8202caa4de399cecc60348d3e363ff0257f9a",
+  "m01-lite.glb": "6dc27e1fc6b2e6c6d30ec506350506f4ab9edf7d39451915ca8f8008cef33319",
+  "m01.glb": "f36f1dcb62c7b36e80f830a3bb1050fd10a511255f88c74c250c6f2812df29db",
+  "m01alt-lite.glb": "7b72f80ea9b038abfa6ea037665e0ad08266da59cc24adfe0f9693d5f86dde3e",
+  "m01alt.glb": "f0b35e85953633e4a778a309ec9b7767e70c36c1826ad63a160e9327b780a94f",
+  "m02-lite.glb": "3d0e298cf4205c710a227cd936cfe63065a28253d5e6094932e5e949c87d0da4",
+  "m02.glb": "02bd57955da050a8783da7a7c874f9f31877f264a62aba9c749ad71238e6457c",
+  "m02alt-lite.glb": "1d5d72e86460dfd7421db457c95ba2f2aec96f228767427611c28db82b0da9a2",
+  "m02alt.glb": "3109f57337857aa604953a093ce97b25af19aebe68a4ae57beae2ed8d31c6bd4"
 };
 const get=name=>readFileSync(new URL('../web/'+name,import.meta.url));
 
